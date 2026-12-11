@@ -1,6 +1,8 @@
 
 from src.core.grid_map import GridMap
 from src.algorithms.classical import astar
+from src.algorithms.classical import astar_pruning
+from src.algorithms.classical import astar_tiebreaking
 
 # Create a 10x15 warehouse with obstacles
 obstacles = []
@@ -30,7 +32,7 @@ grid = GridMap(
 )
 
 start = (0, 0)
-goal = (9, 14)
+goal = (9, 13)
 
 path, expanded = astar(grid, start, goal)
 
@@ -72,3 +74,40 @@ baseline_result = {
 }
 
 print(baseline_result)
+
+
+# Run A* with pruning
+pruned_path, pruned_expanded, pruned_count = astar_pruning(
+    grid, start, goal
+)
+
+print("\n===== A* WITH PRUNING =====")
+print("Path found:", pruned_path is not None)
+print("Path length:", len(pruned_path) - 1 if pruned_path else None)
+print("Expanded nodes:", pruned_expanded)
+print("Pruned nodes:", pruned_count)
+
+# Run A* with tie-breaking
+tie_path, tie_expanded = astar_tiebreaking(
+    grid, start, goal
+)
+
+print("\n===== A* WITH TIE-BREAKING =====")
+print("Path found:", tie_path is not None)
+print("Path length:", len(tie_path) - 1 if tie_path else None)
+print("Expanded nodes:", tie_expanded)
+
+grid.precompute_distances()
+
+print(
+    "Lookup distance:",
+    grid.get_distance(start, goal)
+)
+
+from src.algorithms.classical import astar_lookup
+
+lookup_path, lookup_expanded = astar_lookup(grid, start, goal)
+
+print("\n===== A* WITH LOOKUP =====")
+print("Path length:", len(lookup_path) - 1 if lookup_path else None)
+print("Expanded nodes:", lookup_expanded)
