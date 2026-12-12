@@ -77,7 +77,8 @@ class Scenario:
 
 
 class FireTrip:
-    def __init__(self, scenario):
+    def __init__(self, scenario, on_plan=None):
+        self.on_plan = on_plan
         self.case = scenario
         self.layout = scenario.layout
         self.grid = self.layout.floor.grid
@@ -166,10 +167,12 @@ class FireTrip:
         planner: FloorPlanner
         path = None
         last = None
+        visited = []
+        observer = visited.append if self.on_plan is not None else None
         if policy == "D* Lite":
-            planner = DStarLite(self.grid, self.position, goal)
+            planner = DStarLite(self.grid, self.position, goal, on_expand=observer)
         else:
-            planner = FreshAStar(self.grid, goal)
+            planner = FreshAStar(self.grid, goal, on_expand=observer)
         while self.position != goal:
             if self.status != "active":
                 return
@@ -191,6 +194,9 @@ class FireTrip:
                 previous = planner.expansions
                 path = planner.path(self.position, blocked)
                 self.expanded += planner.expansions - previous
+                if self.on_plan is not None:
+                    self.on_plan(self.tick, visited, path)
+                    visited.clear()
                 last = blocked
             if not path:
                 if action.slot:

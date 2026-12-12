@@ -22,8 +22,8 @@ def settings():
     return cfg, layouts
 
 
-def evaluate(case, policy, model):
-    env = FireTrip(case)
+def evaluate(case, policy, model, trip_class=FireTrip):
+    env = trip_class(case)
     started = perf_counter()
     while actions := env.actions():
         if policy == "Double-DQN":

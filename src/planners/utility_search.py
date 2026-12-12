@@ -4,7 +4,7 @@ from heapq import heappop, heappush
 from src.core.heuristics import manhattan
 
 
-def astar_path(grid, start, goal, blocked):
+def astar_path(grid, start, goal, blocked, *, on_expand=None):
     if start in blocked or goal in blocked:
         return None, 0
     heap = [(manhattan(start, goal), 0, start)]
@@ -16,6 +16,8 @@ def astar_path(grid, start, goal, blocked):
         if cost[p] != -neg_g:
             continue
         expanded += 1
+        if on_expand is not None:
+            on_expand(p)
         if p == goal:
             path = []
             while p is not None:

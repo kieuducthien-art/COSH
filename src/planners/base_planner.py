@@ -14,11 +14,12 @@ class FloorPlanner(Protocol):
 
 
 class FreshAStar:
-    def __init__(self, grid, goal):
+    def __init__(self, grid, goal, on_expand=None):
+        self.on_expand = on_expand
         self.grid, self.goal = grid, goal
         self.expansions = 0
 
     def path(self, start, blocked):
-        path, count = astar_path(self.grid, start, self.goal, blocked)
+        path, count = astar_path(self.grid, start, self.goal, blocked, on_expand=self.on_expand)
         self.expansions += count
         return path

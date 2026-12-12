@@ -6,7 +6,8 @@ from src.core.heuristics import manhattan
 
 
 class DStarLite:
-    def __init__(self, grid, start, goal, blocked=()):
+    def __init__(self, grid, start, goal, blocked=(), *, on_expand=None):
+        self.on_expand = on_expand
         if not grid.is_walkable(start) or not grid.is_walkable(goal):
             raise ValueError("Endpoints must lie on the floor")
         self.grid, self.start, self.goal = grid, start, goal
@@ -54,6 +55,8 @@ class DStarLite:
                 self._queue(u)
                 continue
             self.expansions += 1
+            if self.on_expand is not None:
+                self.on_expand(u)
             if self.g.get(u, inf) > self.rhs[u]:
                 self.g[u] = self.rhs[u]
             else:

@@ -1,5 +1,18 @@
 # COSH · Robot tìm đường trong kho hàng
 
+## Phát lại thuật toán từ trên cao
+
+[![Bản đồ theo xe, Gantt, công thức và đối chiếu bốn thuật toán](docs/simulation.png)](docs/simulation.html)
+
+Mở [trình mô phỏng](docs/simulation.html) trong trình duyệt từ bản sao repo. Nếu đang xem trên GitHub, tải ZIP của nhánh và giải nén để giữ `simulation.html`, `simulation.js` và `replays.js` cạnh nhau trong thư mục `docs`. Trình phát chạy ngoại tuyến.
+
+1. Chọn kho và tình huống. Mặc định là seed 7 trong notebook 04. Nhấn **Phát** để camera bám theo xe hoặc **Xem toàn kho** để quan sát từ xa.
+2. Quan sát đường xanh liền đã đi, đường đứt dự kiến và các ô xanh nhạt mà bộ tìm đường vừa mở. A2 nghĩa là nhãn A tại tầng 2. Một cột kệ có nhiều ngăn sẽ ưu tiên hiển thị mục tiêu hiện tại.
+3. Nhấn một thanh Gantt để đổi thuật toán và tua tới cùng tick. Hai nút ±1 dừng và dịch từng tick. Các thanh phân biệt đi tới kệ, nâng, về cửa và nhường người. Công thức, giá trị lựa chọn và số đỉnh mở thay đổi theo thuật toán.
+4. Dashboard cho phép đối chiếu lượt hiện tại, 36 kết quả của chín bẫy trên kho đã chọn hoặc trung bình 50 seed. Chọn một dòng để xem lại hành trình đó.
+
+Tổng cộng có 472 hành trình được xuất từ Python. Trong đó, 400 lượt khớp kết quả notebook và 72 lượt còn lại là biến thể minh họa riêng cho chín bẫy của tầng 3. Các bẫy này chủ động đặt sự kiện và có thể đổi vị trí xuất phát hoặc tốc độ cháy để quan sát rõ quyết định. Sau khi thay đổi thuật toán và chạy lại benchmark, dùng `python -m experiments.export_replays` để tạo lại dữ liệu trình phát.
+
 ## Một chuyến xe nâng
 
 [![Mô hình thu nhỏ với xe nâng, hai nhân viên và hai băng chuyền](docs/warehouse.png)](docs/index.html)

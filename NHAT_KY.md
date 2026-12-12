@@ -55,3 +55,11 @@
 4. Ghi [400 lượt](results/p4_3d.csv). Điểm trung bình trên kho nhỏ và kho lớn lần lượt là 42,78 và 4,25 cho A*, 39,50 và 0,87 cho D* Lite, 63,45 và 23,16 cho Utility, 54,49 và −0,75 cho Double-DQN. Double-DQN có nhiều chuyến giao được hàng nhất ở hai kho, tương ứng 43 và 23. Utility dẫn đầu điểm trung bình song kẹt 34 lượt trên kho lớn.
 5. Chạy sáu ô mã trong [notebook tầng 4](notebooks/04_so_sanh_3d.ipynb), kiểm tra trực quan hai biểu đồ, ví dụ xếp hạng Q, tám lượt phát lại seed 7 và đối chiếu điểm với CSV. Cập nhật README cùng sơ đồ mô-đun.
 6. Chạy toàn bộ bộ kiểm thử với 46 ca đạt. Chạy lại riêng cả 400 lượt từ checkpoint và so sánh mọi cột trừ thời gian đo trên máy. Điểm, kết cục, tick, giá trị giao, số lần lập lại đường và số đỉnh mở trùng khớp từng dòng.
+
+### 13-12-2026 · Phát lại từng thuật toán trên mặt sàn
+
+- Đã đẩy bản đầu của nhánh `feature/tiny-warehouse-3d` lên GitHub COSH tại commit `314bb19`. Bổ sung [trình phát](docs/simulation.html) và liên kết qua lại với mô hình thu nhỏ.
+- Gắn bộ ghi các đỉnh mở vào A* và D* Lite. [Chương trình xuất](experiments/export_replays.py) ghi vị trí xe và người, các ô vừa cháy, mục tiêu, sự kiện mất hàng, lượt nâng, thay đổi giỏ, đường dự kiến và số đỉnh mở của từng lần lập đường. Tổng cộng ghi được 20.091 lần lập đường trong 472 hành trình.
+- Tạo 72 lượt minh họa theo chín bẫy, hai kho, bốn chính sách. Các tình huống này có sự kiện định trước. Chẳng hạn, bẫy 7 cho lửa xuất hiện ở tick 7 khi đang lấy món trên tầng 3. Bẫy 4 dùng chung quy tắc nhường người vào hốc trước khi mỗi thuật toán tiếp tục.
+- Ghi thêm 400 lượt từ đúng seed dùng trong notebook 04. Khi xuất, đối chiếu từng dòng với kết cục, tick, số đỉnh, số lần lập đường, giá trị giao và điểm ròng trong CSV. Thời gian chạy trên máy phụ thuộc tải hệ thống.
+- Dựng Gantt đồng bộ theo tick và dashboard ba chế độ. Kiểm tra trên Chrome bằng cách phát, dừng, tua, đổi kho, chuyển thuật toán qua Gantt, bật tắt lớp tìm kiếm, xem toàn kho và kiểm tra bảng đối chiếu ở 1440 × 960 cùng 390 × 844. Đã vẽ khung đầu và cuối của 472 hành trình, kiểm tra liên kết qua lại và chạy lại 46 kiểm thử thành công.
