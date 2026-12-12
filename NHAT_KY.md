@@ -1,0 +1,57 @@
+# Nhật ký dự án COSH
+
+## 12-12-2026 · Nền tảng đồ thị và trạng thái kho
+
+| Hoạt động | Phần đã làm và cách kiểm tra |
+| --- | --- |
+| Nhận mã và đối chiếu đặc tả | Tải bản COSH gốc ở commit `9a8c925`. Đọc workbook *Giải phẫu bài toán tìm đường Robot trong kho hàng hiện đại* để đối chiếu quy tắc bản đồ, tồn kho, tác nhân và bẫy. |
+| Tổ chức repo | Lập [cây thư mục và sơ đồ phụ thuộc](ARCHITECTURE.md), bổ sung cấu hình, dữ liệu đơn mẫu, hướng dẫn chạy và các vị trí dành cho phần phát triển tiếp. |
+| Tầng 1 · Core | Triển khai lưới bốn hướng, hàng đợi ưu tiên, kiểm tra Manhattan và bảng khoảng cách mọi cặp ô. Chi phí đi một bước bằng 1. Ví dụ tách riêng chi phí xoay. [Notebook đồ thị](notebooks/01_core.ipynb) đối chiếu BFS với bảng tra, cho 62 và 122 bước ở hai tuyến minh họa. |
+| Tầng 2 · Warehouse State | Triển khai trạng thái kệ theo tick, SKU, giỏ giới hạn sức chứa, giao dịch Pick/Fill, stockout, vùng đệm người, cháy lan và cửa xuất. [Notebook trạng thái kho](notebooks/02_warehouse_state.ipynb) theo dõi đơn A×2, B×1 tới lúc bàn giao. |
+| Kiểm tra đợt đầu | Chạy và lưu kết quả hai notebook trên kho phẳng 60 × 30 và 120 × 60. Bộ kiểm thử khi đó đạt 13 ca, bao gồm tranh đơn vị cuối và giao đơn qua nhiều chuyến. |
+
+## 12-12-2026 · Kho ba tầng và bộ xử lý chín bẫy
+
+1. Đọc lại mã hiện tại và đối chiếu trực tiếp từng dòng 3–11 của tab `3_Phan_Tich_Bay_3_Giai_Doan`. Giữ thứ tự của bảng tính khi viết thí nghiệm.
+2. Bổ sung [kho 60 × 30 × 3](data/maps/60x30x3.json) và [kho 120 × 60 × 3](data/maps/120x60x3.json). Hai tệp tham chiếu mặt bằng gốc. Các phần bổ sung gồm vị trí mở tầng 1, vách tạo hốc cụt, hành lang có hốc nhường và một ô tiếp cận cửa xuất.
+3. Triển khai [địa chỉ kệ ba chiều](src/warehouse/racks_3d.py). Mỗi ngăn có trạng thái, nhãn, lượng và tick riêng. Kho nhỏ có 238 cột kệ, 21 lối xuyên và 693 ngăn. Kho lớn có 1.015 cột kệ, 98 lối xuyên và 2.947 ngăn. Đếm trực tiếp từ hai tệp map sau khi dựng mô hình.
+4. Đặt chi phí cơ sở có thể chỉnh riêng cho Pick và Fill. Trong ví dụ, mỗi đơn vị ở tầng 1, 2, 3 lần lượt dùng 1, 2, 3 tick. Kiểm thử còn chạy với Pick cơ sở 2 và Fill cơ sở 3 để phân biệt hai tham số. Tồn kho chỉ đổi sau khi hoàn tất thời lượng nâng.
+5. Kết nối [đồng hồ mô phỏng](src/simulation/env_warehouse.py) với di chuyển, sự kiện bất chợt, cháy theo footprint và giao dịch kệ–giỏ. Thêm [D* Lite](src/planners/incremental.py) để dùng lại kết quả tìm đường khi ô trên mặt sàn bị chặn hoặc mở lại.
+6. Triển khai và chạy từng bẫy trong [chương trình thực nghiệm](experiments/run_p3_dynamic_kho.py). Mỗi dòng bên dưới đã được chạy trên cả hai kích thước.
+
+| Dòng tab 3 | Bẫy | Hành động và kết quả quan sát |
+| --- | --- | --- |
+| 3 | Chọn nhãn theo khoảng cách | So sánh lấy A gần với lấy đủ A, B, C trong cùng cụm. Xét cả chuyến giảm từ 67 xuống 65 tick trên kho nhỏ và từ 127 xuống 125 trên kho lớn. Cả hai chuyến chọn cụm đều giao đủ ba món. |
+| 4 | Trí nhớ lỗi thời | Xe khác lấy món cuối. Đọc lại Qty trước lúc đi phát hiện tồn đã giảm từ 1 xuống 0. Xe đổi sang ngăn dự phòng ở tầng 2. |
+| 5 | Cắt đường thoát | Tính cả thời gian nâng tầng 3. Lửa đến ô tiếp cận cửa ở tick 6, còn xe lấy thêm chỉ có thể qua từ tick 9. Xe chọn thoát ngay và tới cửa ở tick 3. |
+| 6 | Đối đầu với người | Xe rời hành lang vào hốc (1, 15), đợi người qua rồi đến (0, 21). Đối chiếu từng tick để phát hiện trùng ô hoặc đổi chỗ xuyên nhau. |
+| 7 | Sập nút cổ chai | Lối xuyên (4, 7) cháy sau bước đi đầu tiên. D* Lite sửa đường từ ô xe đang đứng. Chế độ thận trọng tránh cả các ô kề lửa. |
+| 8 | Hết hàng giữa đường | Xe nhận stockout tại (7, 2), đổi từ ngăn A cột 15 sang ngăn A cột 7 và lấy được hàng. Lượng B trong ngăn gần giữ nguyên. |
+| 9 | Nguy hiểm lúc đứng nâng | Ở tick 2 của lượt Pick ba tick, xe hủy lượt, né sang ô an toàn. Kệ còn một món và giỏ rỗng. Kiểm thử dùng cả người và lửa. |
+| 10 | Quên cập nhật tồn | Fill một món vào ngăn tầng 2, Pick thấy ngay rồi lấy món cuối. Kệ thành EMPTY, giỏ xuất có một món. Thử lấy lặp bị từ chối. |
+| 11 | Tham lấy thêm sau Pick | So sánh giá trị giao ở cửa và thời gian còn đủ để về. Khi yên, xe chọn lấy B. Khi lửa tới, xe về giao A dù giỏ còn hai chỗ. |
+
+### Xuất bản và kiểm chứng cục bộ
+
+- Tạo [notebook 3D và chín bẫy](notebooks/03_kho_3d_va_9_bay.ipynb) với hai mặt bằng, phối cảnh kệ có lối xuyên, bảng thời gian nâng, hành trình nhường người và đường vòng sau khi cháy. Thêm liên kết vào [README](README.md) và cập nhật [kiến trúc](ARCHITECTURE.md).
+- Chạy `python -m experiments.run_p3_dynamic_kho` để đối chiếu 18 lượt thí nghiệm. Chạy toàn bộ 13 ô mã của notebook bằng kernel mới và lưu bảng cùng hình vào tệp.
+- Chạy `python -m pytest -q`. Tổng cộng **42 ca đạt**, gồm 13 ca nền tảng và 29 ca mới. [Kiểm thử tầng 3](tests/test_traps_3_phases.py) kiểm tra toàn bộ vị trí kệ trên hai bản đồ, sáu loại thao tác theo độ cao, từng bẫy, mất đồng thời các ngăn trong cột cháy, hai xe tranh món cuối và so sánh D* Lite với BFS khi đóng/mở đường.
+- Kiểm tra lại tệp notebook đã lưu bằng nbformat. Cả chín mục có đầu ra cho hai kích thước và ba hình được nhúng trong tệp. Đã kiểm tra các liên kết trong notebook, README, sơ đồ kiến trúc và nhật ký.
+
+## 13-12-2026 · Mô hình thu nhỏ và tầng 4
+
+### Mô hình và nhánh GitHub
+
+- Đối chiếu bản COSH trong máy với origin/main ở `9a8c925`, tạo nhánh `feature/tiny-warehouse-3d` để gom mã, dữ liệu và notebook từ các đợt làm việc.
+- Clone [Anatomy](https://github.com/wheresryan22/anatomy/tree/1482e8469b0a9e0d8cc18ea2740a01423d29ae80), đọc ví dụ desk-computer và thích ứng hàm cameraOf, iso, fitProjection từ kit/iso-kit.mjs. Giữ thông tin bản quyền MIT trong HTML và [tệp giấy phép](docs/LICENSE-anatomy.txt).
+- Dựng [kho thu nhỏ](docs/index.html) có kệ ba tầng, hai nhân viên, một xe nâng, băng nhận có thể thu vào và băng xuất. Kiện A chuyển từ băng qua càng nâng rồi tới cổng xuất. Camera phóng gần và trượt theo năm chặng. Các bộ đếm nhập, xuất dùng cùng tiến trình với kiện hàng.
+- Kiểm tra năm chặng trên Chrome ở 1360 × 800 và 390 × 844. Thử cuộn thực ở 1440 × 860 và 390 × 844 tới khi nhập 1, xuất 1, sau đó quay về đầu. Lưu [ảnh tổng quan](docs/warehouse.png) cho README.
+
+### Thuật toán và kết quả
+
+1. Đọc lại tab 4 của workbook. Xây dựng môi trường một chuyến với 20 món, giỏ ba đơn vị, lửa lan với p = 0,06, một người tuần tra và sự kiện hết hàng. Giữ chi phí nâng theo z. Chọn thời hạn bằng chiều rộng cộng 35 tick và đặt chi phí 0,1 điểm mỗi tick.
+2. Dùng A* ưu tiên g lớn khi bằng f và D* Lite sửa đường theo chặng. Thêm Utility xét giá trị, độ dư, khoảng cách lửa và đường về. Tạo mạng Double-DQN NumPy nhận 21 đặc trưng, chọn ngăn hàng hoặc Exit sau từng chặng.
+3. Huấn luyện xen kẽ hai kho với 240 seed từ 10000 đến 10239, 2.262 lần cập nhật. Lưu [trọng số](data/checkpoints/trip_dqn.npz) rồi nạp lại để đánh giá với các seed 0–49 chưa dùng huấn luyện.
+4. Ghi [400 lượt](results/p4_3d.csv). Điểm trung bình trên kho nhỏ và kho lớn lần lượt là 42,78 và 4,25 cho A*, 39,50 và 0,87 cho D* Lite, 63,45 và 23,16 cho Utility, 54,49 và −0,75 cho Double-DQN. Double-DQN có nhiều chuyến giao được hàng nhất ở hai kho, tương ứng 43 và 23. Utility dẫn đầu điểm trung bình song kẹt 34 lượt trên kho lớn.
+5. Chạy sáu ô mã trong [notebook tầng 4](notebooks/04_so_sanh_3d.ipynb), kiểm tra trực quan hai biểu đồ, ví dụ xếp hạng Q, tám lượt phát lại seed 7 và đối chiếu điểm với CSV. Cập nhật README cùng sơ đồ mô-đun.
+6. Chạy toàn bộ bộ kiểm thử với 46 ca đạt. Chạy lại riêng cả 400 lượt từ checkpoint và so sánh mọi cột trừ thời gian đo trên máy. Điểm, kết cục, tick, giá trị giao, số lần lập lại đường và số đỉnh mở trùng khớp từng dòng.

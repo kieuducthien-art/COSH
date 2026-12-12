@@ -1,5 +1,76 @@
-# COSH
-Final. Bài toán tìm đường Robot trong kho hàng hiện đại
+# COSH · Robot tìm đường trong kho hàng
+
+## Một chuyến xe nâng
+
+[![Mô hình thu nhỏ với xe nâng, hai nhân viên và hai băng chuyền](docs/warehouse.png)](docs/index.html)
+
+Mở [mô hình tương tác](docs/index.html) bằng trình duyệt. Trên GitHub, chọn **Download raw file** ở tệp HTML rồi mở tệp đã tải. Cuộn xuống để theo kiện A từ cửa nhập tới trạm xuất, cuộn ngược để xem lại hoặc chọn một trong năm chặng. Trình duyệt có thể chạy tệp ngoại tuyến. Mô hình dùng phép chiếu isometric của [Anatomy](https://github.com/wheresryan22/anatomy/tree/1482e8469b0a9e0d8cc18ea2740a01423d29ae80) theo [giấy phép MIT](docs/LICENSE-anatomy.txt).
+
+Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghiệm kho cháy dùng hai bản đồ đầy đủ và được trình bày trong notebook 04.
+
+## Notebook thực hành
+
+| Notebook | Câu hỏi thực hành | Kết quả có sẵn trong tệp |
+| --- | --- | --- |
+| [01 · Đồ thị và khoảng cách](notebooks/01_core.ipynb) | Kệ chắn đường thẳng buộc robot đi vòng bao nhiêu bước? | Bản đồ hai cỡ kho, đường đi và bảng so sánh Manhattan, BFS, APSP cùng chi phí quay. |
+| [02 · Trạng thái kho](notebooks/02_warehouse_state.ipynb) | Đơn A×2, B×1 được xử lý thế nào khi kệ chính báo hết? | Nhật ký Pick/Fill, mặt nạ SKU, phụ phí quanh người và diễn biến từng đợt cháy. |
+| [03 · Kho ba tầng và chín bẫy](notebooks/03_kho_3d_va_9_bay.ipynb) | Xe nâng xử lý thế nào khi kệ cao, lối đi và tình trạng hàng thay đổi trong chuyến? | Bản đồ 3D, lượt Pick/Fill tại mỗi độ cao và chín thí nghiệm trước, trong, sau di chuyển trên cả hai kho. |
+
+| [04 · So sánh bốn thuật toán](notebooks/04_so_sanh_3d.ipynb) | Xe nên lấy thêm hàng hay về Exit khi lửa đang lan? | 400 lượt thử, biểu đồ điểm và kết cục, 21 đầu vào Double-DQN cùng ví dụ phát lại seed 7. |
+
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Bốn notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+
+### Chạy lại
+
+Mở terminal tại thư mục chứa README này, dùng Python 3.10 trở lên và chạy:
+
+```shell
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m jupyter notebook notebooks
+```
+
+Mở từng notebook và chọn **Restart Kernel and Run All Cells**. Có thể đọc các kết quả đã lưu trực tiếp trong tệp. Ma trận khoảng cách trên kho lớn dùng khoảng 73 MiB, ngoài bộ nhớ của Python và các phép tính tạm.
+
+Để chạy riêng chín tình huống trên cả hai kho từ terminal:
+
+```shell
+python -m experiments.run_p3_dynamic_kho
+```
+
+### So sánh trên kho 3D
+
+Mỗi thuật toán chạy 50 seed trên từng kho. Mỗi ô ghi **điểm ròng trung bình** và số lượt giao được hàng. Điểm trừ 0,1 cho mỗi tick và 100 nếu xe cháy. Các lượt kẹt hoặc hết giờ chỉ chịu chi phí thời gian và mất hàng chưa giao.
+
+| Thuật toán | 60 × 30 × 3 | 120 × 60 × 3 |
+| --- | ---: | ---: |
+| A* | 42,78 · 36/50 | 4,25 · 20/50 |
+| D* Lite | 39,50 · 34/50 | 0,87 · 20/50 |
+| Fire-aware Utility | 63,45 · 33/50 | 23,16 · 15/50 |
+| Double-DQN | 54,49 · 43/50 | −0,75 · 23/50 |
+
+Ở kho lớn, Utility gặp lửa một lần và kẹt 34 lần. Double-DQN giao được hàng nhiều lần hơn nhưng bị cháy 11 lần. Có thể xem từng chuyến trong [CSV](results/p4_3d.csv) và phát lại bằng [trọng số đã lưu](data/checkpoints/trip_dqn.npz). Chạy lệnh dưới đây để huấn luyện lại và ghi mới cả hai tệp.
+
+```shell
+python -m experiments.run_p4_fire_benchmark
+```
+
+Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với kết quả kiểm tra.
+
+### Dữ liệu và tham số
+
+- [Hai bản đồ](data/maps/) lưu chiều rộng, chiều cao, tường, hai cửa kho và các đoạn kệ dọc. Mỗi đoạn gồm cột, hàng đầu và hàng cuối, tính cả hai đầu.
+- Hai tệp bản đồ có hậu tố `x3.json` bổ sung các lối xuyên, hốc tránh và tường vào mặt bằng gốc. [Cấu hình xe nâng](configs/p3_forklift.yaml) đặt tick cơ sở riêng cho Pick và Fill, sức chứa giỏ và sức chứa mỗi ngăn.
+- [Lô nhập và đơn xuất mẫu](data/orders/example.json) ghi số lượng theo nhãn. Hai giỏ độc lập giúp theo dõi hàng đến từ đâu và đi về đâu.
+- [Cấu hình](configs/) dùng cú pháp JSON hợp lệ trong YAML. P1 điều khiển hình học và chi phí quay. P3 điều khiển sức chứa, tác nhân người và thời điểm stockout. P4 đặt xác suất cháy theo mỗi cạnh mỗi tick. P4 còn đặt số seed, tốc độ học và kích thước mẫu cho Double-DQN.
+- [Core](src/core/graph.py) và [Warehouse State](src/warehouse/) là các điểm vào cho phần mới. Các notebook gốc vẫn có trong [stage1](stage1/), [stage2](stage2/), [stage3](stage3/) và [stage4](stage4/).
+
+---
+
+## Thuyết minh và kết quả từ bản COSH gốc
+
+Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng của bốn tầng hiện tại nằm trong các notebook phía trên.
+
 Hệ thống Tìm đường & Lập kế hoạch cho Robot trong Kho hàng Hiện đại (Từ Tìm kiếm Cổ điển đến Học tăng cường)
 
 Dự án nghiên cứu, mô hình hóa và triển khai hệ thống điều hướng tự động cho robot (AMR/AGV) trong môi trường kho hàng thông minh. Bài toán được phát triển tiến hóa qua 4 giai đoạn từ đồ thị tĩnh cơ bản đến môi trường kho hàng động phức tạp có đa nhãn hàng hóa, biến động tồn kho, con người di chuyển và rủi ro hỏa hoạn.
@@ -94,39 +165,6 @@ Tầng 2 — Điều hướng Thực thi & Phản xạ Cục bộ (D* Lite + Saf
 Nhận chuỗi tọa độ mục tiêu từ Tầng 1 để dẫn đường từng bước.
 
 Tự động sửa chữa lộ trình cục bộ khi gặp người di chuyển hoặc xử lý chuyển mục tiêu tức thời khi xảy ra hết hàng (Stockout).
-
-5. Cấu trúc Dự án & Hướng dẫn Sử dụng
-
-├── src/
-│   ├── core/
-│   │   ├── grid_map.py          # Biểu diễn lưới tĩnh & Ma trận khoảng cách tĩnh O(1)
-│   │   ├── memory_map.py        # Map trí nhớ động, quản lý đa nhãn SKU & commit Pick/Fill
-│   │   └── environment.py       # Mô phỏng kho hàng động, người di chuyển & cơ chế lửa lan
-│   ├── algorithms/
-│   │   ├── classical.py         # DFS, BFS, UCS, GBFS, A* (GĐ 1 & GĐ 2)
-│   │   ├── dstar_lite.py        # Thuật toán tái lập kế hoạch gia tăng D* Lite (GĐ 3)
-│   │   ├── fire_aware.py        # Tìm kiếm heuristic nhận thức rủi ro cháy lan (GĐ 4)
-│   │   └── dqn_agent.py         # Mạng Double-DQN Trip Planner viết bằng NumPy (GĐ 4)
-│   └── benchmarks/
-│       └── run_experiments.py   # Kịch bản kiểm thử đối chứng 4 giai đoạn
-├── notebooks/
-│   └── warehouse_fire.ipynb     # Môi trường mô phỏng trực quan & huấn luyện Double-DQN
-└── README.md
-
-
-Cài đặt & Chạy thử nghiệm
-
-Yêu cầu môi trường:
-
-Python $\ge 3.9$
-
-Thư viện: numpy, matplotlib, jupyter
-
-Khởi chạy mô phỏng & đối chiếu thuật toán:
-
-pip install numpy matplotlib jupyter
-jupyter notebook notebooks/warehouse_fire.ipynb
-
 
 6. Kết quả Thực nghiệm Tiêu biểu (Môi trường Kho Hỏa hoạn)
 

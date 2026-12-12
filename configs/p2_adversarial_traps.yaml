@@ -1,0 +1,9 @@
+{
+  "scenarios": [
+    "u_trap",
+    "corridor",
+    "plateau"
+  ],
+  "tie_break": "larger_g",
+  "closed_set": true
+}

@@ -3,3 +3,6 @@ ipykernel
 numpy
 matplotlib
 pandas
+scipy
+networkx
+pytest

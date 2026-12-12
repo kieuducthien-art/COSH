@@ -1,0 +1,10 @@
+{
+  "maps": [
+    "data/maps/60x30x3.json",
+    "data/maps/120x60x3.json"
+  ],
+  "pick_base_ticks": 1,
+  "fill_base_ticks": 1,
+  "capacity": 3,
+  "slot_capacity": 6
+}

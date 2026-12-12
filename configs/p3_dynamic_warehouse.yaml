@@ -1,0 +1,14 @@
+{
+  "shelf_count": "from_map",
+  "shelf_capacity": 6,
+  "sku_labels": [
+    "A",
+    "B"
+  ],
+  "basket_capacity": 3,
+  "human_move_period": 2,
+  "safety_radius": 1,
+  "neighbor_penalty": 2,
+  "seed": 17,
+  "stockout_tick": 4
+}

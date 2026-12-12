@@ -3,6 +3,7 @@ from collections import deque
 from typing import Dict, List, Optional, Tuple
 
 from src.core.grid_map import GridMap, Position
+from src.core.heuristics import manhattan as manhattan_distance
 
 
 def reconstruct_path(
@@ -135,17 +136,6 @@ def ucs(
 
     return None, expanded_nodes
 
-
-
-def manhattan_distance(
-    position: Position,
-    goal: Position
-) -> int:
-    """Calculate Manhattan distance."""
-    return (
-        abs(position[0] - goal[0])
-        + abs(position[1] - goal[1])
-    )
 
 
 def gbfs(
