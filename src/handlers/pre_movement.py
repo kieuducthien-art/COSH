@@ -3,7 +3,7 @@ from collections import Counter, deque
 from dataclasses import dataclass
 from math import inf
 
-from src.core.memory_map import CellStatus
+from src.warehouse.memory_map import CellStatus
 
 
 def route(grid, start, goals, blocked=(), allowed=None):

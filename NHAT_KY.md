@@ -70,3 +70,10 @@
 - Chuyển sáu ví dụ cũ ở gốc vào `tests/legacy/`, đưa notebook gốc vào `notebooks/archive/` và gom hai báo cáo giai đoạn 2 vào `results/`. Hai notebook gốc không có nội dung được bổ sung liên kết đến notebook 03 và 04.
 - Chuyển phần cài đặt thuật toán cổ điển sang `src/planners/` và chương trình thực nghiệm P2 sang `experiments/`. Giữ đường dẫn tương thích cho tác vụ cũ. [Cây thư mục](ARCHITECTURE.md#don-ma) ghi rõ các phần trùng chức năng và điều kiện có thể dọn.
 - Xác thực tám notebook cùng các liên kết cục bộ, chạy 46 ca kiểm thử và kiểm tra 12 kết quả của thí nghiệm P2 trong thư mục tạm.
+
+### 13-12-2026 · Dọn mã trùng và kiểm tra lại kết quả
+
+- Xóa 19 tệp gồm 7 tệp ở `src/algorithms/` và `src/benchmarks/`, 3 mô-đun cũ ở `src/core/`, 6 ví dụ chỉ in kết quả ở `tests/legacy/`, 2 notebook chỉ chứa liên kết và tệp giữ chỗ trong thư mục đã có trọng số. Giữ hai notebook gốc có nội dung và cả hai báo cáo P2 vì chúng chứa dữ liệu khác nhau.
+- Chuyển các thuật toán cổ điển sang dùng `GridMap` của `src.core.graph`. Dùng chung `CellStatus` ở `src.warehouse.memory_map`. Mỗi bản đồ P2 chỉ cần khởi tạo một bảng `DistanceLookup`. Cập nhật [README](README.md) và [hướng dẫn đổi đường dẫn](ARCHITECTURE.md#don-ma).
+- Bổ sung 9 ca kiểm thử cho các thuật toán cổ điển và trường hợp dùng nhầm bảng khoảng cách của bản đồ khác. Chạy `python -m pytest -q` với 55 ca đạt, thực thi đủ 4 notebook chính và 2 notebook lưu trữ trong bản sao tạm.
+- Đối chiếu 12 kết quả P2 về độ dài đường và số đỉnh mở. Chạy đủ 18 tình huống P3 trên hai kích thước kho. Huấn luyện lại mô hình P4 và đối chiếu 400 dòng với [bảng kết quả](results/p4_3d.csv). Mọi cột đều khớp trừ thời gian đo trên máy được loại khỏi phép so sánh. Tệp tạo lại cho 472 lượt phát khớp toàn bộ nội dung với [dữ liệu dashboard](docs/replays.js).

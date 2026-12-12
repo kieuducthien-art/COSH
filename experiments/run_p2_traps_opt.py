@@ -1,9 +1,11 @@
 import csv
 import time
 import statistics
+from functools import partial
 from pathlib import Path
 
-from src.core.grid_map import GridMap
+from src.core.apsp_lookup import DistanceLookup
+from src.core.graph import GridMap
 from src.planners.informed import (
     astar,
     astar_pruning,
@@ -73,7 +75,7 @@ def create_grid(obstacles):
     )
 
 
-def measure_algorithm(algorithm, grid, start, goal, repeats):
+def measure_algorithm(algorithm, grid, start, goal, repeats, expected_distance):
     """Measure repeated search runs."""
 
     times = []
@@ -91,6 +93,7 @@ def measure_algorithm(algorithm, grid, start, goal, repeats):
         path = result[0]
         expanded_nodes = result[1]
 
+        assert (path is None) == (expected_distance is None)
         if path is not None:
             assert path[0] == start
             assert path[-1] == goal
@@ -98,7 +101,7 @@ def measure_algorithm(algorithm, grid, start, goal, repeats):
             for i in range(len(path) - 1):
                 assert path[i + 1] in grid.get_neighbors(path[i])
 
-            assert len(path) - 1 == grid.get_distance(start, goal)
+            assert len(path) - 1 == expected_distance
 
         if path is not None:
             path_length = len(path) - 1
@@ -127,8 +130,11 @@ def run_benchmark():
         # Each scenario gets its own GridMap
         grid = create_grid(obstacles)
 
-        # Precompute distances for path validation
-        grid.precompute_distances()
+        # Measure construction once, outside the repeated searches.
+        start_time = time.perf_counter()
+        lookup = DistanceLookup(grid)
+        precompute_time = (time.perf_counter() - start_time) * 1000
+        expected_distance = lookup.distance(start, goal)
 
         algorithms = [
             ("A* Baseline", astar),
@@ -143,7 +149,8 @@ def run_benchmark():
                 grid,
                 start,
                 goal,
-                REPEATS
+                REPEATS,
+                expected_distance,
             )
 
             results.append({
@@ -154,21 +161,13 @@ def run_benchmark():
                 "first_use_total_ms": result["search_time_ms"]
             })
 
-        # Precompute lookup table once
-        lookup_grid = create_grid(obstacles)
-
-        start_time = time.perf_counter()
-        lookup_grid.precompute_distances()
-        precompute_time = (
-            time.perf_counter() - start_time
-        ) * 1000
-
         lookup_result = measure_algorithm(
-            astar_lookup,
-            lookup_grid,
+            partial(astar_lookup, lookup=lookup),
+            grid,
             start,
             goal,
-            REPEATS
+            REPEATS,
+            expected_distance,
         )
 
         results.append({

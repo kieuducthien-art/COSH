@@ -2,8 +2,9 @@ import heapq
 from collections import deque
 from typing import Dict, List, Optional, Tuple
 
-from src.core.grid_map import GridMap, Position
+from src.core.graph import GridMap
 
+Position = Tuple[int, int]
 
 
 def reconstruct_path(

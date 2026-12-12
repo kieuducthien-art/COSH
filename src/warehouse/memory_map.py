@@ -1,8 +1,14 @@
 """Shared, timestamped shelf state. A timestamp is a simulation tick."""
 from dataclasses import dataclass
+from enum import Enum
 from threading import RLock
 
-from src.core.memory_map import CellStatus
+
+class CellStatus(Enum):
+    EMPTY = "EMPTY"
+    OCCUPIED = "OCCUPIED"
+    BLOCKED = "BLOCKED"
+    BURNING = "BURNING"
 
 
 def positive_quantity(value):

@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from src.planners.uninformed import bfs
+from src.planners.informed import astar, astar_lookup, astar_pruning, astar_tiebreaking, gbfs
+from src.planners.uninformed import bfs, dfs, ucs
 from src.core.apsp_lookup import DistanceLookup
 from src.core.graph import GridMap, Layout, route_cost
 from src.core.heap import PriorityQueue
@@ -66,3 +67,30 @@ def test_routing_with_a_snapshot_of_humans_and_burned_cells():
     route, _ = bfs(snapshot, layout.inbound, layout.exit)
     assert route and len(route) - 1 == 9
     assert all(fire.is_walkable(p) and humans.extra_cost(p) != float("inf") for p in route)
+
+
+@pytest.mark.parametrize("search", [dfs, bfs, ucs, gbfs, astar, astar_pruning, astar_tiebreaking, astar_lookup])
+def test_classical_paths_on_shared_grid(search):
+    grid = GridMap(5, 5, {(1, 1), (1, 2), (3, 2)})
+    start, goal = (0, 0), (4, 4)
+    result = search(grid, start, goal)
+    path, expanded = result[:2]
+    assert path[0] == start and path[-1] == goal
+    if search is astar_pruning:
+        # DFS already matches the Manhattan bound, so A* can prune the root.
+        assert expanded == 0 and result[2] == 1
+    else:
+        assert expanded > 0
+    assert all(q in grid.get_neighbors(p) for p, q in zip(path, path[1:]))
+    if search not in (dfs, gbfs):
+        assert len(path) - 1 == 8
+    assert search(grid, start, (1, 1))[0] is None
+
+
+def test_astar_reuses_only_a_matching_distance_table():
+    grid = GridMap(3, 3, {(0, 1), (1, 1)})
+    lookup = DistanceLookup(grid)
+    path, _ = astar_lookup(grid, (0, 0), (0, 2), lookup=lookup)
+    assert len(path) - 1 == 6
+    with pytest.raises(ValueError):
+        astar_lookup(GridMap(3, 3), (0, 0), (0, 2), lookup=lookup)

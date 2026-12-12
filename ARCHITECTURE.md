@@ -5,7 +5,7 @@
 ```text
 modern-warehouse-robot-pathfinding/
 ├── README.md                    # Liên kết web và hướng dẫn chạy
-├── ARCHITECTURE.md              # Cây dự án, phụ thuộc và ghi chú dọn mã
+├── ARCHITECTURE.md              # Cây dự án, phụ thuộc và đường dẫn import
 ├── NHAT_KY.md
 ├── requirements.txt
 ├── pyproject.toml
@@ -18,16 +18,13 @@ modern-warehouse-robot-pathfinding/
 │   └── p4_warehouse_fire.yaml
 ├── src/
 │   ├── core/                    # graph.py, heap.py, heuristics.py, apsp_lookup.py
-│   │                            # grid_map.py, memory_map.py, environment.py hỗ trợ bản cũ
 │   ├── warehouse/               # memory_map.py, sku_manager.py, pipelines.py,
 │   │                            # dynamic_agents.py, fire_dynamics.py, racks_3d.py
 │   ├── handlers/                # pre_movement.py, in_transit.py, post_movement.py
 │   ├── planners/                # base_planner.py, uninformed.py, informed.py,
 │   │   │                        # incremental.py, utility_search.py
 │   │   └── rl_dqn/              # features.py, model.py, trainer.py
-│   ├── simulation/              # env_warehouse.py, env_warehouse_fire.py
-│   ├── algorithms/              # Trùng vai trò với planners. Giữ đường dẫn import cũ
-│   └── benchmarks/              # Trùng vai trò với experiments. Giữ lệnh chạy cũ
+│   └── simulation/              # env_warehouse.py, env_warehouse_fire.py
 ├── data/
 │   ├── maps/                    # Hai bản đồ phẳng và hai cấu hình ba tầng
 │   ├── orders/                  # Đơn Pick và lô Fill
@@ -40,7 +37,7 @@ modern-warehouse-robot-pathfinding/
 │   ├── export_replays.py        # Xuất hành trình cho dashboard
 │   └── visualize.py             # Vị trí dành cho xuất hình độc lập
 ├── notebooks/                   # Bốn notebook 01–04 đang dùng
-│   └── archive/                 # Bản gốc và hai liên kết thay cho tệp rỗng
+│   └── archive/                 # Static_graph.ipynb, Optimized_graph.ipynb
 ├── results/                     # CSV của P2 và P4
 ├── docs/                        # index.html, simulation.html, simulation.js, replays.js,
 │                                # ảnh xem trước và giấy phép Anatomy
@@ -48,23 +45,25 @@ modern-warehouse-robot-pathfinding/
     ├── test_memory_map.py
     ├── test_traps_3_phases.py
     ├── test_planners.py
-    ├── test_fire_benchmark.py
-    └── legacy/                  # Sáu ví dụ kiểm tra của repo gốc
+    └── test_fire_benchmark.py
 ```
 
 <a id="don-ma"></a>
-## Thư mục trùng chức năng và điều kiện xóa
+## Đường dẫn import và lệnh thực nghiệm
 
-| Vị trí | Nội dung đã sắp xếp | Có thể xóa khi nào? |
-| --- | --- | --- |
-| `stage1/` đến `stage4/` | Gom về [notebooks/archive](notebooks/archive/). CSV giai đoạn 2 chuyển tới [results](results/). | Các thư mục cũ đã trống sau khi chuyển. Git tự bỏ chúng khỏi cây. |
-| [src/algorithms](src/algorithms/) | DFS, BFS, UCS nằm tại [uninformed.py](src/planners/uninformed.py). GBFS và các biến thể A* nằm tại [informed.py](src/planners/informed.py). | Ba tệp giữ chỗ `dqn_agent.py`, `dstar_lite.py`, `fire_aware.py` có thể bỏ. Giữ `classical.py` tới khi các ví dụ trong tests/legacy và mã bên ngoài chuyển sang src.planners. |
-| [src/benchmarks](src/benchmarks/) | Thí nghiệm P2 đã chuyển tới [experiments](experiments/run_p2_traps_opt.py). | Bỏ thư mục khi các nơi dùng lệnh `python -m src.benchmarks.run_experiments` đã chuyển sang `python -m experiments.run_p2_traps_opt`. |
-| [tests/legacy](tests/legacy/) | Sáu tệp minh họa theo API cũ in kết quả ra terminal. | Có thể bỏ sau khi ngừng dùng API cũ và chuyển các ví dụ cần giữ sang notebook hoặc kiểm thử có assertion. |
-| [notebooks/archive](notebooks/archive/) | Static_graph và Optimized_graph có nội dung gốc. Hai tệp còn lại vốn rỗng, nay dẫn tới notebook 03 và 04. | Có thể bỏ hai tệp dẫn đường khi ngừng dùng tên cũ. Giữ hai bản gốc để đối chiếu kết quả. |
-| [src/core](src/core/) và [src/warehouse](src/warehouse/) | Cùng có memory_map.py. Bản core còn cung cấp CellStatus dùng chung và hỗ trợ API cũ. | Giữ cả hai. Cần chuyển CellStatus và các nơi gọi API cũ trước khi cân nhắc bỏ bản core. |
-| [results](results/) | Hai CSV của giai đoạn 2 có cột số liệu và kịch bản khác nhau. | Giữ cả hai để tra cứu thí nghiệm tương ứng. |
-| `__pycache__/`, `.pytest_cache/`, `.ipynb_checkpoints/` | Bộ nhớ tạm cục bộ do công cụ tạo. | Có thể dọn sau khi đóng các phiên chạy và lưu notebook. |
+| Thành phần | Cách dùng hiện tại |
+| --- | --- |
+| Lưới, kiểu tọa độ và mặt bằng | `from src.core.graph import GridMap, Node, Layout` |
+| Tra khoảng cách | Tạo `DistanceLookup(grid)` từ [apsp_lookup.py](src/core/apsp_lookup.py), rồi gọi `lookup.distance(start, goal)`. |
+| DFS, BFS, UCS | `from src.planners.uninformed import dfs, bfs, ucs` |
+| GBFS và các biến thể A* | `from src.planners.informed import gbfs, astar, astar_pruning, astar_tiebreaking, astar_lookup` |
+| Trạng thái kệ và tồn kho | `from src.warehouse.memory_map import CellStatus, StatefulMemoryMap` |
+| Kho 3D và mô phỏng cháy | [WarehouseRun](src/simulation/env_warehouse.py) quản lý từng tick. [FireTrip](src/simulation/env_warehouse_fire.py) chạy một chuyến cứu hàng. |
+| Thí nghiệm P2 | `python -m experiments.run_p2_traps_opt` ghi bảng đối chiếu A* trong [results](results/). |
+
+Trong một lần chạy P2, mỗi bản đồ dùng một bảng khoảng cách chung. Truyền bảng vào `astar_lookup(grid, start, goal, lookup=lookup)` để các lần tìm đường tiếp theo dùng lại dữ liệu. Hàm kiểm tra bảng thuộc đúng lưới trước khi tra cứu.
+
+Hai notebook trong [archive](notebooks/archive/) lưu các thí nghiệm gốc có nội dung riêng. Hai báo cáo P2 cũng có phạm vi khác nhau. [Bảng từ notebook](results/stage2_performance_results.csv) so sánh các thuật toán cổ điển, còn [bảng thực nghiệm A*](results/stage2_benchmark.csv) ghi số đo theo ba bản đồ và thời gian tính trước.
 
 ## Luồng phụ thuộc mục tiêu
 

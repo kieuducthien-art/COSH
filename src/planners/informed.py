@@ -1,9 +1,12 @@
 import heapq
 from typing import List, Optional, Tuple
 
-from src.core.grid_map import GridMap, Position
+from src.core.apsp_lookup import DistanceLookup
+from src.core.graph import GridMap
 from src.core.heuristics import manhattan as manhattan_distance
 from .uninformed import dfs, reconstruct_path
+
+Position = Tuple[int, int]
 
 
 def gbfs(
@@ -235,16 +238,20 @@ def astar_tiebreaking(
 def astar_lookup(
     grid: GridMap,
     start: Position,
-    goal: Position
+    goal: Position,
+    *,
+    lookup: DistanceLookup | None = None,
 ) -> Tuple[Optional[List[Position]], int]:
 
     if not grid.is_walkable(start) or not grid.is_walkable(goal):
         return None, 0
 
-    if not grid._distances_precomputed:
-        grid.precompute_distances()
+    if lookup is None:
+        lookup = DistanceLookup(grid)
+    elif lookup.grid != grid:
+        raise ValueError("Distance table belongs to a different grid")
 
-    start_h = grid.get_distance(start, goal)
+    start_h = lookup.distance(start, goal)
 
     if start_h is None:
         return None, 0
@@ -278,7 +285,7 @@ def astar_lookup(
                 neighbor not in cost_so_far
                 or new_cost < cost_so_far[neighbor]
             ):
-                heuristic = grid.get_distance(neighbor, goal)
+                heuristic = lookup.distance(neighbor, goal)
 
                 if heuristic is None:
                     continue

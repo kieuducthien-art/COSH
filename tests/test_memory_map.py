@@ -4,10 +4,9 @@ from math import inf
 import pytest
 
 from src.core.graph import GridMap, Layout
-from src.core.memory_map import CellStatus
 from src.warehouse.dynamic_agents import Humans, report_stockout
 from src.warehouse.fire_dynamics import FireDynamics
-from src.warehouse.memory_map import StatefulMemoryMap
+from src.warehouse.memory_map import CellStatus, StatefulMemoryMap
 from src.warehouse.pipelines import FillPipeline, PickPipeline
 from src.warehouse.sku_manager import Basket, SKUOrder
 

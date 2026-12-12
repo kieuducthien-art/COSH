@@ -1,6 +1,6 @@
 # COSH · Robot tìm đường trong kho hàng
 
-[**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và ghi chú dọn mã](ARCHITECTURE.md#don-ma)
+[**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
 
 ## Phát lại thuật toán từ trên cao
 
@@ -46,7 +46,31 @@ python -m jupyter notebook notebooks
 
 Mở từng notebook và chọn **Restart Kernel and Run All Cells**. Có thể đọc các kết quả đã lưu trực tiếp trong tệp. Ma trận khoảng cách trên kho lớn dùng khoảng 73 MiB, ngoài bộ nhớ của Python và các phép tính tạm.
 
-Để chạy riêng chín tình huống trên cả hai kho từ terminal:
+### Dùng các mô-đun hiện tại
+
+Các chương trình từng nhập từ `src.algorithms.classical` cần chuyển sang `src.planners.uninformed` hoặc `src.planners.informed`. Lưới tĩnh dùng `src.core.graph`. Trạng thái kệ dùng `src.warehouse.memory_map`. Ví dụ sau cho hai cách tìm đường trên cùng một lưới.
+
+```python
+from src.core.graph import GridMap
+from src.core.apsp_lookup import DistanceLookup
+from src.planners.uninformed import bfs
+from src.planners.informed import astar_lookup
+
+grid = GridMap(5, 5, {(1, 1), (1, 2), (3, 2)})
+lookup = DistanceLookup(grid)
+start, goal = (0, 0), (4, 4)
+path, _ = bfs(grid, start, goal)
+route, _ = astar_lookup(grid, start, goal, lookup=lookup)
+assert len(path) - 1 == len(route) - 1 == lookup.distance(start, goal) == 8
+```
+
+Chạy đối chiếu bốn biến thể A* trên ba bản đồ bằng lệnh sau. Kết quả được ghi vào [báo cáo P2](results/stage2_benchmark.csv).
+
+```shell
+python -m experiments.run_p2_traps_opt
+```
+
+Để chạy chín bẫy trên cả hai kích thước kho, dùng lệnh sau.
 
 ```shell
 python -m experiments.run_p3_dynamic_kho
@@ -77,7 +101,7 @@ Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với k
 - Hai tệp bản đồ có hậu tố `x3.json` bổ sung các lối xuyên, hốc tránh và tường vào mặt bằng gốc. [Cấu hình xe nâng](configs/p3_forklift.yaml) đặt tick cơ sở riêng cho Pick và Fill, sức chứa giỏ và sức chứa mỗi ngăn.
 - [Lô nhập và đơn xuất mẫu](data/orders/example.json) ghi số lượng theo nhãn. Hai giỏ độc lập giúp theo dõi hàng đến từ đâu và đi về đâu.
 - [Cấu hình](configs/) dùng cú pháp JSON hợp lệ trong YAML. P1 điều khiển hình học và chi phí quay. P3 điều khiển sức chứa, tác nhân người và thời điểm stockout. P4 đặt xác suất cháy theo mỗi cạnh mỗi tick. P4 còn đặt số seed, tốc độ học và kích thước mẫu cho Double-DQN.
-- [Core](src/core/graph.py) và [Warehouse State](src/warehouse/) là các điểm vào cho phần mới. Các notebook gốc và ghi chú cho hai tệp trống nằm trong [notebooks/archive](notebooks/archive/).
+- [Core](src/core/graph.py) và [Warehouse State](src/warehouse/) là các điểm vào cho phần mới. Hai notebook gốc [Static_graph](notebooks/archive/Static_graph.ipynb) và [Optimized_graph](notebooks/archive/Optimized_graph.ipynb) lưu các thí nghiệm ban đầu.
 
 ---
 
