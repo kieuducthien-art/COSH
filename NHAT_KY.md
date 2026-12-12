@@ -77,3 +77,10 @@
 - Chuyển các thuật toán cổ điển sang dùng `GridMap` của `src.core.graph`. Dùng chung `CellStatus` ở `src.warehouse.memory_map`. Mỗi bản đồ P2 chỉ cần khởi tạo một bảng `DistanceLookup`. Cập nhật [README](README.md) và [hướng dẫn đổi đường dẫn](ARCHITECTURE.md#don-ma).
 - Bổ sung 9 ca kiểm thử cho các thuật toán cổ điển và trường hợp dùng nhầm bảng khoảng cách của bản đồ khác. Chạy `python -m pytest -q` với 55 ca đạt, thực thi đủ 4 notebook chính và 2 notebook lưu trữ trong bản sao tạm.
 - Đối chiếu 12 kết quả P2 về độ dài đường và số đỉnh mở. Chạy đủ 18 tình huống P3 trên hai kích thước kho. Huấn luyện lại mô hình P4 và đối chiếu 400 dòng với [bảng kết quả](results/p4_3d.csv). Mọi cột đều khớp trừ thời gian đo trên máy được loại khỏi phép so sánh. Tệp tạo lại cho 472 lượt phát khớp toàn bộ nội dung với [dữ liệu dashboard](docs/replays.js).
+
+### 13-12-2026 · Phân tích từng quyết định và sửa trình phát
+
+- Tái hiện lỗi khi thời điểm nhấn Phát muộn hơn dấu thời gian khung hình đầu tiên. Tick giảm xuống −1 khiến trình phát đọc một vị trí không tồn tại. Chuyển sang đo thời gian giữa hai khung hình liên tiếp, chặn bước âm và hủy lịch vẽ khi tạm dừng. Thêm nút Dừng về đầu cho cả mô hình kho và dashboard.
+- Dùng chung hàm xếp hạng hành động khi đánh giá và xuất dữ liệu. Ghi 1.857 quyết định của 472 hành trình, gồm lựa chọn thứ hai nếu có, mức dư thời gian, khoảng cách tới lửa, số đỉnh mở và nguyên nhân hủy. Tách điểm hàng, chi phí thời gian và phạt cháy khi đối chiếu từng lượt. README có liên kết trực tiếp tới chín bẫy.
+- [Bảng tổng thể](https://kieuducthien-art.github.io/COSH/simulation.html#overall) đối chiếu cùng kho và seed cho 400 lượt thử. Utility đạt 43,30 điểm trung bình, Double-DQN giao được hàng 66 lần trên 100 lượt, D* Lite mở trung bình 214,85 đỉnh. Tách 72 lượt bẫy khỏi thống kê này.
+- Chạy 56 kiểm thử, chạy lại P2, P3, huấn luyện P4 và xuất lại dữ liệu trong bản sao tạm. Đối chiếu CSV trừ thời gian chạy và xác nhận nội dung 472 lượt phát khớp. Thử Chrome ở 1440 × 960 và 390 × 844, gồm phát, tạm dừng, tiếp tục, dừng, phát lại, đổi tình huống và tua. Kiểm tra khung đầu, khung cuối và chiều so sánh đỉnh mở trên mọi hành trình.

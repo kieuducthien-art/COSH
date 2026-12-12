@@ -22,17 +22,24 @@ def settings():
     return cfg, layouts
 
 
+def ranked_actions(env, actions, policy, model):
+    """Return (action, score) in decision order, preserving ties in input order."""
+    if policy == "Double-DQN":
+        scores = model.scores(encode(env, actions))
+    elif policy == "Utility":
+        scores = [utility(a) for a in actions]
+    else:
+        # The baseline returns only after exhausting eligible picks.
+        actions = [a for a in actions if a.slot] or actions
+        return sorted(((a, a.steps + a.lift) for a in actions), key=lambda pair: pair[1])
+    return sorted(zip(actions, scores), key=lambda pair: pair[1], reverse=True)
+
+
 def evaluate(case, policy, model, trip_class=FireTrip):
     env = trip_class(case)
     started = perf_counter()
     while actions := env.actions():
-        if policy == "Double-DQN":
-            choice = actions[model.scores(encode(env, actions)).argmax()]
-        elif policy == "Utility":
-            choice = max(actions, key=utility)
-        else:
-            picks = [a for a in actions if a.slot]
-            choice = min(picks, key=lambda a: a.steps + a.lift) if picks else actions[0]
+        choice = ranked_actions(env, actions, policy, model)[0][0]
         env.execute(choice, policy)
     return env, (perf_counter() - started) * 1000
 

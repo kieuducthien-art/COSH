@@ -8,18 +8,50 @@
 
 Mở [trình mô phỏng](https://kieuducthien-art.github.io/COSH/simulation.html) để xem trực tiếp. Khi chạy ngoại tuyến, mở `docs/simulation.html` và giữ hai tệp `simulation.js`, `replays.js` trong cùng thư mục.
 
-1. Chọn kho và tình huống. Mặc định là seed 7 trong notebook 04. Nhấn **Phát** để camera bám theo xe hoặc **Xem toàn kho** để quan sát từ xa.
+1. Chọn kho và tình huống. Mặc định là seed 7 trong notebook 04. Nhấn **Phát** để camera bám theo xe hoặc **Xem toàn kho** để quan sát từ xa. **Tạm dừng** giữ nguyên vị trí, **Tiếp tục** chạy tiếp và **Dừng** đưa xe về tick 0. Khi hết lượt, chọn **Phát lại**.
 2. Quan sát đường xanh liền đã đi, đường đứt dự kiến và các ô xanh nhạt mà bộ tìm đường vừa mở. A2 nghĩa là nhãn A tại tầng 2. Một cột kệ có nhiều ngăn sẽ ưu tiên hiển thị mục tiêu hiện tại.
 3. Nhấn một thanh Gantt để đổi thuật toán và tua tới cùng tick. Hai nút ±1 dừng và dịch từng tick. Các thanh phân biệt đi tới kệ, nâng, về cửa và nhường người. Công thức, giá trị lựa chọn và số đỉnh mở thay đổi theo thuật toán.
 4. Dashboard cho phép đối chiếu lượt hiện tại, 36 kết quả của chín bẫy trên kho đã chọn hoặc trung bình 50 seed. Chọn một dòng để xem lại hành trình đó.
+5. Mở [Quyết định](https://kieuducthien-art.github.io/COSH/simulation.html#analysis) để xem từng chặng, phương án xếp thứ hai, số đỉnh mở và lý do hủy. Chọn khoảng tick để tua về đầu chặng. Hai quyết định có thể cùng tick khi xe hủy mục tiêu trước khi di chuyển.
 
 Tổng cộng có 472 hành trình được xuất từ Python. Trong đó, 400 lượt khớp kết quả notebook và 72 lượt còn lại là biến thể minh họa riêng cho chín bẫy của tầng 3. Các bẫy này chủ động đặt sự kiện và có thể đổi vị trí xuất phát hoặc tốc độ cháy để quan sát rõ quyết định. Sau khi thay đổi thuật toán và chạy lại benchmark, dùng `python -m experiments.export_replays` để tạo lại dữ liệu trình phát.
+
+## [Hiệu quả tổng thể](https://kieuducthien-art.github.io/COSH/simulation.html#overall)
+
+Mỗi thuật toán chạy cùng 50 seed trên mỗi kho. Bảng dưới lấy trung bình trên 100 lượt mỗi thuật toán từ [CSV gốc](results/p4_3d.csv). Điểm ròng bằng giá trị đã giao trừ 0,1 điểm mỗi tick và trừ thêm 100 điểm nếu cháy xe.
+
+| Thuật toán | Điểm TB | Giao có hàng | Cháy | Kẹt | Hết giờ | Đỉnh mở TB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A* | 23,52 | 56% | 20% | 24% | 0% | 1.944,58 |
+| D* Lite | 20,18 | 54% | 22% | 24% | 0% | 214,85 |
+| Utility | 43,30 | 48% | 2% | 49% | 1% | 3.581,57 |
+| Double-DQN | 26,87 | 66% | 14% | 20% | 0% | 1.702,53 |
+
+**Đọc một lượt cụ thể.** Trên kho 60 × 30 × 3 ở seed 7, A* và D* Lite cùng giao 99 điểm hàng trong 47 tick, đạt 94,3 điểm. D* Lite sửa đường trong từng chặng nên chỉ mở 121 đỉnh ở lượt này, so với 320 của A*. Double-DQN về sau 27 tick với 85 điểm hàng, đạt 82,3. Utility cháy ở tick 45, mất hàng trong giỏ và nhận −104,5 điểm. Điểm của một lượt có thể khác xa xu thế chung.
+
+**Chọn tiêu chí.** Utility đạt điểm trung bình cao nhất và chỉ cháy 2 lần, nhưng bị kẹt 49 lần. Double-DQN giao hàng thường xuyên nhất, đạt trung bình 68,32 điểm hàng mỗi lần giao thành công so với 106,77 của Utility. D* Lite mở ít đỉnh nhất. Số đỉnh mở chỉ đo công tìm đường, chưa tính chi phí cập nhật hàng đợi hay suy luận mạng. Từng cặp được đối chiếu trên cùng kho và seed trong bảng tổng thể. Kết quả phụ thuộc chi phí thời gian, mức phạt cháy và hai bản đồ đã thử.
+
+### Chín bẫy trên kho 60 × 30 × 3
+
+Mở từng liên kết để thử lại tình huống. Chuyển sang kho lớn bằng bộ chọn kích thước để kiểm tra ảnh hưởng của quãng đường về cửa.
+
+| Thực nghiệm | Điều cần quan sát |
+| --- | --- |
+| [1 · Tham kệ gần](https://kieuducthien-art.github.io/COSH/simulation.html?trap=1) | A* lấy món 8 điểm trước và hết chỗ cho món 49 điểm. Utility lấy ba món cùng cột, đạt 110,5 thay vì 69,5 điểm trong cùng 65 tick. |
+| [2 · Tồn kho lỗi thời](https://kieuducthien-art.github.io/COSH/simulation.html?trap=2) | Ngăn A hết ngay tick 0. A* và Utility đảo thứ tự hai ngăn còn lại nhưng cùng về ở tick 33 với 72,7 điểm. |
+| [3 · Đường thoát bị cắt](https://kieuducthien-art.github.io/COSH/simulation.html?trap=3&policy=D%2A%20Lite) | D* Lite kẹt ở tick 5, ba xe khác cháy ở tick 4. Điểm −0,5 tốt hơn −100,4 dù cả bốn đều không giao được hàng. |
+| [4 · Nhường người](https://kieuducthien-art.github.io/COSH/simulation.html?trap=4) | Xe vào hốc nhường người trước khi chọn ngăn ở tick 6. Đây là bước xử lý chung. Cả bốn cùng đạt 65 điểm. |
+| [5 · Cháy lối xuyên](https://kieuducthien-art.github.io/COSH/simulation.html?trap=5) | Sau khi lối xuyên cháy ở tick 1, A* mở 1.711 đỉnh, D* Lite mở 355. Cả hai giao hai món và đạt 64,5 điểm. |
+| [6 · Hết hàng giữa đường](https://kieuducthien-art.github.io/COSH/simulation.html?trap=6) | Tick 3, A* hủy ngăn 48 điểm để tới ngăn 26 điểm. Giao ở tick 20 còn 24 điểm ròng. |
+| [7 · Nguy hiểm khi nâng](https://kieuducthien-art.github.io/COSH/simulation.html?trap=7) | A* hủy nâng ở tick 7, lấy được món B ở tick 20 rồi kẹt. Hàng trong giỏ chưa tới cửa nên điểm cuối là −2. |
+| [8 · Ghi tồn kho](https://kieuducthien-art.github.io/COSH/simulation.html?trap=8&policy=Utility) | A* nâng từ tầng 1 lên 3, Utility lấy theo thứ tự ngược lại. Cả hai lấy đủ ba món riêng biệt, cùng đạt 88,4 điểm. |
+| [9 · Lấy thêm hay về](https://kieuducthien-art.github.io/COSH/simulation.html?trap=9) | A* lấy ba món, Utility lấy hai món. Cả hai kẹt nên chênh lệch 0,1 điểm chỉ do số tick. |
 
 ## Một chuyến xe nâng
 
 [![Mô hình thu nhỏ với xe nâng, hai nhân viên và hai băng chuyền](docs/warehouse.png)](https://kieuducthien-art.github.io/COSH/)
 
-Mở [mô hình tương tác](https://kieuducthien-art.github.io/COSH/) trên GitHub Pages. Cuộn xuống để theo kiện A từ cửa nhập tới trạm xuất, cuộn ngược để xem lại hoặc chọn một trong năm chặng. Trình duyệt có thể chạy tệp ngoại tuyến. Mô hình dùng phép chiếu isometric của [Anatomy](https://github.com/wheresryan22/anatomy/tree/1482e8469b0a9e0d8cc18ea2740a01423d29ae80) theo [giấy phép MIT](docs/LICENSE-anatomy.txt).
+Mở [mô hình tương tác](https://kieuducthien-art.github.io/COSH/) trên GitHub Pages. Nhấn **Phát** để theo kiện A từ cửa nhập tới trạm xuất, **Dừng** để trở về đầu, cuộn hoặc chọn một trong năm chặng. Trình duyệt có thể chạy tệp ngoại tuyến. Mô hình dùng phép chiếu isometric của [Anatomy](https://github.com/wheresryan22/anatomy/tree/1482e8469b0a9e0d8cc18ea2740a01423d29ae80) theo [giấy phép MIT](docs/LICENSE-anatomy.txt).
 
 Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghiệm kho cháy dùng hai bản đồ đầy đủ và được trình bày trong notebook 04.
 

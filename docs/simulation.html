@@ -25,7 +25,26 @@ select,button{background:white;border:1px solid #cfdbd7;font-size:13px;color:var
 select:focus-visible,button:focus-visible{outline:3px solid #7dc9bb}
 button:hover,select:hover{border-color:var(--green)}
 .active,#play{background:var(--green);color:white;border-color:var(--green)}
-#play{min-width:86px}
+#play{min-width:112px}
+#stop{color:#984630}
+.links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
+#analysis,#overall{margin:16px 0;scroll-margin:12px}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 20px 16px}
+.insights div{border-left:3px solid #17917e;padding:4px 12px;background:#f3f8f6;border-radius:0 8px 8px 0}
+.insights b{display:block;font-size:18px;margin:2px 0}
+.insights div:nth-child(2){border-color:#3779b8}
+.insights div:nth-child(3){border-color:#dd9420}
+.reading{line-height:1.6;display:grid;gap:9px;padding:0 20px 16px}
+.reading strong{color:var(--ink)}
+#analysis th:last-child,#analysis tbody td:last-child{min-width:220px;white-space:normal;text-align:left}
+#analysis tbody td{font-size:13px}
+#overall tbody tr{cursor:default}
+#overall td:first-child{font-weight:600}
+#overall td.best{background:#e5f5ef;font-weight:700;color:#006151}
+#overall p,#comparison{line-height:1.6;padding:12px 20px}
+#comparison{border-top:1px solid var(--line);color:var(--ink);background:#f3f9f7}
+#note{padding-top:8px}
+@media(max-width:760px){.insights{grid-template-columns:1fr;padding:0 14px 12px}.links{gap:8px;font-size:12px}.reading{padding:0 14px 12px}#play{min-width:99px}}
 .workspace{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(350px,1fr);gap:16px}
 .card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden}
 .pad{padding:18px 20px}
@@ -65,7 +84,7 @@ tr.selected td:first-child{box-shadow:inset 4px 0 var(--green)}
 @media(max-width:930px){.workspace{grid-template-columns:1fr}.pad{padding:14px}.toolbar{margin:15px 0}#map{height:350px}#scene{flex:1}main,header{width:95%}}
 @media(max-width:510px){#map{height:290px}#time{font-size:12px}#scrub{order:5;flex-basis:100%}.player{gap:6px;justify-content:space-between}.legend{gap:7px;font-size:11px}button,select{font-size:12px;padding:8px}#scene{min-width:180px}.metrics b{font-size:18px}header{font-size:12px}}
 </style>
-<header><strong class="logo">COSH</strong><a href="index.html">Xem mô hình thu nhỏ ↗</a></header>
+<header><strong class="logo">COSH</strong><nav class="links"><a href="#analysis">Quyết định</a><a href="#overall">Tổng thể</a><a href="index.html">Kho 3D ↗</a></nav></header>
 <main>
 <div class="toolbar"><h1>So sánh hành trình xe nâng</h1>
 <div class="controls"><select id="size" aria-label="Kích thước kho"></select><select id="scene" aria-label="Tình huống"></select></div></div>
@@ -76,7 +95,7 @@ tr.selected td:first-child{box-shadow:inset 4px 0 var(--green)}
 <canvas id="map" aria-label="Xe nâng, đường đi, người, SKU và lửa theo từng tick"></canvas>
 <div class="pad">
 <div class="legend"><span><i style="--c:#f2aa36"></i>Xe nâng</span><span><i style="--c:#8456b7"></i>Người</span><span><i style="--c:#ce472e"></i>Lửa</span><span><i style="--c:#208d7a"></i>SKU</span><span><i style="--c:#387bc0"></i>Đường đã đi</span><span>⚑ Cửa xuất</span><span><i style="--c:#b3cdf0"></i>Ô xét</span><span>┄ Dự kiến</span></div>
-<div class="player"><button id="play">▶ Phát</button><button id="back" aria-label="Lùi một tick">−1</button><button id="step" aria-label="Tới một tick">+1</button><input id="scrub" type="range" min="0" value="0" step="1" aria-label="Tick hiện tại"><b id="time"></b><select id="speed" aria-label="Tốc độ"><option value="2">0,5×</option><option selected value="4">1×</option><option value="8">2×</option><option value="16">4×</option></select></div>
+<div class="player"><button id="play">▶ Phát</button><button id="stop" title="Dừng và về đầu">■ Dừng</button><button id="back" aria-label="Lùi một tick">−1</button><button id="step" aria-label="Tới một tick">+1</button><input id="scrub" type="range" min="0" value="0" step="1" aria-label="Tick hiện tại"><b id="time"></b><select id="speed" aria-label="Tốc độ"><option value="2">0,5×</option><option selected value="4">1×</option><option value="8">2×</option><option value="16">4×</option></select></div>
 <p id="info"></p>
 </div></section>
 <aside class="card pad">
@@ -91,9 +110,22 @@ tr.selected td:first-child{box-shadow:inset 4px 0 var(--green)}
 <section id="dashboard" class="card">
 <div class="row pad"><h2>Hiệu quả theo tình huống</h2><select id="scope" aria-label="Phạm vi đối chiếu"><option value="case">Lượt đang xem</option><option value="traps">Cả 9 bẫy</option><option value="mean">Trung bình 50 seed</option></select></div>
 <div class="tablewrap"><table><thead></thead><tbody></tbody></table></div>
+<p id="comparison"></p>
 <p id="note">Điểm = giá trị giao − 0,1 × số tick − 100 nếu xe cháy. Chọn tên thuật toán để xem hành trình.</p>
 </section>
+<section id="analysis" class="card">
+<div class="row pad"><h2 id="detailTitle"></h2><small>Chọn tick để xem lại quyết định</small></div>
+<div class="reading"><p id="method"></p><p id="breakdown"></p><p id="choiceDetail"></p></div>
+<div class="tablewrap"><table><thead><tr><th>Tick</th><th>Mục tiêu</th><th id="criterion"></th><th>Phương án kế</th><th>Đỉnh mở</th><th>Kết quả chặng</th></tr></thead><tbody id="decisions"></tbody></table></div>
+</section>
+<section id="overall" class="card">
+<div class="row pad"><h2>Hiệu quả tổng thể</h2><small>2 kho × 50 seed × 4 thuật toán</small></div>
+<div class="insights" id="highlights"></div>
+<div class="tablewrap"><table><thead><tr><th>Thuật toán</th><th>Điểm TB</th><th>Giao hàng</th><th>Xe cháy</th><th>Kẹt</th><th>Hết giờ</th><th>Giá trị giao TB</th><th>Tick TB</th><th>Đỉnh mở TB</th><th>So với A* · thắng / hòa / thua</th></tr></thead><tbody id="totals"></tbody></table></div>
+<p id="tradeoff"></p>
+<p>100 lượt mỗi thuật toán, cùng seed 0–49 trên từng kho. Tỷ lệ giao tính các chuyến về cửa có hàng. So sánh thắng, hòa, thua theo điểm ròng trên cùng kho và seed. Ô xanh đánh dấu điểm và tỷ lệ giao cao nhất, tỷ lệ cháy và số đỉnh mở thấp nhất. Số đỉnh mở phản ánh khối lượng tìm kiếm, thời gian chạy còn tùy máy. 72 lượt bẫy minh họa được tính riêng.</p>
+</section>
 </main>
-<script src="replays.js"></script>
-<script src="simulation.js"></script>
+<script src="replays.js?v=2"></script>
+<script src="simulation.js?v=2"></script>
 </html>

@@ -1,4 +1,6 @@
 """Regression tests for trip scoring, Double-DQN separation and paired evaluation."""
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -7,6 +9,42 @@ from experiments.run_p4_fire_benchmark import CHECKPOINT, RESULTS, POLICIES, eva
 from src.planners.rl_dqn.features import encode
 from src.planners.rl_dqn.model import DoubleDQN
 from src.simulation.env_warehouse_fire import FireTrip, Scenario
+
+
+def test_dashboard_traces_and_decisions():
+    payload = (RESULTS.parents[1] / "docs/replays.js").read_text(encoding="utf-8")
+    data = json.loads(payload.removeprefix("const warehouseData = ").strip().removesuffix(";"))
+    expected = pd.read_csv(RESULTS).set_index(["map", "seed", "policy"])
+    assert len(data["traps"]) == 9
+    compared = set()
+    for layout in data["maps"]:
+        assert len(layout["cases"]) == 59
+        for index, case in enumerate(layout["cases"]):
+            assert set(case["runs"]) == set(POLICIES)
+            for policy, run in case["runs"].items():
+                ticks = len(run["path"]) - 1
+                assert ticks == len(run["modes"]) < len(case["human"])
+                assert sum(a["nodes"] for a in run["analysis"]) == run["expanded"]
+                assert run["net"] == pytest.approx(run["delivered"] - .1 * ticks
+                                                   - 100 * (run["status"] == "burned"))
+                for choice, info in zip(run["choices"], run["analysis"], strict=True):
+                    assert choice[0] <= info["end"] <= ticks
+                    assert ("reason" in info) == (len(choice) == 6)
+                    assert ("next" in info) == (info["count"] > 1)
+                    if "next" in info:
+                        other = info["next"][1]
+                        if policy in ("A*", "D* Lite"):
+                            assert choice[3] <= other
+                        else:
+                            assert choice[3] >= other
+                if index >= len(data["traps"]):
+                    key = (layout["name"], index - len(data["traps"]), policy)
+                    compared.add(key)
+                    row = expected.loc[key]
+                    assert row.ticks == ticks
+                    for col in ("net", "expanded", "replans", "delivered", "status"):
+                        assert row[col] == run[col]
+    assert compared == set(expected.index)
 
 
 def test_online_selects_and_target_evaluates():

@@ -162,6 +162,7 @@ class FireTrip:
             self.status = "timeout"
 
     def execute(self, action, policy):
+        self.interruption = None
         self.decisions.append((self.tick, action.slot, action.value))
         goal = action.face
         planner: FloorPlanner
@@ -177,6 +178,7 @@ class FireTrip:
             if self.status != "active":
                 return
             if action.slot and not self.run.memory[action.slot].qty:
+                self.interruption = "fire" if action.slot[:2] in self.burned else "stock"
                 return
             if self.tick >= self.limit:
                 self.status = "timeout"
@@ -200,6 +202,7 @@ class FireTrip:
                 last = blocked
             if not path:
                 if action.slot:
+                    self.interruption = "blocked"
                     self.excluded.add(action.slot)
                     return
                 self.status = "stranded"
@@ -218,12 +221,15 @@ class FireTrip:
                 self.status = "timeout"
                 return
             if manhattan(self.position, self.case.human(self.tick + 1)) <= 1:
+                self.interruption = "human"
                 self.excluded.add(action.slot)
                 return
             self._step(self.position)
             if self.status != "active" or not self.run.memory[action.slot].qty:
+                self.interruption = "fire" if action.slot[:2] in self.burned else "stock"
                 return
             if self.distance_to_fire(self.position) <= 1:
+                self.interruption = "fire"
                 self.excluded.add(action.slot)
                 return
         self.run.pick.commit_pick(action.slot, action.sku, 1, self.tick)

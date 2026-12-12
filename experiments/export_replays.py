@@ -6,12 +6,10 @@ from math import isclose
 
 import pandas as pd
 
-from experiments.run_p4_fire_benchmark import CHECKPOINT, POLICIES, RESULTS, evaluate, settings
+from experiments.run_p4_fire_benchmark import CHECKPOINT, POLICIES, RESULTS, evaluate, ranked_actions, settings
 from experiments.run_p3_dynamic_kho import ROOT
 from src.handlers.in_transit import yield_in_bay
-from src.planners.rl_dqn.features import encode
 from src.planners.rl_dqn.model import DoubleDQN
-from src.planners.utility_search import utility
 from src.simulation.env_warehouse_fire import FireTrip, Scenario
 from src.warehouse.dynamic_agents import report_stockout
 from src.warehouse.fire_dynamics import FireDynamics
@@ -96,7 +94,7 @@ class ReplayTrip(FireTrip):
     def __init__(self, case):
         self.plans = []
         super().__init__(case, on_plan=self.record_plan)
-        self.modes, self.picks, self.choices = [], [], []
+        self.modes, self.picks, self.choices, self.analysis = [], [], [], []
         if isinstance(case, TrapCase):
             self.run.position = case.start
             self.trace = [case.start]
@@ -123,24 +121,32 @@ class ReplayTrip(FireTrip):
 
     def execute(self, action, policy):
         self.mode = "go" if action.slot else "home"
-        metric = action.steps + action.lift
-        if policy == "Utility":
-            metric = utility(action)
-        elif policy == "Double-DQN":
-            metric = self.model.scores(encode(self, [action]))[0]
+        ranked = ranked_actions(self, self.actions(), policy, self.model)
+        winner, metric = ranked[0]
+        assert action == winner
+        detail = dict(count=len(ranked), steps=action.steps, lift=action.lift, value=action.value,
+                      fire=action.fire if action.slot else None, slack=round(action.slack, 3))
+        if len(ranked) > 1:
+            other, score = ranked[1]
+            detail["next"] = [other.slot, round(float(score), 3)]
+        self.analysis.append(detail)
+        start_nodes = self.expanded
         choice = [self.tick, action.slot, action.face, round(float(metric), 3), action.sku]
         self.choices.append(choice)
         old_value = self.value
         super().execute(action, policy)
+        detail.update(end=self.tick, nodes=self.expanded - start_nodes)
         if self.value > old_value:
             self.picks.append([self.tick, action.slot, self.value])
         elif action.slot is not None and self.status == "active":
             choice.append(self.tick)
+            assert self.interruption
+            detail["reason"] = self.interruption
 
     def record(self):
         return dict(path=self.trace, plans=self.plans, modes=self.modes, picks=self.picks, choices=self.choices,
                     status=self.status, net=round(self.score, 2), delivered=self.delivered,
-                    expanded=self.expanded, replans=self.replans)
+                    expanded=self.expanded, replans=self.replans, analysis=self.analysis)
 
 
 def export_case(case, reference=None):
