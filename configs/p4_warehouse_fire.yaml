@@ -1,0 +1,13 @@
+{
+  "default_map": "data/maps/60x30x3.json",
+  "spread_probability": 0.06,
+  "capacity": 3,
+  "items": 20,
+  "time_cost": 0.1,
+  "seed": 17,
+  "train_start": 10000,
+  "train_episodes": 240,
+  "explore_episodes": 180,
+  "test_seeds": 50,
+  "dqn": {"features": 21, "gamma": 0.99, "learning_rate": 0.001, "batch_size": 32}
+}

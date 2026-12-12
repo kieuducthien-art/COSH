@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSH · Một chuyến xe nâng</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#142e32;font-family:Inter,"Segoe UI",sans-serif}
+main{height:500vh}
+section{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;margin:0 5vw;padding:23px 0;gap:16px}
+header{border-bottom:1px solid #c9cec7}
+header strong{font-size:21px;letter-spacing:-1px;display:flex;align-items:center;gap:11px}
+.logo{width:26px;height:23px;background:repeating-linear-gradient(90deg,#08776d 0 7px,transparent 7px 10px);transform:skewY(-20deg)}
+small,button,.label{font:600 12px/1.5 "Courier New",monospace;letter-spacing:1px;text-transform:uppercase}
+canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+article{position:relative;align-self:center;margin-left:5vw;width:28vw;pointer-events:none}
+.label{color:#077367}
+h1{font-size:clamp(40px,5vw,82px);line-height:1.01;letter-spacing:-.065em;margin:20px 0 22px;text-wrap:balance}
+p{font-size:clamp(15px,1.24vw,20px);max-width:31ch;line-height:1.6;color:#425a5b}
+footer{border-top:1px solid #c9cec7;position:relative;flex-wrap:wrap}
+nav{display:flex;gap:7px}
+button{border:0;background:transparent;color:#526866;padding:11px 13px;cursor:pointer;border-radius:6px;letter-spacing:.3px}
+button[aria-current=true]{color:#fff;background:#11685f}
+button:hover{box-shadow:inset 0 0 0 1px #11685f}
+.meter{position:absolute;bottom:100%;left:0;height:3px;background:#0a7d70;transform-origin:left;width:100%}
+#status{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#stage{position:relative;min-height:0;display:flex}
+@media(max-width:760px) and (min-height:540px){
+header,footer{padding:14px 0;gap:9px}
+article{width:90%;align-self:start;margin-top:3vh}
+h1{font-size:clamp(34px,8.6vw,52px);margin:8px 0}
+p{font-size:14px;max-width:48ch;margin:8px 0;line-height:1.4}
+small,.label,button{font-size:10px}
+nav{gap:2px;width:100%;justify-content:space-between}
+button{padding:9px 6px}
+#status{font-size:12px}
+}
+@media(max-height:540px){header,footer{padding:7px 0}h1{font-size:31px;margin:6px 0}p{font-size:12px}article{margin-top:6px}}
+</style>
+<main><section>
+<header><strong><span class="logo"></span>COSH</strong><a style="color:#08665a;font-weight:600;text-decoration:none;font-size:14px" href="simulation.html">So sánh 4 thuật toán ↗</a></header>
+<div id="stage"><canvas aria-label="Mô hình kho ba tầng với xe nâng, nhân viên và băng chuyền nhập xuất"></canvas>
+<article aria-live="polite"><span class="label" id="label"></span><h1></h1><p></p></article></div>
+<footer><div class="meter"></div><nav aria-label="Các chặng"></nav><span id="status"></span>
+<small>Cuộn để di chuyển ↓</small></footer>
+</section></main>
+<script>
+/*
+MIT License
+
+Copyright (c) 2026 Ryan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+// Projection adapted from wheresryan22/anatomy, kit/iso-kit.mjs (MIT, Ryan 2026).
+const AZIMUTH = 45;
+const ELEVATION = 30;
+const SHADES = 4;
+const RADIANS = Math.PI / 180;
+const UNIT = Math.sqrt(1.6);
+function cameraOf({ scale, azimuth = AZIMUTH, elevation = ELEVATION }) {
+    const a = azimuth * RADIANS;
+    const e = elevation * RADIANS;
+    return { sinA: Math.sin(a), cosA: Math.cos(a), sinE: Math.sin(e), cosE: Math.cos(e), k: scale * UNIT };
+}
+function iso([x, y, z], projection) {
+    const { origin } = projection;
+    const { sinA, cosA, sinE, cosE, k } = cameraOf(projection);
+    return [origin[0] + (x * sinA - y * cosA) * k, origin[1] + ((x * cosA + y * sinA) * sinE - z * cosE) * k];
+}
+function fitProjection(points, width, height, { pad = 24, headroom = 0, azimuth = AZIMUTH, elevation = ELEVATION } = {}) {
+    const unit = { origin: [0, 0], scale: 1, azimuth, elevation };
+    const flat = points.map((point) => iso(point, unit));
+    const xs = flat.map(([x]) => x);
+    const ys = flat.map(([, y]) => y);
+    const left = Math.min(...xs);
+    const right = Math.max(...xs);
+    const up = Math.min(...ys);
+    const down = Math.max(...ys);
+    const scale = Math.min((width - pad * 2) / (right - left), (height - pad * 2 - headroom) / (down - up));
+    return {
+        origin: [width / 2 - ((left + right) / 2) * scale, headroom + (height - headroom) / 2 - ((up + down) / 2) * scale],
+        scale,
+        azimuth,
+        elevation,
+    };
+}
+
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const stages = [
+  ["Toàn cảnh","Một chuyến xe nâng","Theo kiện hàng màu xanh từ cửa nhập, qua dãy kệ ba tầng đến băng chuyền xuất."],
+  ["Nhập","Đón hàng","Kiện A đi từ băng chuyền vào vị trí nhận. Xe đưa hai càng vào dưới pallet."],
+  ["Nâng","Nâng pallet","Càng nâng nhấc kiện hàng khỏi bệ nhận. Phía sau xe, mỗi tầng kệ có ngăn chứa riêng."],
+  ["Vận chuyển","Qua lối chính","Xe chở một kiện đến trạm xuất. Nhân viên di chuyển trong lối riêng bên cạnh dãy kệ."],
+  ["Xuất","Bàn giao","Xe hạ càng và lùi ra. Băng chuyền đưa kiện A qua cửa xuất để hoàn tất chuyến."]
+];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const buttons = stages.map(([name], i) => {
+  const b = document.createElement("button");
+  b.textContent = name;
+  b.onclick = () => scrollTo({top:(document.documentElement.scrollHeight-innerHeight)*i/4,
+                              behavior:reduce.matches?"instant":"smooth"});
+  document.querySelector("nav").append(b);
+  return b;
+});
+const clamp = n => Math.max(0, Math.min(1,n));
+const ease = n => clamp(n)**2 * (3-2*clamp(n));
+const phase = (t,start,end) => ease((t-start)/(end-start));
+const steel="#415967", ink="#243844", cream="#f1ede1", mint="#279787", gold="#f5a637";
+let W,H,proj,zoom;
+const point = (x,y,z) => iso([x,y,z],proj);
+function shade(hex,factor) {
+  const n = parseInt(hex.slice(1),16);
+  return "rgb("+[16,8,0].map(i=>Math.min(255,Math.round(((n>>i)&255)*factor))).join(",")+")";
+}
+function polygon(vertices,fill) {
+  ctx.beginPath();
+  vertices.forEach((v,i)=>i?ctx.lineTo(...point(...v)):ctx.moveTo(...point(...v)));
+  ctx.closePath();
+  ctx.fillStyle=fill;
+  ctx.fill();
+  ctx.strokeStyle="rgba(19,41,49,.16)";
+  ctx.lineWidth=.48;
+  ctx.stroke();
+}
+function box(x,y,z,w,d,h,color){
+  const a=[x,y,z+h],b=[x+w,y,z+h],c=[x+w,y+d,z+h],e=[x,y+d,z+h];
+  polygon([b,c,[x+w,y+d,z],[x+w,y,z]],shade(color,.68));
+  polygon([e,c,[x+w,y+d,z],[x,y+d,z]],shade(color,.85));
+  polygon([a,b,c,e],shade(color,1.08));
+}
+function dot(x,y,z,r,color,ratio=1){
+  ctx.beginPath();
+  ctx.ellipse(...point(x,y,z),zoom*r*ratio,zoom*r,0,0,Math.PI*2);
+  ctx.fillStyle=color;
+  ctx.fill();
+}
+function shadow(x,y,w,d) {
+  const [u,v]=point(x,y,.02);
+  ctx.save();
+  ctx.translate(u,v);
+  ctx.scale(1,.58);
+  ctx.rotate(.74);
+  const grad=ctx.createRadialGradient(0,0,0,0,0,w*zoom);
+  grad.addColorStop(0,"#14283544");
+  grad.addColorStop(1,"#14283500");
+  ctx.scale(1,d/w);
+  ctx.fillStyle=grad;
+  ctx.fillRect(-w*zoom,-w*zoom,2*w*zoom,2*w*zoom);
+  ctx.restore();
+}
+function carton(x,y,z,w,d,h,color){
+  box(x,y,z,w,d,h,color);
+  box(x+w*.43,y,z+h,.13*w,d,.018,"#efdbac");
+  box(x+w*.43,y+d,z+h*.68,w*.13,.012,h*.32,"#efdbac");
+  box(x+.09,y+d,z+.12,w*.25,.02,h*.23,cream);
+  for(let i=0;i<3;i++)box(x+.13+i*.065,y+d+.02,z+.15,.028,.01,h*.13,ink);
+}
+function rack(x,y,n){
+  for(let i=0;i<=n;i++)box(x+i*2.6,y,0,.14,.15,5.85,steel);
+  for(let z=0;z<3;z++){
+    const base=z*1.88+.18;
+    box(x,y,base,2.6*n+.14,1.95,.14,"#b1c0bf");
+    box(x,y+1.95,base-.05,2.6*n+.14,.1,.2,"#da7138");
+    for(let i=0;i<n;i++){
+      const u=x+.26+i*2.6;
+      const c=["#d7b888","#a7c6c1","#c79669","#d9c5a1"][(i+z*2)%4];
+      if((i+z)%3===1){
+        carton(u,y+.22,base+.15,1.03,1.56,1.25,c);
+        carton(u+1.13,y+.27,base+.15,1.02,1.5,.93,"#cda77c");
+      } else carton(u,y+.16,base+.15,2.14,1.62,1.24,c);
+    }
+  }
+  for(let i=0;i<=n;i++){
+    const a=x+i*2.6;
+    box(a,y+1.92,0,.14,.17,5.85,steel);
+    box(a-.03,y+1.89,0,.2,.23,.42,gold);
+    for(let j=0;j<3;j++)dot(a+.08,y+2.1,j*1.88+.26,.035,cream);
+  }
+}
+function worker(x,y,t){
+  shadow(x,y,.66,.48);
+  for(const side of [-1,1]){
+    const step=.14*Math.sin(t)*side;
+    box(x+step-.1,y+side*.14-.09,.1,.21,.18,.7,steel);
+    box(x+step-.1,y+side*.14-.09,.03,.32,.19,.13,ink);
+  }
+  box(x-.2,y-.23,.75,.42,.46,.61,"#df692d");
+  box(x-.21,y-.24,.93,.44,.48,.085,cream);
+  for(const side of [-1,1])box(x-.09-side*.14*Math.sin(t),y+.26*side-.07,.78,.17,.15,.5,steel);
+  dot(x,y,1.55,.225,"#c78859");
+  dot(x,y,1.73,.215,gold,1.13);
+  dot(x+.045,y,1.68,.07,"#ffbc46",4);
+}
+function conveyor(x,y,w){
+  for(const a of [x+.15,x+w-.27])for(const b of [y,y+1.58])box(a,b,0,.14,.14,.65,steel);
+  box(x,y,.56,w,1.75,.13,ink);
+  for(let u=x+.06;u<x+w-.12;u+=.25)box(u,y,.69,.18,1.75,.1,"#b9cac9");
+  box(x,y+1.75,.55,w,.12,.25,steel);
+  for(let u=x+.15;u<x+w-.12;u+=.55)dot(u,y+1.88,.69,.045,cream);
+}
+function pallet(x,y,z){
+  for(const offset of [0,.74,1.48])box(x,y+offset,z,1.65,.15,.18,"#b88550");
+  box(x,y,z+.18,1.65,1.65,.11,"#e5ba7d");
+  carton(x+.06,y+.06,z+.29,1.53,1.53,1.23,"#15ae98");
+}
+function forklift(x,y,lift){
+  shadow(x+.1,y,2.8,1.55);
+  box(x-1.55,y-.84,.4,3,1.68,.47,ink);
+  box(x-1.6,y-.9,.65,2.9,1.8,.7,gold);
+  box(x-1.65,y-.85,1.3,.78,1.7,.56,"#eca131");
+  for(let i=0;i<4;i++)box(x-1.48+i*.12,y+.855,1.45,.055,.02,.23,ink);
+  box(x-.8,y-.46,1.35,.76,.92,.17,ink);
+  box(x-.8,y-.46,1.52,.15,.92,.65,steel);
+  box(x+.55,y-.42,1.35,.33,.84,.67,steel);
+  for(const u of [-1.04,.87])for(const v of [-.76,.7])box(x+u,y+v,1.33,.115,.12,1.68,ink);
+  box(x-1.2,y-.9,3,2.35,1.8,.13,gold);
+  box(x-.93,y-.1,3.13,.24,.24,.22,"#ec6336");
+  for(const u of [-.95,.94]){
+    dot(x+u,y+.92,.53,.53,"#182633",.83);
+    dot(x+u,y+.96,.53,.31,"#84989d",.83);
+    dot(x+u,y+.99,.53,.15,ink,.83);
+  }
+  for(const v of [-.66,.52]){
+    box(x+1.34,y+v,.19,.17,.16,3.56,ink);
+    box(x+1.53,y+v,.46,.07,.11,3.18,"#b6c7c9");
+  }
+  box(x+1.59,y-.79,lift,.15,1.58,.45,steel);
+  for(const v of [-.48,.33])box(x+1.74,y+v,lift,1.82,.16,.12,steel);
+}
+function warehouse(t,clock){
+  const x=4.3+1.86*phase(t,.17,.31)+9.1*phase(t,.49,.76)-2.15*phase(t,.83,.96);
+  const lift=.82+1.03*(phase(t,.31,.45)-phase(t,.76,.83));
+  const parcel=7.99+9.1*phase(t,.49,.76)+5.17*phase(t,.88,1);
+  const focus=[
+    [12,8,1,1],[8,9,1.35,1.77],[8.5,9,2.35,2.06],
+    [16.2,9,1.7,1.73],[20.1,9,1.3,1.6]
+  ];
+  const i=Math.min(3,Math.floor(t*4));
+  const cam=focus[i].map((a,j)=>a+(focus[i+1][j]-a)*ease(t*4-i));
+  const mobile=W<=760 && H>400;
+  const viewW=W*(mobile? .99:.684);
+  const viewH=H*(mobile?.60:.94);
+  const fit=fitProjection([[0,0,6],[24,0,0],[0,16,0],[24,16,-1]],viewW,viewH,{pad:7,azimuth:53,elevation:32});
+  proj={...fit,origin:[0,0],scale:fit.scale*cam[3]};
+  zoom=cameraOf(proj).k;
+  const [cx,cy]=point(...cam);
+  proj.origin=[W*(mobile?.5:.655)-cx,H*(mobile?.665:.545)-cy];
+  ctx.clearRect(0,0,W,H);
+  ctx.save();
+  if(!mobile){
+    ctx.beginPath();ctx.rect(W*.328,0,W*.672,H);ctx.clip();
+  } else {
+    ctx.beginPath();ctx.rect(0,H*.33,W,H*.67);ctx.clip();
+  }
+  ctx.shadowColor="#223e493b";ctx.shadowBlur=zoom;ctx.shadowOffsetY=zoom*.62;
+  box(0,0,-.88,24,16,.58,steel);
+  ctx.shadowColor="transparent";
+  box(0,0,-.3,24,16,.3,"#d5dcd6");
+  for(let v=2;v<16;v+=2)box(0,v,0,24,.021,.012,"#bdc9c5");
+  for(let u=2;u<24;u+=2)box(u,0,0,.021,16,.012,"#bdc9c5");
+  box(0,0,0,24,.28,6.4,"#93a9ae");
+  for(let u=.3;u<24;u+=.5)box(u,.28,0,.055,.075,6.4,"#b0bec0");
+  for(let u=.5;u<23;u+=3.8){
+    box(u,.37,3.55,3.45,.12,2.24,steel);
+    for(let k=0;k<3;k++)box(u+.12+k*1.1,.5,3.67,1.01,.04,1.98,"#c7e6e9");
+  }
+  box(0,0,6.4,24,.48,.15,steel);
+  box(0,0,0,.3,9,5.6,"#afc1c3");
+  for(let v=.5;v<9;v+=2)box(.3,v,0,.14,.16,5.6,steel);
+  box(0,0,5.6,.45,9,.16,steel);
+  rack(1.1,1,4);
+  rack(13.1,1,4);
+  for(const v of [6.8,11.72])box(.3,v,.015,23.4,.09,.02,"#f4be4b");
+  for(let u=.55;u<23;u+=1.25)box(u,5.72,.02,.66,.08,.015,cream);
+  worker(4.6+3.5*Math.sin(clock*.65),4.65,clock*6);
+  worker(17+3.3*Math.sin(clock*.55),4.8,clock*5);
+  // Infeed travels across the lane to a pair of side supports clear of the forks.
+  const end = 10 - 2.35*phase(t,.43,.49);
+  for(const v of [6.2,end-.04])for(const u of [8,9.45])box(u,v,0,.14,.14,.61,steel);
+  for(let v=6.14;v<end;v+=.26)box(7.96,v,.6,1.75,.2,.19,"#97aaad");
+  for(const u of [7.88,9.67])box(u,6.08,.48,.08,end-5.96,.21,steel);
+  conveyor(17,8.32,6.88);
+  forklift(x,9.2,lift);
+  if(t<.995)pallet(parcel,6.17+2.21*phase(t,0,.22),lift-.03);
+  // Covered dispatch tunnel hides the pallet as it leaves the dock.
+  box(22.1,8.12,0,1.95,.14,2.96,steel);
+  box(22.1,10.13,0,1.95,.14,2.96,steel);
+  box(22.06,8.08,2.96,2.04,2.23,.16,steel);
+  box(23.91,8.2,.05,.14,1.99,2.91,"#344b54");
+  for(let i=0;i<4;i++)box(22.25+i*.43,10.28,2.58,.22,.03,.18,gold);
+  for(let u=1;u<7;u+=2.4)carton(u,13.35,.04,1.9,1.55,1.3,"#cfad7f");
+  for(let u=11;u<22;u+=2.5)box(u,14.5,0,.14,.14,1.03,steel);
+  for(const z of [.48,.98])box(11,14.5,z,10.15,.14,.11,gold);
+  ctx.restore();
+}
+let cursor=0,previous=0,current=-1;
+function resize(){
+  W=canvas.clientWidth;H=canvas.clientHeight;
+  const ratio=Math.min(2,devicePixelRatio);
+  canvas.width=W*ratio;canvas.height=H*ratio;
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  previous=-100;
+}
+new ResizeObserver(resize).observe(canvas);
+resize();
+function render(now){
+  requestAnimationFrame(render);
+  if(now-previous<32)return;
+  const target=clamp(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));
+  const delta=target-cursor;
+  if(reduce.matches && delta===0 && previous>0)return;
+  cursor+=reduce.matches||Math.abs(delta)<.0001?delta:delta*(1-Math.exp(-(now-previous)/115));
+  previous=now;
+  warehouse(cursor,reduce.matches?0:now/1000);
+  const stage=Math.round(cursor*4);
+  if(stage!==current){
+    current=stage;
+    document.querySelector("#label").textContent=stages[stage][0];
+    document.querySelector("h1").textContent=stages[stage][1];
+    document.querySelector("p").textContent=stages[stage][2];
+    buttons.forEach((b,i)=>b.setAttribute("aria-current",i===stage));
+  }
+  document.querySelector(".meter").style.transform="scaleX("+cursor+")";
+  document.querySelector("#status").textContent="Đã nhập "+Number(cursor>=.22)+"  /  Đã xuất "+Number(cursor>=.995);
+}
+requestAnimationFrame(render);
+</script>
+</html>

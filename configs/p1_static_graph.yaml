@@ -1,0 +1,10 @@
+{
+  "maps": [
+    "data/maps/60x30.json",
+    "data/maps/120x60.json"
+  ],
+  "unit_cost": 1,
+  "heuristic": "manhattan",
+  "quarter_turn_cost": 0.5,
+  "alternate_quarter_turn_cost": 0.75
+}

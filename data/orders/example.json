@@ -1,0 +1,16 @@
+{
+  "inbound_batch": {
+    "id": "IN-01",
+    "contents": {
+      "A": 2,
+      "B": 1
+    }
+  },
+  "pick_order": {
+    "id": "OUT-01",
+    "demand": {
+      "A": 2,
+      "B": 1
+    }
+  }
+}
