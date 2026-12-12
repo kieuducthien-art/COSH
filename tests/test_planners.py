@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from src.algorithms.classical import bfs
+from src.planners.uninformed import bfs
 from src.core.apsp_lookup import DistanceLookup
 from src.core.graph import GridMap, Layout, route_cost
 from src.core.heap import PriorityQueue

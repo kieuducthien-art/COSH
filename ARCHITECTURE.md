@@ -1,32 +1,70 @@
 # Kiến trúc kho hàng
 
-Đọc cây từ trên xuống để tìm tệp. Trong sơ đồ, mũi tên đi từ mô-đun cung cấp dữ liệu hoặc hành vi đến mô-đun sử dụng nó. Bốn tầng đầu đã có notebook thực hành. Bộ xử lý bẫy gọi D* Lite để sửa đường và dùng WarehouseRun để thực hiện từng tick. Tầng 4 dùng FireTrip để đánh giá từng thuật toán trong một chuyến kho cháy. Mã và notebook từ bản COSH gốc vẫn nằm ở đường dẫn cũ.
+Đọc cây từ trên xuống để tìm tệp. Trong sơ đồ, mũi tên đi từ mô-đun cung cấp dữ liệu hoặc hành vi đến mô-đun sử dụng nó. Bốn tầng đầu đã có notebook thực hành. Bộ xử lý bẫy gọi D* Lite để sửa đường và dùng WarehouseRun để thực hiện từng tick. Tầng 4 dùng FireTrip để đánh giá từng thuật toán trong một chuyến kho cháy. Thư mục `docs/` là nguồn GitHub Pages trên nhánh `main`. Mỗi lần cập nhật giao diện, cần giữ các tài nguyên web cùng thư mục và dùng liên kết tương đối.
 
 ```text
 modern-warehouse-robot-pathfinding/
-├── README.md, ARCHITECTURE.md, NHAT_KY.md, requirements.txt, pyproject.toml
+├── README.md                    # Liên kết web và hướng dẫn chạy
+├── ARCHITECTURE.md              # Cây dự án, phụ thuộc và ghi chú dọn mã
+├── NHAT_KY.md
+├── requirements.txt
+├── pyproject.toml
+├── .devcontainer/               # Cấu hình môi trường phát triển
 ├── configs/
-│   ├── p1_static_graph.yaml, p2_adversarial_traps.yaml
-│   └── p3_dynamic_warehouse.yaml, p3_forklift.yaml, p4_warehouse_fire.yaml
+│   ├── p1_static_graph.yaml
+│   ├── p2_adversarial_traps.yaml
+│   ├── p3_dynamic_warehouse.yaml
+│   ├── p3_forklift.yaml
+│   └── p4_warehouse_fire.yaml
 ├── src/
-│   ├── core/         graph.py, heap.py, heuristics.py, apsp_lookup.py
-│   ├── warehouse/    memory_map.py, sku_manager.py, pipelines.py,
-│   │                 dynamic_agents.py, fire_dynamics.py, racks_3d.py
-│   ├── handlers/     pre_movement.py, in_transit.py, post_movement.py
-│   ├── planners/     base_planner.py, uninformed.py, informed.py,
-│   │                 incremental.py, utility_search.py
-│   │   └── rl_dqn/   features.py, model.py, trainer.py
-│   └── simulation/   env_warehouse.py, env_warehouse_fire.py
+│   ├── core/                    # graph.py, heap.py, heuristics.py, apsp_lookup.py
+│   │                            # grid_map.py, memory_map.py, environment.py hỗ trợ bản cũ
+│   ├── warehouse/               # memory_map.py, sku_manager.py, pipelines.py,
+│   │                            # dynamic_agents.py, fire_dynamics.py, racks_3d.py
+│   ├── handlers/                # pre_movement.py, in_transit.py, post_movement.py
+│   ├── planners/                # base_planner.py, uninformed.py, informed.py,
+│   │   │                        # incremental.py, utility_search.py
+│   │   └── rl_dqn/              # features.py, model.py, trainer.py
+│   ├── simulation/              # env_warehouse.py, env_warehouse_fire.py
+│   ├── algorithms/              # Trùng vai trò với planners. Giữ đường dẫn import cũ
+│   └── benchmarks/              # Trùng vai trò với experiments. Giữ lệnh chạy cũ
 ├── data/
-│   ├── maps/         Hai sơ đồ kho theo kích thước
-│   ├── orders/       Ví dụ đơn Pick và lô Fill
-│   └── checkpoints/  Dành cho trọng số của giai đoạn 4
-├── experiments/      run_p1_classical.py, run_p2_traps_opt.py,
-│                     run_p3_dynamic_kho.py, run_p4_fire_benchmark.py, visualize.py
-├── notebooks/        01_core.ipynb, 02_warehouse_state.ipynb, 03_kho_3d_va_9_bay.ipynb, 04_so_sanh_3d.ipynb
-├── docs/             index.html, warehouse.png, LICENSE-anatomy.txt
-└── tests/            test_planners.py, test_memory_map.py, test_traps_3_phases.py, test_fire_benchmark.py
+│   ├── maps/                    # Hai bản đồ phẳng và hai cấu hình ba tầng
+│   ├── orders/                  # Đơn Pick và lô Fill
+│   └── checkpoints/             # trip_dqn.npz
+├── experiments/
+│   ├── run_p1_classical.py      # Vị trí dành cho chương trình P1
+│   ├── run_p2_traps_opt.py      # Đối chiếu A* trên ba loại bản đồ
+│   ├── run_p3_dynamic_kho.py
+│   ├── run_p4_fire_benchmark.py
+│   ├── export_replays.py        # Xuất hành trình cho dashboard
+│   └── visualize.py             # Vị trí dành cho xuất hình độc lập
+├── notebooks/                   # Bốn notebook 01–04 đang dùng
+│   └── archive/                 # Bản gốc và hai liên kết thay cho tệp rỗng
+├── results/                     # CSV của P2 và P4
+├── docs/                        # index.html, simulation.html, simulation.js, replays.js,
+│                                # ảnh xem trước và giấy phép Anatomy
+└── tests/
+    ├── test_memory_map.py
+    ├── test_traps_3_phases.py
+    ├── test_planners.py
+    ├── test_fire_benchmark.py
+    └── legacy/                  # Sáu ví dụ kiểm tra của repo gốc
 ```
+
+<a id="don-ma"></a>
+## Thư mục trùng chức năng và điều kiện xóa
+
+| Vị trí | Nội dung đã sắp xếp | Có thể xóa khi nào? |
+| --- | --- | --- |
+| `stage1/` đến `stage4/` | Gom về [notebooks/archive](notebooks/archive/). CSV giai đoạn 2 chuyển tới [results](results/). | Các thư mục cũ đã trống sau khi chuyển. Git tự bỏ chúng khỏi cây. |
+| [src/algorithms](src/algorithms/) | DFS, BFS, UCS nằm tại [uninformed.py](src/planners/uninformed.py). GBFS và các biến thể A* nằm tại [informed.py](src/planners/informed.py). | Ba tệp giữ chỗ `dqn_agent.py`, `dstar_lite.py`, `fire_aware.py` có thể bỏ. Giữ `classical.py` tới khi các ví dụ trong tests/legacy và mã bên ngoài chuyển sang src.planners. |
+| [src/benchmarks](src/benchmarks/) | Thí nghiệm P2 đã chuyển tới [experiments](experiments/run_p2_traps_opt.py). | Bỏ thư mục khi các nơi dùng lệnh `python -m src.benchmarks.run_experiments` đã chuyển sang `python -m experiments.run_p2_traps_opt`. |
+| [tests/legacy](tests/legacy/) | Sáu tệp minh họa theo API cũ in kết quả ra terminal. | Có thể bỏ sau khi ngừng dùng API cũ và chuyển các ví dụ cần giữ sang notebook hoặc kiểm thử có assertion. |
+| [notebooks/archive](notebooks/archive/) | Static_graph và Optimized_graph có nội dung gốc. Hai tệp còn lại vốn rỗng, nay dẫn tới notebook 03 và 04. | Có thể bỏ hai tệp dẫn đường khi ngừng dùng tên cũ. Giữ hai bản gốc để đối chiếu kết quả. |
+| [src/core](src/core/) và [src/warehouse](src/warehouse/) | Cùng có memory_map.py. Bản core còn cung cấp CellStatus dùng chung và hỗ trợ API cũ. | Giữ cả hai. Cần chuyển CellStatus và các nơi gọi API cũ trước khi cân nhắc bỏ bản core. |
+| [results](results/) | Hai CSV của giai đoạn 2 có cột số liệu và kịch bản khác nhau. | Giữ cả hai để tra cứu thí nghiệm tương ứng. |
+| `__pycache__/`, `.pytest_cache/`, `.ipynb_checkpoints/` | Bộ nhớ tạm cục bộ do công cụ tạo. | Có thể dọn sau khi đóng các phiên chạy và lưu notebook. |
 
 ## Luồng phụ thuộc mục tiêu
 

@@ -63,3 +63,10 @@
 - Tạo 72 lượt minh họa theo chín bẫy, hai kho, bốn chính sách. Các tình huống này có sự kiện định trước. Chẳng hạn, bẫy 7 cho lửa xuất hiện ở tick 7 khi đang lấy món trên tầng 3. Bẫy 4 dùng chung quy tắc nhường người vào hốc trước khi mỗi thuật toán tiếp tục.
 - Ghi thêm 400 lượt từ đúng seed dùng trong notebook 04. Khi xuất, đối chiếu từng dòng với kết cục, tick, số đỉnh, số lần lập đường, giá trị giao và điểm ròng trong CSV. Thời gian chạy trên máy phụ thuộc tải hệ thống.
 - Dựng Gantt đồng bộ theo tick và dashboard ba chế độ. Kiểm tra trên Chrome bằng cách phát, dừng, tua, đổi kho, chuyển thuật toán qua Gantt, bật tắt lớp tìm kiếm, xem toàn kho và kiểm tra bảng đối chiếu ở 1440 × 960 cùng 390 × 844. Đã vẽ khung đầu và cuối của 472 hành trình, kiểm tra liên kết qua lại và chạy lại 46 kiểm thử thành công.
+
+### 13-12-2026 · GitHub Pages và cấu trúc thư mục
+
+- Đồng bộ main sau pull request #4. Sau khi chủ repo chuyển COSH sang công khai, kích hoạt GitHub Pages từ `main:/docs`. Thử trực tiếp [mô hình](https://kieuducthien-art.github.io/COSH/) và [dashboard](https://kieuducthien-art.github.io/COSH/simulation.html) bằng Chrome. Cả hai trả HTTP 200. Đã thử cuộn đến lúc xuất hàng, phát và dừng, chọn kho lớn, bẫy khi nâng và Double-DQN, kiểm tra 36 dòng của bảng chín bẫy.
+- Chuyển sáu ví dụ cũ ở gốc vào `tests/legacy/`, đưa notebook gốc vào `notebooks/archive/` và gom hai báo cáo giai đoạn 2 vào `results/`. Hai notebook gốc không có nội dung được bổ sung liên kết đến notebook 03 và 04.
+- Chuyển phần cài đặt thuật toán cổ điển sang `src/planners/` và chương trình thực nghiệm P2 sang `experiments/`. Giữ đường dẫn tương thích cho tác vụ cũ. [Cây thư mục](ARCHITECTURE.md#don-ma) ghi rõ các phần trùng chức năng và điều kiện có thể dọn.
+- Xác thực tám notebook cùng các liên kết cục bộ, chạy 46 ca kiểm thử và kiểm tra 12 kết quả của thí nghiệm P2 trong thư mục tạm.

@@ -10,7 +10,7 @@ description = "Warehouse graph and inventory state for COSH"
 dependencies = ["numpy", "scipy"]
 
 [tool.setuptools.packages.find]
-include = ["src", "src.*"]
+include = ["src", "src.*", "experiments"]
 
 [tool.ruff]
 line-length = 100

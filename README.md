@@ -1,10 +1,12 @@
 # COSH · Robot tìm đường trong kho hàng
 
+[**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và ghi chú dọn mã](ARCHITECTURE.md#don-ma)
+
 ## Phát lại thuật toán từ trên cao
 
-[![Bản đồ theo xe, Gantt, công thức và đối chiếu bốn thuật toán](docs/simulation.png)](docs/simulation.html)
+[![Bản đồ theo xe, Gantt, công thức và đối chiếu bốn thuật toán](docs/simulation.png)](https://kieuducthien-art.github.io/COSH/simulation.html)
 
-Mở [trình mô phỏng](docs/simulation.html) trong trình duyệt từ bản sao repo. Nếu đang xem trên GitHub, tải ZIP của nhánh và giải nén để giữ `simulation.html`, `simulation.js` và `replays.js` cạnh nhau trong thư mục `docs`. Trình phát chạy ngoại tuyến.
+Mở [trình mô phỏng](https://kieuducthien-art.github.io/COSH/simulation.html) để xem trực tiếp. Khi chạy ngoại tuyến, mở `docs/simulation.html` và giữ hai tệp `simulation.js`, `replays.js` trong cùng thư mục.
 
 1. Chọn kho và tình huống. Mặc định là seed 7 trong notebook 04. Nhấn **Phát** để camera bám theo xe hoặc **Xem toàn kho** để quan sát từ xa.
 2. Quan sát đường xanh liền đã đi, đường đứt dự kiến và các ô xanh nhạt mà bộ tìm đường vừa mở. A2 nghĩa là nhãn A tại tầng 2. Một cột kệ có nhiều ngăn sẽ ưu tiên hiển thị mục tiêu hiện tại.
@@ -15,9 +17,9 @@ Tổng cộng có 472 hành trình được xuất từ Python. Trong đó, 400 
 
 ## Một chuyến xe nâng
 
-[![Mô hình thu nhỏ với xe nâng, hai nhân viên và hai băng chuyền](docs/warehouse.png)](docs/index.html)
+[![Mô hình thu nhỏ với xe nâng, hai nhân viên và hai băng chuyền](docs/warehouse.png)](https://kieuducthien-art.github.io/COSH/)
 
-Mở [mô hình tương tác](docs/index.html) bằng trình duyệt. Trên GitHub, chọn **Download raw file** ở tệp HTML rồi mở tệp đã tải. Cuộn xuống để theo kiện A từ cửa nhập tới trạm xuất, cuộn ngược để xem lại hoặc chọn một trong năm chặng. Trình duyệt có thể chạy tệp ngoại tuyến. Mô hình dùng phép chiếu isometric của [Anatomy](https://github.com/wheresryan22/anatomy/tree/1482e8469b0a9e0d8cc18ea2740a01423d29ae80) theo [giấy phép MIT](docs/LICENSE-anatomy.txt).
+Mở [mô hình tương tác](https://kieuducthien-art.github.io/COSH/) trên GitHub Pages. Cuộn xuống để theo kiện A từ cửa nhập tới trạm xuất, cuộn ngược để xem lại hoặc chọn một trong năm chặng. Trình duyệt có thể chạy tệp ngoại tuyến. Mô hình dùng phép chiếu isometric của [Anatomy](https://github.com/wheresryan22/anatomy/tree/1482e8469b0a9e0d8cc18ea2740a01423d29ae80) theo [giấy phép MIT](docs/LICENSE-anatomy.txt).
 
 Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghiệm kho cháy dùng hai bản đồ đầy đủ và được trình bày trong notebook 04.
 
@@ -28,7 +30,6 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [01 · Đồ thị và khoảng cách](notebooks/01_core.ipynb) | Kệ chắn đường thẳng buộc robot đi vòng bao nhiêu bước? | Bản đồ hai cỡ kho, đường đi và bảng so sánh Manhattan, BFS, APSP cùng chi phí quay. |
 | [02 · Trạng thái kho](notebooks/02_warehouse_state.ipynb) | Đơn A×2, B×1 được xử lý thế nào khi kệ chính báo hết? | Nhật ký Pick/Fill, mặt nạ SKU, phụ phí quanh người và diễn biến từng đợt cháy. |
 | [03 · Kho ba tầng và chín bẫy](notebooks/03_kho_3d_va_9_bay.ipynb) | Xe nâng xử lý thế nào khi kệ cao, lối đi và tình trạng hàng thay đổi trong chuyến? | Bản đồ 3D, lượt Pick/Fill tại mỗi độ cao và chín thí nghiệm trước, trong, sau di chuyển trên cả hai kho. |
-
 | [04 · So sánh bốn thuật toán](notebooks/04_so_sanh_3d.ipynb) | Xe nên lấy thêm hàng hay về Exit khi lửa đang lan? | 400 lượt thử, biểu đồ điểm và kết cục, 21 đầu vào Double-DQN cùng ví dụ phát lại seed 7. |
 
 Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Bốn notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
@@ -76,7 +77,7 @@ Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với k
 - Hai tệp bản đồ có hậu tố `x3.json` bổ sung các lối xuyên, hốc tránh và tường vào mặt bằng gốc. [Cấu hình xe nâng](configs/p3_forklift.yaml) đặt tick cơ sở riêng cho Pick và Fill, sức chứa giỏ và sức chứa mỗi ngăn.
 - [Lô nhập và đơn xuất mẫu](data/orders/example.json) ghi số lượng theo nhãn. Hai giỏ độc lập giúp theo dõi hàng đến từ đâu và đi về đâu.
 - [Cấu hình](configs/) dùng cú pháp JSON hợp lệ trong YAML. P1 điều khiển hình học và chi phí quay. P3 điều khiển sức chứa, tác nhân người và thời điểm stockout. P4 đặt xác suất cháy theo mỗi cạnh mỗi tick. P4 còn đặt số seed, tốc độ học và kích thước mẫu cho Double-DQN.
-- [Core](src/core/graph.py) và [Warehouse State](src/warehouse/) là các điểm vào cho phần mới. Các notebook gốc vẫn có trong [stage1](stage1/), [stage2](stage2/), [stage3](stage3/) và [stage4](stage4/).
+- [Core](src/core/graph.py) và [Warehouse State](src/warehouse/) là các điểm vào cho phần mới. Các notebook gốc và ghi chú cho hai tệp trống nằm trong [notebooks/archive](notebooks/archive/).
 
 ---
 
