@@ -1,0 +1,6 @@
+{
+  "ticks": 120,
+  "robot_counts": [1, 3],
+  "seeds": 10,
+  "fires": ["far", "near"]
+}

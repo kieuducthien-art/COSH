@@ -76,18 +76,21 @@ class Scenario:
 
 
 class FireTrip:
-    def __init__(self, scenario, on_plan=None):
+    def __init__(self, scenario, on_plan=None, *, shared_memory=None):
         self.on_plan = on_plan
         self.case = scenario
         self.layout = scenario.layout
         self.grid = self.layout.floor.grid
         self.exit = self.layout.floor.exit
         self.limit = scenario.limit
-        self.run = WarehouseRun(self.layout, scenario.cfg, dict.fromkeys("ABC", 3), start=self.exit)
+        demand = 3 if shared_memory is None else len(scenario.items)
+        self.run = WarehouseRun(self.layout, scenario.cfg, dict.fromkeys("ABC", demand),
+                                start=self.exit, memory=shared_memory)
         self.home = exit_distances(self.grid, self.exit)
-        for slot, (sku, _) in scenario.items.items():
-            self.run.memory.commit_fill(slot, sku, 1, 0)
-        self.run.memory.burn(scenario.frame(0), 0)
+        if shared_memory is None:
+            for slot, (sku, _) in scenario.items.items():
+                self.run.memory.commit_fill(slot, sku, 1, 0)
+            self.run.memory.burn(scenario.frame(0), 0)
         self.value = self.delivered = self.expanded = self.replans = 0
         self.status = "active"
         self.excluded = set()
@@ -117,14 +120,14 @@ class FireTrip:
         # A lower bound through walls, used as a conservative proximity estimate.
         return min(manhattan(p, q) for q in self.burned)
 
-    def actions(self):
+    def actions(self, claimed=()):
         if self.status != "active":
             return []
         home = self.home[self.position]
         choices = []
         if self.run.pick.basket.free:
             for slot, (sku, value) in self.case.items.items():
-                if slot in self.excluded or not self.run.memory[slot].qty:
+                if slot in claimed or slot in self.excluded or not self.run.memory[slot].qty:
                     continue
                 available = [p for p in self.layout.faces(slot) if p not in self.burned]
                 if not available:

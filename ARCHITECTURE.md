@@ -15,7 +15,8 @@ modern-warehouse-robot-pathfinding/
 │   ├── p2_adversarial_traps.yaml
 │   ├── p3_dynamic_warehouse.yaml
 │   ├── p3_forklift.yaml
-│   └── p4_warehouse_fire.yaml
+│   ├── p4_warehouse_fire.yaml
+│   └── p5_fleet.json
 ├── src/
 │   ├── core/                    # graph.py, heap.py, heuristics.py, apsp_lookup.py
 │   ├── warehouse/               # memory_map.py, sku_manager.py, pipelines.py,
@@ -24,7 +25,7 @@ modern-warehouse-robot-pathfinding/
 │   ├── planners/                # base_planner.py, uninformed.py, informed.py,
 │   │   │                        # incremental.py, utility_search.py, trip.py, return_guard.py
 │   │   └── rl_dqn/              # features.py, model.py, trainer.py
-│   └── simulation/              # env_warehouse.py, env_warehouse_fire.py, runner.py
+│   └── simulation/              # env_warehouse.py, env_warehouse_fire.py, runner.py, fleet.py
 ├── data/
 │   ├── maps/                    # Hai bản đồ phẳng và hai cấu hình ba tầng
 │   ├── orders/                  # Đơn Pick và lô Fill
@@ -36,19 +37,22 @@ modern-warehouse-robot-pathfinding/
 │   ├── run_p4_fire_benchmark.py
 │   ├── train_p4c.py             # Học với D* Lite
 │   ├── run_p5_suite.py          # Bảy cấu hình dùng chung kịch bản
+│   ├── run_p5_fleet.py          # Ca nhiều chuyến và kiểm tra quỹ đạo
 │   ├── export_replays.py        # Xuất hành trình cho dashboard
 │   └── visualize.py             # Vị trí dành cho xuất hình độc lập
-├── notebooks/                   # Bảy notebook 01–05, gồm 04b và 04c
+├── notebooks/                   # Tám notebook 01–05, gồm 04b, 04c và 05b
 │   └── archive/                 # Static_graph.ipynb, Optimized_graph.ipynb
 ├── results/                     # CSV của P2, P4, P5
 ├── docs/                        # index.html, simulation.html, simulation.js, replays.js,
+│                                # fleet.html, fleet.js, fleet-data.js,
 │                                # ảnh xem trước và giấy phép Anatomy
 └── tests/
     ├── test_memory_map.py
     ├── test_traps_3_phases.py
     ├── test_planners.py
     ├── test_fire_benchmark.py
-    └── test_layer5.py
+    ├── test_layer5.py
+    └── test_fleet.py
 ```
 
 <a id="don-ma"></a>
@@ -105,6 +109,7 @@ flowchart TD
   subgraph SIM["5 · Simulation và thực nghiệm"]
     E[env_warehouse / env_warehouse_fire] --> R[runner] --> X[experiments]
     TP & RG[return_guard] --> R
+    TP & RG & E --> FL[fleet] --> FX[run_p5_fleet] --> WEB[fleet.html]
   end
   TR & PL --> E
 ```
@@ -138,3 +143,11 @@ Tầng Core giữ hình học cố định. Warehouse State ghi hàng trên từ
 [Huấn luyện 4C](experiments/train_p4c.py) dùng D* Lite trong từng chặng. [Return guard](src/planners/return_guard.py) chỉ kiểm tra lúc chọn ngăn, sau khi học. Nó dùng bản đồ cháy ở tick hiện tại và kiểm tra cả thời gian đứng nâng. Số đỉnh của bước này nằm trong `guard_nodes`, tách khỏi `expanded` dùng cho điều hướng.
 
 [Runner](src/simulation/runner.py) dùng chung vòng lặp cho benchmark và phát lại. [Bộ thực nghiệm](experiments/run_p5_suite.py) tạo bảy xe độc lập trên cùng một Scenario, kiểm tra 500 kết quả cũ rồi ghi `p5_suite.csv`. [Trình xuất](experiments/export_replays.py) lưu hai lượt 4C vào `direct` và `guarded`. Lịch người và lửa được kéo dài theo lượt lâu nhất trong bảy lượt. Bảng phân tích dùng trường `guard` của từng quyết định để hiển thị lý do đổi ngăn, biên thời gian và chi phí kiểm tra.
+
+## Tầng 5B · Đội xe và tồn kho chung
+
+[Vehicle](src/simulation/fleet.py) dùng bộ chọn đích và dẫn đường của tầng 4. Mỗi xe giữ giỏ, mục tiêu, đường dự kiến và bộ nhớ D* Lite riêng. Các xe chia sẻ một RackMemory và một Scenario. Xe ở hàng chờ ngoài sàn có tọa độ trống. Khi xe giao hàng, PickPipeline dỡ giỏ, cộng giá trị và trả xe về hàng chờ.
+
+Mỗi tick, xe giữ chỗ theo ngăn hàng rồi đề xuất bước. Điều phối ưu tiên nâng và về cửa, xét số tick nhường liên tiếp theo nhóm năm tick, luân phiên thứ tự sau tám tick. Hàm `reserve_moves` quay lui nếu lựa chọn của xe trước làm xe sau hết bước hợp lệ. Các xe có thể theo nhau vào ô vừa trống. Hai xe không được đổi chỗ trên cùng cạnh. Kiểm tra này chỉ xét tick kế tiếp.
+
+[Chương trình xuất](experiments/run_p5_fleet.py) kiểm tra lại giao dịch và quỹ đạo rồi ghi [CSV](results/p5_fleet.csv) cùng dữ liệu cho [dashboard](docs/fleet.html). Mỗi khung hình lưu vị trí, hoạt động, giá trị trong giỏ, giá trị đã giao, số chuyến và ngăn đang giữ chỗ. Nhật ký riêng ghi lấy, giao và hủy do mất hàng. [Kiểm thử](tests/test_fleet.py) đọc lại toàn bộ các ca và so sánh với CSV.

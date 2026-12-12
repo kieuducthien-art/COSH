@@ -1,10 +1,39 @@
 # COSH · Robot tìm đường trong kho hàng
 
+**Tầng 5B** · [Dashboard đội xe](https://kieuducthien-art.github.io/COSH/fleet.html) · [Notebook nhiều chuyến](notebooks/05b_doi_xe.ipynb) · [560 ca đối chứng](results/p5_fleet.csv)
+
 **Tầng 4C & 5** · [So sánh 7 cấu hình](https://kieuducthien-art.github.io/COSH/simulation.html?study=return&width=120&seed=46) · [Học với D* Lite](notebooks/04c_duong_ve.ipynb) · [Chạy thí nghiệm](notebooks/05_dieu_phoi.ipynb) · [700 lượt](results/p5_suite.csv)
 
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5B · Nhiều chuyến và nhiều robot
+
+Mở [ca ba xe D* Lite](https://kieuducthien-art.github.io/COSH/fleet.html?seed=4&tick=7). R3 nhường đường ở tick 7 và 8. Sau đó, cả ba xe đều hoàn thành hai chuyến, giao 12 món với tổng giá trị 328. Chọn **Tới lượt nhường** để tua giữa các lần xe phải nhường. So sánh với [ca cháy gần cửa](https://kieuducthien-art.github.io/COSH/fleet.html?fire=near&seed=0&policy=Utility).
+
+Mỗi ca có một cửa xuất, 20 món, giỏ ba món mỗi xe và 120 tick. Xe xếp hàng ngoài sàn và trở lại hàng chờ sau khi giao. Tồn kho, lửa, người và đồng hồ được giữ xuyên suốt các chuyến. Một ngăn chỉ được một xe đặt trước. [Bộ điều phối](src/simulation/fleet.py) xét đề xuất của cả đội trước khi di chuyển, cho phép chờ hoặc né, cấm trùng ô và đổi chỗ trực diện. Xe cháy dừng hoạt động.
+
+Thí nghiệm dùng hai kho, hai vùng phát cháy, seed 0–9, đội một hoặc ba xe và bảy thuật toán. Mỗi ô dưới đây là trung bình 40 ca. Điểm đội bằng giá trị hàng đã giao trừ 100 cho mỗi xe cháy và 0,1 cho mỗi tick mỗi xe hoạt động, kể cả thời gian chờ trên sàn.
+
+| Thuật toán | Điểm 1 xe | Điểm 3 xe | Chuyến giao 3 xe | Giá trị giao 3 xe |
+| --- | ---: | ---: | ---: | ---: |
+| A* | 76,34 | 41,18 | 1,975 | 151,80 |
+| D* Lite | 73,39 | 34,51 | 2,100 | 159,45 |
+| Utility | 82,27 | 111,32 | 2,300 | 180,50 |
+| Double-DQN | 75,38 | 92,00 | 3,175 | 176,18 |
+| DQN + D* | 75,20 | 65,78 | 3,150 | 177,93 |
+| DQN 4C | 60,86 | 56,96 | 3,125 | 160,55 |
+| 4C + Guard | 70,43 | 53,01 | 3,625 | 166,03 |
+
+Khi lửa bắt đầu xa cửa, điểm trung bình của bảy thuật toán tăng từ 139,00 lên 221,70 khi thêm hai xe. Khi lửa gần cửa, điểm giảm từ 7,82 xuống −91,77 vì phần phạt cháy tăng mạnh. Các mạng dùng trọng số đã học cho một chuyến. Đây là kiểm tra trên lưới rời rạc, chưa xét quán tính và kích thước thật của robot.
+
+Chạy lại từ thư mục gốc bằng hai lệnh dưới đây. [Cấu hình](configs/p5_fleet.json) xác định thời lượng, số xe và nhóm kịch bản. Trình phát ngoại tuyến cần `docs/fleet.html`, `docs/fleet.js` và `docs/fleet-data.js` cùng thư mục.
+
+```shell
+python -m experiments.run_p5_fleet
+python -m pytest -q
+```
 
 ## Phát lại thuật toán từ trên cao
 
@@ -118,8 +147,9 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [04B · Double-DQN và D* Lite](notebooks/04b_dqn_dstar_lite.ipynb) | Khi giữ nguyên trọng số, đổi bộ dẫn đường ảnh hưởng thế nào? | 100 cặp thử, biểu đồ, phân rã điểm và ba tình huống chạy trực tiếp. |
 | [04C · Đường về](notebooks/04c_duong_ve.ipynb) | Học lại và kiểm tra khứ hồi đóng góp bao nhiêu điểm? | Lịch huấn luyện, bảng theo kho, chênh lệch từng seed và hai trường hợp trái ngược. |
 | [05 · Điều phối](notebooks/05_dieu_phoi.ipynb) | Làm sao chạy lại cùng tình huống cho bảy cấu hình? | Chạy theo seed, kiểm tra dữ liệu và đọc quyết định đổi đích. |
+| [05B · Đội xe](notebooks/05b_doi_xe.ipynb) | Thêm hai xe có giúp giao hàng hiệu quả hơn? | 560 ca, biểu đồ so sánh theo vùng cháy, giao dịch và Gantt ba xe. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Bảy notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Tám notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 

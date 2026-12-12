@@ -98,3 +98,10 @@
 - Xây dựng [vòng chạy chung](src/simulation/runner.py) cho các chuyến kho cháy, chạy [700 lượt](results/p5_suite.csv) và đối chiếu 500 dòng của năm cấu hình cũ ngoài thời gian máy. [Notebook 05](notebooks/05_dieu_phoi.ipynb) cho phép chạy riêng kho và seed.
 - Học lại với D* Lite đạt 18,324 điểm, so với 22,268 của 4B. Bật kiểm tra đạt 33,303 điểm, giao có hàng 87 lần và cháy 8 lần trên 100 lượt. Utility dẫn đầu điểm trung bình với 43,303 điểm.
 - Cập nhật [trình phát](https://kieuducthien-art.github.io/COSH/simulation.html?study=return&width=120&seed=46) với Gantt bảy dòng, thông tin biên thời gian và nút xem đổi đích. Kiểm tra cả hai notebook, 64 kiểm thử và ba chế độ Chrome. Có 826 lượt riêng biệt, gồm 126 lượt bẫy được loại khỏi đối chứng.
+
+### 13-12-2026 · Tầng 5B · Nhiều xe, nhiều chuyến
+
+- Đưa các xe vào một ca 120 tick, dùng chung đồng hồ, tồn kho và cửa xuất. Mỗi xe giữ chỗ một ngăn, giao xong có thể xếp hàng lại. Bộ điều phối kiểm tra trùng ô, đổi chỗ trên cùng cạnh và người tuần tra trước khi chấp nhận cả nhóm bước đi.
+- Lần chạy thử cho thấy xe có thể tiến lùi mãi tại một lối hẹp. Thay đổi thứ tự ưu tiên để xe đang nâng và xe về cửa được đi trước, đồng thời thêm kiểm thử hồi quy ở kho nhỏ, seed 0.
+- Chạy [560 ca](results/p5_fleet.csv), hai kho, hai vùng cháy, 10 seed, hai quy mô đội và bảy thuật toán. Có 260 ca ít nhất một xe giao từ hai chuyến. Kiểm tra quỹ đạo rời rạc không ghi nhận va chạm xe với xe hoặc với người. Khi lửa lan tới, xe vẫn có thể cháy.
+- Thực thi [notebook 05B](notebooks/05b_doi_xe.ipynb) và chạy 70 kiểm thử đạt. [Dashboard đội xe](https://kieuducthien-art.github.io/COSH/fleet.html) có Gantt, tua đến lượt nhường, nhật ký giao dịch và bảng so sánh một với ba xe. Đã kiểm tra Chrome ở 1440 × 960 và 390 × 844 cùng khung đầu và cuối của 560 lượt.

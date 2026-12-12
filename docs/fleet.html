@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSH · Điều phối đội xe</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#173339;--sub:#526c74;--line:#d6e2df;--green:#006e61;--mint:#e5f4ee}
+body{margin:0;background:#f3f6f5;color:var(--ink);font:14px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1420px,94%);margin:auto}
+header,.line,.tools,.legend,.player,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,.line{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--line)}
+nav{gap:18px}a{color:var(--green);font-weight:600;text-decoration:none}
+.logo{display:flex;align-items:center;gap:10px;font-size:21px;letter-spacing:-1px}
+.logo:before{content:"";width:25px;height:20px;transform:skewY(-20deg);background:repeating-linear-gradient(90deg,#08776d 0 7px,transparent 7px 10px)}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,2.35vw,34px);letter-spacing:-1px}h2{font-size:17px}
+small,p,.legend{color:var(--sub)}small,.legend{font-size:12px}
+.top{margin:20px 0 14px}
+button,select{color:var(--ink);font:600 13px "Segoe UI",sans-serif;background:white;border:1px solid #c9d9d6;padding:9px 11px;border-radius:8px;cursor:pointer}
+button:hover,select:hover{border-color:var(--green)}
+button:focus-visible,select:focus-visible{outline:3px solid #7dc9bb}
+.primary,#play{background:var(--green);color:#fff;border-color:var(--green)}
+#play{min-width:110px}
+.card{background:white;border-radius:15px;border:1px solid var(--line);overflow:hidden}
+.grid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(370px,1fr);gap:16px;margin-top:16px}
+.pad{padding:15px 18px}
+canvas{display:block;width:100%}
+#floor{height:clamp(340px,44vh,520px);background:#e5eeeb}
+#gantt{cursor:crosshair}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px}
+.player{margin-top:14px}
+#scrub{flex:1;min-width:80px;accent-color:var(--green)}
+#time{min-width:94px}
+.vehicles{display:grid;gap:8px;margin:12px 0}
+.bot{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;background:#f6f9f8;padding:9px;border-radius:9px}
+.bot b:first-child{color:white;text-align:center;border-radius:8px;padding:7px 0}
+.bot small{display:block}
+#events{max-height:128px;overflow:auto;margin-top:8px}
+#events button{display:block;border:none;width:100%;text-align:left;padding:6px 0;font-weight:400}
+#events button:hover{background:#eff8f5}
+#events b{margin-right:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:16px;padding:16px 0}
+.stats div{padding:0 20px;border-right:1px solid var(--line)}
+.stats div:last-child{border:0}
+.stats strong{display:block;font-size:24px;color:var(--green)}
+#results{margin:16px 0 24px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap}
+th,td{padding:10px 14px;border-top:1px solid #e3ebe8}
+th{font-size:12px;color:#557077;background:#f9fbfa}
+th:first-child,td:first-child{text-align:left;padding-left:18px}
+tbody tr{cursor:pointer}
+tr.chosen,tbody tr:hover{background:#eff8f5}
+tr.chosen td:first-child{box-shadow:inset 4px 0 var(--green)}
+td button{border:none;padding:0;color:var(--green);background:transparent}
+.bar{display:inline-block;background:#399989;height:7px;border-radius:3px;margin-right:8px;vertical-align:middle}
+#summary{background:#edf7f3;color:#164c44;padding:13px 18px}
+#pair{padding:4px 18px 16px;display:grid;gap:10px;grid-template-columns:1fr 1fr 1fr}
+#pair div{border-left:3px solid var(--green);padding:4px 10px;background:#f3f8f6}
+#pair div:nth-child(2){border-color:#3479b3}
+#pair div:last-child{border-color:#d58534}
+#pair strong{display:block;font-size:16px}
+@media(max-width:700px){#pair{grid-template-columns:1fr}}
+details{padding:14px 18px;color:var(--sub);font-size:13px}
+summary{cursor:pointer;font-weight:600;color:var(--ink)}
+details p{margin-top:8px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;row-gap:14px}.stats div:nth-child(even){border:0}}
+@media(max-width:580px){.pad{padding:13px}.stats div{padding:0 12px}.stats strong{font-size:21px}.player,.tools{gap:6px}#floor{height:298px}nav{font-size:12px;gap:10px}button,select{font-size:12px;padding:8px}#scrub{order:6;flex-basis:100%}#play{min-width:98px}#time{min-width:auto}.legend{gap:7px}#live{font-size:12px}.player{justify-content:space-between}header{padding:10px 0}}
+</style>
+<header><strong class="logo">COSH</strong><nav><a href="#results">Hiệu quả</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
+<main>
+<div class="line top"><h1>Điều phối đội xe</h1><div class="tools">
+<select id="size" aria-label="Kích thước kho"></select>
+<select id="fire" aria-label="Vị trí cháy"><option value="far">Cháy xa cửa</option><option value="near">Cháy gần cửa</option></select>
+<select id="seed" aria-label="Seed"></select>
+<select id="count" aria-label="Số robot"></select>
+</div></div>
+<p id="intro"></p>
+<div class="grid">
+<section class="card">
+<div class="line pad"><select id="policy" aria-label="Thuật toán"></select><label><input id="trails" type="checkbox" checked> Vệt đường</label><button id="view">Toàn kho</button></div>
+<canvas id="floor" aria-label="Vị trí từng xe, kệ hàng, người và lửa"></canvas>
+<div class="pad"><div class="legend" id="mapLegend"></div>
+<div class="player"><button id="play">▶ Phát</button><button id="stop">■ Dừng</button><button id="back" aria-label="Lùi một tick">−1</button><button id="step" aria-label="Tiến một tick">+1</button><input type="range" id="scrub" aria-label="Tick hiện tại" min="0" step="1"><b id="time"></b><select id="speed" aria-label="Tốc độ"><option value="2">0,5×</option><option value="4" selected>1×</option><option value="8">2×</option><option value="16">4×</option></select></div>
+<p id="live" style="margin-top:12px"></p></div>
+</section>
+<aside class="card pad">
+<div class="line"><h2>Gantt từng xe</h2><small>Chọn thanh để tua · → đích kế tiếp</small></div>
+<canvas id="gantt" aria-label="Lịch trình của các robot"></canvas>
+<div class="legend" id="modes"></div>
+<div class="vehicles" id="vehicles"></div>
+<div class="line"><h2>Nhật ký ca</h2><button id="conflict">Tới lượt nhường</button></div>
+<div id="events"></div>
+</aside>
+</div>
+<section class="card stats" id="stats"></section>
+<section class="card" id="results">
+<div class="line pad"><h2>So sánh hiệu quả cuối ca</h2>
+<select id="scope" aria-label="Phạm vi so sánh">
+<option value="case">Ca đang xem</option><option value="group">Cùng kho và vị trí cháy</option><option value="all">Cả hai kho · Mọi ca</option></select></div>
+<div id="pair"></div>
+<div class="scroll"><table><thead><tr><th>Thuật toán</th><th>Điểm ròng</th><th>Chuyến giao</th><th>Món giao</th><th>Giá trị giao</th><th>Xe cháy</th><th>Tick nhường</th><th>Đỉnh mở</th><th>Δ giá trị · 3 xe − 1 xe</th></tr></thead><tbody id="table"></tbody></table></div>
+<p id="summary"></p>
+<details><summary>Quy tắc điều phối và cách tính điểm</summary>
+<p>Xe chờ ngoài sàn và lần lượt đi qua một cửa xuất. Mỗi xe giữ tối đa ba món và đặt trước một ngăn hàng. Sau khi giao, xe xếp hàng lại. Không bổ sung hàng hoặc đặt lại đồng hồ khi bắt đầu chuyến mới.</p>
+<p>Ở mỗi tick, xe đang nâng và xe về cửa được ưu tiên. Bộ điều phối thử đi, chờ hoặc né sang ô bên cạnh, kiểm tra cả nhóm trước khi cho di chuyển. Cấm hai xe chung ô, đổi chỗ trực diện hoặc đi vào người. Một xe có thể theo sau xe khác đã rời ô. Xe cháy dừng hoạt động. Kiểm tra va chạm dựa trên ô và cạnh rời rạc.</p>
+<p>Điểm đội = tổng giá trị đã giao − 100 × số xe cháy − 0,1 × tổng tick xe hoạt động. Chi phí tính riêng từng xe, gồm cả thời gian nhường trên sàn. Cột Δ luôn so sánh ba xe với một xe ở cùng kho, vị trí cháy, seed và thuật toán. Chọn tên thuật toán để xem lại ca tương ứng.</p>
+</details>
+</section>
+</main>
+<script src="fleet-data.js"></script><script src="fleet.js"></script></html>

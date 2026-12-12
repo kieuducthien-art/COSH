@@ -16,12 +16,12 @@ class ServiceResult:
 
 
 class WarehouseRun:
-    def __init__(self, layout, config, demand, *, start=None, batch=None, probability=0):
+    def __init__(self, layout, config, demand, *, start=None, batch=None, probability=0, memory=None):
         self.layout, self.config = layout, config
         self.position = layout.floor.inbound if start is None else start
         if not layout.floor.grid.is_walkable(self.position):
             raise ValueError("Forklift must start on the floor")
-        self.memory = RackMemory(layout.slots, config["slot_capacity"])
+        self.memory = memory if memory is not None else RackMemory(layout.slots, config["slot_capacity"])
         self.pick = PickPipeline(self.memory, Basket(config["capacity"]), SKUOrder(demand),
                                  exit_node=layout.floor.exit)
         self.fill = FillPipeline(self.memory, Basket(config["capacity"], batch))

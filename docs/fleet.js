@@ -1,0 +1,309 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const {config,maps,policies}=fleetData;
+const query=new URLSearchParams(location.search);
+const colors=["#026ba3","#be5907","#08785d"];
+const phases={
+  go:["Tới kệ","#3982bd"],lift:["Nâng","#e8a32b"],home:["Về cửa","#108478"],
+  drop:["Giao hàng","#143f40"],yield:["Nhường","#9a54ae"],wait:["Chờ","#9faab5"],
+  burn:["Cháy xe","#c43426"],off:["Ngừng","#f3ddd6"],queue:["Ngoài sàn","#e8eeed"]
+};
+const end=config.ticks;
+const format=x=>x.toLocaleString("vi-VN",{maximumFractionDigits:2});
+const key=pos=>pos?.join(",");
+const bot=i=>"R"+(i+1);
+const choices=(id,options)=>options.forEach(([text,value])=>$(id).add(new Option(text,value)));
+choices("size",maps.map(m=>["Kho "+m.width+" × "+m.height,m.width]));
+choices("count",config.robot_counts.map(n=>[n+" robot",n]));
+choices("policy",policies.map(p=>[p,p]));
+choices("seed",Array.from({length:config.seeds},(_,i)=>["Seed "+i,i]));
+for(const [id,def] of Object.entries({size:60,fire:"far",count:3,seed:4,policy:"D* Lite"})){
+  $(id).value=query.get(id)??def;
+  if($(id).selectedIndex<0)$(id).value=def;
+}
+$("scrub").max=end;
+let map,scenario,run,events,yields,waves,contacts,full=false,progress=0,frame=null,previous=null,rendered=-1;
+const tick=()=>Math.floor(progress);
+function legend(id,items){
+  $(id).replaceChildren();
+  for(const [label,color] of items){
+    const span=document.createElement("span"),i=document.createElement("i");
+    i.style.background=color;span.append(i,label);$(id).append(span);
+  }
+}
+function canvas(id){
+  const el=$(id),w=el.clientWidth,h=el.clientHeight,d=Math.min(2,devicePixelRatio);
+  if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){
+    el.width=Math.round(w*d);el.height=Math.round(h*d);
+  }
+  const c=el.getContext("2d");
+  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
+  return [c,w,h];
+}
+function draw(){
+  const [c,w,h]=canvas("floor"),t=tick();
+  const active=run.robots.flatMap(r=>r.frames.slice(t,t+2).map(f=>f[0]).filter(Boolean));
+  const width=full?map.width:Math.min(map.width,Math.max(19,...active.map(p=>map.width-p[1]+3)));
+  const height=full?map.height:Math.min(map.height,Math.max(10,...active.map(p=>p[0]+3)));
+  const s=Math.min((w-16)/width,(h-16)/height);
+  const x0=w-8-map.width*s-Math.max(0,(w-map.width*s-16)/2);
+  const y0=Math.max(8,(h-map.height*s)/2);
+  c.save();c.translate(x0,y0);c.scale(s,s);
+  function rect(x,y,a,b,color){
+    c.fillStyle=color;c.fillRect(x,y,a,b);
+  }
+  function dot(x,y,r,color){
+    c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=color;c.fill();
+  }
+  function text(str,x,y,size,color){
+    c.fillStyle=color;c.font="bold "+size+"px Segoe UI";c.textAlign="center";c.textBaseline="middle";c.fillText(str,x,y);
+  }
+  rect(0,0,map.width,map.height,"#eff4f1");
+  if(s>9){
+    for(let i=0;i<=map.width;i++)rect(i,0,.018,map.height,"#d4e1dc");
+    for(let i=0;i<=map.height;i++)rect(0,i,map.width,.018,"#d4e1dc");
+  }
+  for(const [y,x] of map.walls)rect(x,y,1,1,"#24424b");
+  for(const [y,x] of map.shelves){
+    if(x0+(x+1)*s<0||y*s>h)continue;
+    rect(x+.04,y+.025,.92,.95,"#768e96");
+    rect(x+.13,y+.08,.74,.78,"#b4c4c8");
+    if(s>11){rect(x+.2,y+.14,.6,.63,"#ccd6d5");rect(x+.45,y+.14,.1,.63,"#a1b5b8");}
+  }
+  for(const [y,x] of map.openings){
+    rect(x,y,1,1,"#dfeee9");rect(x,y,1,.1,"#79b1a1");rect(x,y+.9,1,.1,"#79b1a1");
+  }
+  const removed=new Set(events.filter(e=>e.t<=t&&e.kind==="pick").map(e=>key(e.slot)));
+  if(t>=scenario.stock[0])removed.add(key(scenario.stock[1]));
+  const targets=new Map(run.robots.map((r,i)=>[key(r.frames[t][5]),i]));
+  const items=new Map();
+  for(const [slot,[sku]] of scenario.items){
+    const k=key(slot.slice(0,2));
+    if(removed.has(key(slot))||waves[t].has(k))continue;
+    if(!items.has(k)||targets.has(key(slot)))items.set(k,[slot,sku]);
+  }
+  for(const [slot,sku] of items.values()){
+    const [y,x,z]=slot,i=targets.get(key(slot));
+    rect(x+.01,y+.01,.98,.98,i===undefined?"#51756a":colors[i]);
+    if(s>13)text(sku+z,x+.5,y+.51,.44,"white");
+  }
+  for(const cell of waves[t]){
+    const [y,x]=cell.split(",").map(Number);
+    rect(x,y,1,1,"#f5a47a");dot(x+.5,y+.5,.43,"#d54222");
+    c.beginPath();c.moveTo(x+.24,y+.67);c.lineTo(x+.56,y+.1);c.lineTo(x+.76,y+.66);
+    c.closePath();c.fillStyle="#ffdc69";c.fill();
+  }
+  const [ey,ex]=map.exit;
+  rect(ex,ey,1,1,"#173c44");text("⚑",ex+.5,ey+.5,.8,"white");
+  if($("trails").checked)run.robots.forEach((r,i)=>{
+    c.beginPath();let pen=false;
+    for(const [p] of r.frames.slice(Math.max(0,t-23),t+1)){
+      if(p){c[pen?"lineTo":"moveTo"](p[1]+.44+i*.06,p[0]+.44+i*.06);pen=true;}
+      else pen=false;
+    }
+    c.strokeStyle=colors[i];c.lineWidth=Math.max(.105,1.5/s);c.lineJoin="round";c.stroke();
+  });
+  function interpolate(p,next){
+    return p.map((n,i)=>n+.5+((next||p)[i]-n)*(progress-t));
+  }
+  const [hy,hx]=interpolate(scenario.human[t],scenario.human[t+1]);
+  dot(hx,hy,.75,"#8f5ab133");dot(hx,hy,.4,"#7044a2");dot(hx,hy,.24,"#ffe0ae");
+  rect(hx-.24,hy-.24,.48,.16,"#f3ae35");
+  run.robots.forEach((r,i)=>{
+    const [pos,phase]=r.frames[t];
+    if(!pos)return;
+    const next=r.frames[t+1]?.[0];
+    const [y,x]=interpolate(pos,next);
+    c.save();c.translate(x,y);
+    const k=Math.max(1,12/s);c.scale(k,k);
+    if(phase==="yield")dot(0,0,.68,"#a64eab85");
+    dot(0,0,.53,"white");
+    const color=phase==="burn"?"#b32f24":colors[i];
+    c.save();
+    if(next)c.rotate(Math.atan2(next[0]-pos[0],next[1]-pos[1]));
+    for(const a of [-.42,.24])rect(-.31,a,.57,.18,"#203942");
+    rect(-.44,-.34,.82,.68,color);
+    for(const a of [-.23,.15])rect(.35,a,.28,.08,"#19353a");
+    c.restore();
+    text(phase==="burn"?"×":String(i+1),-.01,.01,.5,"white");c.restore();
+  });
+  c.restore();
+}
+function gantt(){
+  const [c,w,h]=canvas("gantt"),unit=(w-53)/end;
+  c.font="600 12px Segoe UI";
+  for(let i=0;i<=4;i++){
+    const t=Math.round(i*end/4),x=36+t*unit;
+    c.fillStyle="#deebe6";c.fillRect(x,8,1,h-28);
+    c.fillStyle="#627c7b";c.textAlign="center";c.fillText(t,x,h-5);
+  }
+  run.robots.forEach((r,i)=>{
+    const y=13+30*i;
+    c.textAlign="left";c.fillStyle=colors[i];c.fillText(bot(i),2,y+13);
+    for(let k=1;k<=end;k++){
+      c.fillStyle=phases[r.frames[k][1]][1];
+      c.fillRect(36+(k-1)*unit,y,unit+.3,18);
+    }
+  });
+  c.fillStyle="#172f3a";c.fillRect(35+progress*unit,6,2,h-28);
+}
+function panel(){
+  const t=tick();
+  $("scrub").value=t;$("time").textContent="Tick "+t+" / "+end;
+  $("vehicles").replaceChildren();
+  for(const [i,r] of run.robots.entries()){
+    const [pos,phase,load,delivered,drops,goal]=r.frames[t];
+    const row=document.createElement("div");row.className="bot";
+    const name=document.createElement("b");name.style.background=colors[i];name.textContent=bot(i);
+    const main=document.createElement("div"),caption=document.createElement("small");
+    caption.textContent="Giỏ "+load+" điểm · "+drops+" chuyến giao";
+    main.append(phases[phase][0]+(goal?" → ("+goal.join(", ")+")":""),caption);
+    const amount=document.createElement("strong");amount.textContent=delivered+" điểm";
+    row.append(name,main,amount);$("vehicles").append(row);
+  }
+  const done=events.filter(e=>e.t<=t);
+  const drops=done.filter(e=>e.kind==="drop");
+  const total=drops.reduce((s,e)=>s+e.value,0);
+  const units=drops.reduce((s,e)=>s+e.slot,0);
+  const lost=done.filter(e=>e.kind==="burn").length;
+  $("live").textContent="Đã giao "+units+" món · "+waves[t].size+" ô cháy · "+lost+" xe cháy · Người ("+scenario.human[t].join(", ")+")";
+  $("stats").replaceChildren();
+  for(const [title,value] of [["Chuyến đã giao",drops.length],["Giá trị đã giao",total+" điểm"],["Tick xe nhường",done.filter(e=>e.kind==="yield").length],["Va chạm xe / người",contacts[t].join(" / ")]]){
+    const block=document.createElement("div"),b=document.createElement("strong");
+    b.textContent=value;block.append(title,b);$("stats").append(block);
+  }
+  const log=$("events");log.replaceChildren();
+  if(!done.length)log.textContent="Xe đầu tiên xuất phát từ cửa.";
+  for(const e of done.slice(-25).reverse()){
+    const b=document.createElement("button"),who=document.createElement("b");
+    who.textContent="T"+e.t+(e.i>=0?" · "+bot(e.i):"");who.style.color=colors[e.i]||"#5d7479";
+    b.append(who,e.text);b.onclick=()=>seek(e.t);log.append(b);
+  }
+  $("conflict").disabled=!yields.length;
+  $("conflict").textContent=yields.length?"Tới lượt nhường":"Không có lượt nhường";
+}
+function compare(){
+  const scope=$("scope").value,count=$("count").value;
+  const cases=scope==="all"?maps.flatMap(m=>m.cases):scope==="group"?map.cases.filter(s=>s.fire===scenario.fire):[scenario];
+  const avg=fn=>cases.reduce((sum,s)=>sum+fn(s),0)/cases.length;
+  const selected=$("policy").value;
+  const measure=(n,k)=>avg(s=>s.runs[n][selected].metrics[k]);
+  const change=k=>measure(3,k)-measure(1,k);
+  const signed=n=>(n>0?"+":"")+format(n);
+  $("pair").replaceChildren();
+  for(const n of [1,3,0]){
+    const d=document.createElement("div"),b=document.createElement("strong");
+    b.textContent=n?selected+" · "+n+" xe · "+format(measure(n,"net"))+" điểm":
+      "Thêm 2 xe · "+signed(change("net"))+" điểm";
+    const detail=n?format(measure(n,"trips"))+" chuyến · "+format(measure(n,"delivered"))+" giá trị giao · "+format(measure(n,"burned"))+" xe cháy":
+      signed(change("delivered"))+" giá trị giao · "+signed(change("active_ticks"))+" tick xe";
+    const note=document.createElement("small");note.textContent=detail;d.append(b,note);$("pair").append(d);
+  }
+  const rows=policies.map(name=>{
+    const mean=k=>avg(s=>s.runs[count][name].metrics[k]);
+    const delta=avg(s=>s.runs[3][name].metrics.delivered-s.runs[1][name].metrics.delivered);
+    return {name,values:["net","trips","units","delivered","burned","yields","expanded"].map(mean).concat(delta)};
+  });
+  const best=k=>Math.max(...rows.map(r=>r.values[k]));
+  const winners=k=>rows.filter(r=>r.values[k]===best(k)).map(r=>r.name).join(", ");
+  $("table").replaceChildren();
+  const scale=84/Math.max(1,...rows.map(r=>Math.abs(r.values[0])));
+  for(const {name,values} of rows){
+    const row=$("table").insertRow(),b=document.createElement("button");
+    if(name===$("policy").value)row.className="chosen";
+    b.textContent=name;row.insertCell().append(b);
+    values.forEach((v,i)=>{
+      const cell=row.insertCell();
+      if(!i){
+        const bar=document.createElement("i");bar.className="bar";bar.style.width=Math.abs(v)*scale+"px";
+        if(v<0)bar.style.background="#cc5a3e";
+        cell.append(bar);
+      }
+      cell.append((i===7&&v>0?"+":"")+format(v));
+    });
+    row.onclick=()=>{
+      $("policy").value=name;load(0);document.querySelector(".grid").scrollIntoView({block:"start"});
+    };
+  }
+  $("summary").textContent=count+" xe · "+(cases.length>1?"Trung bình "+cases.length+" ca mỗi cấu hình":"Một ca mỗi cấu hình")+
+    ". "+winners(0)+" đạt điểm cao nhất ("+format(best(0))+"). "+winners(1)+" hoàn thành nhiều chuyến nhất ("+format(best(1))+").";
+}
+function paint(){
+  draw();gantt();
+  if(tick()!==rendered){rendered=tick();panel();}
+}
+function pause(){
+  if(frame!==null)cancelAnimationFrame(frame);
+  frame=null;previous=null;
+  $("play").textContent=progress>=end?"↻ Phát lại":progress>0?"▶ Tiếp tục":"▶ Phát";
+}
+function seek(value){
+  progress=Math.min(end,Math.max(0,value));pause();paint();
+}
+function animate(now){
+  const dt=previous===null?0:Math.max(0,Math.min(250,now-previous));
+  previous=now;
+  progress=Math.min(end,progress+dt*Number($("speed").value)/1000);
+  paint();
+  if(progress>=end)pause();else frame=requestAnimationFrame(animate);
+}
+function countContacts(){
+  let vehicles=0,people=0;
+  return scenario.human.map((person,t)=>{
+    const points=run.robots.map(r=>key(r.frames[t][0]));
+    const before=run.robots.map(r=>key(r.frames[t-1]?.[0]));
+    points.forEach((p,i)=>{
+      if(!p)return;
+      if(p===key(person)||(t&&p===key(scenario.human[t-1])&&before[i]===key(person)))people++;
+      for(let j=0;j<i;j++){
+        if(p===points[j]||(before[i]&&p===before[j]&&before[i]===points[j]))vehicles++;
+      }
+    });
+    return [vehicles,people];
+  });
+}
+function load(at){
+  map=maps.find(m=>m.width===+$("size").value);
+  scenario=map.cases.find(s=>s.seed===+$("seed").value&&s.fire===$("fire").value);
+  run=scenario.runs[$("count").value][$("policy").value];
+  contacts=countContacts();
+  const burned=new Set();
+  waves=scenario.waves.map(wave=>{for(const p of wave)burned.add(key(p));return new Set(burned);});
+  events=[{t:scenario.stock[0],i:-1,kind:"stock",text:"Báo hết hàng ("+scenario.stock[1].join(", ")+")"}];
+  run.robots.forEach((r,i)=>{
+    for(const [t,kind,slot,value] of r.events){
+      const text=kind==="drop"?"Giao "+slot+" món · +"+value+" điểm":kind==="pick"?"Lấy ("+slot.join(", ")+") · "+value+" điểm":"Hủy lấy ("+slot.join(", ")+")";
+      events.push({t,i,kind,slot,value,text});
+    }
+    r.frames.forEach(([p,kind],t)=>{
+      if(kind==="yield"||kind==="burn")events.push({t,i,kind,text:phases[kind][0]+" tại ("+p.join(", ")+")"});
+    });
+  });
+  events.sort((a,b)=>a.t-b.t);
+  yields=events.filter(e=>e.kind==="yield").map(e=>e.t);
+  $("intro").textContent=end+" tick · "+scenario.items.length+" món hàng · Giỏ 3 món mỗi xe · Một cửa xuất dùng chung · "+(scenario.fire==="far"?"Lửa bắt đầu ở góc xa cửa.":"Lửa bắt đầu gần cửa xuất.");
+  $("gantt").style.height=(36+30*run.robots.length)+"px";
+  legend("mapLegend",run.robots.map((_,i)=>[bot(i),colors[i]]).concat([["Người","#7044a2"],["Lửa","#d54222"],["Hàng","#51756a"],["Cửa xuất","#173c44"]]));
+  legend("modes",Object.values(phases));
+  rendered=-1;seek(at);compare();
+  if(at<end)$("play").textContent="▶ Phát";
+}
+$("play").onclick=()=>{
+  if(frame!==null)return pause();
+  if(progress>=end)seek(0);
+  $("play").textContent="Ⅱ Tạm dừng";
+  frame=requestAnimationFrame(animate);
+};
+$("stop").onclick=()=>seek(0);
+$("step").onclick=()=>seek(tick()+1);
+$("back").onclick=()=>seek(tick()-1);
+$("scrub").oninput=e=>seek(+e.target.value);
+$("gantt").onclick=e=>seek(Math.round((e.offsetX-36)*end/($("gantt").clientWidth-53)));
+$("conflict").onclick=()=>seek(yields.find(t=>t>tick())??yields[0]);
+$("trails").onchange=draw;
+$("view").onclick=()=>{full=!full;$("view").textContent=full?"Theo đội xe":"Toàn kho";draw();};
+for(const id of ["size","count","seed","policy","fire"])$(id).onchange=()=>load(0);
+$("scope").onchange=compare;
+load(Math.max(0,Math.min(end,Number(query.get("tick")||7)||0)));
+if(window.ResizeObserver)new ResizeObserver(paint).observe($("floor"));
+else window.addEventListener("resize",paint);
