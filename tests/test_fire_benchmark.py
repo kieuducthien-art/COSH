@@ -5,7 +5,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from experiments.run_p4_fire_benchmark import CHECKPOINT, RESULTS, POLICIES, evaluate, settings
+from experiments.run_p4_fire_benchmark import CHECKPOINT, RESULTS, HYBRID_RESULTS, POLICIES, evaluate, settings
+from src.planners.trip import HYBRID, PLANNERS
+from src.planners.incremental import DStarLite
+from src.planners.base_planner import FreshAStar
 from src.planners.rl_dqn.features import encode
 from src.planners.rl_dqn.model import DoubleDQN
 from src.simulation.env_warehouse_fire import FireTrip, Scenario
@@ -14,14 +17,26 @@ from src.simulation.env_warehouse_fire import FireTrip, Scenario
 def test_dashboard_traces_and_decisions():
     payload = (RESULTS.parents[1] / "docs/replays.js").read_text(encoding="utf-8")
     data = json.loads(payload.removeprefix("const warehouseData = ").strip().removesuffix(";"))
-    expected = pd.read_csv(RESULTS).set_index(["map", "seed", "policy"])
+    original = pd.read_csv(RESULTS)
+    pair = pd.read_csv(HYBRID_RESULTS)
+    assert len(pair) == 200
+    assert pair.groupby(["map", "seed"]).policy.apply(set).eq({"Double-DQN", HYBRID}).all()
+
+    def control(df):
+        return df[df.policy == "Double-DQN"].drop(columns="ms").reset_index(drop=True)
+    pd.testing.assert_frame_equal(control(original), control(pair))
+    expected = pd.concat([original, pair[pair.policy == HYBRID]]).set_index(
+        ["map", "seed", "policy"])
+    assert expected.index.is_unique
     assert len(data["traps"]) == 9
     compared = set()
     for layout in data["maps"]:
         assert len(layout["cases"]) == 59
         for index, case in enumerate(layout["cases"]):
             assert set(case["runs"]) == set(POLICIES)
-            for policy, run in case["runs"].items():
+            # The optional sixth entry records a later abort, not the initial choice.
+            assert case["hybrid"]["choices"][0][:5] == case["runs"]["Double-DQN"]["choices"][0][:5]
+            for policy, run in {**case["runs"], HYBRID: case["hybrid"]}.items():
                 ticks = len(run["path"]) - 1
                 assert ticks == len(run["modes"]) < len(case["human"])
                 assert sum(a["nodes"] for a in run["analysis"]) == run["expanded"]
@@ -45,6 +60,30 @@ def test_dashboard_traces_and_decisions():
                     for col in ("net", "expanded", "replans", "delivered", "status"):
                         assert row[col] == run[col]
     assert compared == set(expected.index)
+
+
+@pytest.mark.parametrize("index,seed", [(0, 15), (1, 47)])
+def test_hybrid_changes_only_navigation(index, seed):
+    cfg, layouts = settings()
+    model = DoubleDQN.load(CHECKPOINT)
+    case = Scenario(layouts[index], cfg, seed)
+    start = FireTrip(case)
+    candidates = start.actions()
+    baseline = PLANNERS["Double-DQN"]
+    hybrid = PLANNERS[HYBRID]
+    ranked = hybrid.rank(start, candidates, model)
+    assert ranked == baseline.rank(start, candidates, model)
+    goal = ranked[0][0].face
+    assert isinstance(baseline.navigator(start.grid, start.position, goal), FreshAStar)
+    assert isinstance(hybrid.navigator(start.grid, start.position, goal), DStarLite)
+    trip, _ = evaluate(case, HYBRID, model)
+    frame = pd.read_csv(HYBRID_RESULTS)
+    key = f"{start.grid.cols}×{start.grid.rows}×3"
+    row = frame[(frame["map"] == key) & (frame.seed == seed) & (frame.policy == HYBRID)].iloc[0]
+    assert trip.score == pytest.approx(row.net)
+    assert (trip.status, trip.expanded, trip.tick) == (row.status, row.expanded, row.ticks)
+    assert all(p != case.human(t) and start.grid.is_walkable(p) for t, p in enumerate(trip.trace))
+    assert all(p == q or q in start.grid.get_neighbors(p) for p, q in zip(trip.trace, trip.trace[1:]))
 
 
 def test_online_selects_and_target_evaluates():

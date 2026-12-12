@@ -2,8 +2,26 @@
 const el = id => document.getElementById(id);
 const maps = warehouseData.maps;
 const traps = warehouseData.traps;
-const policies = Object.keys(maps[0].cases[0].runs);
+const params=new URLSearchParams(location.search);
+const hybrid=params.get("study")==="hybrid";
+const learned="Double-DQN",combined="DQN + D*";
+const policies=hybrid?["A*","D* Lite",learned,combined]:Object.keys(maps[0].cases[0].runs);
+if(hybrid){
+  for(const m of maps)for(const c of m.cases)c.runs[combined]=c.hybrid;
+  el("study").value="hybrid";
+  el("pairs").hidden=false;
+  document.querySelector("h1").textContent="Tầng 4 · Chọn đích và dẫn đường";
+  document.querySelector("#overall th:last-child").textContent="So với DQN + A* · thắng / hòa / thua";
+}
+el("study").onchange=()=>{
+  const query=new URLSearchParams({study:el("study").value,width:warehouse.width});
+  const i=+el("scene").value;
+  if(i<traps.length)query.set("trap",i+1);
+  else query.set("seed",i-traps.length);
+  location.search=query.toString();
+};
 const explain = {
+  [combined]:["a* = arg max Qθ(s, a) · g(u) ≠ rhs(u)","Double-DQN chọn mục tiêu. D* Lite sửa các khoảng cách chưa nhất quán khi lửa hoặc người làm đổi ô bị chặn. Trọng số mạng giống hệt Double-DQN đi với A*."],
   "A*":["f(n) = g(n) + h(n)","g là số bước đã đi từ đầu lần tìm, h là Manhattan tới đích. Khi vùng cấm đổi, xe tìm lại đường và ưu tiên g lớn nếu bằng f."],
   "D* Lite":["rhs(u) = minᵥ [c(u,v) + g(v)]","g là chi phí đã lưu tới đích. Khi đường bị chặn, xe sửa các đỉnh có g khác rhs rồi tái sử dụng phần còn hợp lệ."],
   "Utility":["U = V × R / (1 + d + z)","V là giá trị, d là số bước ước lượng, z là tick nâng. R giảm khi gần lửa hoặc thiếu thời gian. Xe tránh cả các ô sát lửa."],
@@ -28,13 +46,12 @@ for(const [name,options] of [
   el("scene").append(group);
   for(const text of options)group.append(new Option(text,el("scene").length));
 }
-const params=new URLSearchParams(location.search);
 const trap=Number(params.get("trap"));
 const seed=params.has("seed")?Number(params.get("seed")):7;
 el("scene").value=Number.isInteger(trap)&&trap>=1&&trap<=traps.length?trap-1:
   traps.length+(Number.isInteger(seed)&&seed>=0&&seed<seedCount?seed:7);
 el("size").value=params.get("width")==="120"?1:0;
-el("algorithm").value=Math.max(0,policies.indexOf(params.get("policy")));
+el("algorithm").value=Math.max(0,policies.indexOf(params.get("policy")||(hybrid?combined:"A*")));
 el("phases").innerHTML=Object.values(mode).map(([s,c])=>'<span><i style="--c:'+c+'"></i>'+s+'</span>').join("");
 let warehouse,scenario,run,policy,longest,progress=0,playing=false,wide=false,previous=null,frame=null;
 const tick = () => Math.floor(progress);
@@ -159,6 +176,16 @@ function drawMap(){
   for(let i=0;i<=t;i++)c.lineTo(run.path[i][1]+.5,run.path[i][0]+.5);
   c.lineTo(pos[1]+.5,pos[0]+.5);
   c.strokeStyle="#397cca";c.lineWidth=Math.max(.12,1.6/scale);c.lineJoin="round";c.stroke();
+  if(hybrid&&(policy===combined||policy===learned)){
+    const other=scenario.runs[policy===combined?learned:combined];
+    const end=Math.min(progress,other.modes.length);
+    const [r,col]=interp(other.path,end);
+    c.save();c.beginPath();
+    for(const [y,x] of other.path.slice(0,Math.floor(end)+1))c.lineTo(x+.5,y+.5);
+    c.lineTo(col+.5,r+.5);c.setLineDash([.28,.16]);c.strokeStyle="#713692";
+    c.lineWidth=Math.max(.085,1.5/scale);c.stroke();c.restore();
+    dot(col+.5,r+.5,.29,"#713692");dot(col+.5,r+.5,.13,"white");
+  }
   const [hy,hx]=interp(scenario.human,progress);
   dot(hx+.5,hy+.5,1.38,"#974bd428");
   dot(hx+.5,hy+.5,.42,"#7045a3");
@@ -189,7 +216,7 @@ function drawMap(){
   const interrupted=run.choices.find(ch=>ch[5]===t);
   let note=chosen? (chosen[1]?"Ngăn "+chosen[4]+" "+label(chosen[1]):"Về Exit"):"Xe vào hốc nhường người";
   if(chosen){
-    const metric=policy==="Utility"?"U":policy==="Double-DQN"?"Q":"d + z";
+    const metric=criterion();
     if(chosen[1]||metric!=="d + z")note+=" · "+metric+" = "+precise(chosen[3]);
   }
   if(interrupted)note="Hủy "+label(interrupted[1])+" → "+note;
@@ -278,7 +305,7 @@ function loadRun(at=0){
   warehouse=maps[+el("size").value];
   const index=+el("scene").value;
   scenario=warehouse.cases[index];policy=policies[+el("algorithm").value];
-  run=scenario.runs[policy];longest=Math.max(...Object.values(scenario.runs).map(r=>r.path.length-1),1);
+  run=scenario.runs[policy];longest=Math.max(...policies.map(name=>scenario.runs[name].modes.length),1);
   el("scrub").max=finish();
   el("title").textContent=policy;
   el("formula").textContent=explain[policy][0];
@@ -288,6 +315,7 @@ function loadRun(at=0){
   el("nodes").textContent=num(run.expanded);
   el("story").textContent=index<traps.length?traps[index][1]:
     "Seed "+(index-traps.length)+" · Cùng 20 món hàng, một người tuần tra và một đám cháy cho cả bốn thuật toán. Ô A2 là SKU A ở tầng 2.";
+  if(hybrid)showPairs(index);
   dashboard();showDecisions();seek(at);
 }
 el("timeline").onclick=e=>{
@@ -323,6 +351,7 @@ function animate(now){
 }
 const precise=x=>x.toLocaleString("vi-VN",{maximumFractionDigits:3});
 const methods={
+  [combined]:"Xe dùng lại mạng Double-DQN 21 → 48 → 1 đã học với A*. Ở mỗi quyết định, xe chọn Q lớn nhất. D* Lite tìm ngược từ đích và giữ g, rhs trong chặng đó. Khi người hay lửa đổi ô bị chặn, xe cập nhật các ô liên quan và sửa đường. Nếu hết hàng hoặc phải hủy nâng, mạng chấm lại các mục tiêu hợp lệ. Không huấn luyện thêm cho D* Lite.",
   "A*":"Xe chọn ngăn có d + z nhỏ nhất trong số ngăn khả thi, với d là Manhattan đến mặt kệ và z là thời gian nâng. Xe chỉ về khi hết lựa chọn lấy hàng. Trên sàn, hàng đợi ưu tiên f nhỏ rồi g lớn. Khi vùng cấm đổi, A* tìm lại từ vị trí hiện tại. Đường ngắn tới kệ có thể dẫn tới chuyến giao ít giá trị.",
   "D* Lite":"Xe chọn ngăn theo d + z như A*. D* Lite tìm ngược từ đích với rhs(đích) = 0. Đặt m = min(g, rhs). Khóa ưu tiên là (m + h + kₘ, m), trong đó h đo khoảng cách tới xe và kₘ bù phần xe đã dịch chuyển. Khi lửa hoặc người đổi vị trí, bộ tìm đường sửa các ô mất nhất quán. Đổi mục tiêu sẽ khởi tạo lại. Hai đường dài bằng nhau vẫn có thể đi qua các ô khác nhau.",
   "Utility":"Xe chọn U lớn nhất, kể cả về cửa với U = 0 khi được phép. Gọi F là khoảng cách Manhattan từ mặt kệ tới lửa và S là số tick dư ước tính. R = min(1, (F − 1)/9) × min(1, S/20). Nếu F ≤ 1 hoặc S ≤ 0, U = −1. A* còn tránh ô kề lửa trừ cửa và vị trí xe. Vùng đệm có thể khiến xe mất lối về.",
@@ -330,7 +359,7 @@ const methods={
 };
 const reasons={stock:"Ngăn hết hàng",blocked:"Không tìm được đường đến kệ",human:"Người sắp vào vùng nâng",fire:"Lửa ở kệ hoặc sát xe khi nâng"};
 const choiceIndex=t=>run.choices.reduce((index,c,i)=>c[0]<=t?i:index,-1);
-const criterion=()=>policy==="Double-DQN"?"Q":policy==="Utility"?"U":"d + z";
+const criterion=()=>policy===learned||policy===combined?"Q":policy==="Utility"?"U":"d + z";
 let currentChoice;
 function showDecisions(){
   currentChoice=null;
@@ -385,7 +414,7 @@ function summarize(cases,name){
   const runs=cases.map(c=>c.runs[name]);
   const mean=fn=>runs.reduce((sum,r)=>sum+fn(r),0)/runs.length;
   const rate=state=>mean(r=>100*(r.status===state));
-  const diff=cases.map(c=>c.runs[name].net-c.runs["A*"].net);
+  const diff=cases.map(c=>c.runs[name].net-c.runs[hybrid?learned:"A*"].net);
   return {name,net:mean(r=>r.net),success:mean(r=>100*(r.delivered>0)),fire:rate("burned"),
     stuck:rate("stranded"),timeout:rate("timeout"),cargo:mean(r=>r.delivered),
     ticks:mean(r=>r.path.length-1),nodes:mean(r=>r.expanded),
@@ -395,19 +424,56 @@ function leaders(rows,key,low=false){
   const best=(low?Math.min:Math.max)(...rows.map(r=>r[key]));
   return {value:best,names:rows.filter(r=>r[key]===best).map(r=>r.name).join(", ")};
 }
+function showPairs(index){
+  const a=scenario.runs[learned],d=scenario.hybrid;
+  const split=a.path.findIndex((p,i)=>i<d.path.length&&!same(p,d.path[i]));
+  const point=split<0?"Hai xe trùng vị trí trong suốt thời gian cùng hoạt động.":
+    "Lần đầu khác vị trí ở tick "+split+" · A* "+label(a.path[split])+" · D* Lite "+label(d.path[split])+".";
+  const describe=r=>(r.status==="burned"?"bị cháy":result[r.status].toLowerCase())+" sau "+r.modes.length+" tick, "+num(r.net)+" điểm, "+num(r.expanded)+" đỉnh";
+  el("pairNow").textContent=point+" Với A*, xe "+describe(a)+". Với D* Lite, xe "+describe(d)+".";
+  el("split").hidden=split<0;
+  el("split").onclick=()=>{
+    el("algorithm").value=policies.indexOf(combined);
+    loadRun(split);
+    el("map").scrollIntoView({block:"center"});
+  };
+  const cases=warehouse.cases.slice(traps.length);
+  const q=summarize(cases,learned),h=summarize(cases,combined);
+  el("pairStats").textContent="50 seed của kho "+warehouse.name+" · Số lần tăng / hòa / giảm điểm khi đổi sang D* Lite là "+
+    h.paired+". Trung bình mỗi chuyến, số đỉnh mở đổi từ "+num(q.nodes)+" thành "+num(h.nodes)+
+    ", điểm ròng từ "+num(q.net)+" thành "+num(h.net)+".";
+  el("seeds").replaceChildren();
+  cases.forEach((s,i)=>{
+    const diff=s.hybrid.net-s.runs[learned].net;
+    const b=document.createElement("button");
+    b.className=diff>0?"win":diff<0?"loss":"";
+    b.textContent=i+(diff>0?"↑":diff<0?"↓":"");
+    b.title="Seed "+i+" · Δ "+num(diff)+" điểm";
+    b.setAttribute("aria-label",b.title);
+    b.setAttribute("aria-current",i===index-traps.length);
+    b.onclick=()=>{
+      el("scene").value=i+traps.length;
+      el("algorithm").value=policies.indexOf(combined);
+      el("scope").value="case";loadRun();
+      el("map").scrollIntoView({block:"center"});
+    };
+    el("seeds").append(b);
+  });
+}
 function compareCases(scope){
   const cases=scope==="mean"?warehouse.cases.slice(traps.length):scope==="traps"?warehouse.cases.slice(0,traps.length):[scenario];
   const rows=policies.map(name=>summarize(cases,name));
   const top=leaders(rows,"net"),best=leaders(rows,"nodes",true);
   let line="";
   if(scope==="case"){
-    const a=scenario.runs["A*"],d=scenario.runs["D* Lite"];
+    const base=hybrid?learned:"A*",alternate=hybrid?combined:"D* Lite";
+    const a=scenario.runs[base],d=scenario.runs[alternate];
     const delivered=rows.filter(r=>r.cargo>0).length;
     line=delivered?delivered+"/4 thuật toán giao được hàng. ":"Không thuật toán nào giao được hàng. ";
     line+=top.names+" đạt điểm cao nhất ("+num(top.value)+"). ";
     if(a.expanded!==d.expanded){
       const diff=Math.abs(a.expanded-d.expanded);
-      line+="D* Lite mở "+(d.expanded<a.expanded?"ít hơn":"nhiều hơn")+" A* "+num(diff)+" đỉnh";
+      line+=alternate+" mở "+(d.expanded<a.expanded?"ít hơn":"nhiều hơn")+" "+base+" "+num(diff)+" đỉnh";
       const split=a.path.findIndex((p,i)=>i<d.path.length&&!same(p,d.path[i]));
       line+=split>=0?" và hai xe khác vị trí từ tick "+split+". ":a.path.length===d.path.length?" trên cùng hành trình. ":". ";
     }
@@ -446,9 +512,14 @@ function showOverall(){
       cell.textContent=num(r[k])+(["success","fire","stuck","timeout"].includes(k)?"%":"");
       if(["net","success","fire","nodes"].includes(k)&&r[k]===leaders(rows,k,k==="fire"||k==="nodes").value)cell.className="best";
     }
-    tr.insertCell().textContent=r.name==="A*"?"Mốc so sánh":r.paired;
+    tr.insertCell().textContent=r.name===(hybrid?learned:"A*")?"Mốc so sánh":r.paired;
   }
   const byName=Object.fromEntries(rows.map(r=>[r.name,r]));
+  if(hybrid){
+    const a=byName[learned],d=byName[combined];
+    el("tradeoff").textContent="Hai dòng đầu chọn kệ theo khoảng cách cộng thời gian nâng. Hai dòng sau dùng cùng mạng Double-DQN. Khi chuyển từ A* sang D* Lite với mạng này, điểm trung bình đổi từ "+num(a.net)+" thành "+num(d.net)+", tỷ lệ giao từ "+num(a.success)+"% thành "+num(d.success)+"%. Số đỉnh mở mỗi lượt đổi từ "+num(a.nodes)+" thành "+num(d.nodes)+".";
+    return;
+  }
   const u=byName.Utility,q=byName["Double-DQN"],d=byName["D* Lite"],a=byName["A*"];
   el("tradeoff").textContent="Utility có "+num(u.fire)+"% lượt cháy và "+num(u.stuck)+"% lượt kẹt. Mỗi lần cháy bị trừ 100 điểm, còn khi kẹt chỉ mất chi phí thời gian và hàng chưa giao. Double-DQN giao được hàng ở "+num(q.success)+"% lượt, với giá trị trung bình "+num(q.cargo*100/q.success)+" mỗi lần giao thành công, so với "+num(u.cargo*100/u.success)+" của Utility. D* Lite mở trung bình "+num(d.nodes)+" đỉnh mỗi chuyến so với "+num(a.nodes)+" của A*.";
 }

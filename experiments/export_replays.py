@@ -6,7 +6,10 @@ from math import isclose
 
 import pandas as pd
 
-from experiments.run_p4_fire_benchmark import CHECKPOINT, POLICIES, RESULTS, evaluate, ranked_actions, settings
+from experiments.run_p4_fire_benchmark import (
+    CHECKPOINT, HYBRID_RESULTS, POLICIES, RESULTS, evaluate, ranked_actions, settings,
+)
+from src.planners.trip import HYBRID
 from experiments.run_p3_dynamic_kho import ROOT
 from src.handlers.in_transit import yield_in_bay
 from src.planners.rl_dqn.model import DoubleDQN
@@ -151,7 +154,7 @@ class ReplayTrip(FireTrip):
 
 def export_case(case, reference=None):
     runs = {}
-    for policy in POLICIES:
+    for policy in (*POLICIES, HYBRID):
         env, _ = evaluate(case, policy, ReplayTrip.model, ReplayTrip)
         if reference is not None:
             row = reference.loc[policy]
@@ -168,7 +171,9 @@ def export_case(case, reference=None):
         current = case.frame(t)
         events.extend([t, r, c] for r, c in sorted(current - last))
         last = current
-    return dict(runs=runs, items=[[list(slot), sku, value] for slot, (sku, value) in case.items.items()],
+    hybrid = runs.pop(HYBRID)
+    return dict(runs=runs, hybrid=hybrid,
+                items=[[list(slot), sku, value] for slot, (sku, value) in case.items.items()],
                 human=[case.human(t) for t in range(length)], fire=events,
                 stock=[case.when, case.stockout] if case.when >= 0 else None)
 
@@ -176,7 +181,10 @@ def export_case(case, reference=None):
 def generate():
     cfg, layouts = settings()
     ReplayTrip.model = DoubleDQN.load(CHECKPOINT)
-    saved = pd.read_csv(RESULTS).set_index(["map", "seed", "policy"]).sort_index()
+    extra = pd.read_csv(HYBRID_RESULTS)
+    saved = pd.concat([pd.read_csv(RESULTS), extra[extra.policy == HYBRID]])
+    saved = saved.set_index(["map", "seed", "policy"]).sort_index()
+    assert saved.index.is_unique
     maps = []
     for layout in layouts:
         grid = layout.floor.grid

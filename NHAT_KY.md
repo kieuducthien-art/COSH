@@ -84,3 +84,9 @@
 - Dùng chung hàm xếp hạng hành động khi đánh giá và xuất dữ liệu. Ghi 1.857 quyết định của 472 hành trình, gồm lựa chọn thứ hai nếu có, mức dư thời gian, khoảng cách tới lửa, số đỉnh mở và nguyên nhân hủy. Tách điểm hàng, chi phí thời gian và phạt cháy khi đối chiếu từng lượt. README có liên kết trực tiếp tới chín bẫy.
 - [Bảng tổng thể](https://kieuducthien-art.github.io/COSH/simulation.html#overall) đối chiếu cùng kho và seed cho 400 lượt thử. Utility đạt 43,30 điểm trung bình, Double-DQN giao được hàng 66 lần trên 100 lượt, D* Lite mở trung bình 214,85 đỉnh. Tách 72 lượt bẫy khỏi thống kê này.
 - Chạy 56 kiểm thử, chạy lại P2, P3, huấn luyện P4 và xuất lại dữ liệu trong bản sao tạm. Đối chiếu CSV trừ thời gian chạy và xác nhận nội dung 472 lượt phát khớp. Thử Chrome ở 1440 × 960 và 390 × 844, gồm phát, tạm dừng, tiếp tục, dừng, phát lại, đổi tình huống và tua. Kiểm tra khung đầu, khung cuối và chiều so sánh đỉnh mở trên mọi hành trình.
+
+### 13-12-2026 · Tầng 4B · Double-DQN chọn đích, D* Lite sửa đường
+
+- Tách xếp hạng mục tiêu và khởi tạo bộ tìm đường vào [TripPlanner](src/planners/trip.py). Giữ checkpoint đã học với A*, so sánh lại hai cách dẫn đường trên 50 seed cho mỗi kho. Đã xác nhận 100 lượt đối chứng khớp dữ liệu gốc ngoài thời gian chạy.
+- [Notebook 04B](notebooks/04b_dqn_dstar_lite.ipynb) phân tích [100 cặp](results/p4_hybrid.csv). D* Lite giảm số đỉnh mở ở 99 cặp. Điểm tăng ở 7 cặp, giữ nguyên ở 87 cặp và giảm ở 6 cặp. Điểm trung bình giảm 4,603, trong đó 4 điểm đến từ phần phạt cháy.
+- Thêm chế độ [so sánh bộ dẫn đường](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15), vệt xe đối chiếu, nút tua đến lần đầu khác vị trí và bảng chọn seed theo chênh lệch điểm. Chạy các ô mã notebook và 58 kiểm thử thành công. Kiểm tra Chrome trên hai kích thước màn hình, 472 lượt ở mỗi chế độ, tổng cộng 590 hành trình riêng biệt.

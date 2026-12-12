@@ -1,5 +1,7 @@
 # COSH · Robot tìm đường trong kho hàng
 
+**Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
+
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
 
 ## Phát lại thuật toán từ trên cao
@@ -14,7 +16,18 @@ Mở [trình mô phỏng](https://kieuducthien-art.github.io/COSH/simulation.htm
 4. Dashboard cho phép đối chiếu lượt hiện tại, 36 kết quả của chín bẫy trên kho đã chọn hoặc trung bình 50 seed. Chọn một dòng để xem lại hành trình đó.
 5. Mở [Quyết định](https://kieuducthien-art.github.io/COSH/simulation.html#analysis) để xem từng chặng, phương án xếp thứ hai, số đỉnh mở và lý do hủy. Chọn khoảng tick để tua về đầu chặng. Hai quyết định có thể cùng tick khi xe hủy mục tiêu trước khi di chuyển.
 
-Tổng cộng có 472 hành trình được xuất từ Python. Trong đó, 400 lượt khớp kết quả notebook và 72 lượt còn lại là biến thể minh họa riêng cho chín bẫy của tầng 3. Các bẫy này chủ động đặt sự kiện và có thể đổi vị trí xuất phát hoặc tốc độ cháy để quan sát rõ quyết định. Sau khi thay đổi thuật toán và chạy lại benchmark, dùng `python -m experiments.export_replays` để tạo lại dữ liệu trình phát.
+Mỗi chế độ có 400 lượt đối chứng và 72 lượt bẫy minh họa riêng. Hai chế độ dùng chung ba cấu hình nên có 590 hành trình riêng biệt. Các bẫy chủ động đặt sự kiện và có thể đổi vị trí xuất phát hoặc tốc độ cháy để quan sát rõ quyết định.
+
+## Tầng 4B · Giữ mạng chọn hàng, đổi bộ dẫn đường
+
+Chọn **Tầng 4 · Double-DQN + D* Lite** trong trình phát. Bảng đặt hai cách chọn hàng (ưu tiên kệ gần và mạng Q) cạnh hai cách dẫn đường (A* và D* Lite). Chọn ô seed rồi nhấn **Tới điểm rẽ**. Vệt tím đứt nét cho biết đường đã đi của xe đối chiếu. Khi hai xe chọn khác ngăn ở chặng sau, hãy đối chiếu vị trí và thời điểm kết thúc chặng trước.
+
+| Dẫn đường cho cùng Double-DQN | Điểm TB | Giao có hàng | Cháy xe | Kẹt | Đỉnh mở TB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A* | 26,871 | 66/100 | 14/100 | 20/100 | 1.702,53 |
+| D* Lite | 22,268 | 64/100 | 18/100 | 18/100 | 171,35 |
+
+Mạng đã học với A*. Dùng D* Lite khi đánh giá giúp giảm 89,94% tổng số đỉnh mở. Thời gian trung vị đo trên máy lại tăng ở cả hai kho. Có 7 cặp tăng điểm, 87 cặp bằng điểm và 6 cặp giảm. Bốn lần cháy tăng thêm làm mất trung bình 4 điểm mỗi chuyến trong mức giảm 4,603 điểm. [Kho nhỏ, seed 15](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) cho thấy một lần cháy làm mất lợi thế. [Kho lớn, seed 47](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&width=120&seed=47) cho thấy xe D* Lite giao được hàng khi xe A* kẹt.
 
 ## [Hiệu quả tổng thể](https://kieuducthien-art.github.io/COSH/simulation.html#overall)
 
@@ -63,8 +76,9 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [02 · Trạng thái kho](notebooks/02_warehouse_state.ipynb) | Đơn A×2, B×1 được xử lý thế nào khi kệ chính báo hết? | Nhật ký Pick/Fill, mặt nạ SKU, phụ phí quanh người và diễn biến từng đợt cháy. |
 | [03 · Kho ba tầng và chín bẫy](notebooks/03_kho_3d_va_9_bay.ipynb) | Xe nâng xử lý thế nào khi kệ cao, lối đi và tình trạng hàng thay đổi trong chuyến? | Bản đồ 3D, lượt Pick/Fill tại mỗi độ cao và chín thí nghiệm trước, trong, sau di chuyển trên cả hai kho. |
 | [04 · So sánh bốn thuật toán](notebooks/04_so_sanh_3d.ipynb) | Xe nên lấy thêm hàng hay về Exit khi lửa đang lan? | 400 lượt thử, biểu đồ điểm và kết cục, 21 đầu vào Double-DQN cùng ví dụ phát lại seed 7. |
+| [04B · Double-DQN và D* Lite](notebooks/04b_dqn_dstar_lite.ipynb) | Khi giữ nguyên trọng số, đổi bộ dẫn đường ảnh hưởng thế nào? | 100 cặp thử, biểu đồ, phân rã điểm và ba tình huống chạy trực tiếp. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Bốn notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Năm notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 
@@ -123,6 +137,13 @@ Mỗi thuật toán chạy 50 seed trên từng kho. Mỗi ô ghi **điểm ròn
 
 ```shell
 python -m experiments.run_p4_fire_benchmark
+```
+
+Để chạy riêng tầng 4B với trọng số hiện có và xuất lại dashboard, dùng hai lệnh sau. Lệnh đầu kiểm tra 100 lượt đối chứng với CSV gốc ngoài cột thời gian. Nếu vừa huấn luyện lại, cũng chạy cả hai lệnh để đồng bộ kết quả mới.
+
+```shell
+python -m experiments.run_p4_fire_benchmark --hybrid
+python -m experiments.export_replays
 ```
 
 Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với kết quả kiểm tra.

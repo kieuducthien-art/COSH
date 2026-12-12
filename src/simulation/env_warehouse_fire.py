@@ -6,8 +6,7 @@ from math import inf
 from random import Random
 
 from src.core.heuristics import manhattan
-from src.planners.incremental import DStarLite
-from src.planners.base_planner import FloorPlanner, FreshAStar
+from src.planners.trip import PLANNERS
 from src.warehouse.dynamic_agents import report_stockout
 from src.warehouse.fire_dynamics import FireDynamics
 from src.warehouse.racks_3d import RackMemory
@@ -165,15 +164,12 @@ class FireTrip:
         self.interruption = None
         self.decisions.append((self.tick, action.slot, action.value))
         goal = action.face
-        planner: FloorPlanner
         path = None
         last = None
         visited = []
         observer = visited.append if self.on_plan is not None else None
-        if policy == "D* Lite":
-            planner = DStarLite(self.grid, self.position, goal, on_expand=observer)
-        else:
-            planner = FreshAStar(self.grid, goal, on_expand=observer)
+        strategy = PLANNERS[policy]
+        planner = strategy.navigator(self.grid, self.position, goal, observer)
         while self.position != goal:
             if self.status != "active":
                 return
@@ -184,7 +180,7 @@ class FireTrip:
                 self.status = "timeout"
                 return
             blocked = set(self.burned)
-            if policy == "Utility":
+            if strategy.selector == "utility":
                 for p in self.burned:
                     blocked.update(self.grid.adjacent(p))
                 blocked.discard(self.exit)
