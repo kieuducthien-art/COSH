@@ -32,10 +32,14 @@ class TripPlanner:
 
 
 HYBRID = "DQN + D*"
+DIRECT = "DQN 4C"
+GUARDED = "4C + Guard"
 PLANNERS = {
     "A*": TripPlanner("nearest"),
     "D* Lite": TripPlanner("nearest", incremental=True),
     "Utility": TripPlanner("utility"),
     "Double-DQN": TripPlanner("q"),
     HYBRID: TripPlanner("q", incremental=True),
+    DIRECT: TripPlanner("q", incremental=True),
+    GUARDED: TripPlanner("q", incremental=True),
 }

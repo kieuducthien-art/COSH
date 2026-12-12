@@ -9,5 +9,6 @@
   "train_episodes": 240,
   "explore_episodes": 180,
   "test_seeds": 50,
+  "return_guard": {"spread_multiplier": 2.0, "reserve_ticks": 2},
   "dqn": {"features": 21, "gamma": 0.99, "learning_rate": 0.001, "batch_size": 32}
 }

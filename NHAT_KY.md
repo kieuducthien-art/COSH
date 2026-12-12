@@ -90,3 +90,11 @@
 - Tách xếp hạng mục tiêu và khởi tạo bộ tìm đường vào [TripPlanner](src/planners/trip.py). Giữ checkpoint đã học với A*, so sánh lại hai cách dẫn đường trên 50 seed cho mỗi kho. Đã xác nhận 100 lượt đối chứng khớp dữ liệu gốc ngoài thời gian chạy.
 - [Notebook 04B](notebooks/04b_dqn_dstar_lite.ipynb) phân tích [100 cặp](results/p4_hybrid.csv). D* Lite giảm số đỉnh mở ở 99 cặp. Điểm tăng ở 7 cặp, giữ nguyên ở 87 cặp và giảm ở 6 cặp. Điểm trung bình giảm 4,603, trong đó 4 điểm đến từ phần phạt cháy.
 - Thêm chế độ [so sánh bộ dẫn đường](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15), vệt xe đối chiếu, nút tua đến lần đầu khác vị trí và bảng chọn seed theo chênh lệch điểm. Chạy các ô mã notebook và 58 kiểm thử thành công. Kiểm tra Chrome trên hai kích thước màn hình, 472 lượt ở mỗi chế độ, tổng cộng 590 hành trình riêng biệt.
+
+### 13-12-2026 · Tầng 4C và bước đầu của tầng 5
+
+- Huấn luyện Double-DQN bằng D* Lite trong 240 chuyến, 2.610 lần cập nhật. Lưu [trọng số riêng](data/checkpoints/trip_dstar.npz) và [lịch huấn luyện](results/p4c_training.csv). Giữ nguyên trọng số đã học với A*.
+- Kiểm tra tuyến đến kệ, thời gian nâng và từng ô trên đường về theo lửa đã quan sát. Chọn hệ số lan 2p và dự phòng 2 tick. Kiểm tra thay đổi 48 quyết định trong 40 chuyến. [Notebook 04C](notebooks/04c_duong_ve.ipynb) phân tích cả tác dụng và các trường hợp đánh giá sai.
+- Xây dựng [vòng chạy chung](src/simulation/runner.py) cho các chuyến kho cháy, chạy [700 lượt](results/p5_suite.csv) và đối chiếu 500 dòng của năm cấu hình cũ ngoài thời gian máy. [Notebook 05](notebooks/05_dieu_phoi.ipynb) cho phép chạy riêng kho và seed.
+- Học lại với D* Lite đạt 18,324 điểm, so với 22,268 của 4B. Bật kiểm tra đạt 33,303 điểm, giao có hàng 87 lần và cháy 8 lần trên 100 lượt. Utility dẫn đầu điểm trung bình với 43,303 điểm.
+- Cập nhật [trình phát](https://kieuducthien-art.github.io/COSH/simulation.html?study=return&width=120&seed=46) với Gantt bảy dòng, thông tin biên thời gian và nút xem đổi đích. Kiểm tra cả hai notebook, 64 kiểm thử và ba chế độ Chrome. Có 826 lượt riêng biệt, gồm 126 lượt bẫy được loại khỏi đối chứng.

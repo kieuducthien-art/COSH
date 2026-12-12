@@ -6,13 +6,12 @@ from math import isclose
 
 import pandas as pd
 
-from experiments.run_p4_fire_benchmark import (
-    CHECKPOINT, HYBRID_RESULTS, POLICIES, RESULTS, evaluate, ranked_actions, settings,
-)
-from src.planners.trip import HYBRID
+from experiments.run_p4_fire_benchmark import ranked_actions, settings
+from experiments.run_p5_suite import SUITE, controllers
+from src.planners.trip import DIRECT, GUARDED, HYBRID
+from src.simulation.runner import evaluate
 from experiments.run_p3_dynamic_kho import ROOT
 from src.handlers.in_transit import yield_in_bay
-from src.planners.rl_dqn.model import DoubleDQN
 from src.simulation.env_warehouse_fire import FireTrip, Scenario
 from src.warehouse.dynamic_agents import report_stockout
 from src.warehouse.fire_dynamics import FireDynamics
@@ -92,7 +91,7 @@ class TrapCase(Scenario):
 
 
 class ReplayTrip(FireTrip):
-    model = None
+    models = None
 
     def __init__(self, case):
         self.plans = []
@@ -124,14 +123,17 @@ class ReplayTrip(FireTrip):
 
     def execute(self, action, policy):
         self.mode = "go" if action.slot else "home"
-        ranked = ranked_actions(self, self.actions(), policy, self.model)
-        winner, metric = ranked[0]
-        assert action == winner
+        ranked = ranked_actions(self, self.actions(), policy, self.models[policy])
+        selected = next(i for i, (a, _) in enumerate(ranked) if a == action)
+        assert policy == GUARDED or selected == 0
+        _, metric = ranked[selected]
         detail = dict(count=len(ranked), steps=action.steps, lift=action.lift, value=action.value,
                       fire=action.fire if action.slot else None, slack=round(action.slack, 3))
         if len(ranked) > 1:
-            other, score = ranked[1]
+            other, score = ranked[0 if selected else 1]
             detail["next"] = [other.slot, round(float(score), 3)]
+        if policy == GUARDED and ranked[0][0].slot is not None:
+            detail["guard"] = self.guard_events[-1]
         self.analysis.append(detail)
         start_nodes = self.expanded
         choice = [self.tick, action.slot, action.face, round(float(metric), 3), action.sku]
@@ -154,13 +156,15 @@ class ReplayTrip(FireTrip):
 
 def export_case(case, reference=None):
     runs = {}
-    for policy in (*POLICIES, HYBRID):
-        env, _ = evaluate(case, policy, ReplayTrip.model, ReplayTrip)
+    for policy, model in ReplayTrip.models.items():
+        env, _ = evaluate(case, policy, model, ReplayTrip)
         if reference is not None:
             row = reference.loc[policy]
             assert (env.status, env.tick, env.expanded, env.replans, env.delivered) == (
                 row.status, row.ticks, row.expanded, row.replans, row.delivered)
             assert isclose(env.score, row.net, abs_tol=1e-8)
+            assert sum(e["nodes"] for e in env.guard_events) == row.guard_nodes
+            assert sum(e["changed"] for e in env.guard_events) == row.changes
         assert len(env.trace) == len(env.modes) + 1
         assert sum(plan[1] for plan in env.plans) == env.expanded
         runs[policy] = env.record()
@@ -172,7 +176,8 @@ def export_case(case, reference=None):
         events.extend([t, r, c] for r, c in sorted(current - last))
         last = current
     hybrid = runs.pop(HYBRID)
-    return dict(runs=runs, hybrid=hybrid,
+    direct, guarded = runs.pop(DIRECT), runs.pop(GUARDED)
+    return dict(runs=runs, hybrid=hybrid, direct=direct, guarded=guarded,
                 items=[[list(slot), sku, value] for slot, (sku, value) in case.items.items()],
                 human=[case.human(t) for t in range(length)], fire=events,
                 stock=[case.when, case.stockout] if case.when >= 0 else None)
@@ -180,9 +185,8 @@ def export_case(case, reference=None):
 
 def generate():
     cfg, layouts = settings()
-    ReplayTrip.model = DoubleDQN.load(CHECKPOINT)
-    extra = pd.read_csv(HYBRID_RESULTS)
-    saved = pd.concat([pd.read_csv(RESULTS), extra[extra.policy == HYBRID]])
+    ReplayTrip.models = controllers()
+    saved = pd.read_csv(SUITE)
     saved = saved.set_index(["map", "seed", "policy"]).sort_index()
     assert saved.index.is_unique
     maps = []

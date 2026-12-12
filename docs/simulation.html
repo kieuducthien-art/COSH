@@ -37,6 +37,9 @@ button:hover,select:hover{border-color:var(--green)}
 #seeds .loss{background:#ffe0d1;color:#923715}
 #seeds button:hover,#seeds [aria-current=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 #pairNow{color:var(--ink);font-weight:600}
+#risk{background:#eef6f4;padding:10px 12px;border-left:3px solid var(--green);font-size:13px;margin-top:10px}
+#risk.alert{background:#fff1df;border-color:#d98b30}
+#pairs a{display:inline-block;margin-right:14px}
 @media(max-width:900px){#seeds{grid-template-columns:repeat(10,1fr)}}
 .links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}
 #analysis,#overall{margin:16px 0;scroll-margin:12px}
@@ -98,7 +101,7 @@ tr.selected td:first-child{box-shadow:inset 4px 0 var(--green)}
 <header><strong class="logo">COSH</strong><nav class="links"><a href="#analysis">Quyết định</a><a href="#overall">Tổng thể</a><a href="index.html">Kho 3D ↗</a></nav></header>
 <main>
 <div class="toolbar"><h1>So sánh hành trình xe nâng</h1>
-<div class="controls"><select id="study" aria-label="Thí nghiệm"><option value="original">4 thuật toán gốc</option><option value="hybrid">Tầng 4 · Double-DQN + D* Lite</option></select><select id="size" aria-label="Kích thước kho"></select><select id="scene" aria-label="Tình huống"></select></div></div>
+<div class="controls"><select id="study" aria-label="Thí nghiệm"><option value="original">4 thuật toán gốc</option><option value="hybrid">Tầng 4B · Đổi bộ dẫn đường</option><option value="return">Tầng 4C · Kiểm tra đường về</option></select><select id="size" aria-label="Kích thước kho"></select><select id="scene" aria-label="Tình huống"></select></div></div>
 <p id="story" style="margin:0 0 16px"></p>
 <div class="workspace">
 <section class="card">
@@ -111,11 +114,12 @@ tr.selected td:first-child{box-shadow:inset 4px 0 var(--green)}
 </div></section>
 <aside class="card pad">
 <div class="row"><h2>Gantt theo tick</h2><small>Chọn một chặng để tua</small></div>
-<canvas id="timeline" aria-label="Gantt theo tick của cả bốn thuật toán"></canvas>
+<canvas id="timeline" aria-label="Gantt theo tick của các cấu hình"></canvas>
 <div class="legend" id="phases"></div>
 <hr>
 <div class="row"><h2 id="title"></h2><span id="result"></span></div>
 <div id="formula"></div><p id="why"></p><div id="now"></div><p id="plan" style="margin-top:6px;font-size:13px"></p>
+<div id="risk" hidden></div>
 <div class="metrics"><div><small>Điểm cuối</small><b id="net"></b></div><div><small>Giá trị giao</small><b id="cargo"></b></div><div><small>Đỉnh mở</small><b id="nodes"></b></div></div>
 </aside></div>
 <section id="pairs" class="card pad" hidden>
@@ -123,7 +127,8 @@ tr.selected td:first-child{box-shadow:inset 4px 0 var(--green)}
 <p id="pairNow"></p><p id="pairStats"></p>
 <div class="legend"><span><i style="--c:#c5ebde"></i>↑ Điểm tăng</span><span><i style="--c:#ebefef"></i>Bằng điểm</span><span><i style="--c:#ffe0d1"></i>↓ Điểm giảm</span><span>Chọn một seed để xem lại</span></div>
 <div id="seeds"></div>
-<p>Hai xe dùng cùng mạng, cùng hàng, người và lửa. Chọn Double-DQN (dùng A*) hoặc DQN + D* (dùng D* Lite) để thấy vệt tím đứt nét của xe còn lại tới tick hiện tại. Mỗi lần chọn đích mới, bộ dẫn đường khởi tạo lại. Các đường ngắn bằng nhau có thể đưa xe đến những ô khác nhau khi lửa lan.</p>
+<p id="pairHelp">Hai xe dùng cùng mạng, cùng hàng, người và lửa. Chọn Double-DQN (dùng A*) hoặc DQN + D* (dùng D* Lite) để thấy vệt tím đứt nét của xe còn lại tới tick hiện tại. Mỗi lần chọn đích mới, bộ dẫn đường khởi tạo lại. Các đường ngắn bằng nhau có thể đưa xe đến những ô khác nhau khi lửa lan.</p>
+<div id="examples" hidden><a href="?study=return&width=120&seed=46">Kho lớn · Tăng điểm ↗</a><a href="?study=return&seed=12">Kho nhỏ · Giảm điểm ↗</a><a href="#overall">So sánh 7 cấu hình ↓</a></div>
 </section>
 <section id="dashboard" class="card">
 <div class="row pad"><h2>Hiệu quả theo tình huống</h2><select id="scope" aria-label="Phạm vi đối chiếu"><option value="case">Lượt đang xem</option><option value="traps">Cả 9 bẫy</option><option value="mean">Trung bình 50 seed</option></select></div>
@@ -144,6 +149,6 @@ tr.selected td:first-child{box-shadow:inset 4px 0 var(--green)}
 <p>100 lượt mỗi thuật toán, cùng seed 0–49 trên từng kho. Tỷ lệ giao tính các chuyến về cửa có hàng. So sánh thắng, hòa, thua theo điểm ròng trên cùng kho và seed. Ô xanh đánh dấu điểm và tỷ lệ giao cao nhất, tỷ lệ cháy và số đỉnh mở thấp nhất. Số đỉnh mở phản ánh khối lượng tìm kiếm, thời gian chạy còn tùy máy. 72 lượt bẫy minh họa được tính riêng.</p>
 </section>
 </main>
-<script src="replays.js?v=3"></script>
-<script src="simulation.js?v=3"></script>
+<script src="replays.js?v=4"></script>
+<script src="simulation.js?v=4"></script>
 </html>

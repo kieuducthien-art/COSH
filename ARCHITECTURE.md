@@ -22,30 +22,33 @@ modern-warehouse-robot-pathfinding/
 │   │                            # dynamic_agents.py, fire_dynamics.py, racks_3d.py
 │   ├── handlers/                # pre_movement.py, in_transit.py, post_movement.py
 │   ├── planners/                # base_planner.py, uninformed.py, informed.py,
-│   │   │                        # incremental.py, utility_search.py, trip.py
+│   │   │                        # incremental.py, utility_search.py, trip.py, return_guard.py
 │   │   └── rl_dqn/              # features.py, model.py, trainer.py
-│   └── simulation/              # env_warehouse.py, env_warehouse_fire.py
+│   └── simulation/              # env_warehouse.py, env_warehouse_fire.py, runner.py
 ├── data/
 │   ├── maps/                    # Hai bản đồ phẳng và hai cấu hình ba tầng
 │   ├── orders/                  # Đơn Pick và lô Fill
-│   └── checkpoints/             # trip_dqn.npz
+│   └── checkpoints/             # trip_dqn.npz, trip_dstar.npz
 ├── experiments/
 │   ├── run_p1_classical.py      # Vị trí dành cho chương trình P1
 │   ├── run_p2_traps_opt.py      # Đối chiếu A* trên ba loại bản đồ
 │   ├── run_p3_dynamic_kho.py
 │   ├── run_p4_fire_benchmark.py
+│   ├── train_p4c.py             # Học với D* Lite
+│   ├── run_p5_suite.py          # Bảy cấu hình dùng chung kịch bản
 │   ├── export_replays.py        # Xuất hành trình cho dashboard
 │   └── visualize.py             # Vị trí dành cho xuất hình độc lập
-├── notebooks/                   # Năm notebook 01–04 và 04b
+├── notebooks/                   # Bảy notebook 01–05, gồm 04b và 04c
 │   └── archive/                 # Static_graph.ipynb, Optimized_graph.ipynb
-├── results/                     # CSV của P2 và P4
+├── results/                     # CSV của P2, P4, P5
 ├── docs/                        # index.html, simulation.html, simulation.js, replays.js,
 │                                # ảnh xem trước và giấy phép Anatomy
 └── tests/
     ├── test_memory_map.py
     ├── test_traps_3_phases.py
     ├── test_planners.py
-    └── test_fire_benchmark.py
+    ├── test_fire_benchmark.py
+    └── test_layer5.py
 ```
 
 <a id="don-ma"></a>
@@ -100,7 +103,8 @@ flowchart TD
   F --> UTIL & RL
   S --> RL
   subgraph SIM["5 · Simulation và thực nghiệm"]
-    E[env_warehouse / env_warehouse_fire] --> X[experiments]
+    E[env_warehouse / env_warehouse_fire] --> R[runner] --> X[experiments]
+    TP & RG[return_guard] --> R
   end
   TR & PL --> E
 ```
@@ -122,9 +126,15 @@ Tầng Core giữ hình học cố định. Warehouse State ghi hàng trên từ
 
 ## Tầng 4 · So sánh trên cùng diễn biến kho
 
-- [Scenario và FireTrip](src/simulation/env_warehouse_fire.py) tạo lịch người, lửa, hết hàng và các mục tiêu ở ba độ cao. Bốn chính sách dùng chung lịch theo seed, mỗi lượt có tồn và giỏ riêng.
+- [Scenario và FireTrip](src/simulation/env_warehouse_fire.py) tạo lịch người, lửa, hết hàng và các mục tiêu ở ba độ cao. Các chính sách dùng chung lịch theo seed, mỗi lượt có tồn và giỏ riêng.
 - [FreshAStar](src/planners/base_planner.py) và [DStarLite](src/planners/incremental.py) trả đường tới một mặt kệ cố định qua cùng giao diện. A* tìm lại khi vùng cấm thay đổi. D* Lite giữ cây trong suốt một chặng.
 - [Utility](src/planners/utility_search.py) và [Double-DQN](src/planners/rl_dqn/) chọn ngăn tiếp theo hoặc quay về trên cùng danh sách hành động. A* xử lý đường đi chi tiết. Mạng Q nhận một vectơ 21 chiều cho mỗi cặp trạng thái và hành động.
 - [Chương trình thực nghiệm](experiments/run_p4_fire_benchmark.py) tạo trọng số rồi nạp lại để chạy 50 seed ở mỗi kho. [Notebook 04](notebooks/04_so_sanh_3d.ipynb) đọc CSV, so sánh và phát lại một seed.
-- [TripPlanner](src/planners/trip.py) ghép bộ xếp hạng mục tiêu với bộ dẫn đường. [Notebook 04B](notebooks/04b_dqn_dstar_lite.ipynb) giữ nguyên mạng và đổi A* sang D* Lite. Tùy chọn `--hybrid` chỉ đọc checkpoint và ghi [kết quả ghép cặp](results/p4_hybrid.csv). Trong dữ liệu phát lại, mỗi tình huống giữ bốn lượt gốc trong `runs` và lưu lượt mới ở `hybrid`. Độ dài lịch lửa và người bao phủ cả năm lượt.
+- [TripPlanner](src/planners/trip.py) ghép bộ xếp hạng mục tiêu với bộ dẫn đường. [Notebook 04B](notebooks/04b_dqn_dstar_lite.ipynb) giữ nguyên mạng và đổi A* sang D* Lite. Tùy chọn `--hybrid` chỉ đọc checkpoint và ghi [kết quả ghép cặp](results/p4_hybrid.csv). Trong dữ liệu phát lại, mỗi tình huống giữ bốn lượt gốc trong `runs` và lưu lượt mới ở `hybrid`. Chế độ 4B truy xuất ba lượt gốc và lượt ghép mới.
 - [Mô hình thu nhỏ](docs/index.html) dùng hoạt cảnh cuộn với phép chiếu từ Anatomy. Nó minh họa dòng hàng trên một phần kho và có thể mở trực tiếp bằng trình duyệt.
+
+## Tầng 4C và bước đầu của tầng 5
+
+[Huấn luyện 4C](experiments/train_p4c.py) dùng D* Lite trong từng chặng. [Return guard](src/planners/return_guard.py) chỉ kiểm tra lúc chọn ngăn, sau khi học. Nó dùng bản đồ cháy ở tick hiện tại và kiểm tra cả thời gian đứng nâng. Số đỉnh của bước này nằm trong `guard_nodes`, tách khỏi `expanded` dùng cho điều hướng.
+
+[Runner](src/simulation/runner.py) dùng chung vòng lặp cho benchmark và phát lại. [Bộ thực nghiệm](experiments/run_p5_suite.py) tạo bảy xe độc lập trên cùng một Scenario, kiểm tra 500 kết quả cũ rồi ghi `p5_suite.csv`. [Trình xuất](experiments/export_replays.py) lưu hai lượt 4C vào `direct` và `guarded`. Lịch người và lửa được kéo dài theo lượt lâu nhất trong bảy lượt. Bảng phân tích dùng trường `guard` của từng quyết định để hiển thị lý do đổi ngăn, biên thời gian và chi phí kiểm tra.
