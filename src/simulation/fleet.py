@@ -58,6 +58,7 @@ class Vehicle(FireTrip):
         self.mode = "queue"
         self.waits = self.age = self.busy = self.trips = self.units = 0
         self.events = []
+        self.pick_positions = {}
         self.frames = []
         self.mana = MANA
         self.energy = []
@@ -143,6 +144,7 @@ class Vehicle(FireTrip):
             if self.lifting == a.lift:
                 self.run.pick.commit_pick(a.slot, a.sku, 1, self.tick)
                 self.value += a.value
+                self.pick_positions[self.tick] = dest
                 self.events.append([self.tick, "pick", a.slot, a.value])
                 self.release()
         else:
@@ -163,12 +165,12 @@ class Vehicle(FireTrip):
 
     def record(self):
         self.energy.append(self.mana)
-        pos = None if self.mode in ("queue", "off", "empty") else self.position
+        pos = None if self.mode in ("queue", "off", "empty", "charge", "plug_wait") else self.position
         self.frames.append([pos, self.mode, self.value, self.delivered, self.trips,
                             self.goal.slot if self.goal else None])
 
 
-def simulate(case, policy, model, count, *, dispatcher=None):
+def simulate(case, policy, model, count, *, dispatcher=None, station=None):
     """Hold claims until pick, cancellation or fire. Admit at most one robot per tick."""
     memory = RackMemory(case.layout.slots, case.cfg["slot_capacity"])
     for slot, (sku, _) in case.items.items():
@@ -177,12 +179,14 @@ def simulate(case, policy, model, count, *, dispatcher=None):
     fleet = [Vehicle(case, memory, i) for i in range(count)]
     dock = case.layout.floor.exit
     for t in range(case.limit+1):
+        if station:
+            station.arrivals(fleet, t)
         for r in fleet:
-            if r.mana < TICK_COST and r.mode not in ("drop", "burn", "off", "empty"):
+            if r.mana < TICK_COST and r.mode not in ("drop", "burn", "off", "empty", "charge", "plug_wait"):
                 # Withdraw exhausted vehicles without credit for any stranded cargo.
                 r.release()
                 r.mode = "empty"
-        live = [r for r in fleet if r.mode not in ("queue", "drop", "burn", "off", "empty")]
+        live = [r for r in fleet if r.mode not in ("queue", "drop", "burn", "off", "empty", "charge", "plug_wait")]
         if dispatcher is None and t < case.limit:
             claims = {r.goal.slot for r in live if r.goal and r.goal.slot}
             for r in live:
@@ -211,7 +215,12 @@ def simulate(case, policy, model, count, *, dispatcher=None):
         for r in fleet:
             if r not in live:
                 r.run.tick = t+1
-                r.mode = "off" if r.mode in ("burn", "off") else "queue" if r.mana else "empty"
+                if r.mode in ("burn", "off"):
+                    r.mode = "off"
+                elif r.mode not in ("charge", "plug_wait"):
+                    r.mode = "queue" if r.mana or (station and r in station.inbound) else "empty"
+        if station:
+            station.advance(t+1)
         forbidden = {case.human(t), case.human(t+1)}
         wanted = {r: r.propose(policy, forbidden) for r in live}
         burning = case.frame(t+1)

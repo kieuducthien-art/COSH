@@ -118,3 +118,10 @@
 - Huấn luyện 768 ca ba xe, 9.216 chuyển trạng thái và 3.840 lần cập nhật. Chọn trọng số sau ca 576 bằng 32 tình huống hiệu chỉnh mỗi bản. Đánh giá hai biến thể 5D, Utility và 5C Linh hoạt trong [480 lượt](results/p5d_fleet.csv). Hai lần chạy xuất CSV giống nhau.
 - Gộp 80 ca ba xe, 5D học đạt 120,7675 điểm, hơn Utility 22,3275 và kém 5C Linh hoạt 0,31 điểm. 5D dùng ngưỡng cố định đạt 123,67. [Notebook 05D](notebooks/05d_nang_luong_va_thu_xe.ipynb) giải thích phần chênh do giao hàng, cháy và năng lượng.
 - Viết [bản giải phẫu](GIAI_PHAU.md), cập nhật README và kiến trúc. Chạy 81 kiểm thử đạt, gồm ca 210 tick. Kiểm tra Chrome ở 1440 × 960 và 390 × 844, đối chiếu năng lượng, va chạm và giá trị giao trong 960 lượt phát lại.
+
+### 13-12-2026 · Tầng 5E · Ca 360 tick và sạc tự động
+
+- Thêm một cổng tại cửa xuất, hàng chờ theo thứ tự đến, tốc độ 10 mana/tick và trần 200. Ghi vị trí giao dịch lấy hàng ngay cả khi xe dùng hết mana ở tick nâng cuối.
+- Huấn luyện Double-DQN 384 ca. Chọn trọng số sau ca 288 rồi hiệu chỉnh điểm hành động tại cửa và trong kho trên 32 tình huống riêng.
+- Xuất [480 lượt](results/p5e_charge.csv). Gộp 80 ca ba xe, 5E đạt 165,17625 điểm so với 147,4075 của 5D gốc và 155,965 của quy tắc sạc 50 mana. Hai ca 5E vẫn cạn pin.
+- Chạy [notebook 05E](notebooks/05e_tram_sac.ipynb), kiểm tra 89 ca kiểm thử và đối chiếu 480 lượt phát lại. [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e) hiển thị trạng thái cổng, đồ thị năng lượng, điểm quyết định và nút tua đến các mốc sạc.

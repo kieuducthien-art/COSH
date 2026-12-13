@@ -1,0 +1,18 @@
+{
+  "ticks": 360,
+  "rate": 10,
+  "reserve": 50,
+  "review": 16,
+  "seed": 107,
+  "train_start": 60000,
+  "episodes": 384,
+  "block": 24,
+  "validation_start": 61000,
+  "validation_seeds": 4,
+  "validate_every": 96,
+  "gamma": 0.97,
+  "lr": 0.001,
+  "batch": 48,
+  "sync": 80,
+  "workers": 6
+}

@@ -22,7 +22,13 @@ def audit(case, fleet):
         for t, kind, slot, value in r.events:
             if kind == "pick":
                 assert slot not in picked and slot in case.items and case.items[slot][1] == value
-                assert r.frames[t][0] in case.layout.faces(slot)
+                position = r.pick_positions[t]
+                assert position in case.layout.faces(slot)
+                if r.frames[t][1] == "empty":
+                    # The last mana paid for the lift. Withdrawal precedes frame capture.
+                    assert r.energy[t] == 0 and r.frames[t-1][0] == position
+                else:
+                    assert r.frames[t][0] == position
                 assert slot[:2] not in case.frame(t)
                 assert slot != case.stockout or t < case.when
                 picked.add(slot)

@@ -28,6 +28,15 @@ button:focus-visible,select:focus-visible{outline:3px solid #7dc9bb}
 canvas{display:block;width:100%}
 #floor{height:clamp(340px,44vh,520px);background:#e5eeeb}
 #gantt{cursor:crosshair}
+#station{margin-top:16px}
+#energyChart{height:174px;cursor:crosshair}
+#stationState{font-size:14px;background:#ecf6f4;color:#115b55;padding:7px 11px;border-radius:8px}
+#stationMetrics{display:flex;flex-wrap:wrap;gap:8px 24px;margin:10px 0;color:#395960}
+#chargeReason{padding:10px 12px;border-radius:8px;color:#193d49;background:#eef4fa}
+#station .tools{margin-top:10px}
+#station .legend{margin:8px 0}
+#port{margin:0 0 10px;border-left:4px solid #087b73;background:#eff8f5;padding:8px 10px;font-weight:600}
+.battery progress.charging{accent-color:#665abc}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend i{width:10px;height:10px;border-radius:3px}
 .player{margin-top:14px}
@@ -94,7 +103,7 @@ details p{margin-top:8px}
 @media(max-width:980px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;row-gap:14px}.stats div:nth-child(even){border:0}}
 @media(max-width:580px){.pad{padding:13px}.stats div{padding:0 12px}.stats strong{font-size:21px}.player,.tools{gap:6px}#floor{height:298px}nav{font-size:12px;gap:10px}button,select{font-size:12px;padding:8px}#scrub{order:6;flex-basis:100%}#play{min-width:98px}#time{min-width:auto}.legend{gap:7px}#live{font-size:12px}.player{justify-content:space-between}header{padding:10px 0}}
 </style>
-<header><strong class="logo">COSH</strong><nav><a href="?stage=5d">Tầng 5D</a><a href="?stage=5c">Tầng 5C</a><a href="#results">Hiệu quả</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md">Giải phẫu repo</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
+<header><strong class="logo">COSH</strong><nav><a href="?stage=5e">Trạm sạc 5E</a><a href="?stage=5d">Tầng 5D</a><a href="?stage=5c">Tầng 5C</a><a href="#results">Hiệu quả</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md">Giải phẫu repo</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
 <main>
 <div class="line top"><h1>Điều phối đội xe</h1><div class="tools">
 <select id="size" aria-label="Kích thước kho"></select>
@@ -112,6 +121,7 @@ details p{margin-top:8px}
 <p id="live" style="margin-top:12px"></p></div>
 </section>
 <aside class="card pad">
+<div id="port" hidden></div>
 <div class="line"><h2>Gantt từng xe</h2><small>Chọn thanh để tua · → đích kế tiếp</small></div>
 <canvas id="gantt" aria-label="Lịch trình của các robot"></canvas>
 <div class="legend" id="modes"></div>
@@ -121,6 +131,15 @@ details p{margin-top:8px}
 </aside>
 </div>
 <section class="card stats" id="stats"></section>
+<section id="station" class="card pad" hidden>
+<div class="line"><h2>Trạm sạc tại cửa xuất</h2><strong id="stationState"></strong></div>
+<div id="stationMetrics"></div>
+<div class="tools"><a href="?stage=5e&amp;size=60&amp;seed=3&amp;tick=28">Xe quay về từ kệ</a><a href="?stage=5e&amp;seed=2&amp;tick=84">Chờ cổng sạc</a><a href="?stage=5e&amp;seed=62000&amp;tick=308">Cạn pin sau khi sạc</a></div>
+<div id="energyLegend" class="legend"></div>
+<canvas id="energyChart" aria-label="Mana từng robot theo tick, nhấn để tua"></canvas>
+<p id="chargeReason"></p>
+<div class="tools"><button id="toReview">Tới quyết định</button><button id="toRequest">Tới lệnh sạc</button><button id="toPlug" class="primary">Tới lúc cắm sạc</button><button id="toFull">Tới lúc đầy</button><button id="toEmpty">Tới lúc hết mana</button></div>
+</section>
 <section id="dispatch" class="card pad" hidden>
 <div class="line"><h2 id="dispatchTitle">Phân công và thu xe</h2><div class="tools"><button id="nextCap" hidden>Tới lần đổi giới hạn</button><button id="bid">Tới lượt phân công</button><button class="primary" id="recall">Tới lệnh thu xe</button></div></div>
 <div class="metrics" id="current"></div>
@@ -142,7 +161,7 @@ details p{margin-top:8px}
 <details><summary>Quy tắc điều phối và cách tính điểm</summary>
 <p>Xe chờ ngoài sàn và lần lượt đi qua một cửa xuất. Mỗi xe giữ tối đa ba món và đặt trước một ngăn hàng. Sau khi giao, xe xếp hàng lại. Không bổ sung hàng hoặc đặt lại đồng hồ khi bắt đầu chuyến mới.</p>
 <p>Ở mỗi tick, xe đang nâng và xe về cửa được ưu tiên. Bộ điều phối thử đi, chờ hoặc né sang ô bên cạnh, kiểm tra cả nhóm trước khi cho di chuyển. Cấm hai xe chung ô, đổi chỗ trực diện hoặc đi vào người. Một xe có thể theo sau xe khác đã rời ô. Xe cháy dừng hoạt động. Kiểm tra va chạm dựa trên ô và cạnh rời rạc.</p>
-<p>Mỗi xe có 200 mana cho cả ca. Mỗi tick di chuyển, nâng, chờ hoặc nhường trên sàn tốn 1 mana. Xe đợi ngoài sàn không tiêu hao. Giao hàng không hồi mana. Ca chuẩn dài 120 tick nên xe chưa thể cạn pin. Điểm đội = tổng giá trị đã giao − 100 × số xe cháy − 0,1 × tổng mana tiêu hao. Δ điểm so sánh cùng quy mô đội. Δ giá trị so sánh ba xe với một xe ở cùng kho, vị trí cháy, seed và thuật toán. Chọn tên thuật toán để xem lại ca tương ứng.</p>
+<p id="energyRules">Mỗi xe có 200 mana cho cả ca. Mỗi tick di chuyển, nâng, chờ hoặc nhường trên sàn tốn 1 mana. Xe đợi ngoài sàn không tiêu hao. Giao hàng không hồi mana. Ca chuẩn dài 120 tick nên xe chưa thể cạn pin. Điểm đội = tổng giá trị đã giao − 100 × số xe cháy − 0,1 × tổng mana tiêu hao. Δ điểm so sánh cùng quy mô đội. Δ giá trị so sánh ba xe với một xe ở cùng kho, vị trí cháy, seed và thuật toán. Chọn tên thuật toán để xem lại ca tương ứng.</p>
 <p id="learning"></p>
 <p id="training"></p>
 <p>5C Q chọn lần lượt theo giá trị Q và giữ chỗ. 5C Ghép xét các tổ hợp giao việc hợp lệ cho những xe cùng cần đích, cộng điểm theo giá trị hàng trên thời gian và trừ điểm khi tập trung gần nhau. 5C Linh hoạt còn giới hạn xe đi lấy hàng theo khoảng cách từ lửa đến cửa. Xe được gọi về vẫn ở trên sàn khi di chuyển. Cả ba dùng D* Lite.</p>
@@ -155,4 +174,15 @@ details p{margin-top:8px}
 <p id="repeatNote"></p>
 </section>
 </main>
-<script src="fleet-data.js"></script><script src="team-data.js?v=5c"></script><script src="dispatch-data.js?v=5d"></script><script src="fleet.js?v=5d"></script></html>
+<script>
+const stage5e=new URLSearchParams(location.search).get("stage")==="5e";
+const sources=stage5e?["charge-data.js?v=5e","charging.js?v=5e"]:["fleet-data.js","team-data.js?v=5c","dispatch-data.js?v=5d"];
+document.getElementById("intro").textContent="Đang tải dữ liệu phát lại…";
+for(const file of [...sources,"fleet.js?v=5e"]){
+  const script=document.createElement("script");
+  script.async=false;
+  script.src=file;
+  script.onerror=()=>document.getElementById("intro").textContent="Không tải được "+file+". Hãy tải lại trang.";
+  document.body.append(script);
+}
+</script></html>

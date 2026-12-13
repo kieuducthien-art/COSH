@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Xem trạm sạc 5E](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e) · [Notebook 05E](notebooks/05e_tram_sac.ipynb) · [Luật sạc và kết quả](#10-trạm-sạc-và-quyết-định-trở-về)
+
 **Bắt đầu với [kho nhỏ, seed 3, tick 40](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d&size=60&fire=near&seed=3&tick=40).** Ba xe đang trên sàn. Biểu đồ cho phép 0 xe đi lấy hàng. Hai lệnh gọi về xuất hiện. Vì sao ba con số này khác nhau?
 
 Ở tick 30, mạng cho phép ba xe đi lấy. Đến tick 40, lửa cách cửa 20 ô, mạng chấm Q cho các mức 0, 1, 2, 3 lần lượt là 0,6876, 0,4322, 0,4513 và 0,4513. Mức 0 thắng. R1 đã hướng về cửa. R2 và R3 nhận lệnh hủy đích. Cả ba vẫn cần đi về, tránh nhau và tiêu hao mana. Tua đến tick 60 sẽ thấy mạng được phép tăng giới hạn trở lại.
@@ -58,7 +60,7 @@ Mỗi ngăn lưu trạng thái, nhãn SKU, số lượng và tick cập nhật. 
 | Cháy xa | Đặt lại nguồn lửa ở góc dưới trái. Giữ hàng, người và báo hết của cùng seed. |
 | Lan lửa | [FireDynamics](src/warehouse/fire_dynamics.py) duyệt các ô cháy đầu tick theo thứ tự xác định. Mỗi cạnh tới một ô có thể cháy được thử với xác suất 0,06. Nếu có k láng giềng cháy, xác suất bắt lửa trong tick là 1 − 0,94ᵏ. Ô mới cháy chỉ lan tiếp từ tick sau. |
 | Hậu quả | Lửa lan trên sàn và kệ, phá cả chồng ngăn cùng vị trí. Tường và cửa xuất không cháy. Ô dẫn tới cửa có thể cháy, khiến cửa bị cô lập. Không có dập lửa trong ca. |
-| Thời hạn | Tầng 4 dùng chiều rộng + 35 tick cho một chuyến. Từ 5B, 120 tick chung cho nhiều chuyến. Mốc 0 đến 120 tạo 121 khung nhưng chỉ có 120 lần chuyển. |
+| Thời hạn | Tầng 4 dùng chiều rộng + 35 tick cho một chuyến. 5B–5D dùng 120 tick chung cho nhiều chuyến. 5E có 360 tick, tạo 361 khung từ mốc 0 đến 360. |
 
 ## 4. Các bẫy được dựng ra sao?
 
@@ -123,7 +125,7 @@ Mỗi ngăn lưu trạng thái, nhãn SKU, số lượng và tick cập nhật. 
 | Quay về cửa | Mỗi tick quay về vẫn trừ 1. Giao xong không hồi năng lượng. |
 | Hết mana | Không nhận việc hoặc đi tiếp. Mô phỏng đưa xe hết năng lượng ra khỏi sàn, không tính hàng chưa giao. Nếu vừa giao bằng bước cuối thì vẫn giữ giao dịch đó. Chưa mô phỏng xe cứu hộ hoặc xe hỏng chắn lối. |
 
-`MANA` và `TICK_COST` nằm trong [fleet.py](src/simulation/fleet.py). Đây là quy ước năng lượng rời rạc. Trong ca chuẩn, mỗi xe còn ít nhất 80 mana vì chỉ có 120 tick. [Kiểm thử 210 tick](tests/test_dispatch.py) ép một xe chờ trên sàn đến khi cạn năng lượng. Điểm tính bằng giá trị giao trừ 100 mỗi xe cháy và 0,1 mỗi tick hoạt động. Với cost 1, tổng tick hoạt động bằng tổng mana dùng. Không trừ thêm lần thứ hai. Đỉnh mở là công sức tìm đường của máy tính, không phải tiêu hao của xe.
+`MANA` và `TICK_COST` nằm trong [fleet.py](src/simulation/fleet.py). Đây là quy ước năng lượng rời rạc. Trong ca chuẩn 5B–5D, mỗi xe còn ít nhất 80 mana vì chỉ có 120 tick. [Kiểm thử 210 tick](tests/test_dispatch.py) ép một xe chờ trên sàn đến khi cạn năng lượng. Điểm tính bằng giá trị giao trừ 100 mỗi xe cháy và 0,1 mỗi tick hoạt động. Với cost 1, tổng tick hoạt động bằng tổng mana dùng. Không trừ thêm lần thứ hai. Đỉnh mở là công sức tìm đường của máy tính, không phải tiêu hao của xe.
 
 ## 7. Từ mạng chọn hàng đến mạng điều phối
 
@@ -198,4 +200,46 @@ python -m pytest -q
 
 Khi đổi cấu trúc kệ hay quy tắc môi trường, cần sinh lại các bộ đối chứng trên cùng bản đồ và cùng luật trước khi so sánh. [Các kiểm thử đội xe](tests/test_fleet.py) kiểm tra giao dịch, ca cháy, người, trùng ô, đổi chỗ và điểm. [Kiểm thử 5C](tests/test_team.py) kiểm tra ghép việc và ngưỡng. [Kiểm thử 5D](tests/test_dispatch.py) kiểm tra năng lượng, hạn mức theo Q, tách seed và phát lại từ trọng số.
 
-Mô hình dùng ô và tick rời rạc, không mô phỏng quán tính, kích thước thân xe, tải trọng thực, khói, sạc pin hoặc động lực học cháy thực địa. Kết quả dùng cho so sánh thuật toán trong mô phỏng.
+Mô hình dùng ô và tick rời rạc, không mô phỏng quán tính, kích thước thân xe, tải trọng thực, khói, nhiệt độ pin hoặc động lực học cháy thực địa. Kết quả dùng cho so sánh thuật toán trong mô phỏng.
+
+## 10. Trạm sạc và quyết định trở về
+
+### Vòng đời một lượt sạc
+
+1. [Charging](src/planners/rl_dqn/charging.py) nhận phương án lấy hàng từ 5D Ngưỡng 5C. Xe xét sạc khi vừa được chọn đích hoặc khi tick chia hết cho 16 trên hành trình tới kệ. Bỏ qua xe đầy, xe đã về cửa theo lệnh thu, xe không có đích lấy hàng và xe có đủ mana để chạy đến hết ca. Cả hai phương án có trạm đều áp dụng các điều kiện này.
+2. Nếu chọn sạc, xe nhả ngăn và hủy tiến độ nâng. Xe ở hàng chờ ngoài cửa có thể vào trạm ngay. Xe ở trong kho dùng D* Lite để quay lại cửa và vẫn tranh quyền đi qua từng ô theo luật 5B. Yêu cầu sạc không giữ cổng trước khi đến.
+3. Nếu đang mang hàng, xe phải bàn giao trước. Khung giao được giữ lại, sau đó xe ra ngoài sàn. [Station](src/simulation/station.py) chỉ nhận xe tại cửa không còn hàng. Xe đến sau chờ theo thứ tự đến. Trạm có một cổng. Chờ không tốn mana và vẫn tốn thời gian ca.
+4. Mỗi tick cắm sạc, mana mới = min(200, mana cũ + 10). Tick cuối chỉ nạp phần còn thiếu. Xe đầy quay về hàng chờ xuất phát. Cổng chuyển sang xe kế tiếp, xe này bắt đầu nhận năng lượng ở bước sau. Không tự sạc chỉ vì đã giao hàng.
+5. Xe cạn mana trên đường bị loại khỏi sàn. Giá trị giỏ chưa giao không được ghi nhận. Một yêu cầu sạc có thể thất bại khi xe bị cháy hoặc hết mana trước khi tới cửa. Mô phỏng chưa xét sạc một phần, hao pin khi chờ ngoài sàn hay suy giảm dung lượng.
+
+Mỗi xe tuân theo **mana cuối = 200 + tổng nạp − tổng tiêu**. Ví dụ nạp từ 122 lên 200 mất tám tick, gồm bảy tick 10 mana và một tick 8 mana. Cột mana dùng tính toàn bộ năng lượng đã tiêu. Lấy 200 trừ lượng cuối sẽ thiếu phần đã nạp. Điểm ròng giữ công thức cũ, không trừ phí điện riêng hoặc phạt cạn pin lần thứ hai.
+
+### Mạng chọn sạc hoạt động ra sao?
+
+Mạng Double-DQN dùng chung cho từng xe, có 20 đầu vào, 48 nút ReLU và một điểm Q cho mỗi phương án. Mạng này độc lập với mạng chọn giới hạn đội 5D. Chế độ 5E giữ nguyên giới hạn lấy hàng theo khoảng cách lửa như dòng 5D Ngưỡng 5C.
+
+| Nhóm | Tín hiệu |
+| --- | --- |
+| Năng lượng và quãng đường | Mana, số bước về cửa trên sàn tĩnh, mana dư nếu về ngay, thời gian ước lượng đi lấy và về, phần thiếu so với mana. |
+| Ca và mục tiêu | Thời gian còn lại, giá trị giỏ, giá trị mục tiêu, có ở cửa hay không, khoảng cách lửa tới cửa và tới điểm lấy. |
+| Trạm | Thời gian chờ ước lượng từ lượng pin các xe tại trạm, số xe đang về sạc, phần thời gian ca vượt mana còn lại. |
+| Hành động | Tiếp tục hoặc sạc và năm tích tương tác với mana dư, thiếu năng lượng, hàng chờ, vị trí cửa và giá trị giỏ. |
+
+[Mã huấn luyện](experiments/train_p5e.py) lấy mẫu 48 chuyển tiếp từ bộ nhớ tối đa 6.000. Mạng trực tuyến chọn hành động ở lần quyết định tiếp của cùng xe. Mạng đích ước lượng Q tại hành động đó. Mục tiêu là phần thưởng tức thời cộng 0,97 lần ước lượng kế tiếp, bỏ phần tương lai khi kết thúc. Adam dùng tốc độ học 0,001. Mạng đích đồng bộ sau 80 lần cập nhật.
+
+Phần thưởng học lấy 80% biến động điểm xe và 20% biến động điểm đội, chia 100. Tín hiệu tạm thêm 0,97 × Φ_mới − Φ_cũ với Φ = 0,004 × giá trị giỏ và Φ cuối bằng 0. Mỗi yêu cầu sạc bị trừ 0,05. Chuyển tiếp cuối trừ thêm 0,45 nếu xe cạn pin. Các hệ số này chỉ dùng khi học.
+
+### Cách tách dữ liệu và đối chứng
+
+| Bước | Dữ liệu | Kết quả |
+| --- | --- | --- |
+| [Học](results/p5e_training.csv) | 384 ca ba xe, seed 60000–60383. Ba phần tư cháy xa để có nhiều chuyến đủ dài cần sạc. | 9.641 chuyển tiếp và 3.840 lần cập nhật. |
+| [Chọn trọng số](results/p5e_validation.csv) | Seed 61000–61003 × hai kho × hai vùng, lặp lại cho bốn bản lưu. | Điểm cao nhất 201,575 sau ca 288. |
+| [Hiệu chỉnh quyết định](experiments/tune_p5e.py) | Seed 61004–61011 × hai kho × hai vùng. [Bốn cặp điểm cộng](results/p5e_calibration.csv) gồm cả cặp 0, 0. | Chọn cộng 0,15 cho điểm sạc khi ở cửa và 0,06 khi ở trong kho. Điểm tiếp tục giữ nguyên. Trình phát hiển thị điểm sau hiệu chỉnh. |
+| [Kiểm tra](results/p5e_charge.csv) | Seed 0–9 và 62000–62009 × hai kho × hai vùng × hai quy mô đội × ba chính sách. | 480 lượt, cùng 360 tick và 20 món mỗi ca. Dùng dữ liệu ca dài để so sánh cả ba dòng. |
+
+Ở mức ba xe, 5E đạt 142,9575 điểm trên 40 ca cũ và 187,395 trên 40 ca mới. Hai mốc tương ứng của 5D gốc là 121,4225 và 173,3925. Khi gộp 80 ca, có trạm với quy tắc 50 mana giúp tăng 8,5575 điểm. Chọn lúc về bằng mạng đã hiệu chỉnh tăng thêm 9,21125 điểm. [Notebook 05E](notebooks/05e_tram_sac.ipynb) lấy mẫu theo cụm seed và phân tích từng vùng cháy. Đây là kết quả của một lần huấn luyện trên hai mặt bằng.
+
+* [Seed 2, kho lớn](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e&seed=2&tick=84) cho thấy R1 sạc từ tick 81, R3 chờ từ 82 đến 89 rồi sạc tới tick 97. Cuối ca, đội 5E đạt 401,4 điểm ròng so với 279 của 5D gốc.
+* [Seed 3, kho nhỏ](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e&size=60&seed=3&tick=28) có lần gọi về khi R3 còn 174 mana. Xe tới cổng sau 21 tick. Đội 5E kém 5D gốc 32,9 điểm trong ca này.
+* [Seed 62000](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e&seed=62000&tick=308) và [seed 62004](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e&seed=62004&tick=284) là hai ca ba xe mà 5E vẫn cạn mana. Quãng đường tĩnh chưa thể đại diện hoàn toàn cho thời gian né tránh, thay đổi mục tiêu và chờ thực tế.

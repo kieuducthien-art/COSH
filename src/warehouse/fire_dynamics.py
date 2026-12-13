@@ -12,6 +12,7 @@ class FireDynamics:
         self.probability = probability
         self._random = Random(seed)
         self._burned = set()
+        self._front = set()
         self._distances = None
         self.tick = 0
 
@@ -26,6 +27,7 @@ class FireDynamics:
     def _record(self, cells, tick):
         self.memory.burn(cells, tick)
         self._burned.update(cells)
+        self._front.update(cells)
         self._distances = None
 
     def ignite(self, p, tick=0):
@@ -38,11 +40,16 @@ class FireDynamics:
         if type(tick) is not int or tick != self.tick + 1:
             raise ValueError("Advance exactly one tick")
         new = set()
-        for p in sorted(self._burned):
+        # Retire surrounded cells. They can never draw a random number again.
+        for p in sorted(self._front):
+            active = False
             for q in self.layout.grid.adjacent(p):
                 if q not in self._burned and self._flammable(q):
+                    active = True
                     if self._random.random() < self.probability:
                         new.add(q)
+            if not active:
+                self._front.remove(p)
         self._record(new, tick)
         self.tick = tick
         return frozenset(new)
