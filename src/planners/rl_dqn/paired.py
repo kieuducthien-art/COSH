@@ -95,6 +95,12 @@ class PairedDispatch(DeliveryDispatch):
     def reward_state(self, r):
         return super().reward_state(r) + r.filled
 
+    def assignment_features(self, r, actions, est, x):
+        return x
+
+    def adjust_bids(self, r, actions, est, x, bids, distance):
+        return bids
+
     def offers_for(self, r, actions, live, distance):
         est = tours(r, actions)
         state = [
@@ -114,6 +120,7 @@ class PairedDispatch(DeliveryDispatch):
             for a, (rate, v, cost, count, extra) in zip(actions, est)
         ]
         x = np.column_stack((features(r, actions, live, distance), state))
+        x = self.assignment_features(r, actions, est, x)
         q = self.model.scores(x)
         bids = self.cfg["q_weight"] * q
         for h, (a, (rate, v, cost, count, extra)) in enumerate(zip(actions, est)):
@@ -134,6 +141,7 @@ class PairedDispatch(DeliveryDispatch):
                     bids[h] += self.cfg["combine"] * a.value / (8 + detour)
             if duration + self.cfg["buffer_ticks"] > r.mana:
                 bids[h] -= 3
+        bids = self.adjust_bids(r, actions, est, x, bids, distance)
         if self.exploring():
             bids = self.exploration[0].random(len(actions))
         if not self.exploration:

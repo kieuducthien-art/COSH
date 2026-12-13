@@ -209,3 +209,16 @@ Mỗi tick, xe giữ chỗ theo ngăn hàng rồi đề xuất bước. Điều 
 | [test_paired.py](tests/test_paired.py) | Kiểm tra hoán vị, thời hạn, tách tập, đối chiếu sổ hàng, mức pin, dữ liệu web và chạy lại ca mẫu. |
 
 [Notebook 05I](notebooks/05i_gom_hang_va_fill.ipynb) kết hợp phân tích theo cặp và thực thi lại bộ điều phối. [Giải phẫu 5I](GIAI_PHAU.md#tang-5i) giải thích các công thức và giới hạn.
+
+## Tầng 5J · Hai mục tiêu, hai quy mô đội
+
+| Tệp | Vai trò |
+|---|---|
+| [paired.py](src/planners/rl_dqn/paired.py) và [balanced.py](src/planners/rl_dqn/balanced.py) | Dùng chung bộ sinh chuỗi 5I. Hai phương thức mở rộng thêm đặc trưng và hiệu chỉnh điểm cho 5J. |
+| [train_p5j.py](experiments/train_p5j.py) | Chạy lại 5I trên bộ xác thực, học ba mạng, chọn mốc theo chỉ số tăng ít nhất sau khi xét sự cố. |
+| [tune_p5j.py](experiments/tune_p5j.py) và [near_p5j.py](experiments/near_p5j.py) | Hiệu chỉnh theo quy mô đội và vùng lửa ban đầu. Bổ sung ưu tiên fill cho ba xe gần cửa. |
+| [run_p5j.py](experiments/run_p5j.py) | Đối chiếu với 1.120 ca 5I đã lưu, chạy cả hai chính sách trên 480 ca mới. Xuất dữ liệu phát lại và tổng hợp. |
+| [balanced.js](docs/balanced.js) | Ghép cặp theo số xe, chế độ, kích thước, vùng lửa và seed. Lọc hai đội và liên kết tới ca tăng cả hai chỉ số. |
+| [test_balanced.py](tests/test_balanced.py) | Kiểm tra đặc trưng, chọn trọng số, tách dữ liệu, an toàn, tồn kho và sự khớp nhau giữa CSV, mô phỏng và dashboard. |
+
+Xem [giải phẫu 5J](GIAI_PHAU.md#tang-5j) và [notebook 05J](notebooks/05j_can_bang_giao_va_fill.ipynb).

@@ -124,8 +124,17 @@ details p{margin-top:8px}
 #planNote{background:#edf5f0;padding:10px 12px;border-radius:8px;color:#124a3a}
 #deliveryActions{display:flex;gap:8px;flex-wrap:wrap}
 #deliveryActions button{color:#056158}
+#balance{margin-top:16px}
+#balanceHelp,#balanceLegend{font-size:13px;margin-top:8px}
+#bothTeams{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+#bothTeams article{background:#f5f9f8;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:14px}
+#bothTeams article>div{display:grid;grid-template-columns:1fr 1.35fr .6fr;gap:4px;padding:9px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#bothTeams article>div :not(:first-child){text-align:right}
+#bothTeams p,#bothTeams a{display:block;font-size:13px;margin-top:10px}
+@media(max-width:850px){#bothTeams{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){#bothTeams article{font-size:12px;padding:10px}}
 </style>
-<header><strong class="logo">COSH</strong><nav><a href="?stage=5i">Tầng 5I</a><a href="?stage=5h">Tầng 5H</a><a href="?stage=5g">Tầng 5G</a><a href="?stage=5f">Điều phối 5F</a><a href="?stage=5e">Trạm sạc 5E</a><a href="?stage=5d">Tầng 5D</a><a href="?stage=5c">Tầng 5C</a><a href="#results">Hiệu quả</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md">Giải phẫu repo</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
+<header><strong class="logo">COSH</strong><nav><a href="?stage=5j">Tầng 5J</a><a href="?stage=5i">Tầng 5I</a><a href="?stage=5h">Tầng 5H</a><a href="?stage=5g">Tầng 5G</a><a href="?stage=5f">Điều phối 5F</a><a href="?stage=5e">Trạm sạc 5E</a><a href="?stage=5d">Tầng 5D</a><a href="?stage=5c">Tầng 5C</a><a href="#results">Hiệu quả</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md">Giải phẫu repo</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
 <main>
 <div class="line top"><h1>Điều phối đội xe</h1><div class="tools">
 <select id="work" hidden aria-label="Loại công việc"><option value="mixed">Lấy + fill hàng</option><option value="pick">Chỉ lấy hàng</option></select>
@@ -199,18 +208,20 @@ details p{margin-top:8px}
 </main>
 <script>
 const params=new URLSearchParams(location.search);
-const stage5i=params.get("stage")==="5i";
+const stage5j=params.get("stage")==="5j";
+const stage5i=stage5j||params.get("stage")==="5i";
 const stage5h=stage5i||params.get("stage")==="5h";
 const stage5g=stage5h||params.get("stage")==="5g";
 const stage5f=stage5g||params.get("stage")==="5f";
 const stage5e=stage5f||params.get("stage")==="5e";
 const modeFile=params.get("mode")==="pick"?"pick":"mixed";
-const sources=stage5h?[stage5i?"paired-"+modeFile+".js?v=5i":"budget-"+modeFile+".js?v=5g","delivery-"+modeFile+".js?v=5h","charging.js?v=5f","joint.js?v=5i","delivery.js?v=5i"]:
-  stage5f?[(params.get("mode")==="pick"?"joint-pick.js":"joint-mixed.js")+"?v=5f","charging.js?v=5f","joint.js?v=5i"]:
+const sources=stage5h?[stage5i?"paired-"+modeFile+".js?v=5i":"budget-"+modeFile+".js?v=5g",stage5j?"balanced-"+modeFile+".js?v=5j":"delivery-"+modeFile+".js?v=5h","charging.js?v=5f","joint.js?v=5j","delivery.js?v=5j"]:
+  stage5f?[(params.get("mode")==="pick"?"joint-pick.js":"joint-mixed.js")+"?v=5f","charging.js?v=5f","joint.js?v=5j"]:
   stage5e?["charge-data.js?v=5e","charging.js?v=5f"]:["fleet-data.js","team-data.js?v=5c","dispatch-data.js?v=5d"];
+if(stage5j)sources.push("balanced.js?v=5j");
 if(stage5g&&!stage5h)sources.push(params.get("mode")==="pick"?"budget-pick.js?v=5g":"budget-mixed.js?v=5g","budget.js?v=5g");
 document.getElementById("intro").textContent="Đang tải dữ liệu phát lại…";
-for(const file of [...sources,"fleet.js?v=5i"]){
+for(const file of [...sources,"fleet.js?v=5j"]){
   const script=document.createElement("script");
   script.async=false;
   script.src=file;

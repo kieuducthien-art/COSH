@@ -152,3 +152,9 @@
 - Điểm giao một xe lấy kèm fill ở lần thử đầu giảm xuống 180,24 so với 182,48 trên bộ cũ. Hiệu chỉnh riêng trên hai bộ 96 ca để bớt chuyến đi vòng và bảo vệ chuyến lấy có giá trị cao.
 - Đối chiếu 960 cặp cũ và 160 cặp mới. Một xe lấy kèm fill đạt 184,17 điểm giao và 1,97 kiện/ca, so với 181,94 và 1,74 của 5H. Không có xe cháy hay chạm 0 trên 1.120 ca 5I. Chi tiết các nhóm giảm nằm trong [giải phẫu](GIAI_PHAU.md#tang-5i).
 - Thêm [notebook 05I](notebooks/05i_gom_hang_va_fill.ipynb) và [dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5i). Mở mặc định một xe, đổi giữa giá trị giao và số kiện fill theo tick. Kiểm tra 640 lượt phát lại của hai chính sách, bố cục điện thoại và máy tính, phát, dừng, tua và đổi chính sách. Toàn bộ 126 kiểm thử đạt.
+
+## 14-12-2026 · Tầng 5J
+
+- Huấn luyện Double-DQN từ 5I trong 240 ca, chọn mốc 160 theo an toàn và chỉ số yếu nhất của hai đội. Bổ sung so sánh với giỏ lấy trực tiếp và ưu tiên chuyến fill ngắn khi có xe phối hợp.
+- [Đối chiếu 1.120 cặp cũ](results/p5j_balanced.csv) và [480 cặp mới](results/p5j_unseen.csv). Lấy kèm fill tăng 1,765 điểm giao và 0,115 kiện cho một xe, tăng 1,8175 điểm và 0,080 kiện cho ba xe. Ba xe chỉ lấy giảm 0,1625 điểm/ca. Không ghi nhận xe cháy hay chạm 0.
+- [Dashboard hai đội](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5j#balance) lọc bộ ca và vị trí lửa. [Notebook 05J](notebooks/05j_can_bang_giao_va_fill.ipynb) kiểm tra riêng 20 seed cuối, mô tả độ biến động và chạy lại hai ví dụ. 131 kiểm thử đạt, đã đối chiếu 640 lượt phát lại trong trình duyệt và kiểm tra điều khiển trên hai cỡ màn hình.

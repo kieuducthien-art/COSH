@@ -1,7 +1,7 @@
 "use strict";
-const chargeData=deliveryData.scene;
-const baseline=stage5i?deliveryData:budgetData;
-const challenger=stage5i?pairedData:deliveryData;
+const chargeData=stage5j?balancedData.scene:deliveryData.scene;
+const baseline=stage5j?pairedData:stage5i?deliveryData:budgetData;
+const challenger=stage5j?balancedData:stage5i?pairedData:deliveryData;
 const oldName=baseline.policy.slice(0,2),newName=challenger.policy.slice(0,2);
 chargeData.policies=[baseline.policy,challenger.policy];
 for(const m of chargeData.maps)for(const s of m.cases){
@@ -28,7 +28,9 @@ function setupDelivery(info){
     "Mỗi xe mang tối đa ba món. Món đã lấy còn trên xe khi kết thúc ca không được tính vào hàng giao.";
   $("learning").textContent="5H học tiếp từ 5G trong "+d.episodes+" ca. Chọn mốc "+d.selected+
     " theo số xe cháy và chạm 0, sau đó xét giá trị giao. Mạng phân công chấm cả giá trị tiềm năng của các món có thể gom tiếp. Mỗi lần chỉ giữ chỗ cho một đích. Mạng điều phối chấm lại số xe mỗi "+d.interval+" tick.";
-  if(stage5i){
+  if(stage5j){
+    setupBalance(info);
+  }else if(stage5i){
     $("learning").textContent="5I học tiếp từ 5H trong "+d.episodes+" ca. Mốc "+d.selected+" được chọn theo số xe cháy và chạm 0, sau đó xét giá trị giao cộng 20 điểm mỗi kiện fill. Ca một xe có trọng số gấp đôi khi chọn mô hình. Khi báo cáo, mỗi ca chỉ tính một lần. "+
       "5I xét tối đa ba món kể cả sau khi fill. Mạng phân công nhận thêm số món dự kiến, thời gian tăng thêm do fill và giá trị hàng lấy. Chỉ giữ chỗ cho điểm dừng đầu, rồi đánh giá lại khi tới kệ. Khi còn việc lấy, một xe bị trừ "+format(d.detour)+" điểm ưu tiên cho mỗi tick đi vòng vượt hai tick. Với kho nhỏ và lửa ban đầu ở xa cửa, xe ưu tiên chuyến lấy có giá trị cao hơn.";
   }
@@ -36,6 +38,7 @@ function setupDelivery(info){
     " × khoảng cách ô tới lửa hiện tại − số tick dự kiến tới ô. Xe loại chuyến hoặc về sớm nếu biên dưới "+d.fireBuffer+
     " tick. D* Lite tránh khu vực sát lửa. Cả hai chính sách dùng trạm một cổng và dự phòng "+d.buffer+
     " mana. Kết quả mô phỏng không bảo đảm cho mọi diễn biến cháy.";
+  if(stage5j)$("training").textContent+=" 5J xét chuyến có tổng thời gian ước tính tối đa bằng "+d.doorBudget+" lần khoảng cách hiện tại từ cửa đến lửa. 5I dùng hệ số 4. Cả hai vẫn kiểm tra biên từng ô.";
   const trend=document.createElement("section");
   trend.id="deliveryTrend";trend.className="card pad";
   trend.innerHTML='<div class="line"><h2>Giá trị đã giao trong ca</h2><strong id="trendRead"></strong></div><div class="legend" id="trendKey"></div><canvas id="deliveryChart" aria-label="Giá trị giao tích lũy của 5G và 5H, nhấn để tua"></canvas><div class="line"><div id="deliveryActions"><button id="toDrop">Lần giao tiếp theo</button><button id="toBurn">Xem xe cháy của 5G</button><button id="switchRun">Đổi thuật toán</button></div><a href="#results">Xem bảng so sánh ↓</a></div><p id="trendNote"></p>';
@@ -57,7 +60,8 @@ function setupDelivery(info){
   if(stage5i){
     const all=document.createElement("a");
     all.href="#repeat";
-    all.textContent="Xem cả 280 ca mỗi nhóm ↓";
+    all.textContent=stage5j?"So sánh cả hai đội ↓":"Xem cả 280 ca mỗi nhóm ↓";
+    if(stage5j)all.href="#balance";
     $("deliveryActions").after(all);
   }
   const split=document.createElement("div");split.id="split";$("impact").after(split);
@@ -128,8 +132,8 @@ function deliveryComparison(){
   const change=now-old;
   $("budgetSummary").replaceChildren();
   for(const [title,value,detail] of [
-    [newName+" · Giá trị giao/ca",format(now),n+" xe · "+h.length+" ca"+(stage5i?" · "+signedJoint(change)+" so với 5H":"")],
-    stage5i&&chargeData.mixed?["5I · Kiện fill/ca",format(mean(learned,"fills")),signedJoint(mean(learned,"fills")-mean(fixed,"fills"))+" so với 5H"]:
+    [newName+" · Giá trị giao/ca",format(now),n+" xe · "+h.length+" ca"+(stage5i?" · "+signedJoint(change)+" so với "+oldName:"")],
+    stage5i&&chargeData.mixed?[newName+" · Kiện fill/ca",format(mean(learned,"fills")),signedJoint(mean(learned,"fills")-mean(fixed,"fills"))+" so với "+oldName]:
     ["Chênh lệch với "+oldName,signedJoint(change),old>0?signedJoint(100*change/old)+"%":oldName+" giao 0 điểm"],
     ["Xe cháy · "+newName,jointSum(h,"burned"),oldName+" · "+jointSum(g,"burned")+" xe"],
     ["Xe chạm 0 · "+newName,jointSum(h,"zero"),"Pin thấp nhất "+Math.min(...h.map(r=>r.minimum))+" / 200"]]){
@@ -176,15 +180,16 @@ function deliveryComparison(){
   }
   $("summary").textContent=n+" xe · "+cases.length+" ca mỗi chính sách. Xe cháy, xe chạm 0 và ca không xuất xe là tổng số. Pin ghi mức thấp nhất. Các cột khác là trung bình mỗi ca. Điểm tổng = giá trị giao + 20 × kiện fill − 100 × xe cháy − 0,1 × mana dùng.";
   deliveryRepeat();
+  if(stage5j)showBalance();
 }
 function deliveryRepeat(){
   const n=Number($("count").value),zone=$("sample").value,notes=[];
   $("repeatRows").replaceChildren();
   const replay=maps.flatMap(m=>m.cases.flatMap(c=>policies.map(p=>c.runs[n][p].metrics)));
   const combined=replay.concat(challenger.archive,challenger.unseen);
-  const archive=stage5i?"40 seed cũ ngoài bộ phát lại":"82000–82009, 83000–83009, 93000–93009";
-  const fresh=stage5i?"104000–104009":"94000–94009";
-  for(const [label,data] of [["Gộp cả ba bộ",combined],[archive,challenger.archive],[fresh+" · độc lập",challenger.unseen]]){
+  const archive=stage5j?"50 seed cũ ngoài bộ phát lại":stage5i?"40 seed cũ ngoài bộ phát lại":"82000–82009, 83000–83009, 93000–93009";
+  const fresh=stage5j?"114000–114029":stage5i?"104000–104009":"94000–94009";
+  for(const [label,data] of [["Gộp cả ba bộ",combined],[archive,challenger.archive],[fresh+(stage5j?" · mới":" · độc lập"),challenger.unseen]]){
     const group=data.filter(r=>r.robots===n&&(zone==="all"||r.fire===zone));
     const values=[],fills=[];
     for(const p of policies){

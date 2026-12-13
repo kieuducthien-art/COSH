@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Hai đội 5J](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5j#balance) · [So sánh 5I và 5J](#tang-5j) · [Notebook 05J](notebooks/05j_can_bang_giao_va_fill.ipynb)
+
 [Ghép chuyến 5I](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5i) · [So sánh 5H và 5I](#tang-5i) · [Notebook 05I](notebooks/05i_gom_hang_va_fill.ipynb)
 
 [Giao hàng 5H](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h) · [So sánh 5G và 5H](#tang-5h) · [Notebook 05H](notebooks/05h_giao_hang_va_an_toan.ipynb)
@@ -407,3 +409,56 @@ Với một xe lấy kèm fill, thử đầu trên 240 ca cũ đạt 2,63 kiện
 Trong 280 cặp trên, 51 ca tăng giá trị giao, 193 hòa, 36 giảm. Có 12 ca tăng cả hai chỉ số, 26 ca tăng fill nhưng giảm giá trị giao. Với ba xe lấy kèm fill, trung bình gộp tăng 1,02 điểm giao và 0,16 kiện. Riêng 40 cặp mới, giá trị giao giảm 0,925 dù số kiện tăng 0,10.
 
 Công thức tổng là `giao + 20 × fill − 100 × xe cháy − 0,1 × mana dùng`. Gộp đều bốn nhóm, điểm tổng từ 213,83 lên 219,06, mana dùng từ 291,85 xuống 284,93. Mỗi chính sách có 76 ca không xuất xe trong 1.120 ca. Hai bên đều không mất xe do lửa hoặc pin, pin còn ít nhất 16/200. Biên lửa kiểm tra mỗi tick và ngưỡng dự phòng 18 mana kích hoạt yêu cầu về sạc. Chờ người hoặc tránh xe có thể tiêu thêm pin. Đây là quan sát trong mô phỏng, chưa bảo đảm cho mọi diễn biến lửa.
+
+<a id="tang-5j"></a>
+## 15. Tầng 5J · Cân bằng hai mục tiêu cho cả hai đội
+
+[Dashboard 5J](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5j#balance) · [Notebook 05J](notebooks/05j_can_bang_giao_va_fill.ipynb) · [Mã phân công](src/planners/rl_dqn/balanced.py)
+
+### Quyết định lấy trực tiếp hay ghé kệ nhập
+
+Khi lửa ở xa cửa, ba xe của 5I đã fill đủ sáu kiện trên 140 ca hỗn hợp cũ. Muốn tăng số kiện trung bình, đội cần tận dụng thêm thời gian khi lửa ở gần. Một xe thì cần giữ cơ hội lấy đủ giỏ có giá trị cao, nhất là khi việc nhập phát sinh một vòng xa.
+
+5J giữ bộ sinh chuỗi 5I. Xe có thể đưa một kiện từ cửa tới kệ rồi lấy tối đa ba món. Gọi V và T là giá trị hàng lấy dự kiến và thời gian khứ hồi của ứng viên. V₀ và T₀ thuộc giỏ lấy trực tiếp có điểm tốc độ cao nhất. Nếu không có việc lấy hợp lệ thì hai giá trị tham chiếu bằng 0. Mạng phân công nhận thêm sáu biến, nâng số đầu vào từ 40 lên 46.
+
+| Biến thêm | Ý nghĩa |
+|---|---|
+| (V − V₀) / 150 | Giá trị lấy thêm hoặc bỏ lỡ |
+| (T − T₀) / 200 | Thời gian thay đổi |
+| (mana − T) / 200 | Pin dự kiến sau chuyến trước khi tính sạc |
+| min(1, (360 − tick − T) / 200) | Thời gian dự phòng cuối ca |
+| Fill cạnh tranh với việc lấy | Bằng 1 khi đang xét kiện nhập và còn lựa chọn lấy |
+| min(đã giao, giá trị đã fill) / 120 | Phần giá trị đã thực hiện ở cả hai luồng |
+
+Điểm chấm việc kết hợp Q của mạng với ước lượng thời gian và giá trị của 5I. 5J cộng thêm trọng số theo V, trừ phần giá trị bị mất và thời gian tăng khi ghép fill. Ở cửa, trừ thêm 0,25 nếu cả chuỗi dự kiến cộng 18 mana dự trữ vượt pin hiện có. Mỗi lần chỉ đặt chỗ cho một đích. Mạng sạc vẫn so sánh tiếp tục và về trạm. D* Lite lập lại đường khi có vật cản.
+
+Khi ba xe làm cả hai việc và lửa xuất phát gần cửa, nếu đã có xe khác trên sàn và còn việc lấy, điểm fill tăng thêm `1,25 × 12 / (12 + bước đi + tick nâng)`. Kiện gần nhận nhiều ưu tiên hơn. Ngưỡng hạn chế số xe theo khoảng cách lửa thay đổi thành 4, 6 và 8 ô. Chỉ dùng trạng thái hiện tại và vùng cháy ban đầu để quyết định.
+
+### Học, hiệu chỉnh và bảo vệ xe
+
+- [Huấn luyện](experiments/train_p5j.py) tiếp ba mạng từ 5I trên 240 ca, 1.200 cập nhật mỗi mạng. Các hàng trọng số mới ban đầu bằng 0. Điểm trạng thái dùng khi học cộng thêm `0,35 × min(đã giao, giá trị đã fill)`. Double-DQN dùng mạng online để chọn hành động kế tiếp và mạng đích để định giá. Điểm tổng báo cáo giữ nguyên công thức của 5I.
+- [Xác thực](results/p5j_validation.csv) tại 80, 160 và 240 trên 80 ca mỗi mốc. So với [5I trên cùng 40 ca hỗn hợp](results/p5j_control.csv), tính bốn tỷ lệ thay đổi bằng trung bình mới chia trung bình cũ rồi trừ 1. Ưu tiên số xe cháy cộng số xe chạm 0 thấp nhất, rồi cực đại hóa tỷ lệ thấp nhất, sau đó xét trung bình bốn tỷ lệ và điểm tổng. Chọn mốc 160. Cả 160 và 240 còn giảm 1,23% ở chỉ số yếu nhất trước hiệu chỉnh.
+- [Hiệu chỉnh](experiments/tune_p5j.py) trên seed 112000–112011. Ghép ba cấu hình lửa gần với ba cấu hình lửa xa cho từng quy mô đội. Chọn theo an toàn rồi mức tăng thấp nhất của giao và fill. Bộ đầu trên 280 ca cũ của ba xe hỗn hợp tăng giá trị giao lên 247,92 nhưng chỉ đạt 3,97 kiện/ca so với 4 của 5I.
+- [Kiểm tra bổ sung](experiments/near_p5j.py) trên 56 ca ba xe lửa gần, seed 113000–113027. Trong năm cấu hình, ưu tiên ít sự cố, tiếp đến tối thiểu hóa `max(0, −Δgiao) + 20 × max(0, 0,15 − Δfill)`, sau đó xét `Δgiao + 10 × Δfill`. Cấu hình 3 thắng. Đây là mục tiêu hiệu chỉnh riêng cho vùng gần cửa.
+- Bộ lọc sơ bộ cho phép tổng thời gian chuyến tới 5 lần khoảng cách từ lửa tới cửa, so với 4 của 5I. Vẫn kiểm tra biên lửa ít nhất 5 tick dọc đường đi, lúc nâng và đường về dự kiến. Xe thu hồi nếu biên không đạt hoặc cách lửa tối đa hai ô. Ngưỡng về sạc là khoảng cách tĩnh tới cửa cộng 18 mana. Nhường đường và chờ người có thể tiêu thêm pin. Không thay đổi quy luật lan lửa, giới hạn giỏ, lượng hàng hay chi phí.
+
+### Kết quả theo cặp ca lấy kèm fill
+
+Mỗi dòng có 100 cặp. Δ bằng 5J trừ 5I. Điểm tổng bằng giá trị đã giao cộng 20 cho mỗi kiện fill, trừ 100 cho mỗi xe cháy và 0,1 cho mỗi mana đã dùng.
+
+| Xe | Kho | Lửa | Δ giao | Δ fill | Δ tổng |
+|---|---|---|---:|---:|---:|
+| 1 | 60 × 30 | Xa | −2,81 | +0,93 | +15,680 |
+| 1 | 60 × 30 | Gần | +2,63 | −0,01 | +2,418 |
+| 1 | 120 × 60 | Xa | +7,14 | −0,46 | −2,276 |
+| 1 | 120 × 60 | Gần | +0,10 | 0,00 | +0,098 |
+| 3 | 60 × 30 | Xa | +5,83 | 0,00 | +6,039 |
+| 3 | 60 × 30 | Gần | +0,15 | +0,27 | +5,469 |
+| 3 | 120 × 60 | Xa | +2,16 | −0,01 | +2,314 |
+| 3 | 120 × 60 | Gần | −0,87 | +0,06 | +0,502 |
+
+Một xe tăng cả hai chỉ số trong 23/400 cặp và tăng fill nhưng giảm giao trong 29 cặp. Ba xe có 6 và 12 cặp tương ứng. Số ca còn lại bao gồm các ca bằng nhau ở ít nhất một chỉ số. Ở seed 2 kho nhỏ, một xe lửa xa giao 342 thay vì 321 điểm, fill 2 thay vì 1 kiện. Ba xe lửa gần giao 106 thay vì 82 điểm, cũng tăng từ 1 lên 2 kiện.
+
+[480 cặp mới](results/p5j_unseen.csv) gồm 10 seed đầu có xem kết quả sơ bộ và 20 seed cuối chạy sau khi chốt cấu hình. Giữ cả 30 seed trong báo cáo. Trên 20 seed cuối, một xe tăng 2,10 điểm giao và 0,10 kiện, ba xe tăng 3,575 điểm giao và 0,0875 kiện mỗi ca. Trong chế độ chỉ lấy, ba xe giảm 0,1625 điểm/ca trên cả 100 seed.
+
+[Notebook](notebooks/05j_can_bang_giao_va_fill.ipynb) lấy mẫu lại 5.000 lần theo cụm seed, giữ cặp chính sách và các tình huống của cùng seed đi cùng nhau. Khoảng phân vị 95% cho Δ giao ba xe là −0,073 đến +3,700 điểm/ca, nên mức tăng trung bình chưa đủ chắc chắn để khẳng định ưu thế ổn định. Trên 1.600 ca 5J có 110 ca không xuất xe, pin thấp nhất 16/200, không ghi nhận xe cháy hay chạm 0. Kết quả chỉ áp dụng cho các ca mô phỏng đã chạy.
