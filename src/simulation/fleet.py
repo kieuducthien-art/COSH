@@ -8,6 +8,10 @@ from src.warehouse.racks_3d import RackMemory
 from .env_warehouse_fire import FireTrip, Scenario
 
 
+MANA = 200
+TICK_COST = 1
+
+
 def shift_case(layout, cfg, seed, fire, ticks):
     case = Scenario(layout, cfg, seed)
     case.limit = ticks
@@ -55,6 +59,8 @@ class Vehicle(FireTrip):
         self.waits = self.age = self.busy = self.trips = self.units = 0
         self.events = []
         self.frames = []
+        self.mana = MANA
+        self.energy = []
 
     def release(self):
         self.goal = None
@@ -156,7 +162,8 @@ class Vehicle(FireTrip):
             self.path = self.path[1:]
 
     def record(self):
-        pos = None if self.mode in ("queue", "off") else self.position
+        self.energy.append(self.mana)
+        pos = None if self.mode in ("queue", "off", "empty") else self.position
         self.frames.append([pos, self.mode, self.value, self.delivered, self.trips,
                             self.goal.slot if self.goal else None])
 
@@ -170,7 +177,12 @@ def simulate(case, policy, model, count, *, dispatcher=None):
     fleet = [Vehicle(case, memory, i) for i in range(count)]
     dock = case.layout.floor.exit
     for t in range(case.limit+1):
-        live = [r for r in fleet if r.mode not in ("queue", "drop", "burn", "off")]
+        for r in fleet:
+            if r.mana < TICK_COST and r.mode not in ("drop", "burn", "off", "empty"):
+                # Withdraw exhausted vehicles without credit for any stranded cargo.
+                r.release()
+                r.mode = "empty"
+        live = [r for r in fleet if r.mode not in ("queue", "drop", "burn", "off", "empty")]
         if dispatcher is None and t < case.limit:
             claims = {r.goal.slot for r in live if r.goal and r.goal.slot}
             for r in live:
@@ -199,7 +211,7 @@ def simulate(case, policy, model, count, *, dispatcher=None):
         for r in fleet:
             if r not in live:
                 r.run.tick = t+1
-                r.mode = "off" if r.mode in ("burn", "off") else "queue"
+                r.mode = "off" if r.mode in ("burn", "off") else "queue" if r.mana else "empty"
         forbidden = {case.human(t), case.human(t+1)}
         wanted = {r: r.propose(policy, forbidden) for r in live}
         burning = case.frame(t+1)
@@ -227,6 +239,7 @@ def simulate(case, policy, model, count, *, dispatcher=None):
         for r, dest in assigned.items():
             r.run.tick = t+1
             r.busy += 1
+            r.mana -= TICK_COST
             target, mode = wanted[r]
             if dest != target:
                 mode = "wait" if target in burning else "yield"

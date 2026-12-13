@@ -111,3 +111,10 @@
 - Huấn luyện Double-DQN dùng chung trên 240 ca ba xe, seed 30000–30239. Thu 2.971 chuyển trạng thái và cập nhật 2.926 lần. Hiệu chỉnh trên 180 lượt dùng seed 31000–31009. Chọn hệ số 0,24 và 0,18 cùng ngưỡng 7, 13 và 19 ô.
 - Đánh giá [240 lượt mới](results/p5c_team.csv) với cùng dữ liệu ngoại cảnh của 560 lượt 5B. Ba xe 5C Linh hoạt đạt 109,665 điểm, hơn DQN 4C 52,705 điểm và kém Utility 1,6575 điểm. [Notebook 05C](notebooks/05c_doi_xe_hoc_phoi_hop.ipynb) phân tích các seed 7 và 1 khi thu xe có lợi và bất lợi.
 - [Dashboard 5C](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5c) hiển thị số xe trên sàn, giới hạn lấy hàng, điểm Q, lệnh thu và so sánh ghép cặp với từng mốc 5B. Kiểm tra Chrome ở 1440 × 960 và 390 × 844, đọc khung đầu và cuối của 800 lượt. Cả 76 kiểm thử đạt, gồm đối chiếu quỹ đạo, giữ chỗ, va chạm và điểm giao hàng.
+
+### 13-12-2026 · Tầng 5D · Mana và Double-DQN điều phối
+
+- Mỗi xe nhận 200 mana, trừ 1 mỗi tick hoạt động. Thêm thanh năng lượng cho từng robot trên bản đồ và cạnh Gantt trong [dashboard 5D](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d).
+- Huấn luyện 768 ca ba xe, 9.216 chuyển trạng thái và 3.840 lần cập nhật. Chọn trọng số sau ca 576 bằng 32 tình huống hiệu chỉnh mỗi bản. Đánh giá hai biến thể 5D, Utility và 5C Linh hoạt trong [480 lượt](results/p5d_fleet.csv). Hai lần chạy xuất CSV giống nhau.
+- Gộp 80 ca ba xe, 5D học đạt 120,7675 điểm, hơn Utility 22,3275 và kém 5C Linh hoạt 0,31 điểm. 5D dùng ngưỡng cố định đạt 123,67. [Notebook 05D](notebooks/05d_nang_luong_va_thu_xe.ipynb) giải thích phần chênh do giao hàng, cháy và năng lượng.
+- Viết [bản giải phẫu](GIAI_PHAU.md), cập nhật README và kiến trúc. Chạy 81 kiểm thử đạt, gồm ca 210 tick. Kiểm tra Chrome ở 1440 × 960 và 390 × 844, đối chiếu năng lượng, va chạm và giá trị giao trong 960 lượt phát lại.

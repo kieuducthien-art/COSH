@@ -1,0 +1,201 @@
+# Giải phẫu COSH · Từ ô sàn tới quyết định thu cả đội
+
+[Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
+
+**Bắt đầu với [kho nhỏ, seed 3, tick 40](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d&size=60&fire=near&seed=3&tick=40).** Ba xe đang trên sàn. Biểu đồ cho phép 0 xe đi lấy hàng. Hai lệnh gọi về xuất hiện. Vì sao ba con số này khác nhau?
+
+Ở tick 30, mạng cho phép ba xe đi lấy. Đến tick 40, lửa cách cửa 20 ô, mạng chấm Q cho các mức 0, 1, 2, 3 lần lượt là 0,6876, 0,4322, 0,4513 và 0,4513. Mức 0 thắng. R1 đã hướng về cửa. R2 và R3 nhận lệnh hủy đích. Cả ba vẫn cần đi về, tránh nhau và tiêu hao mana. Tua đến tick 60 sẽ thấy mạng được phép tăng giới hạn trở lại.
+
+## 1. Tìm đúng phần cần đọc
+
+| Câu hỏi | Tệp bắt đầu | Thử thay đổi |
+| --- | --- | --- |
+| Đường đi có hợp lệ không? | [Đồ thị](src/core/graph.py), [khoảng cách](src/core/heuristics.py), [bảng tra](src/core/apsp_lookup.py) | Chặn một ô rồi lập lại bảng cho bản đồ mới. |
+| Kệ nào có hàng và xe mang được bao nhiêu? | [Bộ nhớ](src/warehouse/memory_map.py), [đơn và giỏ](src/warehouse/sku_manager.py), [giao dịch](src/warehouse/pipelines.py) | Cho hai xe cùng muốn lấy đơn vị cuối. |
+| Lối xuyên dưới kệ nằm ở đâu? | [Mặt bằng](data/maps/), [kệ ba tầng](src/warehouse/racks_3d.py) | So sánh địa chỉ z = 1 và z = 2 của cùng lối xuyên. |
+| Trước, trong và sau chuyến xử lý gì? | [Trước khi đi](src/handlers/pre_movement.py), [khi di chuyển](src/handlers/in_transit.py), [sau khi đến](src/handlers/post_movement.py) | Chạy độc lập chín tình huống ở mục 4. |
+| Chọn kệ khác với tìm đường ở đâu? | [Ghép thuật toán](src/planners/trip.py), [môi trường cháy](src/simulation/env_warehouse_fire.py) | Giữ mạng chọn kệ, đổi A* sang D* Lite. |
+| Ai quyết định xe nào được đi? | [Đội xe](src/simulation/fleet.py), [phân công 5C](src/planners/rl_dqn/team.py), [điều phối 5D](src/planners/rl_dqn/dispatch.py) | So sánh hai dòng 5D trên cùng một seed. |
+| Kết quả sinh ra ở đâu? | [Chương trình chạy](experiments/), [trọng số](data/checkpoints/), [CSV](results/), [notebook](notebooks/) | Đối chiếu một dòng CSV với nhật ký trên web. |
+| Tính đúng bằng cách nào? | [Kiểm thử](tests/), [kiểm tra quỹ đạo](experiments/run_p5_fleet.py) | Chạy lại từ trọng số và đối chiếu từng khung. |
+
+## 2. Kho được tạo như thế nào?
+
+### Mặt bằng phẳng và kệ ba tầng
+
+Các tên 60 × 30 và 120 × 60 dùng **rộng × cao**. Tọa độ trong mã dùng **(hàng, cột)** từ 0, hàng tăng xuống dưới. Tệp phẳng lưu tường và các đoạn kệ dưới dạng cột, hàng đầu, hàng cuối, tính cả hai đầu. Mỗi ô sàn đi được là một đỉnh. Hai đỉnh kề cạnh nối nhau với chi phí 1. Không đi chéo. Chi phí quay 0,5 hoặc 0,75 trong [ví dụ tầng 1](configs/p1_static_graph.yaml) được tính riêng. Thí nghiệm đội xe không trừ thêm mana khi xoay hình xe.
+
+| Thuộc tính sau khi ghép lớp kệ | [60 × 30](data/maps/60x30x3.json) | [120 × 60](data/maps/120x60x3.json) |
+| --- | ---: | ---: |
+| Cửa nhập | (0, 0) | (0, 0) |
+| Cửa xuất | (0, 59) | (0, 119) |
+| Vị trí có kệ | 238 | 1.015 |
+| Lối xuyên dưới kệ | 21 | 98 |
+| Ngăn chứa | 693 | 2.947 |
+| Ô sàn đi được trước cháy | 1.569 | 6.269 |
+| Hốc tránh được đánh dấu | 1 | 1 |
+
+Lớp 3D lấy bản đồ phẳng, mở các ô trong `underpasses`, thêm `extra_walls`, rồi kiểm tra các hốc tránh. Lối xuyên bỏ ngăn thấp nhất và giữ hai ngăn cao. Ví dụ kho nhỏ có 238 × 3 − 21 = 693 ngăn. Xe chạy trên sàn hai chiều. Tọa độ z biểu diễn độ cao thao tác. Một robot tiếp cận kệ qua ô sàn kề cạnh. Một món tầng 3 cần ba tick nâng theo [cấu hình xe nâng](configs/p3_forklift.yaml). Với nhiều món, thời gian bằng số tick cơ sở × z × số lượng.
+
+### Tồn kho, đơn hàng và giao dịch
+
+Mỗi ngăn lưu trạng thái, nhãn SKU, số lượng và tick cập nhật. Có bốn trạng thái `EMPTY`, `OCCUPIED`, `BLOCKED`, `BURNING`. Sức chứa cấu hình là sáu đơn vị mỗi ngăn, giỏ mỗi xe chứa ba đơn vị. Đơn hàng quy định số lượng cần từng SKU. Một bit của mặt nạ đơn chỉ bật khi nhãn đó đủ số lượng. [Đơn mẫu](data/orders/example.json) dùng để đọc cấu trúc. Ca cứu hàng tự sinh danh sách riêng.
+
+* **Fill** chuyển hàng từ giỏ nhập lên ngăn phù hợp. **Pick** kiểm tra số lượng còn thiếu và chỗ trống rồi chuyển từ ngăn sang giỏ. Bộ nhớ và giỏ được khóa trong lúc chuyển.
+* Giữ chỗ trong bộ điều phối chỉ chặn một xe khác chọn cùng ngăn. Tồn kho thực giảm lúc nâng xong và giao dịch thành công. Báo hết hàng hoặc ngăn cháy có thể hủy việc đang làm.
+* **Deliver** chỉ ghi nhận tại cửa xuất. Xe trả hàng, giỏ trống và giá trị đã giao tăng. Đồ còn trong giỏ khi cháy hoặc hết giờ không tính điểm. Không khởi tạo lại hàng sau mỗi chuyến.
+
+## 3. Một kịch bản cháy gồm những gì?
+
+[Scenario](src/simulation/env_warehouse_fire.py) dùng bộ sinh số giả ngẫu nhiên riêng theo seed. [shift_case](src/simulation/fleet.py) xác định vùng cháy và thời hạn. Khi so sánh hãy giữ cùng kích thước, vùng, seed và số xe. Đổi thuật toán có thể làm tồn kho thực tế khác đi vì các xe lấy hàng theo thứ tự khác nhau.
+
+| Yếu tố | Quy tắc trong ca đội xe |
+| --- | --- |
+| Hàng | 20 ngăn khác nhau có ô tiếp cận, mỗi ngăn một món. Sáu món đầu cách cửa theo Manhattan tối đa một phần ba chiều rộng. Các món sau chọn từ toàn kho. Tầng luân phiên 1, 2, 3. Nhãn A, B, C và giá trị nguyên từ 8 tới 50. |
+| Báo hết hàng | Chọn một trong sáu ngăn đầu. Ở một tick từ 4 tới 12, ghi nhận hết hàng. Nếu xe đã lấy trước đó, hàng đã lấy vẫn ở giỏ. |
+| Người | Một người đi qua lại trên hàng 7, cột từ rộng − 10 đến rộng − 4. Thay vị trí sau hai tick, pha bắt đầu theo seed. Xe xét vị trí người hiện tại và tick kế. [Mô hình người ở tầng 2](src/warehouse/dynamic_agents.py) có bước ngẫu nhiên và phụ phí vùng lân cận riêng. |
+| Cháy gần | Điểm đầu ở hàng 3–10, cột rộng − 16 tới rộng − 4. Nhãn gần mô tả nơi phát cháy ban đầu. Hai seed cùng nhãn có thể khác hẳn về thời điểm lửa tới cửa. |
+| Cháy xa | Đặt lại nguồn lửa ở góc dưới trái. Giữ hàng, người và báo hết của cùng seed. |
+| Lan lửa | [FireDynamics](src/warehouse/fire_dynamics.py) duyệt các ô cháy đầu tick theo thứ tự xác định. Mỗi cạnh tới một ô có thể cháy được thử với xác suất 0,06. Nếu có k láng giềng cháy, xác suất bắt lửa trong tick là 1 − 0,94ᵏ. Ô mới cháy chỉ lan tiếp từ tick sau. |
+| Hậu quả | Lửa lan trên sàn và kệ, phá cả chồng ngăn cùng vị trí. Tường và cửa xuất không cháy. Ô dẫn tới cửa có thể cháy, khiến cửa bị cô lập. Không có dập lửa trong ca. |
+| Thời hạn | Tầng 4 dùng chiều rộng + 35 tick cho một chuyến. Từ 5B, 120 tick chung cho nhiều chuyến. Mốc 0 đến 120 tạo 121 khung nhưng chỉ có 120 lần chuyển. |
+
+## 4. Các bẫy được dựng ra sao?
+
+Ở [tầng 2](experiments/run_p2_traps_opt.py), ba bản đồ nhỏ 10 × 15 thử riêng khả năng tìm đường. Bẫy chữ U buộc xe rời hướng gần đích, bốn vách có cửa lệch nhau buộc xe đổi hàng liên tiếp, còn khu thoáng có vật cản rải rác tạo nhiều đường đồng điểm. Chương trình lặp 50 lần để đo thời gian. Đây là phép đo tìm đường tĩnh.
+
+Ở [tầng 3](experiments/run_p3_dynamic_kho.py), mỗi hàm dựng một trạng thái ban đầu, gây một sự kiện rồi ghi kết quả. [Notebook 03](notebooks/03_kho_3d_va_9_bay.ipynb) chạy từng hàm trên hai kho. Các bẫy cưỡng bức dưới đây được tách khỏi mẫu tính điểm trung bình 5D.
+
+| Hàm | Cách gây khó | Điều cần quan sát |
+| --- | --- | --- |
+| `greedy_labels` | Đặt A gần xe và cụm A, B, C xa hơn ở ba tầng cùng vị trí. | Lấy A gần nhất có làm toàn chuyến lâu hơn đi thẳng tới cụm? |
+| `stale_map` | Chụp tồn kho rồi để xe khác lấy đơn vị cuối. | Đọc lại trước khi đi và chuyển sang ngăn thay thế. |
+| `exit_cutoff` | Đặt hàng tầng 3 gần cửa, lửa lan chắc chắn từng bước ở ví dụ này. | Cộng cả thời gian nâng khi so thời điểm qua nút cửa với lúc lửa tới. |
+| `human_deadlock` | Người đi ngược chiều trên lối hẹp. | Tìm đường theo cả vị trí và thời gian, né vào hốc, đợi người qua. |
+| `bottleneck` | Đốt ô (4, 7) trên tuyến đã chọn sau khi xe xuất phát. | D* Lite sửa đường từ vị trí hiện tại, đếm số đỉnh mở thêm. |
+| `stockout` | Báo hết A khi xe đã đi hai bước, để cả A thay thế và B sai nhãn. | Đổi sang đúng SKU, không quay lại điểm khởi hành. |
+| `vulnerable_pickup` | Đe dọa xe lúc nâng hàng tầng 3. | Kiểm tra theo tick, hủy thao tác dở dang trước khi ghi nhận hàng. |
+| `dirty_state` | Nhập rồi lấy tại cùng ngăn. | Pick phải thấy giao dịch Fill mới và chặn lấy lặp. |
+| `post_pick_greed` | Cho xe đã có A lựa chọn lấy thêm B khi đường về bị đe dọa. | So sánh lựa chọn lúc yên và lúc có cháy dù giỏ vẫn còn chỗ. |
+
+## 5. Ba lớp quyết định của thuật toán
+
+**Đi đường nào?** Bộ dẫn đường nhận một đích trên sàn. **Lấy gì?** Bộ chọn đích quyết định ngăn hoặc cửa. **Bao nhiêu xe đi lấy?** Bộ điều phối quyết định giới hạn đội. Một thuật toán tìm đường ngắn nhất vẫn có thể nhận đích kém hiệu quả.
+
+### Tìm đường
+
+| Thuật toán | Cách chọn đỉnh tiếp theo | Đặc điểm |
+| --- | --- | --- |
+| [DFS, BFS, UCS](src/planners/uninformed.py) | DFS đi sâu theo ngăn xếp. BFS mở từng lớp. UCS lấy chi phí tích lũy g nhỏ nhất. | DFS có thể đi vòng xa. BFS cho ít bước nhất khi cạnh đồng giá. UCS phù hợp chi phí không âm. |
+| [GBFS](src/planners/informed.py) | Chỉ xét h, khoảng cách Manhattan tới đích. | Có thể bị hút vào ngõ cụt chữ U. |
+| A* | Chọn f = g + h nhỏ nhất. h = trị tuyệt đối chênh hàng cộng chênh cột. | Manhattan là cận dưới trên lưới bốn hướng. Tường có thể làm đường thật dài hơn. |
+| A* cắt nhánh | Tìm đường đầu bằng DFS, lấy độ dài làm cận trên, bỏ đỉnh có f không thể cải thiện cận. | Hiệu quả phụ thuộc chất lượng đường ban đầu. |
+| A* phá hòa | Khi f bằng nhau ưu tiên h nhỏ hơn, tương đương g lớn hơn. | Có thể bớt mở đỉnh ở vùng trống. |
+| A* tra bảng | [DistanceLookup](src/core/apsp_lookup.py) tính khoảng cách mọi cặp bằng Dijkstra không trọng số theo lô 32 nguồn. | Tốn bộ nhớ bậc hai theo số ô đi được. Phải kiểm tra bảng đúng bản đồ. |
+| [D* Lite](src/planners/incremental.py) | Lan chi phí từ đích ngược về xe. rhs(u) lấy nhỏ nhất của 1 + g(v) ở láng giềng, rhs tại đích bằng 0 khi thông. Đỉnh có g khác rhs được sửa theo hàng đợi ưu tiên. | Khi xe đi hoặc ô bị chặn thay đổi, cập nhật khóa và vùng chịu tác động. Chọn đích mới sẽ tạo bộ tìm đường mới. |
+
+### Chọn hàng và đường về
+
+* [TripPlanner](src/planners/trip.py) ghép hai quyết định. Các dòng A* và D* Lite ưu tiên ít bước ước lượng cộng thời gian nâng. Bộ lọc loại ngăn hết hàng, đang được xe khác giữ, bị loại trước đó hoặc không đủ thời gian tối thiểu để về. Ước lượng đường đi dùng Manhattan, đường về dùng bảng BFS từ cửa trên sàn tĩnh.
+* [Utility](src/planners/utility_search.py) chấm giá trị × hệ số khoảng cách lửa × hệ số dư thời gian / (1 + bước tới + thời gian nâng). Hai hệ số được chặn trên ở 1, lần lượt dùng (khoảng cách lửa − 1)/9 và dư thời gian/20. Nếu quá sát lửa hoặc hết thời gian dư thì điểm ngăn là −1. Về cửa có điểm 0 khi khả dụng. Dẫn đường bằng A* và tránh thêm ô kề lửa.
+* [Double-DQN một chuyến](src/planners/rl_dqn/features.py) ghép 11 thông tin của xe và môi trường với 10 thông tin đích. Cùng một mạng chấm từng phương án. Dòng Double-DQN đi bằng A*. Dòng DQN + D* giữ trọng số và đổi bộ dẫn đường. DQN 4C học lại trực tiếp với D* Lite.
+* [4C + Guard](src/planners/return_guard.py) dựng thử tuyến đi, thời gian nâng và tuyến về trên ảnh chụp hiện tại. Ước lượng biên nhỏ nhất từ khoảng cách lửa / (2 × xác suất lan) trừ thời gian đến và hai tick dự phòng, đồng thời xét hạn ca. Nếu ứng viên rủi ro mà có hàng thì có thể về ngay. Đây là dự báo gần đúng. Khi chưa có hàng và không ứng viên nào qua kiểm tra, mã vẫn có thể giữ lựa chọn Q ban đầu.
+
+## 6. Điều phối nhiều chuyến và tránh va chạm
+
+Đọc hàm [simulate](src/simulation/fleet.py) từ trên xuống. Một vòng xử lý chuyển đội từ khung t sang t + 1.
+
+1. **Xét trạng thái.** Loại xe cháy, xe hết mana, xe ở hàng chờ và xe vừa giao khỏi danh sách đang chạy. Chỉ cho tối đa một xe vào qua cửa trong một tick. Khi cửa có xe, có xe đang về cách cửa tối đa hai ô hoặc có xe vừa giao, giữ xe mới ở ngoài. Khi có nhiều xe chờ, chọn xe có tổng thời gian hoạt động thấp nhất rồi tới số hiệu.
+2. **Chọn quy mô và phân việc.** 5B đặt chỗ lần lượt. 5C và 5D chạy bộ điều phối trước khi di chuyển. Nếu vượt giới hạn, gọi xe có giá trị giỏ cao hơn về trước, sau đó xét khoảng cách tĩnh về cửa rồi số hiệu. Xe đang về không nằm trong danh sách cần gọi. Xe thu hồi nhả ngăn và bỏ tiến độ nâng. Việc mở thêm xe còn đòi hỏi số xe đang trên sàn thấp hơn giới hạn.
+3. **Ghi khung.** Lưu tọa độ, trạng thái, giá trị trong giỏ, tổng giá trị đã giao, số chuyến, ngăn giữ chỗ và mana. Trạng thái mô tả hành động vừa hoàn tất hoặc xe vừa xuất phát. Đích có thể đã được thay bằng lệnh mới. Khung cuối không phát lệnh tiếp.
+4. **Đề xuất.** Mỗi xe thử tiến một ô, nâng hoặc chờ. Tránh ô cháy và hai vị trí liên tiếp của người. Khi chuẩn bị nâng, nếu lửa hiện tại hoặc người ở tick kế cách vị trí thao tác tối đa một ô, xe hủy mục tiêu. Không có đường tới hàng thì bỏ ngăn. Khi về cửa mà bị chặn, thử bỏ chướng ngại tạm do người để phân biệt tắc tạm và đứt đường.
+5. **Cập nhật ngoại cảnh.** Tính đợt cháy kế, cập nhật tồn kho và báo hết hàng đúng thời điểm. Xe đang đứng trên ô vừa bắt lửa bị cháy trước khi kịp rời. Không cho xe khác đi vào ô cháy mới.
+6. **Giải xung đột.** Ưu tiên xe đang nâng rồi xe về cửa. Thứ tự còn tính số nhóm năm tick nhường liên tiếp và luân phiên theo nhóm tám tick. Hàm `reserve_moves` thử các đích trong thứ tự ưu tiên và quay lui nếu một xe sau hết lựa chọn. Cấm chung ô, đổi chỗ trực diện, va người hoặc đi xuyên người. Có thể theo xe vừa rời ô. Sau hai lượt nhường liên tiếp, thử né ngang trước khi đứng chờ. Đây là kiểm tra một bước, chưa bảo đảm giải được mọi bế tắc dài hạn.
+7. **Ghi nhận.** Trừ mana cho cả bước đi, chờ, nhường hoặc nâng. Kiểm lại tồn và lửa trước khi chuyển hàng. Đến cửa thì dỡ và quay lại hàng chờ. Tất cả xe dùng chung bộ nhớ kho và đồng hồ, nhưng giữ giỏ, đường đi và bộ đếm riêng.
+
+### Luật 200 mana
+
+| Sự kiện | Thay đổi trên từng xe |
+| --- | --- |
+| Bắt đầu ca | 200 mana, chưa có hàng. |
+| Hoạt động một tick trên sàn | Trừ 1 mana. Ví dụ nâng một món tầng 3 tốn 3 mana. Tính cả tick cuối nếu xe cháy trong bước đó. |
+| Đợi bên ngoài hoặc đã ngừng | Giữ nguyên năng lượng. |
+| Quay về cửa | Mỗi tick quay về vẫn trừ 1. Giao xong không hồi năng lượng. |
+| Hết mana | Không nhận việc hoặc đi tiếp. Mô phỏng đưa xe hết năng lượng ra khỏi sàn, không tính hàng chưa giao. Nếu vừa giao bằng bước cuối thì vẫn giữ giao dịch đó. Chưa mô phỏng xe cứu hộ hoặc xe hỏng chắn lối. |
+
+`MANA` và `TICK_COST` nằm trong [fleet.py](src/simulation/fleet.py). Đây là quy ước năng lượng rời rạc. Trong ca chuẩn, mỗi xe còn ít nhất 80 mana vì chỉ có 120 tick. [Kiểm thử 210 tick](tests/test_dispatch.py) ép một xe chờ trên sàn đến khi cạn năng lượng. Điểm tính bằng giá trị giao trừ 100 mỗi xe cháy và 0,1 mỗi tick hoạt động. Với cost 1, tổng tick hoạt động bằng tổng mana dùng. Không trừ thêm lần thứ hai. Đỉnh mở là công sức tìm đường của máy tính, không phải tiêu hao của xe.
+
+## 7. Từ mạng chọn hàng đến mạng điều phối
+
+### 5C · Chọn mục tiêu cho từng xe
+
+[Mạng dùng chung](src/planners/rl_dqn/team.py) thêm tám đầu vào cho 21 đặc trưng gốc. Xe biết số xe khác đang hoạt động, giá trị giỏ của chúng, số xe đang về, khoảng cách tới xe gần nhất, khoảng cách tới đích đã giữ, khoảng cách lửa tới cửa, tỉ lệ nhường và giá trị trên thời gian ước lượng. Mạng 29 → 64 → 1 trả Q cho từng ứng viên. Phần thưởng kết hợp biến động điểm xe, điểm đội và giá trị giỏ với hệ số 0,65, 0,35 và 0,30, sau đó chia 100. Cuối ca loại giá trị giỏ tạm.
+
+| Dòng trên dashboard | Cách ra quyết định |
+| --- | --- |
+| 5C Q | Chọn tuần tự theo Q, bỏ ngăn đã giữ. |
+| 5C Ghép | Cộng điểm năng suất, trừ điểm đích gần nhau. Duyệt tổ hợp các xe đồng thời cần việc, bỏ tổ hợp trùng ngăn. Các xe đã nhận việc vẫn giữ đích. |
+| 5C Linh hoạt | Thêm ngưỡng 7, 13 và 19 ô. Cho 0 xe nếu khoảng cách ≤ 7, 1 xe ở 8–13, 2 xe ở 14–19, 3 xe từ 20 trở lên, tối đa bằng số xe có trong đội. |
+
+Phép ghép chỉ tối ưu tổng điểm ngay lúc phân công trong tập ứng viên. Số tổ hợp tăng theo tích số ứng viên từng xe. Bản hiện tại đo đội một và ba xe. [Chọn tham số 5C](experiments/tune_p5c.py) dùng 180 lượt hiệu chỉnh riêng.
+
+### 5D · Cùng cách chọn hàng, hai cách quyết định số xe
+
+[Dispatch](src/planners/rl_dqn/dispatch.py) giữ trọng số chọn hàng 5C. Cả hai dòng 5D dùng D* Lite và cùng cách chấm lại phương án. T là bước tới kệ + thời gian nâng + bước từ đó về cửa. Lúc xuất phát dùng khoảng cách sàn tĩnh, khi đang đi dùng Manhattan tới ô tiếp cận. H là số bước về thẳng từ vị trí hiện tại. D là khoảng cách nhỏ hơn giữa lửa tới cửa và lửa tới điểm thao tác.
+
+* Đặt vòng đi thêm bằng max(1, T − H). Mức rủi ro bằng max(0, T / max(1, 3,5 × D) − 1).
+* Điểm ngăn bằng 0,25 × Q chọn hàng + giá trị / (4 + vòng đi thêm) trừ phạt gần đích đã giữ và trừ (1 + giá trị giỏ / 70) × rủi ro. Phạt gần nhau giảm tuyến tính từ 0,18 về 0 khi cách nhau bốn ô. Ghép tổ hợp còn trừ phạt giữa các đích mới.
+* Trừ thêm 50 nếu T vượt phần nhỏ hơn giữa mana còn lại và thời gian còn lại, hoặc lửa cách điểm thao tác tối đa một ô. Đây là mức phạt xếp hạng. Các điều kiện cấm đi và kiểm tra nâng nằm trong bộ mô phỏng. Điểm về cửa khi có hàng là 0.
+* **5D Ngưỡng 5C** dùng quy tắc khoảng cách cũ. So sánh dòng này với 5C Linh hoạt để đo riêng thay đổi chọn hàng.
+* **5D Double-DQN** dùng mạng mới. So sánh hai dòng 5D để đo tác động thay quy tắc quy mô đội bằng mạng học.
+
+### Mạng điều phối đọc gì?
+
+| Đầu vào | Ý nghĩa |
+| --- | --- |
+| 13 số trạng thái | Tỉ lệ thời gian đã qua, khoảng cách lửa tới cửa, 1/(1 + khoảng cách/10), quy mô vùng cháy, số xe còn dùng được, số xe trên sàn, số xe chưa quay về, giới hạn trước, tổng giá trị giỏ, đường về xa nhất, mana nhỏ nhất của xe còn dùng được, giá trị đã giao, tỉ lệ ngăn hàng ban đầu còn tồn. |
+| 9 số mô tả phương án k | Bốn chỉ báo cho k từ 0 đến 3, k/3, k kết hợp độ gần lửa, k kết hợp thời gian, tỉ lệ xe cần gọi về, tỉ lệ xe có thể thêm. |
+| Một đầu ra | Q ước lượng lợi ích dài hạn của mức k. Đây không phải xác suất. Q chọn ngăn và Q điều phối thuộc hai mạng khác nhau. |
+
+Cứ 10 tick, mạng 22 → 48 ReLU → 1 chấm các mức 0 tới số xe còn dùng được. Khi đánh giá, lấy mức Q cao nhất và giữ đến kỳ tiếp theo. Lệnh thu phát ra nếu số xe còn đi lấy vượt mức mới. Danh tính xe được gọi về do quy tắc ưu tiên quyết định. Mạng không điều khiển từng bánh xe. Không dùng nhãn gần/xa, seed hay tọa độ lửa tương lai làm đầu vào.
+
+**Cách học.** [Mạng trực tuyến](src/planners/rl_dqn/model.py) chọn k* tại trạng thái kế. Mạng đích đánh giá chính k* đó. Mục tiêu học là r + 0,96 × Q_đích(s′, k*) và chỉ còn r khi kết thúc. Phần thưởng r = Δ điểm đội / 100 + 0,96 × Φ_mới − Φ_cũ. Φ bằng 0,45 × giá trị hàng trên xe còn hoạt động / 100, đặt bằng 0 lúc kết thúc. Như vậy có tín hiệu tạm khi lấy được hàng dù phải nhiều tick sau mới giao.
+
+[Chương trình học](experiments/train_p5d.py) chạy 24 ca mỗi đợt, giảm xác suất khám phá từ 0,8 xuống 0,06. Bộ nhớ giữ 8.192 chuyển trạng thái gần nhất. Mỗi lần cập nhật lấy 64 mẫu, dùng Adam với tốc độ học 0,001 và sao chép mạng đích mỗi 100 lần. Đã chạy 768 ca, 9.216 chuyển trạng thái, 3.840 lần cập nhật. Bản được chọn ở ca 576 sau 2.880 lần cập nhật.
+
+## 8. Đọc kết quả mà không nhầm phạm vi
+
+| Tập | Cách dùng |
+| --- | --- |
+| [Học](results/p5d_training.csv) | Seed 40000–40767, mỗi seed một ca ba xe, luân phiên hai kích thước và hai vùng cháy. |
+| [Hiệu chỉnh](results/p5d_validation.csv) | Seed 42000–42007 × hai kho × hai vùng. Đánh giá sau ca 192, 384, 576, 768. Chọn điểm ròng trung bình cao nhất trên đúng 32 ca mỗi bản. |
+| [Đối chứng](results/p5d_fleet.csv) | Bộ cũ dùng seed 0–9 cho một và ba xe. Bộ mới dùng 50000–50009 cho ba xe. Bốn cấu hình × (80 + 40) = 480 dòng. |
+
+| Trung bình 80 ca ba xe | Điểm ròng | Giá trị giao | Xe cháy | Mana cả đội | Số chuyến |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Utility | 98,44 | 167,50 | 0,40 | 290,60 | 2,1125 |
+| 5C Linh hoạt | 121,0775 | 169,025 | 0,30 | 179,475 | 2,35 |
+| 5D Ngưỡng 5C | 123,67 | 170,4875 | 0,2875 | 180,675 | 2,3125 |
+| 5D Double-DQN | 120,7675 | 145,05 | 0,10 | 142,825 | 2,05 |
+
+So với Utility, 5D học giao ít hơn 22,45 điểm hàng, giảm phạt cháy 30 điểm và giảm chi phí hoạt động 14,7775 điểm. Tổng cộng tăng 22,3275 điểm. Với 80 ca, 5D thắng 43 và thua 37. Đội không xuất xe trong hai ca. Nếu mục tiêu là lượng hàng, cần nhìn cột giá trị giao thay vì chỉ nhìn điểm ròng.
+
+So với 5C Linh hoạt, 5D học tăng 18,545 điểm ở bộ cũ và giảm 19,165 ở bộ mới. Kết quả gộp thấp hơn 0,31. [Notebook 05D](notebooks/05d_nang_luong_va_thu_xe.ipynb) lấy mẫu lại theo seed, giữ cùng nhau bốn kết quả từ hai kho và hai vùng. Khoảng phân vị 95% cho chênh lệch với Utility là [1,83 đến 43,92] và với 5C là [−22,23 đến 22,15]. Chỉ có 20 seed và một lần học. Chưa đo độ nhạy với khởi tạo mạng hoặc mặt bằng mới.
+
+## 9. Từ kết quả Python tới GitHub Pages
+
+1. [Xuất 5B](experiments/run_p5_fleet.py) tạo kịch bản, bản đồ và 560 lượt. [Xuất 5C](experiments/run_p5c.py) thêm 240 lượt. [Xuất 5D](experiments/run_p5d.py) chạy lại Utility và 5C Linh hoạt, kiểm tra khớp khung đã lưu, thêm 160 lượt thuộc hai cấu hình 5D. Bộ seed mới chỉ xuất bảng số liệu, không thêm vào danh sách phát.
+2. [Trang đội xe](docs/fleet.html) nạp ba tệp dữ liệu. [JavaScript](docs/fleet.js) ghép theo rộng kho, vùng cháy, seed và số xe. Các lượt cũ dựng lại mana bằng trạng thái trên sàn ở đầu mỗi bước. Lượt 5D đọc trực tiếp lịch sử năng lượng. Nút Dừng đưa về tick 0. Tạm dừng giữ nguyên khung. Bấm biểu đồ để tua. Đổi phạm vi bảng chính không đổi bảng kiểm tra seed mới.
+3. [Trình phát một chuyến](docs/simulation.html) dùng dữ liệu riêng từ [export_replays](experiments/export_replays.py). [Kho 3D](docs/index.html) minh họa vận hành. Trang web phát lại dữ liệu đã tính sẵn, không huấn luyện trong trình duyệt.
+
+Từ gốc repo, dùng các lệnh sau với môi trường đã cài [phụ thuộc](requirements.txt). Bỏ lệnh huấn luyện nếu muốn dùng trọng số có sẵn. Hai lệnh thực nghiệm ghi lại các tệp kết quả tương ứng.
+
+```bash
+python -m experiments.train_p5d
+python -m experiments.run_p5d
+python -m pytest -q
+```
+
+Khi đổi cấu trúc kệ hay quy tắc môi trường, cần sinh lại các bộ đối chứng trên cùng bản đồ và cùng luật trước khi so sánh. [Các kiểm thử đội xe](tests/test_fleet.py) kiểm tra giao dịch, ca cháy, người, trùng ô, đổi chỗ và điểm. [Kiểm thử 5C](tests/test_team.py) kiểm tra ghép việc và ngưỡng. [Kiểm thử 5D](tests/test_dispatch.py) kiểm tra năng lượng, hạn mức theo Q, tách seed và phát lại từ trọng số.
+
+Mô hình dùng ô và tick rời rạc, không mô phỏng quán tính, kích thước thân xe, tải trọng thực, khói, sạc pin hoặc động lực học cháy thực địa. Kết quả dùng cho so sánh thuật toán trong mô phỏng.

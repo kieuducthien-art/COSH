@@ -77,14 +77,29 @@ class Team:
         if chosen is not None:
             self.pending[robot] = (chosen, score)
 
+    def capacity(self, case, t, fleet, live, distance):
+        return (door_limit(distance, len(fleet), self.cfg["door_distances"])
+                if self.policy == AUTO else len(fleet))
+
+    def offers_for(self, r, actions, live, distance):
+        x = features(r, actions, live, distance)
+        q = self.model.scores(x)
+        bids = q.copy()
+        if self.policy != SHARED:
+            for i, a in enumerate(actions):
+                if a.slot:
+                    cost = 1+a.steps+a.lift+max(0, a.home-r.home[r.position])
+                    bids[i] += self.cfg["productivity"]*a.value/cost
+                    bids[i] -= self.cfg["crowding"]*max(0, 1-3*x[i, -4])
+        return x, q, bids
+
     def step(self, case, t, fleet, live, entering):
         if t == case.limit:
             for r in list(self.pending):
                 self.transition(r, fleet, [])
             return
         distance = min(manhattan(case.layout.floor.exit, p) for p in case.frame(t))
-        limit = (door_limit(distance, len(fleet), self.cfg["door_distances"])
-                 if self.policy == AUTO else len(fleet))
+        limit = self.capacity(case, t, fleet, live, distance)
         self.retiring.intersection_update(live)
         # Prefer to recall vehicles with cargo and those closest to the exit.
         working = [r for r in live if r not in self.retiring and not (r.goal and not r.goal.slot)]
@@ -105,15 +120,7 @@ class Team:
             actions = r.actions(taken)
             if r is entering and not actions[0].slot:
                 continue
-            x = features(r, actions, live, distance)
-            q = self.model.scores(x)
-            bids = q.copy()
-            if self.policy != SHARED:
-                for i, a in enumerate(actions):
-                    if a.slot:
-                        cost = 1+a.steps+a.lift+max(0, a.home-r.home[r.position])
-                        bids[i] += self.cfg["productivity"]*a.value/cost
-                        bids[i] -= self.cfg["crowding"]*max(0, 1-3*x[i, -4])
+            x, q, bids = self.offers_for(r, actions, live, distance)
             if self.rng is not None and self.rng.random() < self.epsilon:
                 bids = self.rng.random(len(actions))
             choices = [(a, float(bids[i]), i) for i, a in enumerate(actions)]

@@ -1,0 +1,16 @@
+{
+  "seed": 83,
+  "train_start": 40000,
+  "episodes": 768,
+  "validation_start": 42000,
+  "validation_seeds": 8,
+  "interval": 10,
+  "gamma": 0.96,
+  "rate": 0.001,
+  "sync": 100,
+  "batch": 64,
+  "window": 8192,
+  "block": 24,
+  "validate_every": 192,
+  "workers": 6
+}
