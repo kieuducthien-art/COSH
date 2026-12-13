@@ -7,6 +7,7 @@ import pytest
 
 from experiments.run_p4_fire_benchmark import settings
 from experiments.run_p5_fleet import CONFIG, RESULTS, WEB, summarize
+from experiments.run_p5c import RESULTS as TEAM_RESULTS, WEB as TEAM_WEB
 from src.simulation.fleet import reserve_moves, shift_case, simulate
 
 
@@ -47,20 +48,32 @@ def test_real_fleet(seed, fire):
     assert row == actual
 
 
-def test_every_fleet_timeline():
+@pytest.mark.parametrize("team", [False, True])
+def test_every_fleet_timeline(team):
     config = json.loads(CONFIG.read_text(encoding="utf8"))
     payload = WEB.read_text(encoding="utf8").removeprefix("const fleetData = ").strip().removesuffix(";")
     data = json.loads(payload)
     assert config == data["config"]
+    if team:
+        replay = TEAM_WEB.read_text(encoding="utf8").removeprefix("const teamData = ")
+        extra = json.loads(replay.strip().removesuffix(";"))
+        data["policies"] = extra["policies"]
     rows = []
     for layout in data["maps"]:
         for case in layout["cases"]:
             for count, group in case["runs"].items():
+                if team:
+                    reference = group["DQN 4C"]["metrics"]["net"]
+                    group = extra["cases"][f'{layout["width"]}/{case["fire"]}/{case["seed"]}/{count}']
                 assert set(group) == set(data["policies"])
                 for run in group.values():
                     robots = run["robots"]
                     assert len(robots) == int(count)
                     row = run["metrics"]
+                    if team:
+                        assert row["delta_vs_4c"] == pytest.approx(row["net"]-reference)
+                        assert len(run["limits"]) == config["ticks"]
+                        assert row["recalled"] == sum(len(step[2]) for step in run["limits"])
                     rows.append(row)
                     picked, delivered = set(), 0
                     modes = Counter()
@@ -98,8 +111,15 @@ def test_every_fleet_timeline():
                                 assert (tuple(p), tuple(prev)) not in edges
                                 assert not (p == case["human"][t-1] and prev == human)
                                 edges.add((tuple(prev), tuple(p)))
+                        if team and t < config["ticks"]:
+                            distance, cap, called = run["limits"][t]
+                            assert distance == min(sum(abs(a-b) for a, b in zip(layout["exit"], p))
+                                                   for p in burned)
+                            assert len(claims) <= cap <= int(count)
+                            for i in called:
+                                assert robots[i]["frames"][t][0] and robots[i]["frames"][t][5] is None
                     assert row["delivered"] == delivered
                     assert row["trips"] == modes["drop"] and row["yields"] == modes["yield"]
                     assert row["net"] == pytest.approx(delivered - 100*modes["burn"] - .1*row["active_ticks"])
-    assert len(rows) == 560
-    pd.testing.assert_frame_equal(pd.DataFrame(rows), pd.read_csv(RESULTS))
+    assert len(rows) == (240 if team else 560)
+    pd.testing.assert_frame_equal(pd.DataFrame(rows), pd.read_csv(TEAM_RESULTS if team else RESULTS))

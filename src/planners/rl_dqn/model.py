@@ -5,9 +5,9 @@ from .features import FEATURES
 
 
 class DoubleDQN:
-    def __init__(self, seed=17, hidden=48):
+    def __init__(self, seed=17, hidden=48, inputs=len(FEATURES)):
         rng = np.random.default_rng(seed)
-        self.online = [rng.normal(0, .22, (len(FEATURES), hidden)), np.zeros(hidden),
+        self.online = [rng.normal(0, .22, (inputs, hidden)), np.zeros(hidden),
                        rng.normal(0, .15, hidden), np.zeros(1)]
         self.sync()
         self.m = [np.zeros_like(p) for p in self.online]
@@ -51,7 +51,7 @@ class DoubleDQN:
     @classmethod
     def load(cls, path):
         with np.load(path, allow_pickle=False) as data:
-            model = cls(hidden=len(data["arr_1"]))
+            model = cls(hidden=len(data["arr_1"]), inputs=data["arr_0"].shape[0])
             model.online = [data[f"arr_{i}"] for i in range(4)]
         model.sync()
         return model

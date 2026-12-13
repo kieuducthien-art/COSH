@@ -1,0 +1,16 @@
+{
+  "seed": 53,
+  "train_start": 30000,
+  "episodes": 240,
+  "gamma": 0.97,
+  "batch_size": 48,
+  "rate": 0.0008,
+  "sync": 60,
+  "door_distances": [5, 10, 15],
+  "validation_start": 31000,
+  "validation_seeds": 10,
+  "assignment_grid": [[0.06, 0.08], [0.24, 0.18], [0.42, 0.32]],
+  "limit_grid": [[5, 10, 15], [7, 13, 19], [9, 15, 21]],
+  "productivity": 0.24,
+  "crowding": 0.18
+}

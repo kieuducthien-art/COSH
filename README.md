@@ -1,5 +1,7 @@
 # COSH · Robot tìm đường trong kho hàng
 
+**Tầng 5C** · [Dashboard phân công và thu xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5c) · [Notebook học phối hợp](notebooks/05c_doi_xe_hoc_phoi_hop.ipynb) · [240 lượt đánh giá](results/p5c_team.csv)
+
 **Tầng 5B** · [Dashboard đội xe](https://kieuducthien-art.github.io/COSH/fleet.html) · [Notebook nhiều chuyến](notebooks/05b_doi_xe.ipynb) · [560 ca đối chứng](results/p5_fleet.csv)
 
 **Tầng 4C & 5** · [So sánh 7 cấu hình](https://kieuducthien-art.github.io/COSH/simulation.html?study=return&width=120&seed=46) · [Học với D* Lite](notebooks/04c_duong_ve.ipynb) · [Chạy thí nghiệm](notebooks/05_dieu_phoi.ipynb) · [700 lượt](results/p5_suite.csv)
@@ -7,6 +9,31 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5C · Double-DQN dùng chung cho đội xe
+
+Mở [seed 7 ở tick 18](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5c&seed=7&tick=18). Khi lửa cách cửa 13 ô, R1 nhận lệnh về. Hai xe vẫn ở trên sàn nhưng chỉ một xe được lấy hàng. Chọn **Xem ghép việc** để đọc điểm Q và điểm phân công. Chọn **Tới lệnh thu xe** để theo dõi lệnh gọi về, rồi đổi sang [seed 1](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5c&seed=1&tick=3) để xem trường hợp thu quá sớm.
+
+Mạng dùng chung được [huấn luyện](results/p5c_training.csv) trên 240 ca ba xe. **5C Q** lần lượt chọn đích còn trống. **5C Ghép** chấm thêm năng suất và khoảng cách giữa các đích, rồi xét các tổ hợp phân công không trùng ngăn ở cùng tick. **5C Linh hoạt** thêm quy tắc thu xe. [180 lượt hiệu chỉnh](results/p5c_validation.csv) chọn [trọng số và ngưỡng](configs/p5c_selected.json) trước khi chấm trên seed 0–9. Khi lửa cách cửa ≤7, 8–13, 14–19 hoặc ≥20 ô, giới hạn tương ứng là 0, 1, 2 hoặc 3 xe lấy hàng. Cả ba dùng D* Lite.
+
+| Ba xe · 40 ca mỗi cấu hình | Điểm xa cửa | Điểm gần cửa | Điểm chung | Xe cháy/ca gần cửa |
+| --- | ---: | ---: | ---: | ---: |
+| 5B · DQN 4C | 203,695 | −89,775 | 56,960 | 1,60 |
+| 5B · Double-DQN | 207,470 | −23,475 | 91,9975 | 1,20 |
+| 5B · Utility | 250,965 | −28,320 | 111,3225 | 0,80 |
+| 5C Q | 234,605 | −80,545 | 77,030 | 1,40 |
+| 5C Ghép | 245,595 | −114,705 | 65,445 | 1,50 |
+| 5C Linh hoạt | 245,595 | −26,265 | 109,665 | 0,80 |
+
+Khi lửa gần cửa, thu xe giúp tăng 88,44 điểm so với chỉ ghép việc. Điểm trung bình vẫn âm. Trên cả hai vùng, 5C Linh hoạt thắng DQN 4C ở 34/40 ca. So với Utility, 5C thắng 18, hòa 1, thua 21 và thấp hơn trung bình 1,6575 điểm. Xem đủ bảy mốc 5B trong bảng **So sánh hiệu quả cuối ca**.
+
+Để tái lập, dùng dữ liệu 5B trong repo hoặc tạo lại bằng `python -m experiments.run_p5_fleet` trước. Ba bước sau lần lượt ghi [trọng số](data/checkpoints/team_dqn.npz), chọn tham số rồi cập nhật CSV cùng dữ liệu web. Có thể chỉ chạy bước cuối với trọng số và cấu hình đã lưu.
+
+```bash
+python -m experiments.train_p5c
+python -m experiments.tune_p5c
+python -m experiments.run_p5c
+```
 
 ## Tầng 5B · Nhiều chuyến và nhiều robot
 
@@ -28,7 +55,7 @@ Thí nghiệm dùng hai kho, hai vùng phát cháy, seed 0–9, đội một ho�
 
 Khi lửa bắt đầu xa cửa, điểm trung bình của bảy thuật toán tăng từ 139,00 lên 221,70 khi thêm hai xe. Khi lửa gần cửa, điểm giảm từ 7,82 xuống −91,77 vì phần phạt cháy tăng mạnh. Các mạng dùng trọng số đã học cho một chuyến. Đây là kiểm tra trên lưới rời rạc, chưa xét quán tính và kích thước thật của robot.
 
-Chạy lại từ thư mục gốc bằng hai lệnh dưới đây. [Cấu hình](configs/p5_fleet.json) xác định thời lượng, số xe và nhóm kịch bản. Trình phát ngoại tuyến cần `docs/fleet.html`, `docs/fleet.js` và `docs/fleet-data.js` cùng thư mục.
+Chạy lại từ thư mục gốc bằng hai lệnh dưới đây. [Cấu hình](configs/p5_fleet.json) xác định thời lượng, số xe và nhóm kịch bản. Trình phát ngoại tuyến cần `fleet.html`, `fleet.js`, `fleet-data.js` và `team-data.js` trong cùng thư mục `docs/`.
 
 ```shell
 python -m experiments.run_p5_fleet
@@ -148,8 +175,9 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [04C · Đường về](notebooks/04c_duong_ve.ipynb) | Học lại và kiểm tra khứ hồi đóng góp bao nhiêu điểm? | Lịch huấn luyện, bảng theo kho, chênh lệch từng seed và hai trường hợp trái ngược. |
 | [05 · Điều phối](notebooks/05_dieu_phoi.ipynb) | Làm sao chạy lại cùng tình huống cho bảy cấu hình? | Chạy theo seed, kiểm tra dữ liệu và đọc quyết định đổi đích. |
 | [05B · Đội xe](notebooks/05b_doi_xe.ipynb) | Thêm hai xe có giúp giao hàng hiệu quả hơn? | 560 ca, biểu đồ so sánh theo vùng cháy, giao dịch và Gantt ba xe. |
+| [05C · Học phối hợp](notebooks/05c_doi_xe_hoc_phoi_hop.ipynb) | Khi nào nên giảm số xe đi lấy hàng? | Huấn luyện, hiệu chỉnh, đối chứng 10 cấu hình và chạy lại hai ca có kết quả trái ngược. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Tám notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Chín notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 
@@ -232,7 +260,7 @@ Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với k
 
 ## Thuyết minh và kết quả từ bản COSH gốc
 
-Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng của bốn tầng hiện tại nằm trong các notebook phía trên.
+Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5C nằm trong các notebook phía trên.
 
 Hệ thống Tìm đường & Lập kế hoạch cho Robot trong Kho hàng Hiện đại (Từ Tìm kiếm Cổ điển đến Học tăng cường)
 

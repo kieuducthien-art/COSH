@@ -120,10 +120,13 @@ class FireTrip:
         # A lower bound through walls, used as a conservative proximity estimate.
         return min(manhattan(p, q) for q in self.burned)
 
+    def return_action(self):
+        home = self.home[self.position]
+        return Action(None, "", 0, self.exit, home, 0, 0, inf, self.limit-self.tick-home)
+
     def actions(self, claimed=()):
         if self.status != "active":
             return []
-        home = self.home[self.position]
         choices = []
         if self.run.pick.basket.free:
             for slot, (sku, value) in self.case.items.items():
@@ -143,8 +146,7 @@ class FireTrip:
                 slack = min(remaining, fire / max(1e-12, self.case.cfg["spread_probability"]) - steps - lift)
                 choices.append(Action(slot, sku, value, face, steps, self.home[face], lift, fire, slack))
         if self.value or not choices:
-            choices.append(Action(None, "", 0, self.exit, home, 0, 0, inf,
-                                  self.limit - self.tick - home))
+            choices.append(self.return_action())
         return choices
 
     def _step(self, destination):

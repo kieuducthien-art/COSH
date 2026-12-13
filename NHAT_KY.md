@@ -105,3 +105,9 @@
 - Lần chạy thử cho thấy xe có thể tiến lùi mãi tại một lối hẹp. Thay đổi thứ tự ưu tiên để xe đang nâng và xe về cửa được đi trước, đồng thời thêm kiểm thử hồi quy ở kho nhỏ, seed 0.
 - Chạy [560 ca](results/p5_fleet.csv), hai kho, hai vùng cháy, 10 seed, hai quy mô đội và bảy thuật toán. Có 260 ca ít nhất một xe giao từ hai chuyến. Kiểm tra quỹ đạo rời rạc không ghi nhận va chạm xe với xe hoặc với người. Khi lửa lan tới, xe vẫn có thể cháy.
 - Thực thi [notebook 05B](notebooks/05b_doi_xe.ipynb) và chạy 70 kiểm thử đạt. [Dashboard đội xe](https://kieuducthien-art.github.io/COSH/fleet.html) có Gantt, tua đến lượt nhường, nhật ký giao dịch và bảng so sánh một với ba xe. Đã kiểm tra Chrome ở 1440 × 960 và 390 × 844 cùng khung đầu và cuối của 560 lượt.
+
+### 13-12-2026 · Tầng 5C · Học phân công và thu xe khi lửa gần cửa
+
+- Huấn luyện Double-DQN dùng chung trên 240 ca ba xe, seed 30000–30239. Thu 2.971 chuyển trạng thái và cập nhật 2.926 lần. Hiệu chỉnh trên 180 lượt dùng seed 31000–31009. Chọn hệ số 0,24 và 0,18 cùng ngưỡng 7, 13 và 19 ô.
+- Đánh giá [240 lượt mới](results/p5c_team.csv) với cùng dữ liệu ngoại cảnh của 560 lượt 5B. Ba xe 5C Linh hoạt đạt 109,665 điểm, hơn DQN 4C 52,705 điểm và kém Utility 1,6575 điểm. [Notebook 05C](notebooks/05c_doi_xe_hoc_phoi_hop.ipynb) phân tích các seed 7 và 1 khi thu xe có lợi và bất lợi.
+- [Dashboard 5C](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5c) hiển thị số xe trên sàn, giới hạn lấy hàng, điểm Q, lệnh thu và so sánh ghép cặp với từng mốc 5B. Kiểm tra Chrome ở 1440 × 960 và 390 × 844, đọc khung đầu và cuối của 800 lượt. Cả 76 kiểm thử đạt, gồm đối chiếu quỹ đạo, giữ chỗ, va chạm và điểm giao hàng.

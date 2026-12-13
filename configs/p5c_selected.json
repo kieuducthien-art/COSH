@@ -1,0 +1,9 @@
+{
+  "productivity": 0.24,
+  "crowding": 0.18,
+  "door_distances": [
+    7,
+    13,
+    19
+  ]
+}

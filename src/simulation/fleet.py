@@ -68,9 +68,12 @@ class Vehicle(FireTrip):
         strategy = PLANNERS[policy]
         ranked = strategy.rank(self, available, model)
         a = guarded_choice(self, ranked) if policy == GUARDED else ranked[0][0]
-        self.goal = a
         if a.slot:
             claims.add(a.slot)
+        self.assign(a, strategy)
+
+    def assign(self, a, strategy):
+        self.goal = a
         self.planner = strategy.navigator(self.grid, self.position, a.face)
         self.path = None
         self.lifting = 0
@@ -158,7 +161,7 @@ class Vehicle(FireTrip):
                             self.goal.slot if self.goal else None])
 
 
-def simulate(case, policy, model, count):
+def simulate(case, policy, model, count, *, dispatcher=None):
     """Hold claims until pick, cancellation or fire. Admit at most one robot per tick."""
     memory = RackMemory(case.layout.slots, case.cfg["slot_capacity"])
     for slot, (sku, _) in case.items.items():
@@ -168,23 +171,27 @@ def simulate(case, policy, model, count):
     dock = case.layout.floor.exit
     for t in range(case.limit+1):
         live = [r for r in fleet if r.mode not in ("queue", "drop", "burn", "off")]
-        claims = {r.goal.slot for r in live if r.goal and r.goal.slot}
-        for r in live:
-            if t < case.limit:
+        if dispatcher is None and t < case.limit:
+            claims = {r.goal.slot for r in live if r.goal and r.goal.slot}
+            for r in live:
                 r.select(policy, model, claims)
         dock_free = any(p not in case.frame(t) for p in case.layout.floor.grid.get_neighbors(dock))
         dock_free = dock_free and not any(r.position == dock or (r.goal and not r.goal.slot and
                             manhattan(r.position, dock) <= 2) for r in live)
+        entering = None
         if t < case.limit and dock_free and not any(r.mode == "drop" for r in fleet):
             queue = sorted((r for r in fleet if r.mode == "queue"), key=lambda r: (r.busy, r.number))
-            if queue:
-                r = queue[0]
-                r.select(policy, model, claims)
-                if r.goal and r.goal.slot:
-                    r.mode = "go"
-                    live.append(r)
-                else:
-                    r.release()
+            entering = queue[0] if queue else None
+        if dispatcher is not None:
+            dispatcher.step(case, t, fleet, live, entering)
+        elif entering:
+            entering.select(policy, model, claims)
+        if entering:
+            if entering.goal and entering.goal.slot:
+                entering.mode = "go"
+                live.append(entering)
+            else:
+                entering.release()
         for r in fleet:
             r.record()
         if t == case.limit:

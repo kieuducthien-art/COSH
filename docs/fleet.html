@@ -62,6 +62,20 @@ td button{border:none;padding:0;color:var(--green);background:transparent}
 #pair div:nth-child(2){border-color:#3479b3}
 #pair div:last-child{border-color:#d58534}
 #pair strong{display:block;font-size:16px}
+[hidden]{display:none!important}
+#dispatch{margin-top:16px}
+#dispatch .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px 0}
+#dispatch .metrics div{border-left:3px solid #0a806b;background:#f2f8f6;padding:6px 12px}
+#dispatch .metrics .warn{border-color:#c5522e;background:#fff3ec}
+#dispatch b{display:block;font-size:18px}
+#capacity{height:96px;cursor:crosshair}
+#decision{font-size:13px;margin-top:8px}
+#difference{padding:0 18px 14px}
+#difference strong{color:var(--green)}
+.plus{color:#007563}.minus{color:#b24928}
+#base{max-width:165px}
+button:disabled{opacity:.55;cursor:default}
+@media(max-width:650px){#dispatch .metrics{grid-template-columns:1fr 1fr}#dispatch b{font-size:15px}#dispatch .metrics div{padding:4px 8px}}
 @media(max-width:700px){#pair{grid-template-columns:1fr}}
 details{padding:14px 18px;color:var(--sub);font-size:13px}
 summary{cursor:pointer;font-weight:600;color:var(--ink)}
@@ -69,7 +83,7 @@ details p{margin-top:8px}
 @media(max-width:980px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;row-gap:14px}.stats div:nth-child(even){border:0}}
 @media(max-width:580px){.pad{padding:13px}.stats div{padding:0 12px}.stats strong{font-size:21px}.player,.tools{gap:6px}#floor{height:298px}nav{font-size:12px;gap:10px}button,select{font-size:12px;padding:8px}#scrub{order:6;flex-basis:100%}#play{min-width:98px}#time{min-width:auto}.legend{gap:7px}#live{font-size:12px}.player{justify-content:space-between}header{padding:10px 0}}
 </style>
-<header><strong class="logo">COSH</strong><nav><a href="#results">Hiệu quả</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
+<header><strong class="logo">COSH</strong><nav><a href="?stage=5c">Tầng 5C</a><a href="#results">Hiệu quả</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
 <main>
 <div class="line top"><h1>Điều phối đội xe</h1><div class="tools">
 <select id="size" aria-label="Kích thước kho"></select>
@@ -96,18 +110,29 @@ details p{margin-top:8px}
 </aside>
 </div>
 <section class="card stats" id="stats"></section>
+<section id="dispatch" class="card pad" hidden>
+<div class="line"><h2>5C · Phân công và thu xe</h2><div class="tools"><button id="bid">Tới lượt phân công</button><button class="primary" id="recall">Tới lệnh thu xe</button></div></div>
+<div class="metrics" id="current"></div>
+<div class="legend" id="capacityKey"></div>
+<canvas id="capacity" aria-label="Giới hạn xe lấy hàng và số xe trên sàn theo tick"></canvas>
+<p id="decision"></p>
+</section>
 <section class="card" id="results">
 <div class="line pad"><h2>So sánh hiệu quả cuối ca</h2>
+<div class="tools"><label>Mốc 5B <select id="base" aria-label="Đối chứng tầng 5B"></select></label>
 <select id="scope" aria-label="Phạm vi so sánh">
-<option value="case">Ca đang xem</option><option value="group">Cùng kho và vị trí cháy</option><option value="all">Cả hai kho · Mọi ca</option></select></div>
+<option value="case">Ca đang xem</option><option value="group">Cùng kho và vị trí cháy</option><option value="zone">Hai kho · Cùng vùng cháy</option><option value="all">Cả hai kho · Mọi ca</option></select></div></div>
 <div id="pair"></div>
-<div class="scroll"><table><thead><tr><th>Thuật toán</th><th>Điểm ròng</th><th>Chuyến giao</th><th>Món giao</th><th>Giá trị giao</th><th>Xe cháy</th><th>Tick nhường</th><th>Đỉnh mở</th><th>Δ giá trị · 3 xe − 1 xe</th></tr></thead><tbody id="table"></tbody></table></div>
+<p id="difference"></p>
+<div class="scroll"><table><thead><tr><th>Thuật toán</th><th>Điểm ròng</th><th>Δ điểm so với mốc</th><th>Chuyến giao</th><th>Món giao</th><th>Giá trị giao</th><th>Xe cháy</th><th>Tick nhường</th><th>Đỉnh mở</th><th>Δ giá trị · 3 xe − 1 xe</th></tr></thead><tbody id="table"></tbody></table></div>
 <p id="summary"></p>
 <details><summary>Quy tắc điều phối và cách tính điểm</summary>
 <p>Xe chờ ngoài sàn và lần lượt đi qua một cửa xuất. Mỗi xe giữ tối đa ba món và đặt trước một ngăn hàng. Sau khi giao, xe xếp hàng lại. Không bổ sung hàng hoặc đặt lại đồng hồ khi bắt đầu chuyến mới.</p>
 <p>Ở mỗi tick, xe đang nâng và xe về cửa được ưu tiên. Bộ điều phối thử đi, chờ hoặc né sang ô bên cạnh, kiểm tra cả nhóm trước khi cho di chuyển. Cấm hai xe chung ô, đổi chỗ trực diện hoặc đi vào người. Một xe có thể theo sau xe khác đã rời ô. Xe cháy dừng hoạt động. Kiểm tra va chạm dựa trên ô và cạnh rời rạc.</p>
-<p>Điểm đội = tổng giá trị đã giao − 100 × số xe cháy − 0,1 × tổng tick xe hoạt động. Chi phí tính riêng từng xe, gồm cả thời gian nhường trên sàn. Cột Δ luôn so sánh ba xe với một xe ở cùng kho, vị trí cháy, seed và thuật toán. Chọn tên thuật toán để xem lại ca tương ứng.</p>
+<p>Điểm đội = tổng giá trị đã giao − 100 × số xe cháy − 0,1 × tổng tick xe hoạt động. Chi phí tính riêng từng xe, gồm cả thời gian nhường trên sàn. Δ điểm so sánh cùng quy mô đội với mốc 5B. Δ giá trị so sánh ba xe với một xe ở cùng kho, vị trí cháy, seed và thuật toán. Chọn tên thuật toán để xem lại ca tương ứng.</p>
+<p id="training"></p>
+<p>5C Q chọn lần lượt theo giá trị Q và giữ chỗ. 5C Ghép xét các tổ hợp giao việc hợp lệ cho những xe cùng cần đích, cộng điểm theo giá trị hàng trên thời gian và trừ điểm khi tập trung gần nhau. 5C Linh hoạt còn giới hạn xe đi lấy hàng theo khoảng cách từ lửa đến cửa. Xe được gọi về vẫn ở trên sàn khi di chuyển. Cả ba dùng D* Lite.</p>
 </details>
 </section>
 </main>
-<script src="fleet-data.js"></script><script src="fleet.js"></script></html>
+<script src="fleet-data.js"></script><script src="team-data.js?v=5c"></script><script src="fleet.js?v=5c"></script></html>
