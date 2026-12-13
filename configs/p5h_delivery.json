@@ -1,0 +1,28 @@
+{
+  "seed": 191,
+  "train_start": 90000,
+  "episodes": 240,
+  "block": 16,
+  "validate_every": 80,
+  "validation_start": 91000,
+  "validation_seeds": 3,
+  "stress_start": 94000,
+  "stress_seeds": 10,
+  "lr": 0.00022,
+  "workers": 9,
+  "interval": 10,
+  "parallel": 0.45,
+  "q_weight": 0.22,
+  "road_cost": 0.28,
+  "buffer_ticks": 18,
+  "fire_buffer": 9,
+  "spread_ticks": 5,
+  "gate": [
+    4,
+    8,
+    12
+  ],
+  "fill_credit": 18,
+  "overhead": 20,
+  "pace": null
+}

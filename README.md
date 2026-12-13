@@ -1,5 +1,7 @@
 # COSH · Robot tìm đường trong kho hàng
 
+**Tầng 5H** · [Lấy + fill](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h) · [Chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h&mode=pick) · [Notebook 05H](notebooks/05h_giao_hang_va_an_toan.ipynb) · [Giải phẫu 5H](GIAI_PHAU.md#tang-5h)
+
 **Tầng 5G** · [Lấy và fill hàng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g) · [Chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g&mode=pick) · [Notebook 05G](notebooks/05g_toi_uu_dieu_phoi.ipynb) · [Giải phẫu 5G](GIAI_PHAU.md#tang-5g)
 
 **Tầng 5F** · [Lấy và fill hàng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f) · [Chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f&mode=pick) · [Notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb) · [960 lượt đối chiếu](results/p5f_joint.csv)
@@ -17,6 +19,35 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5H · Giá trị giao và an toàn đội xe
+
+[Xem R3 gặp lửa ở tick 225](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h&mode=pick&size=60&fire=far&seed=9&count=3&tick=225&scope=case&policy=5G%20Double-DQN). Nhấn **Xem 5H cùng tick** để đối chiếu. Ở ca này, 5G giao 323 điểm và mất một xe. 5H giao 406 điểm và giữ được cả đội.
+
+**Giá trị giao trung bình** chỉ tính hàng lấy đã về cửa, tách khỏi điểm fill và chi phí. Mỗi dòng gồm 240 ca mỗi chính sách, cùng kho, lửa, người, hàng, quy mô đội và thời hạn. Bảng trên cùng của dashboard hiển thị 80 ca có thể phát lại. [Bảng tổng hợp](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h#repeat) gộp thêm 120 ca kiểm tra lại và 40 ca độc lập.
+
+| Xe | Công việc | 5G | 5H | Thay đổi | Xe cháy 5G → 5H |
+|---|---|---:|---:|---:|---:|
+| 1 | Chỉ lấy | 183,21 | 185,38 | +1,18% | 1 → 0 |
+| 1 | Lấy + fill | 178,18 | 182,48 | +2,42% | 1 → 0 |
+| 3 | Chỉ lấy | 245,15 | 250,08 | +2,01% | 1 → 0 |
+| 3 | Lấy + fill | 233,61 | 247,08 | +5,77% | 1 → 0 |
+
+**Không ghi nhận xe cháy hoặc chạm 0 mana trong 960 ca của bản 5H cuối cùng.** Pin thấp nhất 16/200. 5H có 66 ca không xuất xe, 5G có 72. Hai bên đều giữ các ca này trong trung bình. Mức tăng không đồng đều. Với một xe chỉ lấy trong riêng 80 ca phát lại, giá trị giao giảm 0,375 điểm/ca. Với một xe lấy kèm fill trên toàn bộ dữ liệu, số kiện fill giảm từ 2,19 xuống 1,75 mỗi ca. Đây là kết quả mô phỏng, chưa bảo đảm an toàn cho mọi diễn biến lửa.
+
+Ba mạng Double-DQN học tiếp từ 5G qua 240 ca. Bộ phân công ước tính giá trị các món có thể gom trong cùng chuyến, giữ chỗ từng đích một. Xe xét nguy cơ cháy cả lúc đi, nâng và về. D* Lite tránh vùng sát lửa và xét lại đường ngắn khi đường vòng quá dài. Giữ nguyên 200 mana, 360 tick, dự phòng 18 mana và sáu kiện chờ tại cửa trong chế độ hỗn hợp.
+
+[Dữ liệu đối chiếu](results/p5h_delivery.csv) · [Kiểm chứng độc lập 94000–94009](results/p5h_unseen.csv) · [Thử nghiệm đầu trước khi sửa quy tắc thoát](results/p5h_first.csv)
+
+Từ thư mục gốc, chạy các lệnh dưới đây. Nếu dùng trọng số và cấu hình đã lưu, có thể bỏ ba lệnh đầu. Giữ kết quả 5G và bản thử đầu để tái sử dụng đúng các đối chứng.
+
+```shell
+python -m experiments.train_p5h
+python -m experiments.tune_p5h
+python -m experiments.priority_p5h
+python -m experiments.run_p5h
+python -m pytest -q
+```
 
 ## Tầng 5G · Tối ưu điểm và bảo toàn năng lượng
 
@@ -300,8 +331,9 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [05E · Trạm sạc](notebooks/05e_tram_sac.ipynb) | Xe nên quay về sạc khi nào? | So sánh 480 lượt, điểm theo vùng cháy, đồ thị mana và hai ca chạy lại từ mạng. |
 | [05F · Điều phối liên hợp](notebooks/05f_dieu_phoi_lien_hop.ipynb) | Làm sao vừa lấy vừa fill mà vẫn giữ pin? | Ba mạng, 960 lượt đối chiếu và 80 ca bổ sung. |
 | [05G · Tối ưu điều phối](notebooks/05g_toi_uu_dieu_phoi.ipynb) | 5G có vượt 5E ở cả hai loại việc mà vẫn giữ pin? | Chênh lệch từng cặp, rủi ro đường về, 1.920 lượt đối chiếu. |
+| [05H · Giao hàng và an toàn](notebooks/05h_giao_hang_va_an_toan.ipynb) | Làm thế nào tăng hàng giao và tránh mất xe? | 960 cặp 5G/5H, giá trị giao, mức pin và số xe cháy. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Mười ba notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Mười bốn notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 
@@ -384,7 +416,7 @@ Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với k
 
 ## Thuyết minh và kết quả từ bản COSH gốc
 
-Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5G nằm trong các notebook phía trên.
+Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5H nằm trong các notebook phía trên.
 
 Hệ thống Tìm đường & Lập kế hoạch cho Robot trong Kho hàng Hiện đại (Từ Tìm kiếm Cổ điển đến Học tăng cường)
 

@@ -38,8 +38,13 @@ def ranking(valid):
 
 
 def train():
-    hp, env = settings(), inputs()[1]
     models = {k: DoubleDQN.load(path) for k, path in PREVIOUS.items()}
+    train_loop(settings(),models,episode,ranking,WEIGHTS,HISTORY,VALID)
+
+
+def train_loop(hp, models, simulate_episode, rank, weights, history_path, validation_path):
+    """Shared minibatch loop. Each stage provides its own model, rollout and ranking."""
+    env = inputs()[1]
     memory = {k: deque(maxlen=6000) for k in HEADS}
     history, checks = [], []
     rng = np.random.default_rng(hp["seed"])
@@ -49,7 +54,7 @@ def train():
             eps = max(.02, .22-.25*start/hp["episodes"])
             jobs = [(i%2, env["fires"][(i//2)%2], hp["train_start"]+i, i%8<4,
                      env["robot_counts"][(i//8)%2], eps, models) for i in range(start,end)]
-            for i,(row, samples) in enumerate(pool.map(episode,jobs), start+1):
+            for i,(row, samples) in enumerate(pool.map(simulate_episode,jobs), start+1):
                 history.append(dict(episode=i, epsilon=eps, **{k:len(v) for k,v in samples.items()}, **row))
                 for k in HEADS:
                     memory[k].extend(samples[k])
@@ -67,15 +72,15 @@ def train():
                 jobs = [(i,z,hp["validation_start"]+s,m,n,0,models) for i in range(2)
                         for z in env["fires"] for m in (False,True) for n in env["robot_counts"]
                         for s in range(hp["validation_seeds"])]
-                checks.extend(dict(episode=end, **row) for row,_ in pool.map(episode,jobs))
+                checks.extend(dict(episode=end, **row) for row,_ in pool.map(simulate_episode,jobs))
                 valid = pd.DataFrame(checks)
-                board = ranking(valid)
+                board = rank(valid)
                 if board.index[0] == end:
                     for k, net in models.items():
-                        net.save(WEIGHTS[k])
+                        net.save(weights[k])
                 print(board, flush=True)
-                valid.to_csv(VALID,index=False)
-                pd.DataFrame(history).to_csv(HISTORY,index=False)
+                valid.to_csv(validation_path,index=False)
+                pd.DataFrame(history).to_csv(history_path,index=False)
 
 
 if __name__ == "__main__":

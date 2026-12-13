@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Giao hàng 5H](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h) · [So sánh 5G và 5H](#tang-5h) · [Notebook 05H](notebooks/05h_giao_hang_va_an_toan.ipynb)
+
 [Tối ưu 5G](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g) · [So sánh 5E, 5F, 5G](#tang-5g) · [Notebook 05G](notebooks/05g_toi_uu_dieu_phoi.ipynb)
 
 [Điều phối 5F](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f) · [Luật lấy và fill](#tang-5f) · [Notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb)
@@ -325,3 +327,38 @@ Khi lửa gần, số xe bị cháy giảm, nhưng 5F cũng giữ cả đội ng
 Trong 80 ca ba xe chỉ lấy, 5G thắng 49, hòa 5, thua 26 so với 5E. Khi kiêm fill, 5G thắng 43, hòa 3, thua 34. So với 5F, mỗi chế độ đều có 66 thắng, 3 hòa, 11 thua. **Cháy xa và lấy kèm fill** chỉ tăng 0,48 điểm/ca so với 5E. **Cháy gần** tăng 67,67 điểm/ca. Ở bộ gốc ba xe, 5G có một xe cháy trong mỗi chế độ, đồng thời có 6 ca chỉ lấy và 4 ca hỗn hợp không xuất xe. Không chạm 0 mana khác với luôn hoàn thành công việc hoặc tránh được lửa.
 
 Mở dashboard, chọn một chính sách để đổi phát lại. Thẻ trên bản đồ luôn so sánh 5G với hai mốc trong phạm vi đã chọn. Dòng chênh lệch cạnh bảng so chính sách đang phát với đối chứng được chọn. Dữ liệu seed bổ sung có bảng tổng hợp riêng, không có phát lại từng tick.
+
+<a id="tang-5h"></a>
+## 13. Tầng 5H · Tăng giá trị thực giao và tránh mất xe
+
+[Xem ca kho 120 × 60, seed 62002, tick 58](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h&mode=mixed&size=120&fire=near&seed=62002&count=3&tick=58&scope=case&policy=5G%20Double-DQN). R3 của 5G cháy trên đường đi fill. Đổi sang 5H tại cùng tick. Cuối ca, cả hai giao 9 điểm hàng. 5H giữ cả đội và hoàn thành bốn kiện fill so với hai kiện của 5G. Ví dụ này cho thấy vì sao phải báo cáo riêng giá trị giao, số kiện fill và xe bị mất.
+
+### Mạng chấm điểm chuyến hàng
+
+[Ba mạng](experiments/train_p5h.py) bắt đầu bằng trọng số 5G. Đầu quy mô có 22 đầu vào, đầu sạc 20. Đầu phân công tăng từ 33 lên 37, đặt trọng số ban đầu của bốn đặc trưng mới bằng 0. Các đặc trưng mới gồm giá trị trên thời gian tăng thêm, giá trị nhóm, thời lượng nhóm và biên thời gian trước khi lửa đe dọa hành trình. Mạng online chọn hành động kế tiếp, mạng đích định giá. Mỗi mạng có 1.200 cập nhật trong đợt học. Chọn mốc 160, tương ứng 800 cập nhật mỗi mạng.
+
+[Hàm bundle](src/planners/rl_dqn/delivery.py) xét đích đầu và tối đa hai lần lấy tiếp theo trong sức chứa còn lại. Xe chỉ giữ chỗ đích đầu, sau đó xét lại khi tới kệ. Chi phí gồm quãng đi theo BFS, nâng hàng, chặng giữa các kệ và đường về. Loại tổ hợp vượt ngân sách hoặc vượt biên của đích tiếp theo. Khi ghép việc, mạng kết hợp 0,22 × Q với tỷ lệ giá trị trên thời gian, ưu tiên các chuyến có thể lấy thêm hàng và phạt chồng lấn. Khoản 15 cho một kiện fill chỉ dùng ước lượng ưu tiên. Khi tính điểm cuối ca, fill đúng ngăn vẫn nhận 20, không cộng vào giá trị giao.
+
+So với 5G, tín hiệu học cộng thêm 0,6 lần giá trị giao, trừ 0,4 lần giá trị fill và trừ thêm 300 khi mất xe. Cách chọn mốc ưu tiên tổng số xe cháy và chạm 0 nhỏ nhất, rồi xét giá trị thực giao, cuối cùng xét điểm tổng. Chính sách triển khai phối hợp các mạng với quy tắc hành trình. Không thể quy riêng mức tăng cho thay đổi trọng số.
+
+### Kiểm tra khi đi, nâng và quay về
+
+1. FireField cập nhật khoảng cách Manhattan tới ô cháy gần nhất từ các ô đã quan sát. Xe không dùng kịch bản cháy tương lai để quyết định.
+2. Tính một đường tĩnh đến mặt kệ và về cửa. Ở mỗi ô, cộng thời gian đi và nâng đã dự kiến tới đó. Biên bằng hệ số dự báo nhân khoảng cách tới lửa, trừ thời gian này. Hệ số là 5 nếu lửa cách cửa tối đa 25 ô và 6 nếu xa hơn. Loại việc hoặc gọi về nếu biên dưới 5 tick. Khi đang làm việc và lửa chỉ còn cách xe hai ô, xe cũng quay về.
+3. Tổng chuyến dự tính không quá bốn lần khoảng cách từ cửa đến lửa. Đi và nâng không quá bốn lần khoảng cách từ mặt kệ đến lửa. D* Lite tránh vùng hai ô quanh lửa khi đi lấy hoặc fill. Khi về, xe ưu tiên chừa một ô. Nếu phải đợi hoặc đi vòng hơn hai bước, xe thử lại đường qua các ô chưa cháy. Bước thực tế vẫn qua cơ chế đặt chỗ chung.
+4. Giữ dự phòng 18 mana và một cổng sạc. 18 là ngưỡng yêu cầu sạc theo đường tĩnh. Mức thực có thể thấp hơn do chờ, nhường và đường vòng. Pin thấp nhất đo được là 16.
+
+### Các bộ thực nghiệm
+
+| Seed | Mục đích |
+|---|---|
+| 90000–90239 | [240 ca học](results/p5h_training.csv), gồm 8.640 chuyển tiếp quy mô, 3.135 phân công và 3.190 sạc |
+| 91000–91002 | [Chọn mốc](results/p5h_validation.csv) trên 48 ca mỗi mốc |
+| 92000–92005 | [Thử bốn cấu hình](results/p5h_calibration.csv), mỗi cấu hình 96 ca. [Cấu hình ban đầu](configs/p5h_selected.json) chưa đủ an toàn |
+| 0–9, 62000–62009, 82000–82009, 83000–83009, 93000–93009 | [Bản đầu](results/p5h_first.csv) có 32 lượt xe 5H cháy. Sau phân tích đường vòng, dùng [quy tắc thoát](configs/p5h_safety.json) và chạy lại [800 cặp](results/p5h_delivery.csv). Các seed này đã được xem trong quá trình phát triển |
+| 92500–92507 | [Thử bốn mức ưu tiên](results/p5h_priority.csv) khi cháy xa. Chọn [hệ số theo số xe](configs/p5h_priority.json) cho nhóm hàng xa trong 150 tick đầu và cơ hội lấy thêm trong chuyến |
+| 94000–94009 | [160 cặp độc lập](results/p5h_unseen.csv), chạy cả 5G và 5H sau khi cố định cấu hình |
+
+Trong 40 ca ba xe độc lập mỗi chế độ, giá trị giao tăng từ 239,125 lên 240,95 khi chỉ lấy, từ 224,45 lên 235,625 khi kiêm fill. Với một xe, mức tăng tương ứng là 0,65 và 1,90 điểm/ca. Phần lớn ca chỉ lấy của ba xe trên bộ độc lập có cùng kết quả giao (25 hòa, 8 thắng, 7 thua). Đây là chênh lệch trung bình quan sát được, chưa chứng minh chắc chắn ưu thế cho mọi kho.
+
+[Notebook 05H](notebooks/05h_giao_hang_va_an_toan.ipynb) trình bày giá trị giao theo từng cặp, năng lượng và trường hợp xe cháy. Bảng trên cùng dashboard tính theo phạm vi phát lại đang chọn. Bảng cuối tách dữ liệu kiểm chứng và có dòng gộp 240 ca mỗi chính sách cho từng quy mô đội và loại việc.

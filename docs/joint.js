@@ -13,10 +13,10 @@ function setupJoint(){
   $("work").hidden=false;
   $("work").value=d.mixed?"mixed":"pick";
   $("work").onchange=()=>{
-    const params=new URLSearchParams({stage:stage5g?"5g":"5f",mode:$("work").value});
+    const params=new URLSearchParams({stage:stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
     for(const id of ["size","seed","fire","count","scope"])params.set(id,$(id).value);
     params.set("policy",$("policy").value);
-    if($("policy").value===fixed)params.set("policy",d.mixed?"5E Double-DQN":"5E + Fill");
+    if(!stage5h&&$("policy").value===fixed)params.set("policy",d.mixed?"5E Double-DQN":"5E + Fill");
     location.search=params;
   };
   if(d.mixed)phases.fill=["Fill lên kệ","#8b4298"];
@@ -47,6 +47,7 @@ function setupJoint(){
   $("training").textContent="Mạng sạc so sánh tiếp tục và quay về khi nhận việc hoặc sau mỗi "+d.review+
     " tick trên đường nếu mana thấp hơn thời gian còn lại và pin chưa đầy. Hai bản 5F dùng cùng trọng số. Bản dự phòng yêu cầu sạc khi mana ≤ số bước tĩnh về cửa + "+d.buffer+
     " và giải phóng cửa khi xe về bị chặn. Đường 50 mana chỉ để tham khảo. 5E dùng ngưỡng điều phối "+d.thresholds.join(" / ")+" ô và mạng sạc gốc.";
+  if(stage5h)return setupDelivery(info);
   if(stage5g)setupBudget(info);
   headers("table",["Thuật toán","Điểm tổng","Δ tổng","Xe chạm 0","Pin thấp nhất","Điểm ròng","Giá trị giao","Kiện fill","Xe cháy","Mana dùng","Lượt sạc","Lệnh dự phòng","Ca không xuất xe"]);
   headers("repeatRows",["Đội ba xe","Điểm 0–9","Điểm 62000–62009","Điểm gộp","Giá trị giao","Kiện fill","Xe chạm 0","Xe cháy","Ca không xuất xe"]);
@@ -82,7 +83,7 @@ function loadJoint(){
 
 function showReserve(t){
   const guards=run.guards.filter(e=>e[0]<=t), last=guards.at(-1);
-  $("reserveNote").textContent=(run.metrics.policy===learned||(stage5g&&run.metrics.policy===policies[1]))?
+  $("reserveNote").textContent=(stage5h||run.metrics.policy===learned||(stage5g&&run.metrics.policy===policies[1]))?
     "Dự phòng · "+guards.length+" lần bắt buộc về sạc · "+run.clearance.filter(e=>e[0]<=t).length+" lần giải phóng cửa. "+
     (last?"Lần gần nhất ở tick "+last[0]+", "+bot(last[1])+" còn "+last[2]+" mana ≤ "+last[3]+" bước + "+chargeData.buffer+" dự trữ.":"Ngưỡng về sạc bằng số bước tĩnh về cửa cộng "+chargeData.buffer+" mana."):
     "Đang xem "+run.metrics.policy+" · Không dùng lớp dự phòng của 5F.";

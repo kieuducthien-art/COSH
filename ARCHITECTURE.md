@@ -187,3 +187,11 @@ Mỗi tick, xe giữ chỗ theo ngăn hàng rồi đề xuất bước. Điều 
 - [Hiệu chỉnh](experiments/tune_p5g.py) chọn [ngưỡng](configs/p5g_gate.json). [Đánh giá](experiments/run_p5g.py) ghép theo loại việc, kho, vùng, seed và số xe. Đối chứng gốc lấy từ 5F, đối chứng kiểm tra lại từ bản lưu ban đầu và bộ độc lập chạy mới cả ba phương án.
 - [Giao diện](docs/budget.js) tái dùng tệp phát lại của 5F và chỉ nạp thêm dữ liệu [chỉ lấy](docs/budget-pick.js) hoặc [hỗn hợp](docs/budget-mixed.js). Biểu đồ, nút phát và Gantt dùng chung với 5F. Bảng cuối tách bộ kiểm tra lại và bộ độc lập.
 - [Kiểm thử](tests/test_budget.py) · [Notebook](notebooks/05g_toi_uu_dieu_phoi.ipynb) · [Quy tắc](GIAI_PHAU.md#tang-5g)
+
+## Tầng 5H · Đánh giá cả hành trình
+
+- [DeliveryVehicle và DeliveryDispatch](src/planners/rl_dqn/delivery.py) mở rộng xử lý xe có kiện nhập và điều phối 5G. FireField cập nhật khoảng cách tới các ô đã cháy. Hàm bundle ước tính nhóm việc, không đặt chỗ trước cho cả nhóm.
+- [Huấn luyện 5H](experiments/train_p5h.py) dùng chung vòng huấn luyện minibatch với [5G](experiments/train_p5g.py). Tách riêng trọng số [quy mô](data/checkpoints/delivery_capacity.npz), [phân công](data/checkpoints/delivery_assignment.npz) và [sạc](data/checkpoints/delivery_charge.npz).
+- Áp dụng [cấu hình học](configs/p5h_delivery.json), [hiệu chỉnh ban đầu](experiments/tune_p5h.py), [quy tắc an toàn cuối](configs/p5h_safety.json) rồi [ưu tiên theo số xe](experiments/priority_p5h.py). [Chạy đối chứng](experiments/run_p5h.py) ghép 5G và 5H theo các khóa dùng từ 5G.
+- [Dashboard](docs/delivery.js) nạp dữ liệu 5G cùng tệp [lấy](docs/delivery-pick.js) hoặc [lấy và fill](docs/delivery-mixed.js). Hai chính sách cùng dùng một dòng thời gian ngoại cảnh. Trang không cần tải quỹ đạo 5E hoặc 5F ở chế độ này.
+- [Kiểm thử](tests/test_delivery.py) · [Notebook](notebooks/05h_giao_hang_va_an_toan.ipynb) · [Thuật toán và giới hạn](GIAI_PHAU.md#tang-5h)

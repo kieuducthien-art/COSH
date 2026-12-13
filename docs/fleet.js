@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const {config,maps}=stage5e?chargeData:fleetData;
 const batteryMax=stage5e?chargeData.mana:dispatchData.mana;
-const [fixed,learned]=stage5e?[chargeData.policies[0],chargeData.policies[2]]:dispatchData.policies;
+const [fixed,learned]=stage5e?[chargeData.policies[0],chargeData.policies.at(-1)]:dispatchData.policies;
 const policies=stage5e?chargeData.policies:[...fleetData.policies,...teamData.policies,fixed,learned];
 const onFloor=f=>!!f[0]&&!["drop","burn"].includes(f[1]);
 if(!stage5e)for(const m of maps)for(const s of m.cases)for(const n of config.robot_counts){
@@ -225,7 +225,7 @@ function dispatchPanel(t){
   if(run.control?.length){
     const [at,cap,values]=run.control.filter(c=>c[0]<=t).at(-1);
     $("reason").textContent="Tick "+at+" · Mạng điều phối chọn tối đa "+cap+" xe làm việc. Điểm Q cho từng phương án";
-    const raw=run.capacityQ?.[at/budgetData.interval];
+    const raw=run.capacityQ?.[at/(stage5h&&run.bundles?deliveryData.interval:budgetData.interval)];
     if(raw)$("reason").textContent="Tick "+at+" · Chọn tối đa "+cap+" xe. Q của mạng → điểm sau điều chỉnh theo khoảng cách tới lửa.";
     $("scores").replaceChildren(...values.map((v,i)=>{
       const el=document.createElement("span");
@@ -264,6 +264,7 @@ function panel(){
       (last?" · Gần nhất tại tick "+last[0]+" với "+bot(last[1]):""):"";
   }
   if(stage5e)showStation(t);
+  if(stage5h)deliveryPanel(t);
   $("scrub").value=t;$("time").textContent="Tick "+t+" / "+end;
   $("vehicles").replaceChildren();
   for(const [i,r] of run.robots.entries()){
@@ -311,6 +312,7 @@ function panel(){
   $("conflict").textContent=yields.length?"Tới lượt nhường":"Không có lượt nhường";
 }
 function compare(){
+  if(stage5h)return deliveryComparison();
   if(stage5f)return jointComparison();
   const scope=$("scope").value,count=$("count").value;
   const all=maps.flatMap(m=>m.cases);
@@ -382,6 +384,7 @@ function compare(){
     ". "+winners(0)+" đạt điểm cao nhất ("+format(best(0))+"). "+winners(4)+" hoàn thành nhiều chuyến nhất ("+format(best(4))+").";
 }
 function replication(){
+  if(stage5h)return deliveryRepeat();
   if(stage5f)return jointRepeat();
   if(stage5e)return chargeComparison();
   const zone=$("sample").value,include=s=>zone==="all"||s.fire===zone;
@@ -410,6 +413,7 @@ replication();
 function paint(){
   draw();gantt();if(run.limits)controlChart();
   if(stage5e)energyPlot();
+  if(stage5h)deliveryPlot();
   if(tick()!==rendered){rendered=tick();panel();}
 }
 function pause(){
@@ -451,6 +455,7 @@ function load(at){
   waves=scenario.waves.map(wave=>{for(const p of wave)burned.add(key(p));return new Set(burned);});
   events=[{t:scenario.stock[0],i:-1,kind:"stock",text:"Báo hết hàng ("+scenario.stock[1].join(", ")+")"}];
   if(stage5e)loadStation();
+  if(stage5h)loadDelivery();
   $("dispatch").hidden=!run.limits;
   if(run.limits){
     $("dispatchTitle").textContent=$("policy").value+" · Phân công và thu xe";

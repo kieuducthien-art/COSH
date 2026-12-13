@@ -138,3 +138,10 @@
 - Bản đầu kém 5E ở chế độ hỗn hợp trên seed 82000–82009. Lưu kết quả, kiểm tra từng ô trên đường về và chọn hệ số 5 bằng bộ hiệu chỉnh riêng. Dành seed 83000–83009 để kiểm chứng độc lập sau cùng.
 - Đối chiếu 1.920 lượt của ba phương án. Không xe 5G nào chạm 0 trong 640 ca, pin thấp nhất 17/200. Ở bộ gốc ba xe, điểm tăng 27,80% và 14,67% so với 5E, tăng 21,72% và 16,15% so với 5F.
 - Chạy [notebook 05G](notebooks/05g_toi_uu_dieu_phoi.ipynb), 110 kiểm thử đạt. Duyệt 960 lượt phát lại trên Chrome, kiểm tra điều khiển ở 1440 × 960 và 390 × 844, kiểm tra lại các trang 5D–5F. [Dashboard 5G](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g) tách kết quả gốc, kiểm tra lại và độc lập.
+
+### 13-12-2026 · Tầng 5H · Gom hàng, kiểm tra hai chiều và lối thoát
+
+- Huấn luyện tiếp ba mạng từ 5G qua 240 ca. Chọn mốc 160. Thêm ước tính nhóm hàng, thời gian và biên lửa vào đầu phân công.
+- Bản thử đầu có 32 lượt xe cháy. Giữ lại dữ liệu, sửa quy tắc quay về khi lối tránh lửa quá dài, hiệu chỉnh ưu tiên gom hàng theo số xe. Dành 94000–94009 cho kiểm chứng cuối.
+- 1.920 lượt đối chiếu gồm 960 ca mỗi phương án. 5H không ghi nhận xe cháy hay chạm 0, pin thấp nhất 16. Với ba xe, giá trị thực giao tăng 2,01% khi chỉ lấy và 5,77% khi lấy kèm fill. Một xe hỗn hợp hoàn thành ít kiện fill hơn.
+- Thêm [biểu đồ giá trị giao](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h) và chuyển chính sách cùng tick. Chạy [notebook](notebooks/05h_giao_hang_va_an_toan.ipynb), 121 kiểm thử đạt và đối chiếu 640 lượt phát lại trong Chrome. Kiểm tra điều khiển ở 1440 × 960 và 390 × 844 cùng các trang 5D–5G.
