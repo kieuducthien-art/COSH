@@ -145,3 +145,10 @@
 - Bản thử đầu có 32 lượt xe cháy. Giữ lại dữ liệu, sửa quy tắc quay về khi lối tránh lửa quá dài, hiệu chỉnh ưu tiên gom hàng theo số xe. Dành 94000–94009 cho kiểm chứng cuối.
 - 1.920 lượt đối chiếu gồm 960 ca mỗi phương án. 5H không ghi nhận xe cháy hay chạm 0, pin thấp nhất 16. Với ba xe, giá trị thực giao tăng 2,01% khi chỉ lấy và 5,77% khi lấy kèm fill. Một xe hỗn hợp hoàn thành ít kiện fill hơn.
 - Thêm [biểu đồ giá trị giao](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h) và chuyển chính sách cùng tick. Chạy [notebook](notebooks/05h_giao_hang_va_an_toan.ipynb), 121 kiểm thử đạt và đối chiếu 640 lượt phát lại trong Chrome. Kiểm tra điều khiển ở 1440 × 960 và 390 × 844 cùng các trang 5D–5G.
+
+## 13-12-2026 · Tầng 5I
+
+- Huấn luyện ba mạng Double-DQN thêm 240 ca từ 5H. Thử ghép một kiện fill với tối đa ba món lấy, tính thời gian đi vòng và giữ nguyên kiểm tra lửa, pin, tồn kho và va chạm.
+- Điểm giao một xe lấy kèm fill ở lần thử đầu giảm xuống 180,24 so với 182,48 trên bộ cũ. Hiệu chỉnh riêng trên hai bộ 96 ca để bớt chuyến đi vòng và bảo vệ chuyến lấy có giá trị cao.
+- Đối chiếu 960 cặp cũ và 160 cặp mới. Một xe lấy kèm fill đạt 184,17 điểm giao và 1,97 kiện/ca, so với 181,94 và 1,74 của 5H. Không có xe cháy hay chạm 0 trên 1.120 ca 5I. Chi tiết các nhóm giảm nằm trong [giải phẫu](GIAI_PHAU.md#tang-5i).
+- Thêm [notebook 05I](notebooks/05i_gom_hang_va_fill.ipynb) và [dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5i). Mở mặc định một xe, đổi giữa giá trị giao và số kiện fill theo tick. Kiểm tra 640 lượt phát lại của hai chính sách, bố cục điện thoại và máy tính, phát, dừng, tua và đổi chính sách. Toàn bộ 126 kiểm thử đạt.

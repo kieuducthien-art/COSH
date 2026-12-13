@@ -13,7 +13,7 @@ function setupJoint(){
   $("work").hidden=false;
   $("work").value=d.mixed?"mixed":"pick";
   $("work").onchange=()=>{
-    const params=new URLSearchParams({stage:stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
+    const params=new URLSearchParams({stage:stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
     for(const id of ["size","seed","fire","count","scope"])params.set(id,$(id).value);
     params.set("policy",$("policy").value);
     if(!stage5h&&$("policy").value===fixed)params.set("policy",d.mixed?"5E Double-DQN":"5E + Fill");

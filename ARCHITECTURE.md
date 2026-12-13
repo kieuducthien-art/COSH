@@ -195,3 +195,17 @@ Mỗi tick, xe giữ chỗ theo ngăn hàng rồi đề xuất bước. Điều 
 - Áp dụng [cấu hình học](configs/p5h_delivery.json), [hiệu chỉnh ban đầu](experiments/tune_p5h.py), [quy tắc an toàn cuối](configs/p5h_safety.json) rồi [ưu tiên theo số xe](experiments/priority_p5h.py). [Chạy đối chứng](experiments/run_p5h.py) ghép 5G và 5H theo các khóa dùng từ 5G.
 - [Dashboard](docs/delivery.js) nạp dữ liệu 5G cùng tệp [lấy](docs/delivery-pick.js) hoặc [lấy và fill](docs/delivery-mixed.js). Hai chính sách cùng dùng một dòng thời gian ngoại cảnh. Trang không cần tải quỹ đạo 5E hoặc 5F ở chế độ này.
 - [Kiểm thử](tests/test_delivery.py) · [Notebook](notebooks/05h_giao_hang_va_an_toan.ipynb) · [Thuật toán và giới hạn](GIAI_PHAU.md#tang-5h)
+
+## Tầng 5I · Ghép kiện nhập với cả giỏ lấy
+
+| Thành phần | Trách nhiệm |
+|---|---|
+| [paired.py](src/planners/rl_dqn/paired.py) | Liệt kê thứ tự lấy hàng, thử chèn một điểm fill trước giỏ, tính thời gian tăng và đặc trưng Q. |
+| [delivery.py](src/planners/rl_dqn/delivery.py) | Giữ cùng bộ lọc hành động, kiểm tra biên lửa hai chiều, lệnh thu xe và tìm đường như 5H. |
+| [train_p5i.py](experiments/train_p5i.py) | Nạp ba mạng 5H, thêm ba biến đầu vào cho mạng phân công, huấn luyện và chọn mốc. |
+| [tune_p5i.py](experiments/tune_p5i.py) và [solo_p5i.py](experiments/solo_p5i.py) | Hiệu chỉnh chi phí đi vòng rồi cân bằng điểm nhận kiện riêng cho một xe. |
+| [run_p5i.py](experiments/run_p5i.py) | Ghép lại 960 ca của 5H và chạy mới 160 cặp. Ghi dữ liệu 5I theo chế độ vào `docs/paired-*.js`. |
+| [delivery.js](docs/delivery.js) | Dùng lại cảnh kho và đường chạy 5H, ghép 5I bằng chiều rộng, vùng lửa, seed và số xe. Đổi chỉ số tích lũy mà giữ nguyên tick. |
+| [test_paired.py](tests/test_paired.py) | Kiểm tra hoán vị, thời hạn, tách tập, đối chiếu sổ hàng, mức pin, dữ liệu web và chạy lại ca mẫu. |
+
+[Notebook 05I](notebooks/05i_gom_hang_va_fill.ipynb) kết hợp phân tích theo cặp và thực thi lại bộ điều phối. [Giải phẫu 5I](GIAI_PHAU.md#tang-5i) giải thích các công thức và giới hạn.

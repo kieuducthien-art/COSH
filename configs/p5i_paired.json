@@ -1,0 +1,16 @@
+{
+  "seed": 211,
+  "train_start": 100000,
+  "episodes": 240,
+  "block": 16,
+  "validate_every": 80,
+  "validation_start": 101000,
+  "validation_seeds": 4,
+  "stress_start": 104000,
+  "stress_seeds": 10,
+  "workers": 10,
+  "lr": 0.00018,
+  "overhead": 24,
+  "fill_credit": 20,
+  "pair_bonus": 0.23
+}

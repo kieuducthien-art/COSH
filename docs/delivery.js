@@ -1,16 +1,20 @@
 "use strict";
 const chargeData=deliveryData.scene;
+const baseline=stage5i?deliveryData:budgetData;
+const challenger=stage5i?pairedData:deliveryData;
+const oldName=baseline.policy.slice(0,2),newName=challenger.policy.slice(0,2);
+chargeData.policies=[baseline.policy,challenger.policy];
 for(const m of chargeData.maps)for(const s of m.cases){
   s.runs={};
   for(const n of chargeData.config.robot_counts){
     const id=[m.width,s.fire,s.seed,n].join("/");
-    s.runs[n]={[budgetData.policy]:budgetData.runs[id],[deliveryData.policy]:deliveryData.runs[id]};
+    s.runs[n]={[baseline.policy]:baseline.runs[id],[challenger.policy]:challenger.runs[id]};
   }
 }
 function setupDelivery(info){
-  const d=deliveryData;
-  document.title="COSH · Giao hàng 5H";
-  document.querySelector("h1").textContent="5H · Giao hàng an toàn";
+  const d=challenger;
+  document.title=stage5i?"COSH · Ghép chuyến 5I":"COSH · Giao hàng 5H";
+  document.querySelector("h1").textContent=stage5i?"5I · Ghép chuyến lấy và fill":"5H · Giao hàng an toàn";
   $("budgetSummary").hidden=false;
   info.textContent="Chỉ tính hàng lấy đã giao tại cửa. Kiện fill được tính riêng trong điểm tổng. Chọn một dòng để xem cùng thời điểm với chính sách khác.";
   const tools=document.querySelector("#station .tools");
@@ -24,21 +28,38 @@ function setupDelivery(info){
     "Mỗi xe mang tối đa ba món. Món đã lấy còn trên xe khi kết thúc ca không được tính vào hàng giao.";
   $("learning").textContent="5H học tiếp từ 5G trong "+d.episodes+" ca. Chọn mốc "+d.selected+
     " theo số xe cháy và chạm 0, sau đó xét giá trị giao. Mạng phân công chấm cả giá trị tiềm năng của các món có thể gom tiếp. Mỗi lần chỉ giữ chỗ cho một đích. Mạng điều phối chấm lại số xe mỗi "+d.interval+" tick.";
-  $("training").textContent="5H kiểm tra cả hành trình tới kệ, lúc nâng và đường về. Biên tại mỗi ô bằng hệ số dự báo ("+d.spread+" khi lửa cách cửa tối đa 25 ô, 6 khi xa hơn)"+
+  if(stage5i){
+    $("learning").textContent="5I học tiếp từ 5H trong "+d.episodes+" ca. Mốc "+d.selected+" được chọn theo số xe cháy và chạm 0, sau đó xét giá trị giao cộng 20 điểm mỗi kiện fill. Ca một xe có trọng số gấp đôi khi chọn mô hình. Khi báo cáo, mỗi ca chỉ tính một lần. "+
+      "5I xét tối đa ba món kể cả sau khi fill. Mạng phân công nhận thêm số món dự kiến, thời gian tăng thêm do fill và giá trị hàng lấy. Chỉ giữ chỗ cho điểm dừng đầu, rồi đánh giá lại khi tới kệ. Khi còn việc lấy, một xe bị trừ "+format(d.detour)+" điểm ưu tiên cho mỗi tick đi vòng vượt hai tick. Với kho nhỏ và lửa ban đầu ở xa cửa, xe ưu tiên chuyến lấy có giá trị cao hơn.";
+  }
+  $("training").textContent=newName+" kiểm tra cả hành trình tới kệ, lúc nâng và đường về. Biên tại mỗi ô bằng hệ số dự báo ("+d.spread+" khi lửa cách cửa tối đa 25 ô, 6 khi xa hơn)"+
     " × khoảng cách ô tới lửa hiện tại − số tick dự kiến tới ô. Xe loại chuyến hoặc về sớm nếu biên dưới "+d.fireBuffer+
     " tick. D* Lite tránh khu vực sát lửa. Cả hai chính sách dùng trạm một cổng và dự phòng "+d.buffer+
     " mana. Kết quả mô phỏng không bảo đảm cho mọi diễn biến cháy.";
   const trend=document.createElement("section");
   trend.id="deliveryTrend";trend.className="card pad";
   trend.innerHTML='<div class="line"><h2>Giá trị đã giao trong ca</h2><strong id="trendRead"></strong></div><div class="legend" id="trendKey"></div><canvas id="deliveryChart" aria-label="Giá trị giao tích lũy của 5G và 5H, nhấn để tua"></canvas><div class="line"><div id="deliveryActions"><button id="toDrop">Lần giao tiếp theo</button><button id="toBurn">Xem xe cháy của 5G</button><button id="switchRun">Đổi thuật toán</button></div><a href="#results">Xem bảng so sánh ↓</a></div><p id="trendNote"></p>';
+  if(stage5i){
+    const toggle=trend.querySelector("#toBurn");
+    toggle.id="toggleFill";
+    toggle.textContent="Biểu đồ kiện fill";
+    toggle.hidden=!chargeData.mixed;
+    toggle.onclick=()=>{showFills=!showFills;loadDelivery();deliveryPanel(tick());deliveryPlot();};
+  }
   $("stats").after(trend);
   $("deliveryChart").onclick=e=>seek(Math.round((e.offsetX-44)*end/($("deliveryChart").clientWidth-60)));
   $("switchRun").onclick=()=>{$("policy").value=run.metrics.policy===fixed?learned:fixed;load(tick());};
-  $("toBurn").onclick=()=>{
+  if(!stage5i)$("toBurn").onclick=()=>{
     const pick=!chargeData.mixed;
     location.search="?stage=5h&mode="+(pick?"pick&size=60&fire=far&seed=9&tick=225":"mixed&size=120&fire=near&seed=62002&tick=58")+
       "&count=3&scope=case&policy="+encodeURIComponent(fixed);
   };
+  if(stage5i){
+    const all=document.createElement("a");
+    all.href="#repeat";
+    all.textContent="Xem cả 280 ca mỗi nhóm ↓";
+    $("deliveryActions").after(all);
+  }
   const split=document.createElement("div");split.id="split";$("impact").after(split);
   headers("table",["Thuật toán","Giá trị giao","Δ giao","Xe cháy","Xe chạm 0","Pin thấp nhất","Điểm tổng","Món giao","Kiện fill","Mana dùng","Lượt sạc","Ca không xuất xe"]);
   document.querySelector("#repeat h2").textContent="Tổng hợp và kiểm chứng độc lập";
@@ -46,22 +67,32 @@ function setupDelivery(info){
   headers("repeatRows",["Bộ seed","Chính sách","Giá trị giao/ca","Điểm tổng/ca","Fill/ca","Xe cháy","Xe chạm 0","Pin thấp nhất","Ca không xuất xe"]);
   $("base").closest("label").hidden=true;
 }
-let trendData;
+let trendData,showFills=false;
 const trendColors=["#536d9f","#007562"];
 function loadDelivery(){
   trendData=policies.map(p=>{
     const robots=scenario.runs[$("count").value][p].robots;
+    if(showFills){
+      const counts=new Array(end+1).fill(0);
+      for(const r of robots)for(const [t,kind] of r.events)if(kind==="fill")counts[t]++;
+      for(let t=1;t<=end;t++)counts[t]+=counts[t-1];
+      return counts;
+    }
     return Array.from({length:end+1},(_,t)=>robots.reduce((v,r)=>v+r.frames[t][3],0));
   });
   legend("trendKey",policies.map((p,i)=>[p,trendColors[i]]));
   const steps=run.robots.flatMap(r=>r.events.filter(e=>e[1]==="drop").map(e=>e[0])).sort((a,b)=>a-b);
   $("toDrop").disabled=!steps.length;$("toDrop").onclick=()=>jump(steps);
-  $("switchRun").textContent=run.metrics.policy===fixed?"Xem 5H cùng tick":"Xem 5G cùng tick";
-  $("trendNote").textContent="Giá trị chỉ tăng khi xe giao hàng tại cửa. Nhấn biểu đồ để tua cả hai đường cùng lúc.";
+  $("switchRun").textContent="Xem "+(run.metrics.policy===fixed?newName:oldName)+" cùng tick";
+  const title=showFills?"Kiện đã fill trong ca":"Giá trị đã giao trong ca";
+  document.querySelector("#deliveryTrend h2").textContent=title;
+  $("deliveryChart").setAttribute("aria-label",title+" · "+oldName+" và "+newName+", nhấn để tua");
+  if(stage5i)$("toggleFill").textContent=showFills?"Biểu đồ giá trị giao":"Biểu đồ kiện fill";
+  $("trendNote").textContent=showFills?"Mỗi bậc tăng là một kiện đặt xong tại đúng ngăn. Ca có sáu kiện chờ tại cửa.":"Giá trị chỉ tăng khi xe giao hàng tại cửa. Nhấn biểu đồ để tua cả hai đường cùng lúc.";
 }
 function deliveryPlot(){
   const [c,w,h]=canvas("deliveryChart");
-  const max=Math.max(50,Math.ceil(Math.max(...trendData.map(s=>s[end]))/50)*50);
+  const max=showFills?6:Math.max(50,Math.ceil(Math.max(...trendData.map(s=>s[end]))/50)*50);
   const x=t=>44+(w-60)*t/end,y=v=>h-26-(h-40)*v/max;
   c.font="12px Segoe UI";c.textAlign="right";c.fillStyle="#536d74";
   for(const val of [0,max/2,max]){
@@ -78,11 +109,12 @@ function deliveryPlot(){
 }
 function deliveryPanel(t){
   const [g,h]=trendData.map(s=>s[t]);
-  $("trendRead").textContent="T"+t+" · 5G "+g+" · 5H "+h+" · Δ "+signedJoint(h-g);
+  $("trendRead").textContent="T"+t+" · "+oldName+" "+g+" · "+newName+" "+h+" · Δ "+signedJoint(h-g);
   const a=run.bundles?.filter(e=>e[0]<=t).at(-1);
   const alert=run.safety?.filter(e=>e[0]<=t).at(-1);
   $("planNote").textContent=alert&&(!a||alert[0]>=a[0])?
     "Tick "+alert[0]+" · "+bot(alert[1])+" thu xe khi đang giữ "+alert[3]+" điểm hàng. Biên dự báo còn "+alert[2]+" tick. Xe cũng quay về khi cách lửa tối đa hai ô.":
+    a?.length>=7?"Tick "+a[0]+" · "+bot(a[1])+" dự kiến lấy "+a[5]+" món trong chuyến còn "+a[4]+" tick"+(a[6]?" · Fill thêm "+a[6]+" tick":"")+". Chỉ giữ chỗ cho đích đầu.":
     a?"Tick "+a[0]+" · "+bot(a[1])+" ước tính "+format(a[3])+" điểm ưu tiên cho nhóm việc trong "+a[4]+" tick. Chỉ đích đầu được giữ chỗ.":
     run.bundles?"Chưa có phương án gom hàng.":"5G đánh giá từng đích và kiểm tra đường về khi lửa cách cửa tối đa 25 ô.";
 }
@@ -96,20 +128,26 @@ function deliveryComparison(){
   const change=now-old;
   $("budgetSummary").replaceChildren();
   for(const [title,value,detail] of [
-    ["5H · Giá trị giao/ca",format(now),n+" xe · "+h.length+" ca"],
-    ["Chênh lệch với 5G",signedJoint(change),old>0?signedJoint(100*change/old)+"%":"5G giao 0 điểm"],
-    ["Xe cháy · 5H",jointSum(h,"burned"),"5G · "+jointSum(g,"burned")+" xe"],
-    ["Xe chạm 0 · 5H",jointSum(h,"zero"),"Pin thấp nhất "+Math.min(...h.map(r=>r.minimum))+" / 200"]]){
+    [newName+" · Giá trị giao/ca",format(now),n+" xe · "+h.length+" ca"+(stage5i?" · "+signedJoint(change)+" so với 5H":"")],
+    stage5i&&chargeData.mixed?["5I · Kiện fill/ca",format(mean(learned,"fills")),signedJoint(mean(learned,"fills")-mean(fixed,"fills"))+" so với 5H"]:
+    ["Chênh lệch với "+oldName,signedJoint(change),old>0?signedJoint(100*change/old)+"%":oldName+" giao 0 điểm"],
+    ["Xe cháy · "+newName,jointSum(h,"burned"),oldName+" · "+jointSum(g,"burned")+" xe"],
+    ["Xe chạm 0 · "+newName,jointSum(h,"zero"),"Pin thấp nhất "+Math.min(...h.map(r=>r.minimum))+" / 200"]]){
     const div=document.createElement("div"),s=document.createElement("small"),b=document.createElement("b"),a=document.createElement("a");
     s.textContent=title;b.textContent=value;b.className=String(value).startsWith("-")?"minus":"plus";
     a.href="#results";a.textContent=detail+" ↘";div.append(s,b,a);$("budgetSummary").append(div);
   }
   $("pair").hidden=true;$("pair").style.display="none";
   const deltas=h.map((r,i)=>r.delivered-g[i].delivered);
-  $("difference").textContent="5H so với 5G · "+signedJoint(change)+" giá trị giao/ca · "+deltas.filter(x=>x>0).length+" thắng, "+
+  $("difference").textContent=newName+" so với "+oldName+" · "+signedJoint(change)+" giá trị giao/ca · "+deltas.filter(x=>x>0).length+" thắng, "+
     deltas.filter(x=>x===0).length+" hòa, "+deltas.filter(x=>x<0).length+" thua.";
   $("impact").textContent="Một xe · "+signedJoint(mean(learned,"delivered",1)-mean(fixed,"delivered",1))+
     " giá trị giao/ca. Ba xe · "+signedJoint(mean(learned,"delivered",3)-mean(fixed,"delivered",3))+" giá trị giao/ca.";
+  if(stage5i&&chargeData.mixed){
+    const gains=h.map((r,i)=>r.fills-g[i].fills);
+    $("difference").textContent+=" Fill · "+signedJoint(mean(learned,"fills")-mean(fixed,"fills"))+" kiện/ca. "+
+      gains.filter((x,i)=>x>0&&deltas[i]>0).length+" ca tăng cả hai, "+gains.filter((x,i)=>x>0&&deltas[i]<0).length+" ca tăng fill nhưng giảm hàng giao.";
+  }
   $("split").replaceChildren();
   const zones=["far","near"].map(z=>cases.filter(c=>c.fire===z));
   const peak=Math.max(1,...zones.filter(z=>z.length).flatMap(z=>policies.map(p=>jointMean(z.map(c=>c.runs[n][p].metrics),"delivered"))));
@@ -143,19 +181,26 @@ function deliveryRepeat(){
   const n=Number($("count").value),zone=$("sample").value,notes=[];
   $("repeatRows").replaceChildren();
   const replay=maps.flatMap(m=>m.cases.flatMap(c=>policies.map(p=>c.runs[n][p].metrics)));
-  const combined=replay.concat(deliveryData.archive,deliveryData.unseen);
-  for(const [label,data] of [["Gộp cả ba bộ",combined],["82000–82009, 83000–83009, 93000–93009",deliveryData.archive],["94000–94009 · độc lập",deliveryData.unseen]]){
+  const combined=replay.concat(challenger.archive,challenger.unseen);
+  const archive=stage5i?"40 seed cũ ngoài bộ phát lại":"82000–82009, 83000–83009, 93000–93009";
+  const fresh=stage5i?"104000–104009":"94000–94009";
+  for(const [label,data] of [["Gộp cả ba bộ",combined],[archive,challenger.archive],[fresh+" · độc lập",challenger.unseen]]){
     const group=data.filter(r=>r.robots===n&&(zone==="all"||r.fire===zone));
-    const values=[];
+    const values=[],fills=[];
     for(const p of policies){
       const rows=group.filter(r=>r.policy===p),tr=$("repeatRows").insertRow();
       if(p===learned)tr.className="chosen";
       tr.insertCell().textContent=label;tr.insertCell().textContent=p;
-      values.push(jointMean(rows,"delivered"));
+      values.push(jointMean(rows,"delivered"));fills.push(jointMean(rows,"fills"));
       for(const v of [values.at(-1),jointMean(rows,"total"),jointMean(rows,"fills"),jointSum(rows,"burned"),
           jointSum(rows,"zero"),Math.min(...rows.map(r=>r.minimum)),jointSum(rows,"idle")])tr.insertCell().textContent=format(v);
     }
-    notes.push(label+" · "+group.length/2+" ca mỗi chính sách · Δ giao "+signedJoint(values[1]-values[0]));
+    notes.push(label+" · "+group.length/2+" ca mỗi chính sách · Δ giao "+signedJoint(values[1]-values[0])+(stage5i&&chargeData.mixed?" · Δ fill "+signedJoint(fills[1]-fills[0]):""));
   }
   $("repeatNote").textContent=n+" xe. "+notes.join(" | ");
+  if(stage5i){
+    const totals=policies.map(p=>combined.filter(r=>r.policy===p&&r.robots===n&&(zone==="all"||r.fire===zone)));
+    const scores=totals.map(rows=>jointMean(rows,"total"));
+    $("repeatNote").textContent+=" · Δ điểm tổng gộp "+signedJoint(scores[1]-scores[0])+" mỗi ca.";
+  }
 }

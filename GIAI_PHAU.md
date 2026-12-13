@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Ghép chuyến 5I](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5i) · [So sánh 5H và 5I](#tang-5i) · [Notebook 05I](notebooks/05i_gom_hang_va_fill.ipynb)
+
 [Giao hàng 5H](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5h) · [So sánh 5G và 5H](#tang-5h) · [Notebook 05H](notebooks/05h_giao_hang_va_an_toan.ipynb)
 
 [Tối ưu 5G](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g) · [So sánh 5E, 5F, 5G](#tang-5g) · [Notebook 05G](notebooks/05g_toi_uu_dieu_phoi.ipynb)
@@ -362,3 +364,46 @@ So với 5G, tín hiệu học cộng thêm 0,6 lần giá trị giao, trừ 0,4
 Trong 40 ca ba xe độc lập mỗi chế độ, giá trị giao tăng từ 239,125 lên 240,95 khi chỉ lấy, từ 224,45 lên 235,625 khi kiêm fill. Với một xe, mức tăng tương ứng là 0,65 và 1,90 điểm/ca. Phần lớn ca chỉ lấy của ba xe trên bộ độc lập có cùng kết quả giao (25 hòa, 8 thắng, 7 thua). Đây là chênh lệch trung bình quan sát được, chưa chứng minh chắc chắn ưu thế cho mọi kho.
 
 [Notebook 05H](notebooks/05h_giao_hang_va_an_toan.ipynb) trình bày giá trị giao theo từng cặp, năng lượng và trường hợp xe cháy. Bảng trên cùng dashboard tính theo phạm vi phát lại đang chọn. Bảng cuối tách dữ liệu kiểm chứng và có dòng gộp 240 ca mỗi chính sách cho từng quy mô đội và loại việc.
+
+<a id="tang-5i"></a>
+## 14. Tầng 5I · Một xe có nên nhận thêm kiện fill?
+
+[Dashboard 5I](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5i) · [Thực nghiệm 05I](notebooks/05i_gom_hang_va_fill.ipynb) · [Bộ điều phối](src/planners/rl_dqn/paired.py)
+
+### Cùng một kho, cách ước lượng chuyến khác nhau
+
+Một xe rời cửa được mang tối đa một kiện nhập. Đặt xong kiện này, xe có thể lấy tối đa ba món để giao về cửa. Khi đánh giá một đích fill, 5H chỉ xét tiếp tối đa hai món. 5I xét cả giỏ. Danh sách lấy có 20 món, sáu kiện nhập có đích riêng. Luật hết hàng, người đi bộ, cháy lan, trạm sạc một cổng và thời hạn 360 tick giữ nguyên.
+
+Hàm `routes` sinh các hoán vị không lặp của các đích lấy khả dụng, giới hạn bởi số chỗ trống. Với 20 đích và giỏ trống, có 20 + 380 + 6.840 = 7.240 chuỗi. Hàm `tours` dùng khoảng cách dọc lối đi do BFS tính và lưu đệm. Thêm điểm fill F trước điểm lấy đầu P làm tăng thời gian một lượng
+
+`Δt = d(x,F) + nâng(F) + d(F,P) − d(x,P)`.
+
+Nếu chỉ fill, thời gian tăng bằng toàn bộ chuyến khứ hồi. Thời điểm phục vụ từng điểm lấy cùng lùi đi Δt. Phương án phải còn kịp về cửa, đủ pin dự trữ và đủ biên lửa ước tính cho mỗi điểm. Tại cửa, phép ước lượng cho phép sạc đầy trước khi đi. Quyết định xuất xe còn phụ thuộc vào pin thực tế và mạng sạc.
+
+Với V là giá trị các món lấy dự kiến, F là số kiện nhập (0 hoặc 1), T là thời gian chuyến tính cả đường về và B là thời gian về thẳng từ vị trí hiện tại, điểm tốc độ là
+
+`R = (V + 20 × F) / (24 + max(1, T − B))`.
+
+5I chọn ước lượng R tốt nhất cho mỗi đích đầu, chấm việc bằng 0,22 × Q cộng R và các hiệu chỉnh cho giá trị tức thời, khoảng cách đến xe khác, thời gian tăng, pin và ưu tiên gom hàng của 5H. Chỉ đích đầu được giữ chỗ. Sau khi hoàn thành, xe tính lại với tồn kho và mặt lửa vừa quan sát. Một chuỗi dự kiến có thể bị hủy. Mỗi kiện fill thực sự đặt đúng ngăn được 20 điểm. Chỉ hàng lấy đã giao tại cửa mới tính vào giá trị giao.
+
+### Học và chọn cấu hình
+
+1. [Huấn luyện](experiments/train_p5i.py) kế thừa ba mạng 5H. Mạng phân công giữ 37 biến và thêm số món dự kiến chia 3, Δt chia 200 và V chia 150. Khởi tạo trọng số mới bằng 0. Điểm trạng thái học phân công tăng thêm giá trị fill thực hiện so với 5H. Mạng online chọn hành động kế tiếp và mạng đích đánh giá hành động đó. Ba mạng phân công, điều phối và sạc đều cập nhật 1.200 lần trong [240 ca](results/p5i_training.csv).
+2. [Xác thực](results/p5i_validation.csv) tại các mốc 80, 160, 240 trên cùng 64 ca. Tối thiểu hóa số xe cháy cộng số xe chạm 0, sau đó tối đa hóa trung bình của `w × (giao + 20 × fill)`, w bằng 2 cho một xe và 1 cho ba xe. Mốc 240 thắng. Khi báo cáo, mỗi ca tính một lần.
+3. [Hiệu chỉnh đường vòng](results/p5i_calibration.csv) trên 96 ca một xe, seed 102000–102023. Khi có lựa chọn lấy hàng, trừ `λ × max(0, Δt − 2)` khỏi điểm nhận fill. Trong bốn mức 0, 0,045, 0,085 và 0,14, mức 0,14 thắng theo an toàn rồi đến `giao + 4 × fill`. Hệ số 4 chỉ dùng khi hiệu chỉnh để ưu tiên giữ giá trị giao. Điểm tổng vẫn dùng 20.
+4. [Hiệu chỉnh theo tình huống](results/p5i_solo.csv) trên 96 ca khác, seed 103000–103023. Thử bốn cấu hình cho một xe lấy kèm fill. Trong nhóm ít sự cố nhất, chỉ đổi cấu hình mặc định khi mức tăng trung bình vượt một sai số chuẩn của chênh lệch ghép cặp, hoặc khi cấu hình mặc định có nhiều sự cố hơn. Đây là quy tắc chọn cấu hình. Kho 60 × 30 lửa ban đầu ở xa cửa đổi hệ số b của `b × 10 / (10 + Δt)` từ +0,23 sang −0,22. Ba nhóm khác giữ nguyên. Không chọn theo từng seed.
+
+### Kết quả và giới hạn
+
+Với một xe lấy kèm fill, thử đầu trên 240 ca cũ đạt 2,63 kiện nhưng chỉ giao 180,24 điểm. Phạt đi vòng đưa giá trị giao lên 181,83. Sau khi cân bằng theo tình huống, kết quả là 184,88 điểm và 1,97 kiện so với 182,48 và 1,75 của 5H. Trên 40 cặp mới, 5I đạt 179,90 điểm và 1,95 kiện so với 178,70 và 1,65 của 5H.
+
+| Một xe lấy + fill, 70 cặp mỗi dòng | Δ giao | Δ fill | Δ điểm tổng |
+|---|---:|---:|---:|
+| 60 × 30, lửa xa | +10,81 | −0,36 | +3,44 |
+| 60 × 30, lửa gần | −1,77 | +0,27 | +3,74 |
+| 120 × 60, lửa xa | −0,17 | +1,00 | +19,97 |
+| 120 × 60, lửa gần | +0,04 | +0,01 | +0,31 |
+
+Trong 280 cặp trên, 51 ca tăng giá trị giao, 193 hòa, 36 giảm. Có 12 ca tăng cả hai chỉ số, 26 ca tăng fill nhưng giảm giá trị giao. Với ba xe lấy kèm fill, trung bình gộp tăng 1,02 điểm giao và 0,16 kiện. Riêng 40 cặp mới, giá trị giao giảm 0,925 dù số kiện tăng 0,10.
+
+Công thức tổng là `giao + 20 × fill − 100 × xe cháy − 0,1 × mana dùng`. Gộp đều bốn nhóm, điểm tổng từ 213,83 lên 219,06, mana dùng từ 291,85 xuống 284,93. Mỗi chính sách có 76 ca không xuất xe trong 1.120 ca. Hai bên đều không mất xe do lửa hoặc pin, pin còn ít nhất 16/200. Biên lửa kiểm tra mỗi tick và ngưỡng dự phòng 18 mana kích hoạt yêu cầu về sạc. Chờ người hoặc tránh xe có thể tiêu thêm pin. Đây là quan sát trong mô phỏng, chưa bảo đảm cho mọi diễn biến lửa.
