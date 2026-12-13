@@ -158,3 +158,10 @@
 - Huấn luyện Double-DQN từ 5I trong 240 ca, chọn mốc 160 theo an toàn và chỉ số yếu nhất của hai đội. Bổ sung so sánh với giỏ lấy trực tiếp và ưu tiên chuyến fill ngắn khi có xe phối hợp.
 - [Đối chiếu 1.120 cặp cũ](results/p5j_balanced.csv) và [480 cặp mới](results/p5j_unseen.csv). Lấy kèm fill tăng 1,765 điểm giao và 0,115 kiện cho một xe, tăng 1,8175 điểm và 0,080 kiện cho ba xe. Ba xe chỉ lấy giảm 0,1625 điểm/ca. Không ghi nhận xe cháy hay chạm 0.
 - [Dashboard hai đội](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5j#balance) lọc bộ ca và vị trí lửa. [Notebook 05J](notebooks/05j_can_bang_giao_va_fill.ipynb) kiểm tra riêng 20 seed cuối, mô tả độ biến động và chạy lại hai ví dụ. 131 kiểm thử đạt, đã đối chiếu 640 lượt phát lại trong trình duyệt và kiểm tra điều khiển trên hai cỡ màn hình.
+
+## 14-12-2026 · Tầng 5K
+
+- Huấn luyện tiếp ba mạng Double-DQN, xét lối về thứ hai khi lửa gần cửa và hiệu chỉnh ghép việc. Chọn mốc 80/240 ca.
+- Đối chiếu 2.080 cặp với 5J. Ba xe chỉ lấy tăng 7,456 điểm/ca. Khi lấy + fill, một xe tăng 2,598 điểm và 21 kiện trên 520 ca, ba xe tăng 6,327 điểm và 34 kiện trên 520 ca. Điểm giao tính bình quân mỗi ca. Không ghi nhận cháy hoặc chạm 0, pin thấp nhất 8/200.
+- Chạy đối chứng đổi trọng số trên 480 ca mới. [Phân tích 05K](notebooks/05k_hai_loi_ve.ipynb) phân biệt phần đóng góp của mạng và luật điều phối. Độ tăng fill một xe còn bất định.
+- Bổ sung [bảng năm mục tiêu](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5k#objectives), bộ lọc và nút xem bước đổi lối. Kiểm tra 640 lượt phát lại và 137 kiểm thử Python. [Học liên kết](GIAI_PHAU.md#hoc-lien-ket) ở mức đề xuất.

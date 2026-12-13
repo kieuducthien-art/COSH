@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Năm mục tiêu 5K](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5k#objectives) · [So sánh 5J và 5K](#tang-5k) · [Học liên kết](#hoc-lien-ket)
+
 [Hai đội 5J](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5j#balance) · [So sánh 5I và 5J](#tang-5j) · [Notebook 05J](notebooks/05j_can_bang_giao_va_fill.ipynb)
 
 [Ghép chuyến 5I](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5i) · [So sánh 5H và 5I](#tang-5i) · [Notebook 05I](notebooks/05i_gom_hang_va_fill.ipynb)
@@ -462,3 +464,38 @@ Một xe tăng cả hai chỉ số trong 23/400 cặp và tăng fill nhưng gi�
 [480 cặp mới](results/p5j_unseen.csv) gồm 10 seed đầu có xem kết quả sơ bộ và 20 seed cuối chạy sau khi chốt cấu hình. Giữ cả 30 seed trong báo cáo. Trên 20 seed cuối, một xe tăng 2,10 điểm giao và 0,10 kiện, ba xe tăng 3,575 điểm giao và 0,0875 kiện mỗi ca. Trong chế độ chỉ lấy, ba xe giảm 0,1625 điểm/ca trên cả 100 seed.
 
 [Notebook](notebooks/05j_can_bang_giao_va_fill.ipynb) lấy mẫu lại 5.000 lần theo cụm seed, giữ cặp chính sách và các tình huống của cùng seed đi cùng nhau. Khoảng phân vị 95% cho Δ giao ba xe là −0,073 đến +3,700 điểm/ca, nên mức tăng trung bình chưa đủ chắc chắn để khẳng định ưu thế ổn định. Trên 1.600 ca 5J có 110 ca không xuất xe, pin thấp nhất 16/200, không ghi nhận xe cháy hay chạm 0. Kết quả chỉ áp dụng cho các ca mô phỏng đã chạy.
+
+<a id="tang-5k"></a>
+## 16. Tầng 5K · Chọn lối về và ghép việc
+
+**Một ca diễn ra thế nào?** Giữ nguyên giới hạn 360 tick, 200 mana mỗi xe, một cổng sạc, giỏ ba kiện, 20 kiện cần lấy và tối đa sáu kiện fill. Lấy hàng chỉ đóng góp giá trị giao khi hàng về cửa. Fill tính theo kiện đã đưa lên kệ. Tách hai thước đo để một kiện fill không che mất phần giá trị giao bị giảm.
+
+### Quyết định ở mỗi tick
+
+1. [Bộ điều phối 5K](src/planners/rl_dqn/corridor.py) kế thừa ba mạng Double-DQN của 5J cho quy mô đội hoạt động, phân công và sạc. Mạng phân công tăng từ 46 lên 50 đầu vào. Bốn biến mới là phần pin còn lại sau chi phí dự tính và dự phòng, thời gian làm việc thêm so với về thẳng, tỷ số quãng về trên khoảng cách tới lửa có làm trơn và khả năng ghép một kiện fill với chuyến hiện tại.
+2. Điểm phân công cộng ưu tiên cho việc lấy ở xa khi xe đang chờ xuất phát và lửa cách cửa hơn 25 ô. Với fill, điểm cộng giảm tuyến tính theo chi phí đi thêm, về 0 ở 15. Việc ghép này giúp tận dụng chiều đi tới kệ.
+3. Khi lửa khởi phát gần cửa và biên an toàn dự kiến dưới 5 tick, xe thử tìm đường từ đầu kia của mỗi chặng rồi đảo lại. Hai đường ngắn nhất có thể trùng nhau. Với mỗi lối, xe lấy giá trị nhỏ nhất của **nhịp lan × khoảng cách tới lửa hiện tại − thời gian tới ô**, tính cả thời gian nâng tại kệ và chặng về. Xe ưu tiên lối có biên lớn hơn, trừ thêm biên dự phòng khi nhận việc. Mỗi bước vẫn phải qua kiểm tra vùng cấm và phân xử xung đột chung. Khi không chọn được bước thay thế, xe dùng lại luồng D* Lite của tầng trước.
+4. Dự phòng khi nhận việc giữ ở 18 tick nếu lửa khởi phát gần. Khi lửa khởi phát xa, ngưỡng là 12, riêng ba xe lấy + fill là 10. Đây là ngưỡng dự báo khi nhận việc. Chờ tại lối giao nhau hoặc đổi đường có thể làm pin thực tế xuống thấp hơn.
+
+### Huấn luyện và đánh giá
+
+- [Huấn luyện](experiments/train_p5k.py) tiếp 240 ca từ 5J với seed 120000–120239. Cứ 80 ca, đánh giá trên 80 tình huống từ seed 121000–121004. Ưu tiên ít sự cố nhất rồi tối đa hóa mức tăng tương đối thấp nhất trong năm mục tiêu. So sánh mức tăng trung bình và điểm tổng khi hòa. Bản sau 80 ca được chọn. Mỗi mạng đã cập nhật 400 lần ở mốc này.
+- [Hiệu chỉnh](experiments/tune_p5k.py) trên seed 122000–122011 chọn tham số theo số xe, chế độ và vùng khởi phát. Sau khi quan sát điểm yếu của một xe trong lần chạy thử trên bộ cũ, [thử thêm năm cấu hình](experiments/solo_p5k.py) khi lửa xa trên seed 123000–123023. Ghép lựa chọn của hai bản đồ theo thứ tự ít sự cố, ít thiếu hụt fill so với 5J rồi giá trị giao cao. Chỉ cấu hình bản đồ nhỏ thay đổi. Vì vậy cần đọc riêng nhóm seed mới.
+- [Đối chiếu](experiments/run_p5k.py) trên 100 seed cũ dùng lại kết quả 5J và 30 seed mới 124000–124029 chạy cả hai phiên bản. Mỗi seed cho 16 cặp từ hai bản đồ, hai vùng lửa, hai quy mô đội và hai chế độ. Tính cả ca không xuất xe. Dashboard có thể phát lại 80 ca mỗi nhóm và mỗi phiên bản. Bảng năm mục tiêu dùng cả 520 cặp mỗi nhóm.
+- **Riêng 30 seed mới**, ba xe chỉ lấy tăng từ 249,875 lên 257,367 điểm/ca. Một xe hỗn hợp tăng từ 187,000 lên 187,467 điểm và từ 1,942 lên 2,017 kiện. Ba xe hỗn hợp tăng từ 247,633 lên 250,567 điểm và từ 3,983 lên 4,100 kiện.
+- [Đổi trọng số](experiments/ablation_p5k.py) giữ các luật và tham số 5K, chạy lại với trọng số 5J và đặt bốn hàng trọng số đầu vào mới bằng 0. Với luật 5K giữ cố định trên 30 seed mới, thay trọng số 5J bằng trọng số đã học tiếp làm giá trị giao của một xe lấy kèm fill tăng 0,97 điểm nhưng số kiện giảm 0,017. Ba xe chỉ lấy giảm 0,29 điểm và ba xe lấy kèm fill giảm 0,98 điểm, số kiện không đổi. Phần tăng giá trị giao ở đội ba xe chủ yếu đến từ thay đổi lập đường và điều phối trong cấu hình 5K.
+
+### Đọc kết quả theo từng ca
+
+[Notebook 05K](notebooks/05k_hai_loi_ve.ipynb) lấy mẫu lại theo cụm seed 5.000 lần. Khoảng 95% cho chênh lệch fill một xe là [−0,023 · +0,104] kiện/ca, vẫn bao gồm 0. Với ba xe, khoảng tương ứng là [+0,031 · +0,102]. Trên 520 cặp mỗi nhóm, một xe fill thêm tổng cộng 21 kiện và ba xe thêm 34 kiện. Cả hai chỉ số cùng tăng trong 12 ca một xe và 15 ca ba xe. Có 42 ca một xe và 11 ca ba xe tăng fill nhưng giảm giao.
+
+Ở kho 60 × 30 khi lửa xa, ba xe chỉ lấy giảm 5,331 điểm/ca, còn một xe hỗn hợp tăng 4,962 điểm và giảm 0,400 kiện. Nên dùng bộ lọc vùng lửa và xem cả ca bất lợi. Tính trên 2.080 ca mỗi phiên bản, tiêu hao bình quân của đội tăng từ 283,90 lên 290,05 mana/ca. Pin thấp nhất giảm từ 16 xuống 8/200. Không ghi nhận cháy hoặc chạm 0 ở cả hai phiên bản trong bộ so sánh. Kết quả này chỉ áp dụng cho các tình huống đã đo.
+
+<a id="hoc-lien-ket"></a>
+## Mở rộng · Học liên kết trên từng xe
+
+**Đề xuất thử nghiệm riêng, chưa triển khai trong 5K.** [FedAvg của McMahan và cộng sự](https://proceedings.mlr.press/v54/mcmahan17a.html) cho phép mỗi xe giữ lịch sử tại chỗ, huấn luyện cục bộ rồi gửi cập nhật để tổng hợp theo số mẫu. [Liu, Wang và Liu](https://arxiv.org/abs/1901.06455) đã nghiên cứu chia sẻ kinh nghiệm học tăng cường cho robot di chuyển. Hiệu quả với kho COSH cần được đo riêng.
+
+- **Khi chạy** mỗi xe tự chấm việc, ước tính đường về và thời điểm sạc. Xe gửi vài lựa chọn tốt nhất cùng mức pin và thời gian dự kiến. Trung tâm giữ quyền phân công cuối, khóa ngăn, giải quyết xung đột di chuyển và điều tiết cửa, trạm sạc. Phần giảm tải theo tick đến từ chuyển suy luận sang xe.
+- **Giữa các ca** có thể thử FedAvg cho phần chung của mạng phân công, giữ lớp cuối riêng để mỗi xe thích nghi với tuyến thường đi. Chỉ cập nhật khi đỗ hoặc sạc. Xe làm việc ở các vùng khác nhau có thể học lệch nhau, một rủi ro được phân tích trong [SCAFFOLD](https://proceedings.mlr.press/v119/karimireddy20a.html).
+- **Cách kiểm chứng** so sánh 5K tập trung, suy luận cục bộ với trọng số cố định và suy luận cục bộ kèm FedAvg trên cùng seed. Đo thời gian CPU trung tâm, độ trễ p95 mỗi tick, byte trao đổi mỗi ca, chi phí tính toán từng xe, giao, fill, cháy và chạm 0 pin. Một xe đơn lẻ chỉ cần học cục bộ. Chi phí đồng bộ có thể lớn hơn phần tiết kiệm khi đội chỉ có ba xe.

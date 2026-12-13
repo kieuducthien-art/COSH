@@ -5,10 +5,18 @@ function setupBalance(info){
   $("learning").textContent="5J học tiếp ba mạng Double-DQN từ 5I trong "+challenger.episodes+
     " ca. Mốc "+challenger.selected+" ưu tiên ít sự cố nhất, sau đó xét mức tăng thấp nhất giữa bốn chỉ số giao và fill của hai đội. "+
     "Mạng phân công so sánh giỏ sau fill với phương án lấy trực tiếp tốt nhất, tính thêm thời gian và pin còn lại. Xe chỉ giữ chỗ cho đích đầu. Khi lửa xuất phát gần cửa và có ba xe lấy kèm fill, xe được ưu tiên nhận kiện gần nếu đã có xe khác trên sàn.";
+  if(stage5k){
+    document.title="COSH · Hai lối về 5K";
+    document.querySelector("h1").textContent="5K · Lấy hàng và chọn đường về";
+    $("learning").textContent="Ba mạng Double-DQN học tiếp từ 5J trên "+challenger.episodes+" ca. Mốc "+challenger.selected+" được chọn theo sự cố rồi đến mức tăng thấp nhất của năm mục tiêu. Mạng phân công thêm bốn biến về pin dự phòng, đường vòng, khoảng cách tới lửa và chi phí ghép fill.";
+    const button=document.createElement("button");
+    button.id="toCorridor";button.textContent="Tới lần xét hai lối";
+    $("toFire").after(button);
+  }
   info.textContent="Bảng này dùng các ca có thể phát lại. Đổi thuật toán để xem cùng tick. Bảng hai đội bên trên mặc định tính cả các ca kiểm tra bổ sung.";
   const card=document.createElement("section");
   card.id="balance";card.className="card pad";
-  card.innerHTML=`<div class="line"><h2>5J so với 5I · Hai quy mô đội</h2>
+  card.innerHTML=`<div class="line"><h2>${newName} so với ${oldName} · Hai quy mô đội</h2>
       <div class="tools"><select id="balanceSet" aria-label="Tập đánh giá">
       <option value="all">Tất cả ca</option><option value="old">Bộ cũ</option>
       <option value="new">30 seed mới</option><option value="locked">20 seed cuối · Sau khi chốt</option>
@@ -18,9 +26,13 @@ function setupBalance(info){
       <p id="balanceHelp"></p><div id="bothTeams" aria-live="polite"></div>
       <p id="balanceLegend"></p>`;
   $("results").before(card);
+  if(stage5k){
+    card.querySelector('[value="locked"]').remove();
+    setupObjectives(card);
+  }
   // The fragment target is created after the HTML parser has finished.
-  if(location.hash==="#balance"){
-    window.addEventListener("load",()=>requestAnimationFrame(()=>card.scrollIntoView()),{once:true});
+  if(location.hash==="#balance"||(stage5k&&location.hash==="#objectives")){
+    window.addEventListener("load",()=>requestAnimationFrame(()=>$(location.hash.slice(1))?.scrollIntoView()),{once:true});
   }
   $("balanceSet").onchange=$("balanceFire").onchange=showBalance;
 }
@@ -73,19 +85,45 @@ function showBalance(){
     const trades=pairs.filter(([a,b])=>b.delivered<a.delivered&&b.fills>a.fills).length;
     counts.textContent=mixed?wins+" ca tăng cả hai · "+trades+" ca tăng fill nhưng giảm giao":wins+" ca tăng giá trị giao";
     const safety=document.createElement("p");
-    safety.textContent="5J · "+jointSum(after,"burned")+" xe cháy · "+jointSum(after,"zero")+" xe chạm 0 · Pin thấp nhất "+Math.min(...after.map(r=>r.minimum))+"/200";
+    safety.textContent=newName+" · "+jointSum(after,"burned")+" xe cháy · "+jointSum(after,"zero")+" xe chạm 0 · Pin thấp nhất "+Math.min(...after.map(r=>r.minimum))+"/200";
     panel.append(counts,safety);
-    if(mixed&&["all","old","replay"].includes(subset)){
-      const example=matchedShifts(n,"replay",zone).find(([a,b])=>b.delivered>a.delivered&&b.fills>a.fills);
+    if((mixed||stage5k)&&["all","old","replay"].includes(subset)){
+      const example=matchedShifts(n,"replay",zone).find(([a,b])=>b.delivered>a.delivered&&(!mixed||b.fills>a.fills));
       if(example){
         const r=example[1],btn=document.createElement("a");
-        btn.href="?"+new URLSearchParams({stage:"5j",mode:"mixed",count:n,fire:r.fire,size:r.width,seed:r.seed,scope:"case",tick:0});
-        btn.textContent="Phát lại ca tăng cả hai · Seed "+r.seed+" →";
+        btn.href="?"+new URLSearchParams({stage:stage5k?"5k":"5j",mode:mixed?"mixed":"pick",count:n,fire:r.fire,size:r.width,seed:r.seed,scope:"case",tick:0});
+        btn.textContent=(mixed?"Phát lại ca tăng cả hai":"Phát lại ca tăng giá trị giao")+" · Seed "+r.seed+" →";
         panel.append(btn);
       }
     }
     box.append(panel);
   }
-  $("balanceHelp").textContent=(mixed?"Lấy + fill":"Chỉ lấy")+" · Trung bình mỗi ca, từ 5I đến 5J. Cột cuối là chênh lệch tính trước khi làm tròn.";
-  $("balanceLegend").textContent="Mỗi cặp dùng cùng kho, lửa, người và đơn hàng. Ca không xuất xe vẫn được tính. 20 seed cuối là một phần của 30 seed mới, chạy sau khi chốt cấu hình. Bộ lọc chỉ áp dụng cho hai bảng này.";
+  $("balanceHelp").textContent=(mixed?"Lấy + fill":"Chỉ lấy")+" · Trung bình mỗi ca, từ "+oldName+" đến "+newName+". Cột cuối là chênh lệch tính trước khi làm tròn.";
+  $("balanceLegend").textContent="Mỗi cặp dùng cùng kho, lửa, người và đơn hàng. Ca không xuất xe vẫn được tính. "+(stage5k?"":"20 seed cuối là một phần của 30 seed mới, chạy sau khi chốt cấu hình. ")+"Bộ lọc chỉ áp dụng cho hai bảng này.";
+}
+
+function setupObjectives(card){
+  const section=document.createElement("section");
+  section.id="objectives";section.className="card pad";
+  section.innerHTML='<div class="line"><h2>Năm mục tiêu · 5J → 5K</h2><a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md#tang-5k">Cách tính ↗</a></div><p class="description"></p><div class="goalGrid"></div>';
+  const data=challenger.objectives;
+  section.querySelector(".description").textContent="Trung bình trên "+data[0].count+" ca mỗi nhóm. Chọn một chỉ số để mở đúng chế độ và quy mô đội. Bộ lọc phía dưới chỉ áp dụng cho bảng hai đội.";
+  for(const [n,m,key] of [[3,false,"delivered"],[1,true,"delivered"],[1,true,"fills"],[3,true,"delivered"],[3,true,"fills"]]){
+    const [a,b]=[baseline.policy,challenger.policy].map(p=>data.find(r=>r.policy===p&&r.mixed===m&&r.robots===n)[key]);
+    const link=document.createElement("a"),label=document.createElement("span"),delta=document.createElement("b"),values=document.createElement("small");
+    link.href="?"+new URLSearchParams({stage:"5k",mode:m?"mixed":"pick",count:n})+"#balance";
+    label.textContent=n+" xe · "+(m?"Lấy + fill":"Chỉ lấy");
+    delta.className=b<a?"minus":b>a?"plus":"";
+    delta.textContent=signedJoint(b-a)+(key==="fills"?" kiện":" điểm");
+    values.textContent=format(a)+" → "+format(b);
+    link.append(label,delta,values);
+    section.querySelector(".goalGrid").append(link);
+  }
+  card.before(section);
+  const note=document.createElement("details");
+  note.innerHTML="<summary>Phần nào đến từ huấn luyện Double-DQN?</summary><p>Trên 480 ca mới, khi giữ nguyên luật 5K và chỉ thay trọng số 5J bằng trọng số 5K, giá trị giao của một xe lấy kèm fill tăng 0,97 điểm/ca và số kiện fill giảm 0,017 kiện/ca. Với ba xe, giá trị giao giảm 0,29 điểm khi chỉ lấy và 0,98 điểm khi lấy kèm fill. Mức tăng của đội ba xe so với 5J chủ yếu đến từ điều phối và kiểm tra đường đi.</p>";
+  const limits=document.createElement("p");
+  limits.className="description";
+  limits.textContent="Trong 2.080 cặp ca, cả hai phiên bản đều có 0 xe cháy và 0 xe chạm 0 pin. Pin thấp nhất giảm từ 16 xuống 8/200. Một xe fill thêm 21 kiện trong 520 ca, nhưng khoảng tin cậy 95% theo seed còn chứa 0 (−0,023 đến +0,104 kiện/ca).";
+  section.append(limits,note);
 }

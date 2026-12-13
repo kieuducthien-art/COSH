@@ -222,3 +222,13 @@ Mỗi tick, xe giữ chỗ theo ngăn hàng rồi đề xuất bước. Điều 
 | [test_balanced.py](tests/test_balanced.py) | Kiểm tra đặc trưng, chọn trọng số, tách dữ liệu, an toàn, tồn kho và sự khớp nhau giữa CSV, mô phỏng và dashboard. |
 
 Xem [giải phẫu 5J](GIAI_PHAU.md#tang-5j) và [notebook 05J](notebooks/05j_can_bang_giao_va_fill.ipynb).
+
+## Tầng 5K · Hai lối về
+
+| Thành phần | Vai trò |
+|---|---|
+| [corridor.py](src/planners/rl_dqn/corridor.py) và [p5k_corridor.json](configs/p5k_corridor.json) | Kế thừa 5J, thêm bốn biến cho phân công và xét lối ngắn nhất từ hai phía. |
+| [train_p5k](experiments/train_p5k.py) → [tune_p5k](experiments/tune_p5k.py) → [solo_p5k](experiments/solo_p5k.py) | Lưu ba mạng vào data/checkpoints/corridor_*.npz, chọn tham số từ bảng p5k_calibration và p5k_solo trong results. |
+| [run_p5k](experiments/run_p5k.py) và [ablation_p5k](experiments/ablation_p5k.py) | Tạo dữ liệu cặp ca và thử lại với mạng 5J giữ nguyên. |
+| [Dashboard](docs/fleet.html) và [bảng so sánh](docs/balanced.js) | Tham số stage=5k nạp corridor-pick.js hoặc corridor-mixed.js theo chế độ. |
+| [Kiểm thử](tests/test_corridor.py) và [phân tích](notebooks/05k_hai_loi_ve.ipynb) | Kiểm tra lối đi, mạng, dữ liệu theo cặp và tính khoảng tin cậy theo seed. |

@@ -13,7 +13,7 @@ function setupJoint(){
   $("work").hidden=false;
   $("work").value=d.mixed?"mixed":"pick";
   $("work").onchange=()=>{
-    const params=new URLSearchParams({stage:stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
+    const params=new URLSearchParams({stage:stage5k?"5k":stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
     for(const id of ["size","seed","fire","count","scope"])params.set(id,$(id).value);
     params.set("policy",$("policy").value);
     if(!stage5h&&$("policy").value===fixed)params.set("policy",d.mixed?"5E Double-DQN":"5E + Fill");
@@ -62,6 +62,12 @@ function jointStart(){
   return Math.min(...r.robots.flatMap(b=>b.events.filter(e=>e[1]==="fill").map(e=>e[0])),84);
 }
 function loadJoint(){
+  if(stage5k){
+    const log=run.corridors||[];
+    for(const [t,i,mode,score] of log)events.push({t,i,kind:"corridor",text:"Kiểm tra hai lối "+(mode==="go"?"tới kệ":"về cửa")+" · Biên "+score+" tick"});
+    $("toCorridor").disabled=!log.length;
+    $("toCorridor").onclick=()=>jump(log.map(e=>e[0]));
+  }
   for(const [t,i] of run.fireRecalls||[])events.push({t,i,kind:"fireBack",text:"Thu xe sớm · nguy cơ lửa cắt đường về"});
   if(stage5g){
     const times=(run.fireRecalls||[]).map(e=>e[0]);
@@ -82,10 +88,11 @@ function loadJoint(){
 }
 
 function showReserve(t){
+  const buffer=run.reserve??chargeData.buffer;
   const guards=run.guards.filter(e=>e[0]<=t), last=guards.at(-1);
   $("reserveNote").textContent=(stage5h||run.metrics.policy===learned||(stage5g&&run.metrics.policy===policies[1]))?
     "Dự phòng · "+guards.length+" lần bắt buộc về sạc · "+run.clearance.filter(e=>e[0]<=t).length+" lần giải phóng cửa. "+
-    (last?"Lần gần nhất ở tick "+last[0]+", "+bot(last[1])+" còn "+last[2]+" mana ≤ "+last[3]+" bước + "+chargeData.buffer+" dự trữ.":"Ngưỡng về sạc bằng số bước tĩnh về cửa cộng "+chargeData.buffer+" mana."):
+    (last?"Lần gần nhất ở tick "+last[0]+", "+bot(last[1])+" còn "+last[2]+" mana ≤ "+last[3]+" bước + "+buffer+" dự trữ.":"Ngưỡng về sạc bằng số bước tĩnh về cửa cộng "+buffer+" mana."):
     "Đang xem "+run.metrics.policy+" · Không dùng lớp dự phòng của 5F.";
 }
 
