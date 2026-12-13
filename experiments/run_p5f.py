@@ -37,6 +37,11 @@ def evaluate(case, zone, count, name):
     else:
         raise ValueError(name)
     row, fleet = rollout(case, zone, count, name, agent)
+    return replay(case, row, agent, fleet)
+
+
+def replay(case, row, agent, fleet):
+    station = agent.station
     row.update(mana_used=row["active_ticks"], clearance=len(getattr(agent,"clearances",[])),
                full=sum(e[2]=="full" for e in station.events),
                charge_ticks=sum(f[1]=="charge" for r in fleet for f in r.frames[:-1]),

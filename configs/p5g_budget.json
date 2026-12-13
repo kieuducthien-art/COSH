@@ -1,0 +1,18 @@
+{
+  "seed": 171,
+  "train_start": 80000,
+  "episodes": 240,
+  "block": 16,
+  "validate_every": 80,
+  "validation_start": 81000,
+  "validation_seeds": 3,
+  "stress_start": 83000,
+  "stress_seeds": 10,
+  "lr": 0.00022,
+  "workers": 8,
+  "interval": 10,
+  "parallel": 0.32,
+  "q_weight": 0.28,
+  "road_cost": 0.28,
+  "buffer_ticks": 18
+}

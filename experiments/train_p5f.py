@@ -45,9 +45,9 @@ def make_case(index, zone, seed, mixed):
     return case
 
 
-def rollout(case, zone, count, name, agent):
+def rollout(case, zone, count, name, agent, vehicle_type=MixedVehicle):
     fleet = simulate(case, name, agent.model, count, dispatcher=agent,
-                     station=agent.station, vehicle_type=MixedVehicle)
+                     station=agent.station, vehicle_type=vehicle_type)
     row = summarize(case, fleet, zone, name)
     filled = sum(r.filled for r in fleet)
     row.update(mixed=bool(case.incoming), fill_value=filled,

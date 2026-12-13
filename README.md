@@ -1,5 +1,7 @@
 # COSH · Robot tìm đường trong kho hàng
 
+**Tầng 5G** · [Lấy và fill hàng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g) · [Chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g&mode=pick) · [Notebook 05G](notebooks/05g_toi_uu_dieu_phoi.ipynb) · [Giải phẫu 5G](GIAI_PHAU.md#tang-5g)
+
 **Tầng 5F** · [Lấy và fill hàng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f) · [Chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f&mode=pick) · [Notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb) · [960 lượt đối chiếu](results/p5f_joint.csv)
 
 **Tầng 5E** · [Trạm sạc và ca dài](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e) · [Notebook 05E](notebooks/05e_tram_sac.ipynb) · [480 lượt ca dài](results/p5e_charge.csv) · [Giải phẫu COSH](GIAI_PHAU.md)
@@ -15,6 +17,38 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5G · Tối ưu điểm và bảo toàn năng lượng
+
+[Theo dõi R2 về sạc ở tick 128](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g&size=60&seed=2&tick=128) · [Xem lệnh thu xe trước khi lửa cắt đường](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g&size=60&fire=near&seed=0&tick=23) · [Mở bảng đối chiếu](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g#results)
+
+5G huấn luyện tiếp ba mạng Double-DQN từ 5F trên 240 ca. Trước khi nhận việc, robot tính quãng đường qua lối kệ và dự trữ cho đường về. Khi cháy gần cửa, robot kiểm tra lại từng ô trên đường về dự kiến. Ưu tiên sạc tại cửa trước chuyến dài. Giữ 200 mana, 360 tick, trạm một cổng và dự phòng 18 mana của 5F.
+
+**Điểm tổng trung bình mỗi ca.** So với 5E gốc khi chỉ lấy, 5E + Fill khi có sáu kiện chờ tại cửa và 5F có dự phòng. Mỗi cột dùng cùng kịch bản trong từng hàng. Điểm = giá trị giao + 20 × kiện fill − 100 × xe cháy − 0,1 × mana dùng.
+
+| Bộ dữ liệu | Xe | Công việc | 5E | 5F | 5G |
+|---|---:|---|---:|---:|---:|
+| Gốc · 80 ca | 1 | Lấy | 147,63 | 145,10 | **173,91** |
+| Gốc · 80 ca | 1 | Lấy + fill | 177,45 | 178,58 | **208,42** |
+| Gốc · 80 ca | 3 | Lấy | 165,18 | 173,44 | **211,10** |
+| Gốc · 80 ca | 3 | Lấy + fill | 232,20 | 229,26 | **266,27** |
+| Độc lập · 40 ca | 1 | Lấy | 152,93 | 130,98 | **169,30** |
+| Độc lập · 40 ca | 1 | Lấy + fill | 179,39 | 172,47 | **217,34** |
+| Độc lập · 40 ca | 3 | Lấy | 178,00 | 196,29 | **225,77** |
+| Độc lập · 40 ca | 3 | Lấy + fill | 242,19 | 258,64 | **290,73** |
+
+Trên [bộ gốc](results/p5g_budget.csv), đội ba xe hơn 5E **27,80%** khi chỉ lấy và **14,67%** khi lấy kèm fill. So với 5F, mức tăng tương ứng là **21,72%** và **16,15%**. Giá trị giao ở chế độ hỗn hợp giảm nhẹ so với 5E, từ 237,93 xuống 236,75. Ít xe cháy hơn giúp tăng điểm tổng. Không phải ca nào 5G cũng thắng.
+
+Không xe nào chạm 0, pin thấp nhất **17/200** trên 640 ca 5G gồm 320 ca gốc, 160 ca [kiểm tra lại](results/p5g_recheck.csv) và 160 ca [kiểm chứng độc lập](results/p5g_unseen.csv). Hệ thống vẫn có thể mất xe do cháy. Kết quả áp dụng cho các ca đã đo. [Bản trước khi kiểm tra hành lang](results/p5g_before_corridor.csv) được giữ riêng vì seed 82000–82009 đã giúp nhận ra điểm yếu. Chỉ dùng 83000–83009 cho kiểm chứng độc lập cuối cùng.
+
+Chạy từ gốc repo. Có thể bỏ hai lệnh đầu để dùng trọng số và cấu hình đã chọn. Giữ các tệp dữ liệu 5F và bản trước cải tiến nếu cần tái tạo đối chứng.
+
+```shell
+python -m experiments.train_p5g
+python -m experiments.tune_p5g
+python -m experiments.run_p5g
+python -m pytest -q
+```
 
 ## Tầng 5F · Điều phối, phân công và sạc
 
@@ -265,8 +299,9 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [05D · Mana và thu xe](notebooks/05d_nang_luong_va_thu_xe.ipynb) | Mạng học có chọn thời điểm gọi về tốt hơn quy tắc cố định? | Điểm Q, biểu đồ mana, ghép cặp 80 ca ba xe và phân tích biến động theo seed. |
 | [05E · Trạm sạc](notebooks/05e_tram_sac.ipynb) | Xe nên quay về sạc khi nào? | So sánh 480 lượt, điểm theo vùng cháy, đồ thị mana và hai ca chạy lại từ mạng. |
 | [05F · Điều phối liên hợp](notebooks/05f_dieu_phoi_lien_hop.ipynb) | Làm sao vừa lấy vừa fill mà vẫn giữ pin? | Ba mạng, 960 lượt đối chiếu và 80 ca bổ sung. |
+| [05G · Tối ưu điều phối](notebooks/05g_toi_uu_dieu_phoi.ipynb) | 5G có vượt 5E ở cả hai loại việc mà vẫn giữ pin? | Chênh lệch từng cặp, rủi ro đường về, 1.920 lượt đối chiếu. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Mười hai notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Mười ba notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 
@@ -349,7 +384,7 @@ Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với k
 
 ## Thuyết minh và kết quả từ bản COSH gốc
 
-Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5F nằm trong các notebook phía trên.
+Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5G nằm trong các notebook phía trên.
 
 Hệ thống Tìm đường & Lập kế hoạch cho Robot trong Kho hàng Hiện đại (Từ Tìm kiếm Cổ điển đến Học tăng cường)
 

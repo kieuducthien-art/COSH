@@ -50,6 +50,12 @@ class Charging(Dispatch):
         if chosen is not None:
             self.previous[r] = choices[chosen], score, .004*r.value, .05*chosen
 
+    def charge_scores(self, r, x):
+        values = self.network.scores(x).tolist()
+        dock, road = self.cfg.get("bias", (0., 0.))
+        values[1] += dock if r.position == r.exit else road
+        return values
+
     def step(self, case, t, fleet, live, entering):
         if t == case.limit:
             for r in list(self.previous):
@@ -66,10 +72,7 @@ class Charging(Dispatch):
             if self.name == RULE:
                 values, action = [], int(r.mana <= self.cfg["reserve"])
             else:
-                values = self.network.scores(x).tolist()
-                # Two action biases selected out of sample, kept at zero during training.
-                dock, road = self.cfg.get("bias", (0., 0.))
-                values[1] += dock if r.position == r.exit else road
+                values = self.charge_scores(r, x)
                 action = int(np.argmax(values))
                 if self.exploration:
                     rng, eps = self.exploration

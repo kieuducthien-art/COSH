@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Tối ưu 5G](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g) · [So sánh 5E, 5F, 5G](#tang-5g) · [Notebook 05G](notebooks/05g_toi_uu_dieu_phoi.ipynb)
+
 [Điều phối 5F](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f) · [Luật lấy và fill](#tang-5f) · [Notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb)
 
 [Xem trạm sạc 5E](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e) · [Notebook 05E](notebooks/05e_tram_sac.ipynb) · [Luật sạc và kết quả](#10-trạm-sạc-và-quyết-định-trở-về)
@@ -285,3 +287,41 @@ Phân công là quyết định lai. Điểm ghép việc lấy Q cộng 0,65 ×
 | Lấy và fill so với 5E + Fill | −23,16 | +17,28 | −2,94 | 25 / 3 / 52 |
 
 Khi lửa gần, số xe bị cháy giảm, nhưng 5F cũng giữ cả đội ngoài sàn 6/40 ca mỗi loại việc so với 3/40 của 5E. Khi lửa xa, ở chế độ hỗn hợp 5F giao 382,05 điểm/ca, thấp hơn 402,28 của 5E + Fill. [80 ca bổ sung](results/p5f_stress.csv) chỉ chạy 5F dự phòng để kiểm tra pin. Kết quả 0 xe cạn và pin thấp nhất 16 trên 400 ca không bảo đảm cho mọi bố trí, tốc độ cháy hay thời gian chờ.
+
+<a id="tang-5g"></a>
+## 12. Tầng 5G · Chọn đúng chuyến và giữ đường về
+
+**Xem hai quyết định khác nhau.** [R2 ở tick 128](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g&size=60&seed=2&tick=128) có 74 mana, đường tĩnh về cửa dài 56 bước. Dự phòng 18 mana kích hoạt yêu cầu sạc. Xe phải chạy về và xếp sau các xe đến trước. [R2 ở tick 23 của ca khác](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g&size=60&fire=near&seed=0&tick=23) được gọi về do rủi ro lửa. Thu xe vì lửa không tự động tạo yêu cầu sạc.
+
+### Mạng đã học và các quy tắc bổ sung
+
+[Huấn luyện](experiments/train_p5g.py) bắt đầu từ ba mạng 5F. Chia đều 240 ca cho hai cỡ đội và hai loại việc trên cả hai kho, vùng cháy gần và xa. Mỗi mạng có bộ nhớ tối đa 6.000 mẫu và lấy 48 mẫu mỗi lần cập nhật. Dùng Adam với bước học 0,00022, hệ số chiết khấu 0,97. Mỗi 80 cập nhật sao chép mạng online sang mạng đích. Ba mạng học cùng quỹ đạo với mục tiêu Double-DQN ở mục 11. Qua 240 ca, mỗi mạng cập nhật 1.200 lần. Mốc được chọn sau 160 ca, tương ứng 800 cập nhật mỗi mạng.
+
+| Thành phần | Cách quyết định khi chạy |
+|---|---|
+| Số xe | Cứ 10 tick, cộng ưu tiên chạy song song vào Q khi lửa xa cửa, trừ phạt ùn tắc. Lửa cách cửa tối đa 7 ô thì phạt 10 điểm cho mọi lựa chọn xuất xe. Ở 8–15 ô phạt mức trên một xe, ở 16–25 ô phạt mức trên hai xe. Đây là điểm phạt, xe đang về vẫn ở trên sàn. |
+| Nhận việc | BFS tính khoảng cách qua lối kệ, chọn mặt kệ theo tổng quãng đi và về. Loại việc quá thời gian hoặc vượt 182 mana, loại việc giữa đường nếu không đủ cả 18 mana dự trữ. Tại cửa, việc vượt mức pin hiện tại bị trừ điểm để xe có thể chọn sạc. |
+| Ghép việc | Điểm bắt đầu bằng 0,28 × Q. Cộng (giá trị + 8 nếu fill) / (5 + số tick đi vòng), trừ chi phí gần xe khác và nguy cơ lửa. Khoản 8 chỉ dùng xếp hạng. Mỗi fill vẫn ghi đúng 20 điểm. D* Lite xử lý đường động và bộ đặt chỗ ngăn va chạm. |
+| Sạc | Tại cửa, điều chỉnh điểm sạc bằng min(1, (nhu cầu gồm dự phòng + 30 − mana) / 100). Trên đường trừ 0,28 để hạn chế bỏ dở chuyến. Kiểm tra dự phòng và quyền ưu tiên vào cửa của 5F vẫn hoạt động. |
+
+**Đường về có bị cắt không?** [Mã quyết định](src/planners/rl_dqn/budget.py) loại đích cách lửa dưới ba ô, đường tới kệ kể cả nâng dài hơn bốn lần khoảng cách từ mặt kệ tới lửa hoặc cả chuyến dài hơn bốn lần khoảng cách từ cửa tới lửa. Khi lửa cách cửa tối đa 25 ô, xe kiểm tra từng ô trên một đường ngắn nhất từ mặt kệ về cửa. Gọi t là thời gian từ hiện tại đến ô đó nếu làm xong việc, d là khoảng cách Manhattan từ ô tới lửa hiện tại. Nếu **5d < t + 4**, xe bỏ phương án hoặc được gọi về ngay. Phép tính lặp từng tick khi đang làm việc. Mô hình chỉ dùng đám cháy hiện tại. Đường thực tế có thể thay đổi do người đi bộ, xe khác và lửa mới.
+
+### Tách huấn luyện và kiểm chứng
+
+| Seed | Mục đích | Kết quả |
+|---|---|---|
+| 80000–80239 | [Huấn luyện](results/p5g_training.csv) | 8.640 chuyển tiếp quy mô, 3.381 phân công và 3.624 sạc |
+| 81000–81002 | [Chọn trọng số](results/p5g_validation.csv) | Mốc 160 cao nhất trong ba mốc cùng không chạm 0 |
+| 81500–81507 | [Hiệu chỉnh giới hạn đội](results/p5g_gate.csv) | Phương án 2 đạt 42,59 điểm/ca |
+| 81600–81605 | [Hiệu chỉnh đường về](results/p5g_corridor.csv) | Trong 48 ca mỗi cấu hình, hệ số 5 đạt 81,45 điểm/ca, một xe cháy. Khi tắt kiểm tra có 29 xe cháy và 9,74 điểm/ca |
+| 0–9 và 62000–62009 | [So sánh gốc](results/p5g_budget.csv) | Cùng bộ phát lại với 5E và 5F |
+| 82000–82009 | [Kiểm tra lại](results/p5g_recheck.csv) | Bản đầu kém 5E 0,375 điểm/ca ba xe hỗn hợp. Bản cuối hơn 37,6275 điểm. Bộ này đã giúp phát hiện rủi ro, không còn là bộ độc lập |
+| 83000–83009 | [Kiểm chứng độc lập](results/p5g_unseen.csv) | Cố định chính sách trước khi chạy cả ba phương án. Đội ba xe hơn 5E 47,77 điểm khi chỉ lấy và 48,54 điểm khi có fill |
+
+[Bản lưu trước khi thêm kiểm tra đường về](results/p5g_before_corridor.csv) gồm 1.440 dòng của cả ba phương án. Không cộng lại vào kết quả cuối. Tác dụng của kiểm tra đường về có thể so trên cùng seed, cùng trọng số bằng [notebook](notebooks/05g_toi_uu_dieu_phoi.ipynb). So sánh 5G với 5F đo thay đổi của cả hệ thống, không tách riêng tác dụng của mạng.
+
+### Đọc đúng điểm số
+
+Trong 80 ca ba xe chỉ lấy, 5G thắng 49, hòa 5, thua 26 so với 5E. Khi kiêm fill, 5G thắng 43, hòa 3, thua 34. So với 5F, mỗi chế độ đều có 66 thắng, 3 hòa, 11 thua. **Cháy xa và lấy kèm fill** chỉ tăng 0,48 điểm/ca so với 5E. **Cháy gần** tăng 67,67 điểm/ca. Ở bộ gốc ba xe, 5G có một xe cháy trong mỗi chế độ, đồng thời có 6 ca chỉ lấy và 4 ca hỗn hợp không xuất xe. Không chạm 0 mana khác với luôn hoàn thành công việc hoặc tránh được lửa.
+
+Mở dashboard, chọn một chính sách để đổi phát lại. Thẻ trên bản đồ luôn so sánh 5G với hai mốc trong phạm vi đã chọn. Dòng chênh lệch cạnh bảng so chính sách đang phát với đối chứng được chọn. Dữ liệu seed bổ sung có bảng tổng hợp riêng, không có phát lại từng tick.

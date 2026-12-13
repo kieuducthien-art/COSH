@@ -53,7 +53,7 @@ else{
 }
 const warningAt=(stage5e?chargeData:teamData).thresholds[1];
 choices("seed",[...new Set(maps[0].cases.map(s=>s.seed))].map(i=>["Seed "+i,i]));
-for(const [id,def] of Object.entries({size:stage5e?120:60,fire:stage5c||stage5d?"near":"far",count:3,seed:stage5e?2:stage5d?3:stage5c?7:4,policy:stage5d||stage5e?learned:stage5c?"5C Linh hoạt":"D* Lite"})){
+for(const [id,def] of Object.entries({size:stage5g?60:stage5e?120:60,fire:stage5c||stage5d?"near":"far",count:3,seed:stage5g&&!chargeData.mixed?62006:stage5e?2:stage5d?3:stage5c?7:4,policy:stage5d||stage5e?learned:stage5c?"5C Linh hoạt":"D* Lite"})){
   $(id).value=query.get(id)??def;
   if($(id).selectedIndex<0)$(id).value=def;
 }
@@ -225,10 +225,12 @@ function dispatchPanel(t){
   if(run.control?.length){
     const [at,cap,values]=run.control.filter(c=>c[0]<=t).at(-1);
     $("reason").textContent="Tick "+at+" · Mạng điều phối chọn tối đa "+cap+" xe làm việc. Điểm Q cho từng phương án";
+    const raw=run.capacityQ?.[at/budgetData.interval];
+    if(raw)$("reason").textContent="Tick "+at+" · Chọn tối đa "+cap+" xe. Q của mạng → điểm sau điều chỉnh theo khoảng cách tới lửa.";
     $("scores").replaceChildren(...values.map((v,i)=>{
       const el=document.createElement("span");
       if(i===cap)el.className="active";
-      el.textContent=i+" xe · "+v.toLocaleString("vi-VN",{maximumFractionDigits:4});
+      el.textContent=i+" xe · "+(raw?format(raw[i])+" → ":"")+v.toLocaleString("vi-VN",{maximumFractionDigits:4});
       return el;
     }));
   }
@@ -256,6 +258,11 @@ function jump(times){
 function panel(){
   const t=tick();
   if(run.limits)dispatchPanel(t);
+  if(stage5g){
+    const recalls=(run.fireRecalls||[]).filter(e=>e[0]<=t),last=recalls.at(-1);
+    $("fireNote").textContent=run.fireRecalls?"Lệnh thu do nguy cơ mất đường về · "+recalls.length+
+      (last?" · Gần nhất tại tick "+last[0]+" với "+bot(last[1]):""):"";
+  }
   if(stage5e)showStation(t);
   $("scrub").value=t;$("time").textContent="Tick "+t+" / "+end;
   $("vehicles").replaceChildren();

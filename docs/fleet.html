@@ -102,8 +102,23 @@ summary{cursor:pointer;font-weight:600;color:var(--ink)}
 details p{margin-top:8px}
 @media(max-width:980px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;row-gap:14px}.stats div:nth-child(even){border:0}}
 @media(max-width:580px){.pad{padding:13px}.stats div{padding:0 12px}.stats strong{font-size:21px}.player,.tools{gap:6px}#floor{height:298px}nav{font-size:12px;gap:10px}button,select{font-size:12px;padding:8px}#scrub{order:6;flex-basis:100%}#play{min-width:98px}#time{min-width:auto}.legend{gap:7px}#live{font-size:12px}.player{justify-content:space-between}header{padding:10px 0}}
+#budgetSummary{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px 18px}
+#budgetSummary[hidden]{display:none}
+#budgetSummary b{display:block;font-size:21px}
+#budgetSummary div+div{border-left:1px solid var(--line);padding-left:16px}
+#budgetSummary small{font-size:13px}
+#budgetSummary a{font-size:13px;font-weight:500}
+#split{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:0 18px 16px}
+#split h3{font-size:14px;margin:0 0 5px}
+#split p{display:grid;grid-template-columns:140px 1fr 56px;align-items:center;gap:8px;font-size:13px}
+#split span{background:#eff3f3;border-radius:4px;overflow:hidden}
+#split i{display:block;height:10px}
+#split strong{text-align:right}
+#unseen{margin-top:16px}
+#unseen p{margin-top:10px}
+@media(max-width:760px){#budgetSummary{grid-template-columns:1fr 1fr}#budgetSummary div:nth-child(3){border:0;padding:0}#split{grid-template-columns:1fr}}
 </style>
-<header><strong class="logo">COSH</strong><nav><a href="?stage=5f">Điều phối 5F</a><a href="?stage=5e">Trạm sạc 5E</a><a href="?stage=5d">Tầng 5D</a><a href="?stage=5c">Tầng 5C</a><a href="#results">Hiệu quả</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md">Giải phẫu repo</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
+<header><strong class="logo">COSH</strong><nav><a href="?stage=5g">Tầng 5G</a><a href="?stage=5f">Điều phối 5F</a><a href="?stage=5e">Trạm sạc 5E</a><a href="?stage=5d">Tầng 5D</a><a href="?stage=5c">Tầng 5C</a><a href="#results">Hiệu quả</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md">Giải phẫu repo</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
 <main>
 <div class="line top"><h1>Điều phối đội xe</h1><div class="tools">
 <select id="work" hidden aria-label="Loại công việc"><option value="mixed">Lấy + fill hàng</option><option value="pick">Chỉ lấy hàng</option></select>
@@ -112,7 +127,7 @@ details p{margin-top:8px}
 <select id="seed" aria-label="Seed"></select>
 <select id="count" aria-label="Số robot"></select>
 </div></div>
-<p id="intro"></p>
+<p id="intro"></p><section class="card" id="budgetSummary" hidden></section>
 <div class="grid">
 <section class="card">
 <div class="line pad"><select id="policy" aria-label="Thuật toán"></select><label><input id="trails" type="checkbox" checked> Vệt đường</label><button id="view">Toàn kho</button></div>
@@ -177,12 +192,14 @@ details p{margin-top:8px}
 </main>
 <script>
 const params=new URLSearchParams(location.search);
-const stage5f=params.get("stage")==="5f";
+const stage5g=params.get("stage")==="5g";
+const stage5f=stage5g||params.get("stage")==="5f";
 const stage5e=stage5f||params.get("stage")==="5e";
-const sources=stage5f?[(params.get("mode")==="pick"?"joint-pick.js":"joint-mixed.js")+"?v=5f","charging.js?v=5f","joint.js?v=5f"]:
+const sources=stage5f?[(params.get("mode")==="pick"?"joint-pick.js":"joint-mixed.js")+"?v=5f","charging.js?v=5f","joint.js?v=5g"]:
   stage5e?["charge-data.js?v=5e","charging.js?v=5f"]:["fleet-data.js","team-data.js?v=5c","dispatch-data.js?v=5d"];
+if(stage5g)sources.push(params.get("mode")==="pick"?"budget-pick.js?v=5g":"budget-mixed.js?v=5g","budget.js?v=5g");
 document.getElementById("intro").textContent="Đang tải dữ liệu phát lại…";
-for(const file of [...sources,"fleet.js?v=5f"]){
+for(const file of [...sources,"fleet.js?v=5g"]){
   const script=document.createElement("script");
   script.async=false;
   script.src=file;

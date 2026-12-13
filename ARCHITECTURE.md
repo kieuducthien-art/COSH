@@ -179,3 +179,11 @@ Mỗi tick, xe giữ chỗ theo ngăn hàng rồi đề xuất bước. Điều 
 - [Huấn luyện](experiments/train_p5f.py) → [đối chiếu](experiments/run_p5f.py) → [kiểm tra seed mới](experiments/stress_p5f.py). Trọng số gồm [quy mô đội](data/checkpoints/joint_capacity.npz), [phân công](data/checkpoints/joint_assignment.npz) và [sạc](data/checkpoints/joint_charge.npz).
 - [Trang đội xe](docs/fleet.html) nạp một trong hai tệp [hỗn hợp](docs/joint-mixed.js) hoặc [chỉ lấy](docs/joint-pick.js). [Giao diện 5F](docs/joint.js) dùng chung bản đồ, Gantt và trạm sạc. Trường inbound ghi thời điểm đổi kiện trên xe. Mỗi bản ghi khác null là một lần nhận kiện.
 - [Kiểm thử](tests/test_joint.py) kiểm tra tái lập từ trọng số, cổng sạc, tồn kho, pin và dữ liệu trên web. [Notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb) phân tích từng loại công việc.
+
+## Tầng 5G · Chi phí hành trình và rủi ro đường về
+
+- [BudgetVehicle và BudgetDispatch](src/planners/rl_dqn/budget.py) mở rộng xe hỗn hợp và bộ điều phối 5F. Tách phương thức chấm điểm sạc trong [Charging](src/planners/rl_dqn/charging.py) để giữ nguyên cách tính của 5E và 5F. Hàm rollout nhận kiểu xe, còn replay dùng chung bộ kiểm tra tồn và pin.
+- [Huấn luyện](experiments/train_p5g.py) dùng [cấu hình](configs/p5g_budget.json) và ba bộ trọng số 5F. Kết quả gồm [quy mô](data/checkpoints/budget_capacity.npz), [công việc](data/checkpoints/budget_assignment.npz) và [sạc](data/checkpoints/budget_charge.npz).
+- [Hiệu chỉnh](experiments/tune_p5g.py) chọn [ngưỡng](configs/p5g_gate.json). [Đánh giá](experiments/run_p5g.py) ghép theo loại việc, kho, vùng, seed và số xe. Đối chứng gốc lấy từ 5F, đối chứng kiểm tra lại từ bản lưu ban đầu và bộ độc lập chạy mới cả ba phương án.
+- [Giao diện](docs/budget.js) tái dùng tệp phát lại của 5F và chỉ nạp thêm dữ liệu [chỉ lấy](docs/budget-pick.js) hoặc [hỗn hợp](docs/budget-mixed.js). Biểu đồ, nút phát và Gantt dùng chung với 5F. Bảng cuối tách bộ kiểm tra lại và bộ độc lập.
+- [Kiểm thử](tests/test_budget.py) · [Notebook](notebooks/05g_toi_uu_dieu_phoi.ipynb) · [Quy tắc](GIAI_PHAU.md#tang-5g)

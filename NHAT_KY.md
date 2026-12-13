@@ -131,3 +131,10 @@
 - Huấn luyện ba mạng Double-DQN trong 384 ca, chọn mốc 192 trên bộ hiệu chỉnh. Bổ sung sáu kiện chờ tại cửa, ưu tiên xe về và dự phòng 18 mana.
 - [960 lượt đối chiếu](results/p5f_joint.csv) và [80 lượt bổ sung](results/p5f_stress.csv). 5F có dự phòng giữ tối thiểu 16 mana trong 400 ca. Đội ba xe hơn 5E 8,26 điểm khi chỉ lấy và kém 5E + Fill 2,94 điểm khi kiêm nhập.
 - Sửa nhật ký bỏ sót 328 lần nhận kiện sau chuyến trước bằng cách dùng lịch sử thay đổi kiện trên xe. Chạy [notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb), 101 kiểm thử đạt. Kiểm tra Chrome 1440 × 960 và 390 × 844, đối chiếu 960 lượt 5F cùng 480 lượt 5E. [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f) cho phép đổi loại việc và tua tới lần fill, sạc, dự phòng hoặc giải phóng cửa.
+
+### 13-12-2026 · Tầng 5G · Kiểm tra đường về theo từng ô
+
+- Huấn luyện tiếp ba mạng 5F trên 240 ca một và ba xe. Chọn mốc 160, hiệu chỉnh mức phạt điều phối theo ngưỡng 7, 15, 25 ô.
+- Bản đầu kém 5E ở chế độ hỗn hợp trên seed 82000–82009. Lưu kết quả, kiểm tra từng ô trên đường về và chọn hệ số 5 bằng bộ hiệu chỉnh riêng. Dành seed 83000–83009 để kiểm chứng độc lập sau cùng.
+- Đối chiếu 1.920 lượt của ba phương án. Không xe 5G nào chạm 0 trong 640 ca, pin thấp nhất 17/200. Ở bộ gốc ba xe, điểm tăng 27,80% và 14,67% so với 5E, tăng 21,72% và 16,15% so với 5F.
+- Chạy [notebook 05G](notebooks/05g_toi_uu_dieu_phoi.ipynb), 110 kiểm thử đạt. Duyệt 960 lượt phát lại trên Chrome, kiểm tra điều khiển ở 1440 × 960 và 390 × 844, kiểm tra lại các trang 5D–5F. [Dashboard 5G](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5g) tách kết quả gốc, kiểm tra lại và độc lập.

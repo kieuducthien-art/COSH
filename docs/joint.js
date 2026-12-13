@@ -13,7 +13,7 @@ function setupJoint(){
   $("work").hidden=false;
   $("work").value=d.mixed?"mixed":"pick";
   $("work").onchange=()=>{
-    const params=new URLSearchParams({stage:"5f",mode:$("work").value});
+    const params=new URLSearchParams({stage:stage5g?"5g":"5f",mode:$("work").value});
     for(const id of ["size","seed","fire","count","scope"])params.set(id,$(id).value);
     params.set("policy",$("policy").value);
     if($("policy").value===fixed)params.set("policy",d.mixed?"5E Double-DQN":"5E + Fill");
@@ -34,9 +34,9 @@ function setupJoint(){
     const b=document.createElement("button");b.id=id;b.textContent=label;tools.append(b);
   }
   $("toFill").hidden=!d.mixed;
-  for(const [text,url] of [["5E chạm 0 mana","mode=pick&seed=62000&tick=308&policy=5E+Double-DQN"],
-      ["5F cùng ca","mode=pick&seed=62000&tick=308"],["Lấy và fill","mode=mixed"]]){
-    const a=document.createElement("a");a.textContent=text;a.href="?stage=5f&"+url;tools.append(a);
+  for(const [text,url] of [["5E chạm 0 mana","mode=pick&size=120&seed=62000&tick=308&policy=5E+Double-DQN"],
+      [stage5g?"5G cùng ca":"5F cùng ca","mode=pick&size=120&seed=62000&tick=308"],["Lấy và fill","mode=mixed"]]){
+    const a=document.createElement("a");a.textContent=text;a.href=(stage5g?"?stage=5g&":"?stage=5f&")+url;tools.append(a);
   }
   $("energyRules").textContent+=" Điểm tổng = điểm ròng + "+d.fillValue+" × số kiện đã fill.";
   $("energyRules").previousElementSibling.previousElementSibling.textContent=d.mixed?
@@ -47,6 +47,7 @@ function setupJoint(){
   $("training").textContent="Mạng sạc so sánh tiếp tục và quay về khi nhận việc hoặc sau mỗi "+d.review+
     " tick trên đường nếu mana thấp hơn thời gian còn lại và pin chưa đầy. Hai bản 5F dùng cùng trọng số. Bản dự phòng yêu cầu sạc khi mana ≤ số bước tĩnh về cửa + "+d.buffer+
     " và giải phóng cửa khi xe về bị chặn. Đường 50 mana chỉ để tham khảo. 5E dùng ngưỡng điều phối "+d.thresholds.join(" / ")+" ô và mạng sạc gốc.";
+  if(stage5g)setupBudget(info);
   headers("table",["Thuật toán","Điểm tổng","Δ tổng","Xe chạm 0","Pin thấp nhất","Điểm ròng","Giá trị giao","Kiện fill","Xe cháy","Mana dùng","Lượt sạc","Lệnh dự phòng","Ca không xuất xe"]);
   headers("repeatRows",["Đội ba xe","Điểm 0–9","Điểm 62000–62009","Điểm gộp","Giá trị giao","Kiện fill","Xe chạm 0","Xe cháy","Ca không xuất xe"]);
 }
@@ -60,6 +61,12 @@ function jointStart(){
   return Math.min(...r.robots.flatMap(b=>b.events.filter(e=>e[1]==="fill").map(e=>e[0])),84);
 }
 function loadJoint(){
+  for(const [t,i] of run.fireRecalls||[])events.push({t,i,kind:"fireBack",text:"Thu xe sớm · nguy cơ lửa cắt đường về"});
+  if(stage5g){
+    const times=(run.fireRecalls||[]).map(e=>e[0]);
+    $("toFire").disabled=!times.length;
+    $("toFire").onclick=()=>jump(times);
+  }
   for(const [t,i,m,d] of run.guards)events.push({t,i,kind:"guard",text:"Dự phòng · "+m+" mana, còn "+d+" bước về cửa"});
   for(const [t,i] of run.clearance)events.push({t,i,kind:"clear",text:"Rời lối vào để xe khác về cửa"});
   run.robots.forEach((r,i)=>{
@@ -75,7 +82,7 @@ function loadJoint(){
 
 function showReserve(t){
   const guards=run.guards.filter(e=>e[0]<=t), last=guards.at(-1);
-  $("reserveNote").textContent=run.metrics.policy===learned?
+  $("reserveNote").textContent=(run.metrics.policy===learned||(stage5g&&run.metrics.policy===policies[1]))?
     "Dự phòng · "+guards.length+" lần bắt buộc về sạc · "+run.clearance.filter(e=>e[0]<=t).length+" lần giải phóng cửa. "+
     (last?"Lần gần nhất ở tick "+last[0]+", "+bot(last[1])+" còn "+last[2]+" mana ≤ "+last[3]+" bước + "+chargeData.buffer+" dự trữ.":"Ngưỡng về sạc bằng số bước tĩnh về cửa cộng "+chargeData.buffer+" mana."):
     "Đang xem "+run.metrics.policy+" · Không dùng lớp dự phòng của 5F.";
@@ -102,6 +109,7 @@ function jointComparison(){
     diff.filter(d=>d>0).length+" thắng, "+diff.filter(d=>d===0).length+" hòa, "+diff.filter(d=>d<0).length+" thua.";
   $("impact").textContent="Bật dự phòng cho cùng mạng 5F làm số xe chạm 0 thay đổi từ "+jointSum(metrics(policies[1]),"zero")+" đến "+
     jointSum(metrics(learned),"zero")+" · "+signedJoint(score(learned)-score(policies[1]))+" điểm/ca.";
+  if(stage5g)budgetComparison(cases,n,metrics,score);
   $("table").replaceChildren();
   for(const p of policies){
     const rows=metrics(p),tr=$("table").insertRow(),b=document.createElement("button");
