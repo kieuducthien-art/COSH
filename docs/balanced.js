@@ -18,6 +18,10 @@ function setupBalance(info){
       <p id="balanceHelp"></p><div id="bothTeams" aria-live="polite"></div>
       <p id="balanceLegend"></p>`;
   $("results").before(card);
+  // The fragment target is created after the HTML parser has finished.
+  if(location.hash==="#balance"){
+    window.addEventListener("load",()=>requestAnimationFrame(()=>card.scrollIntoView()),{once:true});
+  }
   $("balanceSet").onchange=$("balanceFire").onchange=showBalance;
 }
 
