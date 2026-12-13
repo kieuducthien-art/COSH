@@ -125,3 +125,9 @@
 - Huấn luyện Double-DQN 384 ca. Chọn trọng số sau ca 288 rồi hiệu chỉnh điểm hành động tại cửa và trong kho trên 32 tình huống riêng.
 - Xuất [480 lượt](results/p5e_charge.csv). Gộp 80 ca ba xe, 5E đạt 165,17625 điểm so với 147,4075 của 5D gốc và 155,965 của quy tắc sạc 50 mana. Hai ca 5E vẫn cạn pin.
 - Chạy [notebook 05E](notebooks/05e_tram_sac.ipynb), kiểm tra 89 ca kiểm thử và đối chiếu 480 lượt phát lại. [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e) hiển thị trạng thái cổng, đồ thị năng lượng, điểm quyết định và nút tua đến các mốc sạc.
+
+### 13-12-2026 · Tầng 5F · Điều phối đội, lấy, fill và sạc
+
+- Huấn luyện ba mạng Double-DQN trong 384 ca, chọn mốc 192 trên bộ hiệu chỉnh. Bổ sung sáu kiện chờ tại cửa, ưu tiên xe về và dự phòng 18 mana.
+- [960 lượt đối chiếu](results/p5f_joint.csv) và [80 lượt bổ sung](results/p5f_stress.csv). 5F có dự phòng giữ tối thiểu 16 mana trong 400 ca. Đội ba xe hơn 5E 8,26 điểm khi chỉ lấy và kém 5E + Fill 2,94 điểm khi kiêm nhập.
+- Sửa nhật ký bỏ sót 328 lần nhận kiện sau chuyến trước bằng cách dùng lịch sử thay đổi kiện trên xe. Chạy [notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb), 101 kiểm thử đạt. Kiểm tra Chrome 1440 × 960 và 390 × 844, đối chiếu 960 lượt 5F cùng 480 lượt 5E. [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f) cho phép đổi loại việc và tua tới lần fill, sạc, dự phòng hoặc giải phóng cửa.

@@ -39,7 +39,7 @@ choices("size",maps.map(m=>["Kho "+m.width+" × "+m.height,m.width]));
 choices("count",config.robot_counts.map(n=>[n+" robot",n]));
 choices("policy",policies.map(p=>[p,p]));
 choices("base",policies.map(p=>[p,p]));
-if(stage5e)setupCharging();
+if(stage5e){setupCharging();if(stage5f)setupJoint();}
 else{
   $("base").value="Utility";
   $("learning").textContent="5D Double-DQN chọn giới hạn lấy hàng mỗi "+dispatchData.interval+
@@ -47,7 +47,7 @@ else{
     dispatchData.selected+" theo điểm hiệu chỉnh. 5D Ngưỡng 5C dùng cùng cách chọn hàng với 5D nhưng giữ các ngưỡng của 5C. Số xe thực tế còn phụ thuộc lối vào, hàng có sẵn và xe đang quay về.";
   const [stopAt,oneAt,twoAt]=teamData.thresholds;
   $("training").textContent="Mạng Double-DQN dùng chung được học qua "+teamData.episodes+" ca ba xe, "+
-    format(teamData.updates)+" lần cập nhật. Giới hạn xe lấy hàng khi lửa cách cửa từ 0 đến "+stopAt+
+    format(teamData.updates)+" lần cập nhật. Giới hạn xe làm việc khi lửa cách cửa từ 0 đến "+stopAt+
     " ô là 0 xe, từ "+(stopAt+1)+" đến "+oneAt+" ô là 1 xe, từ "+(oneAt+1)+" đến "+twoAt+
     " ô là 2 xe, xa hơn là cả đội. Ngưỡng do thử nghiệm trên bộ hiệu chỉnh riêng, không do mạng Q dự đoán.";
 }
@@ -125,6 +125,16 @@ function draw(){
     rect(x+.01,y+.01,.98,.98,i===undefined?"#51756a":colors[i]);
     if(s>13)text(sku+z,x+.5,y+.51,.44,"white");
   }
+  if(stage5f){
+    const filled=new Set(events.filter(e=>e.kind==="fill"&&e.t<=t).map(e=>key(e.slot)));
+    for(const [slot,[sku]] of scenario.incoming){
+      const [y,x,z]=slot;
+      if(waves[t].has(key([y,x])))continue;
+      const done=filled.has(key(slot));
+      rect(x+.08,y+.08,.84,.84,done?"#047869":"#8b4298");
+      if(s>13)text((done?"✓":sku)+z,x+.5,y+.51,.44,"white");
+    }
+  }
   for(const cell of waves[t]){
     const [y,x]=cell.split(",").map(Number);
     rect(x,y,1,1,"#f5a47a");dot(x+.5,y+.5,.43,"#d54222");
@@ -132,7 +142,7 @@ function draw(){
     c.closePath();c.fillStyle="#ffdc69";c.fill();
   }
   const [ey,ex]=map.exit;
-  const charger=stage5e&&run.metrics.policy!==fixed;
+  const charger=stage5e&&(stage5f||run.metrics.policy!==fixed);
   rect(ex,ey,1,1,charger?"#6850b7":"#173c44");text(charger?"⚡":"⚑",ex+.5,ey+.5,.8,"white");
   if($("trails").checked)run.robots.forEach((r,i)=>{
     c.beginPath();let pen=false;
@@ -214,7 +224,7 @@ function dispatchPanel(t){
   const active=run.robots.filter(r=>onFloor(r.frames[t])).length;
   if(run.control?.length){
     const [at,cap,values]=run.control.filter(c=>c[0]<=t).at(-1);
-    $("reason").textContent="Tick "+at+" · Mạng điều phối chọn tối đa "+cap+" xe lấy hàng. Điểm Q cho từng phương án";
+    $("reason").textContent="Tick "+at+" · Mạng điều phối chọn tối đa "+cap+" xe làm việc. Điểm Q cho từng phương án";
     $("scores").replaceChildren(...values.map((v,i)=>{
       const el=document.createElement("span");
       if(i===cap)el.className="active";
@@ -224,20 +234,20 @@ function dispatchPanel(t){
   }
   $("current").replaceChildren();
   for(const [title,value,warn] of [
-    ["Lửa cách cửa",distance+" ô",!run.control?.length&&distance<=warningAt],["Giới hạn lấy hàng",limit+" xe",limit<run.robots.length],
+    ["Lửa cách cửa",distance+" ô",!run.control?.length&&distance<=warningAt],["Giới hạn làm việc",limit+" xe",limit<run.robots.length],
     ["Đang trên sàn",active+" / "+run.robots.length,false],
-    [stage5e?"Gọi về do lửa":"Lệnh gọi về",run.limits.slice(0,t+1).reduce((s,e)=>s+e[2].length,0),false]]){
+    [stage5e&&!stage5f?"Gọi về do lửa":"Lệnh gọi về",run.limits.slice(0,t+1).reduce((s,e)=>s+e[2].length,0),false]]){
     const d=document.createElement("div"),b=document.createElement("b");
     if(warn)d.className="warn";
     b.textContent=value;d.append(title,b);$("current").append(d);
   }
   const last=run.assignments.filter(a=>a[0]<=t).pop();
   const at=last?run.assignments.filter(a=>a[0]===last[0]):[];
-  const description=at.map(([,i,slot,q,bid,,changed])=>bot(i)+" → "+(slot?"("+slot.join(", ")+")":"cửa")+
+  const description=at.map(([,i,slot,q,bid,,changed])=>bot(i)+" → "+(slot?(stage5f?jobLabel(slot):"")+"("+slot.join(", ")+")":"cửa")+
     " · Q "+format(q)+" · điểm phân công "+format(bid)+(changed?" · đổi lựa chọn Q":"")).join(" | ");
   $("decision").textContent=t===end?"Kết thúc ca. Giới hạn và khoảng cách lấy theo tick điều phối cuối.":
-    recalls.length?"Tick "+t+" · Gọi "+recalls.map(bot).join(", ")+" về cửa. Lệnh này thay thế đích lấy hàng.":
-    last?"Tick "+last[0]+" · "+description:"Chưa phân công xe lấy hàng.";
+    recalls.length?"Tick "+t+" · Gọi "+recalls.map(bot).join(", ")+" về cửa. Lệnh này thay thế đích đang theo.":
+    last?"Tick "+last[0]+" · "+description:"Chưa phân công xe làm việc.";
 }
 function jump(times){
   if(!times.length)return;
@@ -255,8 +265,14 @@ function panel(){
     const name=document.createElement("b");name.style.background=colors[i];name.textContent=bot(i);
     const main=document.createElement("div"),caption=document.createElement("small");
     caption.textContent="Giỏ "+load+" điểm · "+drops+" chuyến giao";
+    if(stage5f){
+      const parcel=r.inbound.filter(a=>a[0]<=t).at(-1)?.[1];
+      if(parcel)caption.textContent="Kiện fill → ("+parcel.join(", ")+")";
+      const n=r.events.filter(e=>e[0]<=t&&e[1]==="fill").length;
+      if(n)caption.textContent+=" · "+n+" fill";
+    }
     main.append(phases[phase][0]+(goal?" → ("+goal.join(", ")+")":""),caption);
-    const amount=document.createElement("strong");amount.textContent=delivered+" điểm";
+    const amount=document.createElement("strong");amount.textContent=delivered+(stage5f?" điểm giao":" điểm");
     const battery=document.createElement("div"),bar=document.createElement("progress");
     battery.className="battery";
     bar.max=batteryMax;bar.value=r.energy[t];
@@ -273,12 +289,12 @@ function panel(){
   const lost=done.filter(e=>e.kind==="burn").length;
   $("live").textContent="Đã giao "+units+" món · "+waves[t].size+" ô cháy · "+lost+" xe cháy · Người ("+scenario.human[t].join(", ")+")";
   $("stats").replaceChildren();
-  for(const [title,value] of [["Chuyến đã giao",drops.length],["Giá trị đã giao",total+" điểm"],["Tick xe nhường",done.filter(e=>e.kind==="yield").length],["Va chạm xe / người",contacts[t].join(" / ")]]){
+  for(const [title,value] of [["Chuyến đã giao",drops.length],["Giá trị đã giao",total+" điểm"],stage5f&&chargeData.mixed?["Đã fill",done.filter(e=>e.kind==="fill").length+" / "+scenario.incoming.length]:["Tick xe nhường",done.filter(e=>e.kind==="yield").length],["Va chạm xe / người",contacts[t].join(" / ")]]){
     const block=document.createElement("div"),b=document.createElement("strong");
     b.textContent=value;block.append(title,b);$("stats").append(block);
   }
   const log=$("events");log.replaceChildren();
-  if(!done.length)log.textContent="Xe đầu tiên xuất phát từ cửa.";
+  if(!done.length)log.textContent="Chưa có sự kiện.";
   for(const e of done.slice(-25).reverse()){
     const b=document.createElement("button"),who=document.createElement("b");
     who.textContent="T"+e.t+(e.i>=0?" · "+bot(e.i):"");who.style.color=colors[e.i]||"#5d7479";
@@ -288,6 +304,7 @@ function panel(){
   $("conflict").textContent=yields.length?"Tới lượt nhường":"Không có lượt nhường";
 }
 function compare(){
+  if(stage5f)return jointComparison();
   const scope=$("scope").value,count=$("count").value;
   const all=maps.flatMap(m=>m.cases);
   const cases=scope==="all"?all:scope==="zone"?all.filter(s=>s.fire===scenario.fire):
@@ -358,6 +375,7 @@ function compare(){
     ". "+winners(0)+" đạt điểm cao nhất ("+format(best(0))+"). "+winners(4)+" hoàn thành nhiều chuyến nhất ("+format(best(4))+").";
 }
 function replication(){
+  if(stage5f)return jointRepeat();
   if(stage5e)return chargeComparison();
   const zone=$("sample").value,include=s=>zone==="all"||s.fire===zone;
   const old=maps.flatMap(m=>m.cases).filter(include);
@@ -438,11 +456,11 @@ function load(at){
     const back=[],bids=[];
     run.limits.forEach(([,limit,robots],t)=>{
       if(robots.length)back.push(t);
-      for(const i of robots)events.push({t,i,kind:"recall",text:"Gọi về cửa · giới hạn còn "+limit+" xe lấy hàng"});
+      for(const i of robots)events.push({t,i,kind:"recall",text:"Gọi về cửa · giới hạn còn "+limit+" xe làm việc"});
     });
     for(const [t,i,slot,q,bid,group,changed] of run.assignments){
       if(changed||group>1)bids.push(t);
-      events.push({t,i,kind:"assign",text:"Đích "+(slot?"("+slot.join(", ")+")":"cửa")+" · Q "+format(q)});
+      events.push({t,i,kind:"assign",text:"Đích "+(slot?(stage5f?jobLabel(slot):"")+"("+slot.join(", ")+")":"cửa")+" · Q "+format(q)});
     }
     $("recall").disabled=!back.length;
     $("recall").textContent=back.length?"Tới lệnh thu xe":"Không có lệnh thu";
@@ -450,11 +468,11 @@ function load(at){
     $("bid").textContent=bids.length?"Xem ghép việc":"Xem phân công";
     $("bid").disabled=!run.assignments.length;
     $("bid").onclick=()=>jump(bids.length?bids:run.assignments.map(a=>a[0]));
-    legend("capacityKey",[["Xe trên sàn","#a7d9cc"],["Giới hạn lấy hàng","#a44229"]]);
+    legend("capacityKey",[["Xe trên sàn","#a7d9cc"],["Giới hạn làm việc","#a44229"]]);
   }
   run.robots.forEach((r,i)=>{
     for(const [t,kind,slot,value] of r.events){
-      const text=kind==="drop"?"Giao "+slot+" món · +"+value+" điểm":kind==="pick"?"Lấy ("+slot.join(", ")+") · "+value+" điểm":"Hủy lấy ("+slot.join(", ")+")";
+      const text=kind==="fill"?"Fill ("+slot.join(", ")+") · +"+value+" điểm":kind==="drop"?"Giao "+slot+" món · +"+value+" điểm":kind==="pick"?"Lấy ("+slot.join(", ")+") · "+value+" điểm":"Hủy lấy ("+slot.join(", ")+")";
       events.push({t,i,kind,slot,value,text});
     }
     r.frames.forEach(([p,kind],t)=>{
@@ -465,8 +483,14 @@ function load(at){
   yields=events.filter(e=>e.kind==="yield").map(e=>e.t);
   $("intro").textContent=end+" tick · "+scenario.items.length+" món hàng · Giỏ 3 món mỗi xe · Một cửa xuất dùng chung · "+(scenario.fire==="far"?"Lửa bắt đầu ở góc xa cửa.":"Lửa bắt đầu gần cửa xuất.");
   $("gantt").style.height=(36+30*run.robots.length)+"px";
-  const dockKey=stage5e&&run.metrics.policy!==fixed?["Cửa và trạm sạc","#6850b7"]:["Cửa xuất","#173c44"];
+  const dockKey=stage5e&&(stage5f||run.metrics.policy!==fixed)?["Cửa và trạm sạc","#6850b7"]:["Cửa xuất","#173c44"];
   legend("mapLegend",run.robots.map((_,i)=>[bot(i),colors[i]]).concat([["Người","#7044a2"],["Lửa","#d54222"],["Hàng","#51756a"],dockKey]));
+  if(stage5f&&chargeData.mixed){
+    $("intro").textContent+=" Có "+scenario.incoming.length+" kiện fill chờ tại cửa.";
+    const item=document.createElement("span");
+    item.innerHTML='<i style="background:#8b4298"></i>Đích fill · ✓ đã đặt';
+    $("mapLegend").append(item);
+  }
   legend("modes",Object.values(phases));
   rendered=-1;seek(at);compare();
   if(at<end)$("play").textContent="▶ Phát";
@@ -489,6 +513,6 @@ for(const id of ["size","count","seed","policy","fire"])$(id).onchange=()=>load(
 $("scope").onchange=compare;
 $("base").onchange=compare;
 $("capacity").onclick=e=>seek(Math.round((e.offsetX-24)*end/($("capacity").clientWidth-45)));
-load(Math.max(0,Math.min(end,Number(query.get("tick")||(stage5e?84:stage5d?30:7))||0)));
+load(Math.max(0,Math.min(end,Number(query.get("tick")||(stage5f?jointStart():stage5e?84:stage5d?30:7))||0)));
 if(window.ResizeObserver)new ResizeObserver(paint).observe($("floor"));
 else window.addEventListener("resize",paint);

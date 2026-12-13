@@ -1,5 +1,7 @@
 # COSH · Robot tìm đường trong kho hàng
 
+**Tầng 5F** · [Lấy và fill hàng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f) · [Chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f&mode=pick) · [Notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb) · [960 lượt đối chiếu](results/p5f_joint.csv)
+
 **Tầng 5E** · [Trạm sạc và ca dài](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e) · [Notebook 05E](notebooks/05e_tram_sac.ipynb) · [480 lượt ca dài](results/p5e_charge.csv) · [Giải phẫu COSH](GIAI_PHAU.md)
 
 **Tầng 5D** · [Mở dashboard điều phối và mana](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Giải phẫu chi tiết repo](GIAI_PHAU.md) · [Notebook 05D](notebooks/05d_nang_luong_va_thu_xe.ipynb) · [480 lượt đối chiếu](results/p5d_fleet.csv)
@@ -13,6 +15,34 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5F · Điều phối, phân công và sạc
+
+[Đến tick 154 của seed 2](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f&seed=2&tick=154). R2 có 48 mana và cách cửa 31 bước. Dự phòng 18 mana kích hoạt lệnh sạc. Chọn **5F DDQN** rồi **Tới lúc hết mana** để xem cùng xe chạm 0 ở tick 209 khi tắt lớp dự phòng.
+
+Ba mạng Double-DQN cùng học trong 384 ca. Một mạng chọn giới hạn xe, một mạng chấm điểm công việc, một mạng chọn lúc sạc. D* Lite tìm đường. 5F dự phòng còn kiểm tra từng tick và giải phóng cửa cho xe về. Xem [giải phẫu](GIAI_PHAU.md#tang-5f), [cấu hình](configs/p5f_joint.json), [lịch học](results/p5f_training.csv) và [hiệu chỉnh](results/p5f_validation.csv).
+
+**Mỗi dòng gồm 80 ca ba xe.** Điểm tổng = giá trị giao + 20 × kiện fill − 100 × xe cháy − 0,1 × mana tiêu hao. Ba cột cuối đếm tổng số. 5E + Fill là bản mở rộng danh sách việc của 5E, dùng cùng sáu kiện đặt trước tại cửa như 5F.
+
+| Công việc | Chính sách | Điểm/ca | Kiện fill/ca | Xe chạm 0 | Xe cháy | Ca không xuất xe |
+|---|---|---:|---:|---:|---:|---:|
+| Chỉ lấy | 5E gốc | 165,18 | 0 | 2 | 29 | 3 |
+| Chỉ lấy | 5F DDQN | 174,67 | 0 | 7 | 12 | 6 |
+| Chỉ lấy | 5F dự phòng | 173,44 | 0 | **0** | 12 | 6 |
+| Lấy và fill | 5E + Fill | 232,20 | 3,38 | 4 | 24 | 3 |
+| Lấy và fill | 5F DDQN | 237,22 | 3,25 | 14 | 10 | 6 |
+| Lấy và fill | 5F dự phòng | 229,26 | 3,30 | **0** | 13 | 6 |
+
+**Pin nhỏ nhất là 16/200** trong 320 ca 5F dự phòng (một và ba xe) cùng [80 ca ba xe bổ sung](results/p5f_stress.csv). Đây là kết quả thực nghiệm. Với ba xe, 5F dự phòng hơn 5E 8,26 điểm khi chỉ lấy, kém 2,94 điểm khi có fill. Với một xe, chênh lệch lần lượt là −2,53 và +1,13. Không gộp điểm của hai loại công việc.
+
+Chạy từ gốc repo. Có thể bỏ lệnh đầu nếu dùng trọng số đã lưu. Dashboard đọc từng bộ phát lại theo chế độ.
+
+```shell
+python -m experiments.train_p5f
+python -m experiments.run_p5f
+python -m experiments.stress_p5f
+python -m pytest -q
+```
 
 ## Tầng 5E · Double-DQN chọn lúc về sạc
 
@@ -234,8 +264,9 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [05C · Học phối hợp](notebooks/05c_doi_xe_hoc_phoi_hop.ipynb) | Khi nào nên giảm số xe đi lấy hàng? | Huấn luyện, hiệu chỉnh, đối chứng 10 cấu hình và chạy lại hai ca có kết quả trái ngược. |
 | [05D · Mana và thu xe](notebooks/05d_nang_luong_va_thu_xe.ipynb) | Mạng học có chọn thời điểm gọi về tốt hơn quy tắc cố định? | Điểm Q, biểu đồ mana, ghép cặp 80 ca ba xe và phân tích biến động theo seed. |
 | [05E · Trạm sạc](notebooks/05e_tram_sac.ipynb) | Xe nên quay về sạc khi nào? | So sánh 480 lượt, điểm theo vùng cháy, đồ thị mana và hai ca chạy lại từ mạng. |
+| [05F · Điều phối liên hợp](notebooks/05f_dieu_phoi_lien_hop.ipynb) | Làm sao vừa lấy vừa fill mà vẫn giữ pin? | Ba mạng, 960 lượt đối chiếu và 80 ca bổ sung. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Mười một notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Mười hai notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 
@@ -318,7 +349,7 @@ Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với k
 
 ## Thuyết minh và kết quả từ bản COSH gốc
 
-Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5E nằm trong các notebook phía trên.
+Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5F nằm trong các notebook phía trên.
 
 Hệ thống Tìm đường & Lập kế hoạch cho Robot trong Kho hàng Hiện đại (Từ Tìm kiếm Cổ điển đến Học tăng cường)
 

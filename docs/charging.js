@@ -51,9 +51,10 @@ function loadStation(){
     const t=r.frames.findIndex(f=>f[1]==="empty");
     if(t>=0)events.push({t,i,kind:"empty",text:"Cạn mana, ngừng hoạt động"});
   });
+  if(stage5f)loadJoint();
   const times=k=>events.filter(e=>e.kind===k).map(e=>e.t).sort((a,b)=>a-b);
   for(const [id,steps] of [["toReview",run.reviews.map(r=>r[0])],["toRequest",times("request")],["toPlug",times("charge")],
-                           ["toFull",times("full")],["toEmpty",times("empty")]]){
+                           ["toFull",times("full")],["toEmpty",stage5f?run.robots.flatMap(r=>[r.energy.indexOf(0)]).filter(i=>i>=0).sort((a,b)=>a-b):times("empty")]]){
     $(id).disabled=!steps.length;
     $(id).onclick=()=>jump(steps);
   }
@@ -64,7 +65,7 @@ function showStation(t){
   const frames=run.robots.map(r=>r.frames[t]);
   const plug=frames.findIndex(f=>f[1]==="charge");
   const queue=frames.flatMap((f,i)=>f[1]==="plug_wait"?[bot(i)]:[]);
-  const state=run.metrics.policy===fixed?"Không sử dụng trạm":plug<0?"Cổng trống":
+  const state=!stage5f&&run.metrics.policy===fixed?"Không sử dụng trạm":plug<0?"Cổng trống":
     bot(plug)+" đang sạc · "+run.robots[plug].energy[t]+" / "+batteryMax+" mana";
   $("port").textContent="⚡ "+state+(queue.length?" · Chờ "+queue.join(", "):"");
   $("stationState").textContent=state;
@@ -75,17 +76,18 @@ function showStation(t){
     if(r.frames[k][1]==="plug_wait")wait++;
   }
   const metrics=["Tiêu hao "+used+" mana","Đã nạp "+added+" mana","Chờ sạc "+wait+" tick xe",
-                 "Cạn pin "+frames.filter(f=>f[1]==="empty").length+" xe"];
+                 stage5f?"Chạm 0 mana "+run.robots.filter(r=>r.energy.slice(0,t+1).includes(0)).length+" xe":"Cạn pin "+frames.filter(f=>f[1]==="empty").length+" xe"];
   $("stationMetrics").replaceChildren(...metrics.map(v=>{
     const b=document.createElement("strong");b.textContent=v;return b;
   }));
+  if(stage5f)showReserve(t);
   const at=run.reviews.filter(e=>e[0]<=t).at(-1)?.[0];
-  $("chargeReason").textContent=run.metrics.policy===fixed?"5D gốc không có trạm. Xe cạn mana dừng hoạt động đến hết ca.":
+  $("chargeReason").textContent=!stage5f&&run.metrics.policy===fixed?"5D gốc không có trạm. Xe cạn mana dừng hoạt động đến hết ca.":
     !run.reviews.length?"Ca này không có thời điểm cần xét sạc.":
     at===undefined?"Chưa có quyết định sạc. Chọn “Tới quyết định” để xem lần đánh giá kế tiếp.":
     run.reviews.filter(e=>e[0]===at).map(([,i,a,q,mana,d])=>
       "Tick "+at+" · "+bot(i)+" còn "+mana+" mana · Cách cửa "+d+" bước trên sàn tĩnh · "+
-      (q.length?"Điểm tiếp tục "+q[0].toFixed(4).replace(".",",")+" / sạc "+q[1].toFixed(4).replace(".",","):
+      (stage5f?"Mạng đề xuất · ":"")+(q.length?"Điểm tiếp tục "+q[0].toFixed(4).replace(".",",")+" / sạc "+q[1].toFixed(4).replace(".",","):
       "Ngưỡng "+chargeData.reserve+" mana")+" → "+(a?(d?"Về sạc":"Vào trạm"):"Tiếp tục")).join(" | ");
 }
 

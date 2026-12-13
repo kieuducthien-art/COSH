@@ -103,9 +103,10 @@ details p{margin-top:8px}
 @media(max-width:980px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr;row-gap:14px}.stats div:nth-child(even){border:0}}
 @media(max-width:580px){.pad{padding:13px}.stats div{padding:0 12px}.stats strong{font-size:21px}.player,.tools{gap:6px}#floor{height:298px}nav{font-size:12px;gap:10px}button,select{font-size:12px;padding:8px}#scrub{order:6;flex-basis:100%}#play{min-width:98px}#time{min-width:auto}.legend{gap:7px}#live{font-size:12px}.player{justify-content:space-between}header{padding:10px 0}}
 </style>
-<header><strong class="logo">COSH</strong><nav><a href="?stage=5e">Trạm sạc 5E</a><a href="?stage=5d">Tầng 5D</a><a href="?stage=5c">Tầng 5C</a><a href="#results">Hiệu quả</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md">Giải phẫu repo</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
+<header><strong class="logo">COSH</strong><nav><a href="?stage=5f">Điều phối 5F</a><a href="?stage=5e">Trạm sạc 5E</a><a href="?stage=5d">Tầng 5D</a><a href="?stage=5c">Tầng 5C</a><a href="#results">Hiệu quả</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md">Giải phẫu repo</a><a href="simulation.html?study=return">Một chuyến</a><a href="index.html">Kho 3D ↗</a></nav></header>
 <main>
 <div class="line top"><h1>Điều phối đội xe</h1><div class="tools">
+<select id="work" hidden aria-label="Loại công việc"><option value="mixed">Lấy + fill hàng</option><option value="pick">Chỉ lấy hàng</option></select>
 <select id="size" aria-label="Kích thước kho"></select>
 <select id="fire" aria-label="Vị trí cháy"><option value="far">Cháy xa cửa</option><option value="near">Cháy gần cửa</option></select>
 <select id="seed" aria-label="Seed"></select>
@@ -137,7 +138,7 @@ details p{margin-top:8px}
 <div class="tools"><a href="?stage=5e&amp;size=60&amp;seed=3&amp;tick=28">Xe quay về từ kệ</a><a href="?stage=5e&amp;seed=2&amp;tick=84">Chờ cổng sạc</a><a href="?stage=5e&amp;seed=62000&amp;tick=308">Cạn pin sau khi sạc</a></div>
 <div id="energyLegend" class="legend"></div>
 <canvas id="energyChart" aria-label="Mana từng robot theo tick, nhấn để tua"></canvas>
-<p id="chargeReason"></p>
+<p id="chargeReason"></p><p id="reserveNote" hidden></p>
 <div class="tools"><button id="toReview">Tới quyết định</button><button id="toRequest">Tới lệnh sạc</button><button id="toPlug" class="primary">Tới lúc cắm sạc</button><button id="toFull">Tới lúc đầy</button><button id="toEmpty">Tới lúc hết mana</button></div>
 </section>
 <section id="dispatch" class="card pad" hidden>
@@ -175,10 +176,13 @@ details p{margin-top:8px}
 </section>
 </main>
 <script>
-const stage5e=new URLSearchParams(location.search).get("stage")==="5e";
-const sources=stage5e?["charge-data.js?v=5e","charging.js?v=5e"]:["fleet-data.js","team-data.js?v=5c","dispatch-data.js?v=5d"];
+const params=new URLSearchParams(location.search);
+const stage5f=params.get("stage")==="5f";
+const stage5e=stage5f||params.get("stage")==="5e";
+const sources=stage5f?[(params.get("mode")==="pick"?"joint-pick.js":"joint-mixed.js")+"?v=5f","charging.js?v=5f","joint.js?v=5f"]:
+  stage5e?["charge-data.js?v=5e","charging.js?v=5f"]:["fleet-data.js","team-data.js?v=5c","dispatch-data.js?v=5d"];
 document.getElementById("intro").textContent="Đang tải dữ liệu phát lại…";
-for(const file of [...sources,"fleet.js?v=5e"]){
+for(const file of [...sources,"fleet.js?v=5f"]){
   const script=document.createElement("script");
   script.async=false;
   script.src=file;

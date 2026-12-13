@@ -170,13 +170,13 @@ class Vehicle(FireTrip):
                             self.goal.slot if self.goal else None])
 
 
-def simulate(case, policy, model, count, *, dispatcher=None, station=None):
+def simulate(case, policy, model, count, *, dispatcher=None, station=None, vehicle_type=Vehicle):
     """Hold claims until pick, cancellation or fire. Admit at most one robot per tick."""
     memory = RackMemory(case.layout.slots, case.cfg["slot_capacity"])
     for slot, (sku, _) in case.items.items():
         memory.commit_fill(slot, sku, 1, 0)
     memory.burn(case.frame(0), 0)
-    fleet = [Vehicle(case, memory, i) for i in range(count)]
+    fleet = [vehicle_type(case, memory, i) for i in range(count)]
     dock = case.layout.floor.exit
     for t in range(case.limit+1):
         if station:

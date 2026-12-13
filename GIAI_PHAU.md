@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Điều phối 5F](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f) · [Luật lấy và fill](#tang-5f) · [Notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb)
+
 [Xem trạm sạc 5E](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e) · [Notebook 05E](notebooks/05e_tram_sac.ipynb) · [Luật sạc và kết quả](#10-trạm-sạc-và-quyết-định-trở-về)
 
 **Bắt đầu với [kho nhỏ, seed 3, tick 40](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d&size=60&fire=near&seed=3&tick=40).** Ba xe đang trên sàn. Biểu đồ cho phép 0 xe đi lấy hàng. Hai lệnh gọi về xuất hiện. Vì sao ba con số này khác nhau?
@@ -243,3 +245,43 @@ Phần thưởng học lấy 80% biến động điểm xe và 20% biến độn
 * [Seed 2, kho lớn](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e&seed=2&tick=84) cho thấy R1 sạc từ tick 81, R3 chờ từ 82 đến 89 rồi sạc tới tick 97. Cuối ca, đội 5E đạt 401,4 điểm ròng so với 279 của 5D gốc.
 * [Seed 3, kho nhỏ](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e&size=60&seed=3&tick=28) có lần gọi về khi R3 còn 174 mana. Xe tới cổng sau 21 tick. Đội 5E kém 5D gốc 32,9 điểm trong ca này.
 * [Seed 62000](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e&seed=62000&tick=308) và [seed 62004](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5e&seed=62004&tick=284) là hai ca ba xe mà 5E vẫn cạn mana. Quãng đường tĩnh chưa thể đại diện hoàn toàn cho thời gian né tránh, thay đổi mục tiêu và chờ thực tế.
+
+<a id="tang-5f"></a>
+## 11. Tầng 5F · Từ giới hạn đội đến một lần fill
+
+**Thử trước.** [Chọn kho lớn, seed 2](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5f&seed=2&tick=1). Tại tick 1, R2 nhận kiện cho ngăn (3, 115, 3). Tại tick 10, xe hoàn thành fill, được cộng 20 điểm vào phần nhập và nhận đích lấy kế tiếp. Giá trị giao vẫn bằng 0 cho đến khi xe thực sự giao. Màu tím chỉ đích cần fill, dấu ✓ cho biết đã nhập. Gantt thể hiện công việc vừa thực hiện, mũi tên là đích tiếp theo.
+
+### Hàng nhập từ đâu?
+
+Đây là giả định của thử nghiệm. Sáu kiện đã được đưa tới vùng chờ cạnh cửa chung trước ca. Chặng vận chuyển từ cửa nhập xa tới vùng chờ chưa được mô phỏng. [Bộ sinh](src/simulation/replenishment.py) lấy seed riêng bằng 900000 cộng seed ca, chọn ngăn cách cửa 4–22 ô theo Manhattan, mỗi tầng hai ngăn. D, E, F ứng với tầng 1, 2, 3. Đích nhập không trùng ngăn lấy dù có thể cùng cột kệ.
+
+Xe trống nhận tối đa một kiện trước khi ra sàn. Kiện được rút khỏi danh sách chung. Xe phải đến đúng mặt kệ và nâng đủ thời gian theo tầng. Chỉ khi commit_fill thành công mới ghi tồn và điểm. Nếu hủy giữa đường, xe mang kiện về, trả lại khi tới cửa. Kiện đi cùng xe bị cháy hoặc mắc kẹt không tự xuất hiện lại. Hàng vừa fill không tạo đơn lấy mới. Khi hoàn thành fill, xe có thể đi lấy tiếp mà không cần quay lại cửa.
+
+### Ba mạng học gì?
+
+[Joint](src/planners/rl_dqn/joint.py) học ba hàm Q riêng trên cùng quỹ đạo. Mỗi mạng chấm một cặp trạng thái và hành động, qua một tầng ẩn ReLU rồi trả một số.
+
+| Mạng | Đầu vào → ẩn | Thời điểm và hành động |
+|---|---|---|
+| Quy mô đội | 22 → 48 | Mỗi 15 tick, chọn từ 0 đến số xe chưa bị loại. Khi giảm giới hạn, ưu tiên gọi xe nhiều hàng, gần cửa về. |
+| Công việc | 33 → 64 | Khi cần đích, chấm Q cho từng lựa chọn hợp lệ. Bổ sung cờ fill, tỷ lệ pin, dự trữ sau hành trình và tỷ lệ kiện còn lại vào 29 đặc trưng cũ. |
+| Sạc | 20 → 48 | Khi nhận đích hoặc mỗi 16 tick trên đường tới kệ, nếu pin chưa đầy và thấp hơn số tick còn lại, so sánh Q tiếp tục với Q sạc. |
+
+Phân công là quyết định lai. Điểm ghép việc lấy Q cộng 0,65 × giá trị / (4 + số tick đi vòng ước tính), trừ rủi ro lửa và trừ 50 nếu vượt ngân sách hoặc lửa quá sát. [Team](src/planners/rl_dqn/team.py) chọn tổ hợp không trùng ngăn, có phạt tập trung. D* Lite tính đường. [Bộ đặt chỗ](src/simulation/fleet.py) kiểm tra chung ô, đổi chỗ và người đi bộ. Giới hạn nhận việc có thể thấp hơn số xe thực tế trên sàn vì xe về vẫn cần đường đi.
+
+[Huấn luyện](experiments/train_p5f.py) khởi tạo từ mạng quy mô 5D, bộ chọn việc cũ mở rộng và mạng sạc 5E. Mỗi mạng dùng bộ nhớ 6.000 mẫu, batch 48, Adam với tốc độ 0,0004, đồng bộ mạng đích sau 80 cập nhật. Mạng online chọn hành động kế tiếp, mạng đích định giá hành động đó. Mục tiêu Double-DQN bằng phần thưởng cộng 0,97 lần giá trị kế tiếp, bằng phần thưởng nếu đã kết thúc. Đầu việc phối hợp 70% điểm xe với 30% điểm đội, đầu sạc dùng 80% và 20%, đầu quy mô xét cả đội. Phần thưởng còn xét thay đổi giá trị giỏ, phạt yêu cầu sạc và phạt xe ở trạng thái cạn. Điểm công bố tách khỏi phần thưởng học.
+
+384 ca ba xe từ seed 70000–70383 sinh 9.216 chuyển tiếp quy mô, 7.838 phân công và 7.809 sạc. Mỗi mạng cập nhật 1.920 lần trong toàn đợt. Kiểm tra mỗi 96 ca trên seed 71000–71003, chọn mốc 192 có 0 xe chạm 0 và 202,328 điểm/ca. Có 4 lượt xe chạm 0 trong tập huấn luyện trong quá trình khám phá. Điều kiện không cạn pin được kiểm tra riêng sau khi chốt trọng số.
+
+### Vì sao vẫn cần dự phòng?
+
+[Trạm](src/simulation/station.py) chỉ nạp khi xe đã về cửa. Bản dự phòng yêu cầu sạc nếu mana ≤ khoảng cách ngắn nhất trên sàn tĩnh + 18, kể cả khi mạng đề xuất tiếp tục. Thêm [quy tắc ưu tiên cửa](src/simulation/dock_priority.py) khi suy luận sau khi quan sát seed 71002. Nếu một xe đang đi ra bị đẩy ngược về ô cửa do nhường, còn xe về cách tối đa ba bước, xe ở cửa phải hoàn tất bước về và xếp hàng lại. Không dịch chuyển xe giữa đường. Quãng tĩnh không dự đoán đường vòng do lửa, nên 18 mana là biên dự phòng thực nghiệm.
+
+**Đọc kết quả.** [960 lượt](results/p5f_joint.csv) dùng hai kho, hai vị trí cháy, 20 seed (0–9 và 62000–62009), một hoặc ba xe, hai loại công việc và ba chính sách. Tất cả trường cũ của 160 ca chỉ lấy 5E khớp [bản lưu](results/p5e_charge.csv). Cột zero đếm xe từng chạm 0, kể cả khi có thể nạp ngay. Cột depleted chỉ đếm xe bị loại do cạn pin. Bản 5F thuần có 44 lượt xe chạm 0. Bản dự phòng không có lượt nào, với 101 yêu cầu sạc bắt buộc và 33 lần giải phóng cửa. Hai biện pháp được đánh giá cùng nhau.
+
+| Ba xe, chênh lệch 5F dự phòng so với đối chứng | Cháy xa | Cháy gần | Chung | Thắng / hòa / thua |
+|---|---:|---:|---:|---:|
+| Chỉ lấy so với 5E | −13,58 | +30,10 | +8,26 | 29 / 3 / 48 |
+| Lấy và fill so với 5E + Fill | −23,16 | +17,28 | −2,94 | 25 / 3 / 52 |
+
+Khi lửa gần, số xe bị cháy giảm, nhưng 5F cũng giữ cả đội ngoài sàn 6/40 ca mỗi loại việc so với 3/40 của 5E. Khi lửa xa, ở chế độ hỗn hợp 5F giao 382,05 điểm/ca, thấp hơn 402,28 của 5E + Fill. [80 ca bổ sung](results/p5f_stress.csv) chỉ chạy 5F dự phòng để kiểm tra pin. Kết quả 0 xe cạn và pin thấp nhất 16 trên 400 ca không bảo đảm cho mọi bố trí, tốc độ cháy hay thời gian chờ.

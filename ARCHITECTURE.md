@@ -171,3 +171,11 @@ Mỗi tick, xe giữ chỗ theo ngăn hàng rồi đề xuất bước. Điều 
 [Charging](src/planners/rl_dqn/charging.py) kế thừa bộ chọn hàng 5D và dùng mạng khác để quyết định tiếp tục hay nhả đích để về trạm. [Station](src/simulation/station.py) tách xe đang về khỏi hàng chờ thực tế, quản lý một cổng và ghi sự kiện theo tick. [Vòng mô phỏng](src/simulation/fleet.py) nhận trạm tùy chọn. Chỉ bước sạc mới tăng mana. [Lửa](src/warehouse/fire_dynamics.py) bỏ qua ô bị bao kín vì đã hết cạnh có thể lan, giữ trật tự lấy mẫu các cạnh còn lại.
 
 [Huấn luyện](experiments/train_p5e.py) → [hiệu chỉnh](experiments/tune_p5e.py) → [đối chứng và xuất dữ liệu](experiments/run_p5e.py). Trang [fleet.html](docs/fleet.html) chọn dữ liệu theo tham số stage. 5E nạp riêng charge-data.js và [charging.js](docs/charging.js), dùng chung [fleet.js](docs/fleet.js) cho bản đồ, Gantt và điều khiển. Các chế độ 120 tick giữ dữ liệu riêng. Xem [kiểm thử](tests/test_charging.py), [notebook](notebooks/05e_tram_sac.ipynb) và [luật chi tiết](GIAI_PHAU.md#10-trạm-sạc-và-quyết-định-trở-về).
+
+## Tầng 5F · Ba quyết định trên cùng một ca
+
+- [MixedVehicle](src/simulation/replenishment.py) mở rộng Vehicle bằng giỏ nhập và các điểm fill. Bộ mô phỏng cũ giữ nguyên kiểu xe mặc định.
+- [Joint](src/planners/rl_dqn/joint.py) tái sử dụng Team, Dispatch và Charging. [ProtectedJoint](src/simulation/dock_priority.py) thêm ưu tiên giải phóng cửa ngoài kiểm tra pin của Joint.
+- [Huấn luyện](experiments/train_p5f.py) → [đối chiếu](experiments/run_p5f.py) → [kiểm tra seed mới](experiments/stress_p5f.py). Trọng số gồm [quy mô đội](data/checkpoints/joint_capacity.npz), [phân công](data/checkpoints/joint_assignment.npz) và [sạc](data/checkpoints/joint_charge.npz).
+- [Trang đội xe](docs/fleet.html) nạp một trong hai tệp [hỗn hợp](docs/joint-mixed.js) hoặc [chỉ lấy](docs/joint-pick.js). [Giao diện 5F](docs/joint.js) dùng chung bản đồ, Gantt và trạm sạc. Trường inbound ghi thời điểm đổi kiện trên xe. Mỗi bản ghi khác null là một lần nhận kiện.
+- [Kiểm thử](tests/test_joint.py) kiểm tra tái lập từ trọng số, cổng sạc, tồn kho, pin và dữ liệu trên web. [Notebook 05F](notebooks/05f_dieu_phoi_lien_hop.ipynb) phân tích từng loại công việc.
