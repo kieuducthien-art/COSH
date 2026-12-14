@@ -1,8 +1,9 @@
 "use strict";
 const chargeData=stage5l?reserveData.scene:stage5j?balancedData.scene:deliveryData.scene;
-const baseline=stage5l?corridorData:stage5k?balancedData:stage5j?pairedData:stage5i?deliveryData:budgetData;
-const challenger=stage5l?reserveData:stage5k?corridorData:stage5j?balancedData:stage5i?pairedData:deliveryData;
+const baseline=stage5m?reserveData:stage5l?corridorData:stage5k?balancedData:stage5j?pairedData:stage5i?deliveryData:budgetData;
+const challenger=stage5m?relayData:stage5l?reserveData:stage5k?corridorData:stage5j?balancedData:stage5i?pairedData:deliveryData;
 const oldName=baseline.policy.slice(0,2),newName=challenger.policy.slice(0,2);
+if(stage5m)chargeData.config.robot_counts=[3];
 chargeData.policies=[baseline.policy,challenger.policy];
 for(const m of chargeData.maps)for(const s of m.cases){
   s.runs={};
@@ -38,7 +39,9 @@ function setupDelivery(info){
     " × khoảng cách ô tới lửa hiện tại − số tick dự kiến tới ô. Xe loại chuyến hoặc về sớm nếu biên dưới "+d.fireBuffer+
     " tick. D* Lite tránh khu vực sát lửa. Cả hai chính sách dùng trạm một cổng và dự phòng "+d.buffer+
     " mana. Kết quả mô phỏng không bảo đảm cho mọi diễn biến cháy.";
-  if(stage5l){
+  if(stage5m){
+    $("training").textContent="5M dự phòng 20 mana khi lửa khởi phát xa cửa, ngoại trừ kho lớn chỉ lấy dùng 19. Khi lửa gần, 5M giữ 19 và rút ngắn chuyến nếu lửa lan nhanh. 5L dự phòng 19. Cả hai dùng một cổng sạc, 200 mana mỗi xe và kiểm tra đường về ở mỗi tick. Khi lửa gần, hệ số dự báo giảm từ 6 xuống 5 nếu lửa tiến nhanh. Phép thử chỉ phản ánh các ca đã chạy.";
+  }else if(stage5l){
     $("training").textContent="5L dự phòng "+d.buffer+" mana khi nhận việc và kiểm tra đường về mỗi tick. 5K dự phòng 10–18 mana. Khi lửa khởi phát gần cửa, 5L thử hai lối ngắn nhất và ước tính thời gian lan 6 tick mỗi ô, giảm còn 5 nếu lửa tiến về cửa nhanh. Đây là ước tính. Xe có thể phải chờ hoặc đổi đường nên pin thực tế có thể xuống dưới ngưỡng dự kiến.";
   }else if(stage5k){
     $("training").textContent="5K so sánh thêm một đường ngắn nhất khi lửa xuất phát gần cửa. Biên dự báo tại từng ô bằng số tick lan ước tính nhân khoảng cách đến lửa hiện tại, trừ thời gian đi tới ô. Xe kiểm tra lại mỗi tick và thu hồi khi biên không đạt. 5J dự phòng 18 mana. Dự phòng của 5K được chọn theo nhóm ca và hiển thị tại trạm sạc. Kết quả mô phỏng có giới hạn.";
@@ -54,6 +57,7 @@ function setupDelivery(info){
     toggle.onclick=()=>{showFills=!showFills;loadDelivery();deliveryPanel(tick());deliveryPlot();};
   }
   $("stats").after(trend);
+  if(stage5m&&chargeData.mixed)$("trendRead").parentNode.insertAdjacentHTML("afterend",'<div id="relaySteps"></div>');
   $("deliveryChart").onclick=e=>seek(Math.round((e.offsetX-44)*end/($("deliveryChart").clientWidth-60)));
   $("switchRun").onclick=()=>{$("policy").value=run.metrics.policy===fixed?learned:fixed;load(tick());};
   if(!stage5i)$("toBurn").onclick=()=>{
@@ -64,13 +68,13 @@ function setupDelivery(info){
   if(stage5i){
     const all=document.createElement("a");
     all.href="#repeat";
-    all.textContent=stage5j?"So sánh cả hai đội ↓":"Xem cả 280 ca mỗi nhóm ↓";
-    if(stage5j)all.href="#balance";
+    all.textContent=stage5m?"So sánh ba xe ↓":stage5j?"So sánh cả hai đội ↓":"Xem cả 280 ca mỗi nhóm ↓";
+    if(stage5j)all.href=stage5m?"#objectives":"#balance";
     $("deliveryActions").after(all);
   }
   const split=document.createElement("div");split.id="split";$("impact").after(split);
   headers("table",["Thuật toán","Giá trị giao","Δ giao","Xe cháy","Xe chạm 0","Pin thấp nhất","Điểm tổng","Món giao","Kiện fill","Mana dùng","Lượt sạc","Ca không xuất xe"]);
-  document.querySelector("#repeat h2").textContent="Tổng hợp và kiểm chứng độc lập";
+  document.querySelector("#repeat h2").textContent=stage5m?"Kết quả theo từng bộ seed":"Tổng hợp và kiểm chứng độc lập";
   document.querySelector("#repeat > p").textContent="Cùng quy mô đội và loại việc đang chọn. Dòng gộp gồm bộ phát lại và hai nhóm bên dưới. Xe cháy, chạm 0 và ca không xuất xe được tính theo tổng số.";
   headers("repeatRows",["Bộ seed","Chính sách","Giá trị giao/ca","Điểm tổng/ca","Fill/ca","Xe cháy","Xe chạm 0","Pin thấp nhất","Ca không xuất xe"]);
   $("base").closest("label").hidden=true;
@@ -78,6 +82,7 @@ function setupDelivery(info){
 let trendData,showFills=false;
 const trendColors=["#536d9f","#007562"];
 function loadDelivery(){
+  if(stage5m&&chargeData.mixed)relaySteps();
   trendData=policies.map(p=>{
     const robots=scenario.runs[$("count").value][p].robots;
     if(showFills){
@@ -116,11 +121,13 @@ function deliveryPlot(){
   c.fillStyle="#172f39";c.fillRect(x(progress),5,1.4,h-25);
 }
 function deliveryPanel(t){
+  if(stage5m&&chargeData.mixed)for(const b of $("relaySteps").querySelectorAll("button"))b.classList.toggle("reached",+b.dataset.t<=t);
   const [g,h]=trendData.map(s=>s[t]);
   $("trendRead").textContent="T"+t+" · "+oldName+" "+g+" · "+newName+" "+h+" · Δ "+signedJoint(h-g);
   const a=run.bundles?.filter(e=>e[0]<=t).at(-1);
   const alert=run.safety?.filter(e=>e[0]<=t).at(-1);
   $("planNote").textContent=alert&&(!a||alert[0]>=a[0])?
+    stage5m&&alert[2]===-1000?"Tick "+alert[0]+" · "+bot(alert[1])+" quay về sớm vì lửa đe dọa hành lang dẫn về cửa.":
     "Tick "+alert[0]+" · "+bot(alert[1])+" thu xe khi đang giữ "+alert[3]+" điểm hàng. Biên dự báo còn "+alert[2]+" tick. Xe cũng quay về khi cách lửa tối đa hai ô.":
     a?.length>=7?"Tick "+a[0]+" · "+bot(a[1])+" dự kiến lấy "+a[5]+" món trong chuyến còn "+a[4]+" tick"+(a[6]?" · Fill thêm "+a[6]+" tick":"")+". Chỉ giữ chỗ cho đích đầu.":
     a?"Tick "+a[0]+" · "+bot(a[1])+" ước tính "+format(a[3])+" điểm ưu tiên cho nhóm việc trong "+a[4]+" tick. Chỉ đích đầu được giữ chỗ.":
@@ -149,7 +156,8 @@ function deliveryComparison(){
   const deltas=h.map((r,i)=>r.delivered-g[i].delivered);
   $("difference").textContent=newName+" so với "+oldName+" · "+signedJoint(change)+" giá trị giao/ca · "+deltas.filter(x=>x>0).length+" thắng, "+
     deltas.filter(x=>x===0).length+" hòa, "+deltas.filter(x=>x<0).length+" thua.";
-  $("impact").textContent="Một xe · "+signedJoint(mean(learned,"delivered",1)-mean(fixed,"delivered",1))+
+  if(stage5m)$("impact").textContent="Đội ba xe · Các ca phát lại trong phạm vi đã chọn. Xem bảng 5M để đối chiếu cả bộ cũ và bộ mới.";
+  else $("impact").textContent="Một xe · "+signedJoint(mean(learned,"delivered",1)-mean(fixed,"delivered",1))+
     " giá trị giao/ca. Ba xe · "+signedJoint(mean(learned,"delivered",3)-mean(fixed,"delivered",3))+" giá trị giao/ca.";
   if(stage5i&&chargeData.mixed){
     const gains=h.map((r,i)=>r.fills-g[i].fills);
@@ -184,16 +192,16 @@ function deliveryComparison(){
   }
   $("summary").textContent=n+" xe · "+cases.length+" ca mỗi chính sách. Xe cháy, xe chạm 0 và ca không xuất xe là tổng số. Pin ghi mức thấp nhất. Các cột khác là trung bình mỗi ca. Điểm tổng = giá trị giao + 20 × kiện fill − 100 × xe cháy − 0,1 × mana dùng.";
   deliveryRepeat();
-  if(stage5j)showBalance();
+  if(stage5j&&!stage5m)showBalance();
 }
 function deliveryRepeat(){
   const n=Number($("count").value),zone=$("sample").value,notes=[];
   $("repeatRows").replaceChildren();
   const replay=maps.flatMap(m=>m.cases.flatMap(c=>policies.map(p=>c.runs[n][p].metrics)));
   const combined=replay.concat(challenger.archive,challenger.unseen);
-  const archive=stage5l?"110 seed cũ ngoài bộ phát lại":stage5k?"80 seed cũ ngoài bộ phát lại":stage5j?"50 seed cũ ngoài bộ phát lại":stage5i?"40 seed cũ ngoài bộ phát lại":"82000–82009, 83000–83009, 93000–93009";
-  const fresh=stage5l?"135000–135029":stage5k?"124000–124029":stage5j?"114000–114029":stage5i?"104000–104009":"94000–94009";
-  for(const [label,data] of [["Gộp cả ba bộ",combined],[archive,challenger.archive],[fresh+(stage5j?" · mới":" · độc lập"),challenger.unseen]]){
+  const archive=stage5m?"170 seed ngoài bộ phát lại, gồm 30 seed hồi quy":stage5l?"110 seed cũ ngoài bộ phát lại":stage5k?"80 seed cũ ngoài bộ phát lại":stage5j?"50 seed cũ ngoài bộ phát lại":stage5i?"40 seed cũ ngoài bộ phát lại":"82000–82009, 83000–83009, 93000–93009";
+  const fresh=stage5m?"145000–145029":stage5l?"135000–135029":stage5k?"124000–124029":stage5j?"114000–114029":stage5i?"104000–104009":"94000–94009";
+  for(const [label,data] of [["Gộp cả ba bộ",combined],[archive,challenger.archive],[fresh+(stage5m?" · cuối":stage5j?" · mới":" · độc lập"),challenger.unseen]]){
     const group=data.filter(r=>r.robots===n&&(zone==="all"||r.fire===zone));
     const values=[],fills=[];
     for(const p of policies){

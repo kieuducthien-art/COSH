@@ -242,3 +242,13 @@ Xem [giải phẫu 5J](GIAI_PHAU.md#tang-5j) và [notebook 05J](notebooks/05j_ca
 | [run_p5l](experiments/run_p5l.py) | Đánh giá với lớp kiểm tra lửa sau hiệu chỉnh. Tạo bảng p5l_reserve, p5l_unseen, p5l_ablation trong results và hai tệp reserve-*.js trong docs. |
 | [Bảng so sánh](docs/balanced.js) và [trạm sạc](docs/joint.js) | stage=5l đọc cảnh từ reserve và đối chiếu cùng tick với corridor của 5K. |
 | [Kiểm thử](tests/test_reserve.py) và [notebook](notebooks/05l_du_phong_nang_luong.ipynb) | Đối chiếu trọng số, ca lỗi, pin thực tế, dự báo và phát lại. |
+
+## Tầng 5M · Phân công riêng cho ba xe
+
+| Thành phần | Vai trò |
+|---|---|
+| [relay.py](src/planners/rl_dqn/relay.py) và [p5m_relay.json](configs/p5m_relay.json) | Mạng phân công 64 đầu vào, điểm ghép kiện và kiểm tra lối về phía trên. |
+| [train_p5m](experiments/train_p5m.py) → [tune_p5m](experiments/tune_p5m.py) → [large_p5m](experiments/large_p5m.py) | Học từ 5L với ba xe, hiệu chỉnh theo vùng lửa và thử riêng kho lớn. Các tầng trước giữ nguyên phân bố số xe. |
+| [run_p5m](experiments/run_p5m.py) | Ghép theo khóa của 5L. Tạo bảng relay, regressions, unseen, ablation và audit trong results với tiền tố p5m_. |
+| [Dashboard](docs/relay.js) | stage=5m dùng cảnh và đường đi 5L trong reserve-*.js, đường đi và bảng đối chiếu 5M trong relay-*.js. |
+| [Kiểm thử](tests/test_relay.py) và [notebook](notebooks/05m_ba_xe_giao_va_fill.ipynb) | Kiểm tra an toàn, thời gian fill và mức đóng góp của các mạng. |

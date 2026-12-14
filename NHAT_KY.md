@@ -174,3 +174,10 @@
 - [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l#objectives) thêm đối chiếu mức pin, dự báo từng chuyến và nút tua tới pin thấp nhất.
 
 - Đã qua 144 kiểm thử Python, đối chiếu 640 lượt phát lại và kiểm tra các nút phát, dừng, đổi chính sách, tua tới pin thấp nhất và dự báo sạc trên giao diện máy tính và điện thoại.
+
+## 14-12-2026 · Tầng 5M
+
+- Huấn luyện tiếp Double-DQN từ 5L trên 192 ca ba xe. Bổ sung tám đầu vào cho mạng phân công, ghép việc lấy với fill, giới hạn chuyến đi khi lửa lan gần cửa. Giữ chế độ một xe tại 5L.
+- So sánh 1.760 cặp ca. Khi lửa xa, giá trị giao tăng 14,50 điểm/ca chỉ lấy và 11,38 điểm/ca có fill. Fill cả hai vùng tăng 3.716 → 3.726. Giá trị giao giảm nhẹ khi lửa gần và ở kho lớn khi lửa xa có fill.
+- Đã chạy lại 960 ca lửa gần sau khi sửa lỗi chuyến thứ hai ở seed 146012. Trong 1.840 ca 5M không có xe cháy hoặc chạm 0 mana. Pin thấp nhất 18/200. Các ca sửa luật được giữ lại làm kiểm tra hồi quy.
+- Thêm [dashboard 5M](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m#objectives), [notebook](notebooks/05m_ba_xe_giao_va_fill.ipynb) và [giải phẫu](GIAI_PHAU.md#tang-5m). Kiểm tra 151 bài kiểm thử Python và 320 lượt phát lại của hai chính sách ở cả hai chế độ.

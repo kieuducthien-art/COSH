@@ -23,6 +23,7 @@ function setupBalance(info){
     $("reserveNote").after(p);
     $("toReview").insertAdjacentHTML("beforebegin",'<button id="toMinimum"></button><button id="toForecast">Dự báo trước chuyến</button>');
   }
+  if(stage5m)return setupRelay(info);
   info.textContent="Bảng này dùng các ca có thể phát lại. Đổi thuật toán để xem cùng tick. Bảng hai đội bên trên mặc định tính cả các ca kiểm tra bổ sung.";
   const card=document.createElement("section");
   card.id="balance";card.className="card pad";

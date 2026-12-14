@@ -1,0 +1,26 @@
+{
+  "seed": 307,
+  "train_start": 140000,
+  "episodes": 192,
+  "block": 16,
+  "validate_every": 64,
+  "validation_start": 141000,
+  "validation_seeds": 6,
+  "regression_start": 144000,
+  "stress_start": 145000,
+  "stress_seeds": 30,
+  "audit_start": 146000,
+  "audit_seeds": 20,
+  "workers": 12,
+  "lr": 0.00024,
+  "training_counts": [
+    3
+  ],
+  "prefix": 0.38,
+  "on_way": 0.56,
+  "fill_by": 55,
+  "backlog": 4.5,
+  "urgent": 1.65,
+  "quick": 0.8,
+  "separate": 0.14
+}

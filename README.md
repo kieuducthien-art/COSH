@@ -1,5 +1,7 @@
 # COSH · Robot tìm đường trong kho hàng
 
+**Tầng 5M** · [Ba xe khi lửa xa cửa](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m#objectives) · [Cả hai vùng lửa](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m&region=all#objectives) · [Notebook 05M](notebooks/05m_ba_xe_giao_va_fill.ipynb) · [Giải phẫu 5M](GIAI_PHAU.md#tang-5m)
+
 **Tầng 5L** · [Giao hàng và dự phòng năng lượng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l#objectives) · [Chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l&mode=pick) · [Notebook 05L](notebooks/05l_du_phong_nang_luong.ipynb) · [Giải phẫu 5L](GIAI_PHAU.md#tang-5l)
 
 **Tầng 5K** · [Năm mục tiêu](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5k#objectives) · [3 xe chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5k&mode=pick) · [Notebook 05K](notebooks/05k_hai_loi_ve.ipynb) · [Giải phẫu 5K](GIAI_PHAU.md#tang-5k) · [Mở rộng học liên kết](GIAI_PHAU.md#hoc-lien-ket)
@@ -27,6 +29,39 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5M · Ba xe giao hàng và fill
+
+5M chuyên cho ba xe. Mạng phân công xét thêm độ gấp của món xa, số kiện fill còn chờ, pin dự kiến và khoảng cách giữa các đích. Mỗi ca vẫn có 360 tick, 200 mana mỗi xe và một cổng sạc. [Cấu hình một xe của 5L](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l&count=1) vẫn hoạt động.
+
+**Khi lửa xa cửa**, mỗi chế độ có 440 cặp ca. 5M giao thêm 11,382 điểm/ca khi lấy kèm fill và 14,505 điểm/ca khi chỉ lấy. Đội xe đặt **2.640/2.640 kiện** so với 2.638 của 5L. Hai phiên bản đều đã gần trần sáu kiện mỗi ca. Thời gian hoàn tất bình quân tăng nhẹ từ 224,27 lên 224,85 tick, tính ca thiếu kiện ở tick 360.
+
+| Vùng lửa | Chế độ | Cặp ca | Giá trị giao/ca 5L → 5M | Tổng kiện fill 5L → 5M |
+|---|---|---:|---:|---:|
+| Xa | Chỉ lấy | 440 | 421,24 → 435,74 | — |
+| Xa | Lấy + fill | 440 | 418,64 → 430,02 | 2.638 → 2.640 |
+| Gần | Chỉ lấy | 440 | 100,12 → 100,00 | — |
+| Gần | Lấy + fill | 440 | 90,65 → 90,07 | 1.078 → 1.086 |
+| Cả hai | Chỉ lấy | 880 | 260,68 → 267,87 | — |
+| Cả hai | Lấy + fill | 880 | 254,65 → 260,05 | 3.716 → 3.726 |
+
+Trong **1.760 cặp ca**, pin thấp nhất của cả hai là 18/200. 5L có sáu xe cháy ở nhóm bổ sung. 5M không ghi nhận xe cháy hoặc chạm 0 mana, kể cả [80 ca lửa gần chạy riêng](results/p5m_audit.csv). Một số ca đã được dùng để sửa luật an toàn. Kết quả này chỉ áp dụng cho tập đã chạy.
+
+Mức tăng giao tập trung ở kho nhỏ. Tại kho 120 × 60 khi lửa xa và có fill, giá trị giao giảm 2,66 điểm/ca. [Phép thử đổi trọng số](results/p5m_ablation.csv) cho thấy phần lớn mức tăng khi lửa xa đến từ cách phân công và ghép tuyến. Xem [phân tích 5M](GIAI_PHAU.md#tang-5m) để đọc kết quả theo kho và mức tiêu hao.
+
+[Phát lại 3 xe lấy + fill](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m&mode=mixed&size=60&fire=far&seed=2&scope=case) · [Chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m&mode=pick&size=60&fire=far&seed=2&scope=case) · [Xem cả hai vùng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m&region=all#objectives)
+
+Chọn từng kiện trên biểu đồ để tua tới tick hoàn tất rồi đổi thuật toán tại cùng thời điểm. Các thẻ ở phần phát lại dùng 80 ca mỗi chế độ. Bảng ba xe tính cả dữ liệu bổ sung. [Notebook](notebooks/05m_ba_xe_giao_va_fill.ipynb) phân tích riêng từng kho, thời điểm hoàn thành fill, độ biến động theo seed và tác động của trọng số.
+
+Để tái lập từ dữ liệu và trọng số 5L, chạy ở thư mục gốc.
+
+```bash
+python -m experiments.train_p5m
+python -m experiments.tune_p5m
+python -m experiments.large_p5m
+python -m experiments.run_p5m
+python -m pytest -q
+```
 
 ## Tầng 5L · Giao hàng và dự phòng năng lượng
 
@@ -456,8 +491,9 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [05J · Cân bằng giao và fill](notebooks/05j_can_bang_giao_va_fill.ipynb) | Mỗi đội tăng cả hai chỉ số đến mức nào? | 1.600 cặp 5I/5J và độ biến động theo seed. |
 | [05K · Hai lối về](notebooks/05k_hai_loi_ve.ipynb) | Chọn lối về và huấn luyện tiếp giúp gì cho từng đội? | 2.080 cặp 5J/5K và 480 ca đổi trọng số. |
 | [05L · Dự phòng năng lượng](notebooks/05l_du_phong_nang_luong.ipynb) | Tăng fill và giao mà vẫn còn bao nhiêu pin? | 2.560 cặp 5K/5L và 480 ca đổi trọng số. |
+| [05M · Ba xe giao và fill](notebooks/05m_ba_xe_giao_va_fill.ipynb) | Tăng giá trị giao khi gần chạm trần fill bằng cách nào? | 1.760 cặp 5L/5M và 80 ca kiểm tra an toàn. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Mười tám notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Mười chín notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 
@@ -540,7 +576,7 @@ Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với k
 
 ## Thuyết minh và kết quả từ bản COSH gốc
 
-Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5L nằm trong các notebook phía trên.
+Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5M nằm trong các notebook phía trên.
 
 Hệ thống Tìm đường & Lập kế hoạch cho Robot trong Kho hàng Hiện đại (Từ Tìm kiếm Cổ điển đến Học tăng cường)
 

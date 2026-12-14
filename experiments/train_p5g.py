@@ -45,6 +45,7 @@ def train():
 def train_loop(hp, models, simulate_episode, rank, weights, history_path, validation_path):
     """Shared minibatch loop. Each stage provides its own model, rollout and ranking."""
     env = inputs()[1]
+    counts = hp.get("training_counts", env["robot_counts"])
     memory = {k: deque(maxlen=6000) for k in HEADS}
     history, checks = [], []
     rng = np.random.default_rng(hp["seed"])
@@ -53,7 +54,7 @@ def train_loop(hp, models, simulate_episode, rank, weights, history_path, valida
             end = min(start+hp["block"], hp["episodes"])
             eps = max(.02, .22-.25*start/hp["episodes"])
             jobs = [(i%2, env["fires"][(i//2)%2], hp["train_start"]+i, i%8<4,
-                     env["robot_counts"][(i//8)%2], eps, models) for i in range(start,end)]
+                     counts[(i//8)%len(counts)], eps, models) for i in range(start,end)]
             for i,(row, samples) in enumerate(pool.map(simulate_episode,jobs), start+1):
                 history.append(dict(episode=i, epsilon=eps, **{k:len(v) for k,v in samples.items()}, **row))
                 for k in HEADS:
@@ -70,7 +71,7 @@ def train_loop(hp, models, simulate_episode, rank, weights, history_path, valida
             print(end, [m.updates for m in models.values()], flush=True)
             if end % hp["validate_every"] == 0 or end == hp["episodes"]:
                 jobs = [(i,z,hp["validation_start"]+s,m,n,0,models) for i in range(2)
-                        for z in env["fires"] for m in (False,True) for n in env["robot_counts"]
+                        for z in env["fires"] for m in (False,True) for n in counts
                         for s in range(hp["validation_seeds"])]
                 checks.extend(dict(episode=end, **row) for row,_ in pool.map(simulate_episode,jobs))
                 valid = pd.DataFrame(checks)

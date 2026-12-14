@@ -53,7 +53,7 @@ else{
 }
 const warningAt=(stage5e?chargeData:teamData).thresholds[1];
 choices("seed",[...new Set(maps[0].cases.map(s=>s.seed))].map(i=>["Seed "+i,i]));
-for(const [id,def] of Object.entries({size:stage5g?60:stage5e?120:60,fire:stage5c||stage5d?"near":"far",count:stage5k&&!chargeData.mixed?3:stage5i?1:3,seed:stage5l?(chargeData.mixed?62001:7):stage5k?(chargeData.mixed?4:2):stage5j&&chargeData.mixed?2:stage5i&&chargeData.mixed?9:stage5g&&!chargeData.mixed?62006:stage5e?2:stage5d?3:stage5c?7:4,policy:stage5d||stage5e?learned:stage5c?"5C Linh hoạt":"D* Lite"})){
+for(const [id,def] of Object.entries({size:stage5g?60:stage5e?120:60,fire:stage5c||stage5d?"near":"far",count:stage5m||(stage5k&&!chargeData.mixed)?3:stage5i?1:3,seed:stage5m?2:stage5l?(chargeData.mixed?62001:7):stage5k?(chargeData.mixed?4:2):stage5j&&chargeData.mixed?2:stage5i&&chargeData.mixed?9:stage5g&&!chargeData.mixed?62006:stage5e?2:stage5d?3:stage5c?7:4,policy:stage5d||stage5e?learned:stage5c?"5C Linh hoạt":"D* Lite"})){
   $(id).value=query.get(id)??def;
   if($(id).selectedIndex<0)$(id).value=def;
 }

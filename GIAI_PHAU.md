@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Ba xe 5M](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m#objectives) · [So sánh 5L và 5M](#tang-5m)
+
 [Dự phòng 5L](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l#objectives) · [So sánh 5K và 5L](#tang-5l)
 
 [Năm mục tiêu 5K](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5k#objectives) · [So sánh 5J và 5K](#tang-5k) · [Học liên kết](#hoc-lien-ket)
@@ -526,6 +528,45 @@ Giả sử xe ở cửa còn 70 mana. Một kiện fill ghép với giỏ lấy 
 - Riêng 30 seed mới 135000–135029, một xe chỉ lấy tăng 5,892 điểm/ca. Một xe hỗn hợp tăng 3,075 điểm và 0,083 kiện/ca. Ba xe chỉ lấy tăng 5,808 điểm/ca. Ba xe hỗn hợp giảm 1,708 điểm và tăng 0,133 kiện/ca. Không bỏ các ca bất lợi.
 - [Đổi trọng số](results/p5l_ablation.csv) trên 480 ca mới, giữ nguyên luật 5L và thay ba mạng đã học bằng mạng 5K, đặt sáu hàng trọng số mới bằng 0. Lấy bản đã huấn luyện trừ bản đóng băng, chế độ chỉ lấy tăng 0,308 điểm với một xe và 0,050 điểm với ba xe. Chế độ hỗn hợp tăng 0,017 và 0,008 kiện, nhưng giảm 1,058 và 1,400 điểm giao/ca. Hiệu quả gộp còn phụ thuộc vào các luật điều phối và dự phòng.
 - Cả 22 ca lỗi đều vượt qua khi thử lại. Không ghi nhận cháy hoặc chạm 0 trong 2.560 ca đánh giá 5L. Pin thấp nhất tăng từ 8 lên 18/200. Tiêu hao bình quân cả đội tăng từ 290,027 lên 291,829 mana/ca. Các quan sát này có giới hạn trong mô phỏng.
+
+<a id="tang-5m"></a>
+## 18. Tầng 5M · Điều phối ba xe khi lửa xa cửa
+
+[Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m#objectives) · [Notebook 05M](notebooks/05m_ba_xe_giao_va_fill.ipynb) · [Bộ điều phối](src/planners/rl_dqn/relay.py) · [Cấu hình](configs/p5m_relay.json)
+
+### Vì sao thay đổi cách phân công?
+
+Trong 320 ca có fill và lửa xa của bộ cũ, 5L đã hoàn tất 1.918 trong 1.920 kiện. Ở kho 120 × 60, seed 83002 và 124015 đều còn một kiện khi hết giờ. Do trần sáu kiện, 5M theo dõi thêm số kiện hoàn tất đến tick 180 và thời điểm đặt kiện cuối. Ca chưa đủ sáu kiện nhận mốc 360 trong phép tính thời gian. Biểu đồ tỷ lệ trong notebook chỉ ghi nhận kiện thực sự hoàn tất.
+
+Giữ nguyên 20 món cần lấy, 6 kiện nhập trong chế độ hỗn hợp, 360 tick, 200 mana mỗi xe và một cổng sạc. Mỗi xe chỉ mang một kiện fill khi rời cửa rồi có thể lấy tối đa ba món. 5M chuyên cho ba xe. Các cấu hình một xe vẫn xem ở [5L](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l).
+
+### Mạng và luật chấm việc
+
+1. Khởi tạo ba mạng điều phối số xe, phân công và sạc từ 5L. Mạng phân công tăng từ 56 lên 64 đầu vào. Tám biến thêm vào mô tả áp lực hoàn tất số kiện còn lại, lợi ích fill sớm, số món lấy có thể ghép với chi phí đi vòng, giá trị hàng lấy trên thời gian, độ gấp của món xa cửa, khoảng cách đến đích của xe khác, giá trị có nguy cơ mất vì lửa và pin dư theo độ đầy của giỏ.
+2. [Huấn luyện](experiments/train_p5m.py) 192 ca ba xe, seed 140000–140191, mỗi đầu mạng cập nhật 960 lần. Mạng online chọn hành động kế tiếp, mạng đích định giá hành động đó. Phần thưởng cộng thêm vào 5L bằng **0,8 × giá trị giao + 0,45 × điểm fill + 8 × tổng (360 − tick fill)/360**. Đây là thành phần học, không thay đổi cách chấm điểm thực nghiệm. Kiện bị thu hồi chưa đưa lên kệ không nhận thưởng.
+3. Xét các mốc 64, 128 và 192 trên cùng 48 ca seed 141000–141005. Ưu tiên ít sự cố, ít thiếu hụt dưới 18 mana, rồi mức tăng thấp nhất của sáu chỉ số. Ba chỉ số giao khi chỉ lấy, giao kèm fill và số kiện fill được đo riêng khi lửa xa và khi gộp mọi vị trí lửa. Hai mốc đầu có xe cháy, mốc 192 được chọn.
+4. [Hiệu chỉnh](experiments/tune_p5m.py) trên seed 142000–142011. Khi lửa xa ở kho nhỏ, xe ưu tiên các món ở xa cửa có nguy cơ mất sớm. Điểm ghép ưu tiên kiện có thể kết hợp với nhiều món lấy và ít đi vòng. Sau mốc đã chọn, xe ở cửa được cộng điểm lớn cho việc fill còn chờ. Đội xe báo đích hiện tại để giảm tập trung vào cùng khu vực. Chỉ giữ ngăn đầu, tiếp tục phân xử xung đột di chuyển từng tick.
+5. [Thử riêng kho lớn](experiments/large_p5m.py) trên seed 143000–143023. Với lửa xa, phương án dự phòng 19 mana khi lấy kèm fill từng xuống 17 ở hai ca hồi quy do xe phải nhường tại cửa. Giữ cấu hình 20 mana cho chế độ này. Khi chỉ lấy, kho lớn dùng 19, kho nhỏ dùng 20. Khi lửa gần cả hai dùng 19.
+
+### Kiểm tra đường về
+
+- Sau khi fill, nếu lửa tiến gần cửa so với đầu ca và còn cách tối đa chín ô, xe chỉ nhận thêm việc khi tổng thời gian đi, nâng và về không quá ba lần khoảng cách từ cửa tới lửa. Tình huống 94001 từng khiến xe bị chặn ở lối vào.
+- Ở seed 144006, nhiều xe đi qua cùng một lối phía trên rồi lửa cắt đường về. 5M theo dõi mười tick đầu khi lửa gần cửa. Khi có ít nhất năm ô cháy, lửa trải qua bốn hàng trở lên, tiến về phía hàng trên cùng tới hàng 4 hoặc gần hơn và đồng thời tiến sang phải, xe coi cột ngoài cùng bên phải của vùng lửa là giới hạn. Các đích ở cột đó hoặc bên trái bị loại. Xe đang tới các đích này được gọi về. Chỉ dùng ô cháy ban đầu và ô đang quan sát. Quy tắc này gắn với cửa ở góc trên bên phải của hai bản đồ.
+- Ở seed 145006, xe mang hàng đi xa cửa hơn để lấy thêm món, trong khi lửa đã lan theo bề ngang ngay cạnh đường về. Khi xe đang ở một trong năm hàng trên cùng, đã có hàng trong giỏ và có ba ô cháy liên tiếp cùng hàng phía về cửa trong dải này, 5M loại đích đưa xe tiếp tục sang trái. Quy tắc chỉ áp dụng cho nhóm lửa gần cửa.
+- Bộ cũ gồm [1.280 cặp](results/p5m_relay.csv) của riêng đội ba xe. Giữ [240 cặp hồi quy](results/p5m_regressions.csv) từ 144000–144029, kể cả ca lỗi, và chạy [240 cặp mới](results/p5m_unseen.csv) từ 145000–145029 trong vòng kiểm tra cuối. Mỗi seed ứng với hai kho, hai vùng lửa và hai chế độ. Gộp 1.760 cặp, mỗi chế độ có 880 cặp, trong đó có 80 cặp phát lại. Các ca không xuất xe vẫn được tính.
+
+Trong 80 ca kiểm tra bổ sung, seed 146012 từng khiến xe cháy sau khi nhận chuyến thứ hai. Khi lửa gần, từ tick 10, nếu đã có ít nhất 10 ô cháy ở tick 10, số ô đang cháy đạt ít nhất số tick đã trôi qua và lửa cách cửa tối đa 12 ô, 5M giới hạn thời gian đi, nâng và về của nhiệm vụ nhận tại cửa bằng ba lần khoảng cách từ cửa tới lửa. Đã chạy lại tất cả ca lửa gần, gồm cả ca lỗi này.
+
+Nhóm 145000–145029 được tách riêng trong dashboard. Vì đã dùng ca 145006 để sửa luật lửa gần, nhóm này không còn độc lập hoàn toàn. Giữ tất cả ca trong kết quả, chạy lại 880 ca lửa gần và bổ sung [80 ca kiểm tra an toàn](results/p5m_audit.csv) trên seed 146000–146019, không cộng 80 ca này vào trung bình so với 5L. Các ca bổ sung cũng là kiểm tra hồi quy sau lần sửa cuối. Cả hai thay đổi chỉ áp dụng khi lửa gần.
+
+### Đọc kết quả
+
+- **Lửa xa**. Trong 440 cặp mỗi chế độ, giá trị giao bình quân tăng 14,50 điểm khi chỉ lấy và 11,38 khi lấy kèm fill. Riêng kho nhỏ tăng tương ứng 27,53 và 25,42. Với kho lớn, chỉ lấy tăng 1,48 nhưng lấy kèm fill giảm 2,66. Hai kiện bổ sung đều ở kho lớn. Seed 83002 fill đủ sáu kiện nhưng giao ít hơn 50 điểm, còn seed 124015 giữ nguyên giá trị giao.
+- **Tiến độ fill**. Khi lửa xa, 5M đạt 440/440 ca đủ sáu kiện so với 438 của 5L. Đến tick 180, số kiện bình quân giảm từ 3,98 còn 3,74. Thời gian hoàn tất tăng từ 224,27 lên 224,85 tick dù riêng kho lớn giảm 21,07 tick. Trong 30 seed cuối, hai bản đều fill đủ 360 kiện khi lửa xa. Giá trị giao vẫn tăng 18,70 điểm khi chỉ lấy và 13,37 khi lấy kèm fill.
+- **Lửa gần**. Tổng fill tăng từ 1.078 lên 1.086. Giá trị giao giảm 0,12 điểm/ca khi chỉ lấy và 0,58 điểm/ca khi lấy kèm fill. 5L có sáu xe cháy ở nhóm bổ sung, còn 5M không ghi nhận xe cháy hay cạn pin trong 1.760 ca so sánh và 80 ca kiểm tra thêm.
+- **Chi phí**. Tính cả 75 ca mỗi phiên bản không xuất xe, điểm tổng bình quân tăng từ 259,30 lên 264,59. Cả đội dùng bình quân 417,04 mana/ca so với 402,48 của 5L. Cả hai giữ mức pin thấp nhất 18/200. Đây là mức quan sát, có thể thấp hơn dự phòng lúc nhận việc vì phải nhường đường.
+- **Đổi riêng trọng số**. Giữ nguyên bộ điều phối 5M và [chạy 240 ca](results/p5m_ablation.csv) với mạng 5L có thêm các trọng số 0 ở đầu vào mới. Khi chuyển sang trọng số 5M, với lửa xa, chỉ lấy tăng 0,62 điểm, lấy kèm fill giảm 0,02 và số kiện giữ nguyên. Khi lửa gần, hai mức tăng tương ứng là 1,75 và 1,00 điểm, thêm 0,033 kiện/ca có fill. Như vậy, khi lửa xa, thay đổi ở cách phân công và ghép tuyến đóng góp phần lớn mức tăng quan sát được.
+- **Độ bất định**. Khoảng bootstrap 95% theo seed cho chênh lệch giá trị giao khi lửa xa là [12,66 đến 16,41] khi chỉ lấy và [9,30 đến 13,50] khi lấy kèm fill. Với số kiện fill gộp hai vùng, khoảng từ −0,0045 đến +0,0273 kiện/ca bao gồm 0. Chênh lệch 10 kiện trên bộ này chưa đủ để khẳng định 5M sẽ fill nhiều hơn trên kho mới.
 
 <a id="hoc-lien-ket"></a>
 ## Mở rộng · Học liên kết trên từng xe
