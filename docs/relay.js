@@ -25,6 +25,7 @@ function setupRelay(info){
     <details><summary>Đóng góp riêng của việc huấn luyện</summary><div id="relayNetwork"></div></details>
     <a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md#tang-5m">Xem cách chọn mô hình và giới hạn của thí nghiệm ↗</a>`;
   $("results").before(section);
+  if(stage5n)setupEco(section,info);
   for(const [id,key] of [["relayFire","region"],["relayScope","subset"]]){
     const el=$(id),val=params.get(key);
     if([...el.options].some(o=>o.value===val))el.value=val;
@@ -41,13 +42,13 @@ function showRelay(){
   const rows=challenger.overview.filter(r=>r.scope===scope&&r.fire===fire);
   const pair=m=>[baseline,challenger].map(p=>rows.find(r=>r.policy===p.policy&&r.mixed===m));
   const [a,b]=pair(true);
-  $("relayScopeNote").textContent=format(b.count)+" cặp ca mỗi chế độ. Cùng kho, seed, người đi bộ và đơn hàng. Chọn một thẻ để mở mô phỏng. Bộ lọc chỉ thay đổi bảng này."+(scope==="new"&&fire!=="far"?" Một ca lửa gần trong nhóm này đã được dùng để sửa luật quay về.":"");
+  $("relayScopeNote").textContent=format(b.count)+" cặp ca mỗi chế độ. Cùng kho, seed, người đi bộ và đơn hàng. Chọn một thẻ để mở mô phỏng. Bộ lọc chỉ thay đổi bảng này."+(!stage5n&&scope==="new"&&fire!=="far"?" Một ca lửa gần trong nhóm này đã được dùng để sửa luật quay về.":"");
   const goals=$("relayGoals");
   goals.replaceChildren();
   for(const [m,k,label,unit] of [[true,"g","Giao khi có fill"," điểm/ca"],[true,"cartons","Tổng kiện fill"," kiện"],[false,"g","Giao khi chỉ lấy"," điểm/ca"],[true,"total","Điểm tổng khi có fill"," điểm/ca"]]){
     const [x,y]=pair(m),d=y[k]-x[k];
     const link=document.createElement("a"),delta=document.createElement("b"),detail=document.createElement("small");
-    link.href="?"+new URLSearchParams({stage:"5m",mode:m?"mixed":"pick",fire:fire==="all"?"far":fire,scope:fire==="all"?"all":"zone",region:fire,subset:scope});
+    link.href="?"+new URLSearchParams({stage:stage5n?"5n":"5m",mode:m?"mixed":"pick",fire:fire==="all"?"far":fire,scope:fire==="all"?"all":"zone",region:fire,subset:scope});
     delta.className=d<0?"minus":d>0?"plus":"";
     delta.textContent=signedJoint(d)+unit;
     detail.textContent=format(x[k])+" → "+format(y[k]);
@@ -64,14 +65,21 @@ function showRelay(){
     }).join(" → ");
     el.append(label,v);strip.append(el);
   }
-  $("auditNote").hidden=fire==="far";
+  $("auditNote").hidden=!stage5n&&fire==="far";
   const timing=$("relayTiming");
   timing.replaceChildren();
   const p=document.createElement("p");
   p.textContent="Fill bình quân "+a.f.toFixed(3).replace(".",",")+" → "+b.f.toFixed(3).replace(".",",")+
     " kiện/ca. Mỗi ca có 6 kiện, tối đa "+format(b.count*6)+" kiện trong nhóm.";
   timing.append(p);
-  if(fire==="far"){
+  if(stage5n){
+    driveCosts(pair);
+    $("relayNetwork").closest("details").hidden=scope==="holdout";
+    $("auditNote").textContent=scope==="holdout"?
+      "120 cặp riêng trên seed 154000–154029 sau khi chốt chính sách. Các thẻ mở ca minh họa của bộ phát lại.":
+      "Cả hai bản cùng trả phí xoay. Một số ca trong bộ chính dùng để điều chỉnh luật. Chọn 30 seed kiểm tra độc lập để xem kết quả riêng.";
+  }
+  else if(fire==="far"){
     const title=document.createElement("h3");
     title.textContent="Thời điểm hoàn tất 6 kiện · Ca dài 360 tick";
     timing.append(title);
@@ -90,13 +98,13 @@ function showRelay(){
   const panel=$("relayNetwork");
   panel.replaceChildren();
   const intro=document.createElement("p");
-  intro.textContent="Chỉ dùng 30 seed cuối. Giữ luật 5M và thay trọng số 5L bằng trọng số đã học tiếp. Chênh lệch trung bình theo vùng lửa đang chọn.";
+  intro.textContent=stage5n?"Trên 30 seed 153000–153029, giữ nguyên luật 5N và thay mạng 5M bằng mạng học tiếp. Chênh lệch bình quân theo vùng lửa đang chọn.":"Chỉ dùng 30 seed cuối. Giữ luật 5M và thay trọng số 5L bằng trọng số đã học tiếp. Chênh lệch trung bình theo vùng lửa đang chọn.";
   panel.append(intro);
   for(const m of [true,false]){
     const rows=challenger.network.filter(r=>r.mixed===m&&(fire==="all"||r.fire===fire));
     const diff=k=>jointMean(rows.filter(r=>r.policy===challenger.policy),k)-jointMean(rows.filter(r=>r.policy!==challenger.policy),k);
     const text=document.createElement("p");
-    text.textContent=(m?"Lấy + fill":"Chỉ lấy")+" · "+signedJoint(diff("delivered"))+" điểm giao/ca"+(m?" · "+signedJoint(diff("fills"))+" kiện/ca":"");
+    text.textContent=(m?"Lấy + fill":"Chỉ lấy")+" · "+signedJoint(diff("delivered"))+" điểm giao/ca"+(m?" · "+signedJoint(diff("fills"))+" kiện/ca":"")+(stage5n?" · "+signedJoint(diff("mana_used"))+" mana/ca":"");
     panel.append(text);
   }
 }
@@ -113,4 +121,68 @@ function relaySteps(){
     button.onclick=()=>seek(t);
     box.append(button);
   }
+}
+
+function setupEco(section,info){
+  document.title="COSH · 5N · Năng lượng khi xoay";
+  document.querySelector("h1").textContent="5N · Ba xe trong kho 120 × 60";
+  $("size").disabled=true;
+  $("relayFire").value="all";
+  $("relayScope").options[0].textContent="250 seed chính";
+  $("relayScope").options[1].textContent="30 seed 153000–153029";
+  $("relayScope").add(new Option("30 seed kiểm tra độc lập","holdout"));
+  section.querySelector("h2").textContent="Kho 120 × 60 · 5M → 5N";
+  section.querySelector('a[href*="GIAI_PHAU"]').href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md#tang-5n";
+  $("relaySafety").insertAdjacentHTML("afterend",'<div id="driveCosts"></div>');
+  $("learning").textContent="5N học tiếp từ 5M qua "+challenger.episodes+" ca ba xe. Chọn mốc "+challenger.selected+" theo sự cố, dự phòng và hiệu quả. Mạng phân công dùng 70 đầu vào, gồm chi phí xoay, pin còn lại và giá trị trên năng lượng.";
+  info.textContent="5M được chạy lại với phí xoay như 5N. Bản 5M gốc vẫn có trong thanh điều hướng.";
+  $("energyRules").textContent="Mỗi xe có 200 mana. Mỗi tick hoạt động tốn 1 mana. Đổi hướng khi di chuyển tốn thêm 0,5 mana cho 90° và 1 mana cho 180°. Bước đầu chưa có hướng. Đứng yên, nâng hàng và sạc giữ nguyên hướng. Một cổng sạc nạp tối đa "+chargeData.rate+" mana/tick.";
+  $("auditNote").textContent="5M được chạy lại với cùng phí xoay. Cột pin ghi mức thấp nhất trên cả hai chế độ. Đường đi và lượng sạc có thể khác bản 5M gốc.";
+  $("vehicles").insertAdjacentHTML("afterend",'<div id="steerTools"><button id="nextTurn">Tới lần xoay tiếp</button><span id="steerNow"></span></div>');
+}
+
+function driveCosts(pair){
+  const box=$("driveCosts");
+  box.replaceChildren();
+  for(const m of [true,false]){
+    const rows=pair(m),[a,b]=rows;
+    const article=document.createElement("article");
+    const heading=document.createElement("h3");
+    heading.textContent=(m?"Lấy + fill":"Chỉ lấy")+" · "+signedJoint(b.mana-a.mana)+" mana/ca";
+    article.append(heading);
+    const peak=Math.max(1,a.mana,b.mana);
+    for(const [i,r] of rows.entries()){
+      const line=document.createElement("div"),track=document.createElement("span"),number=document.createElement("b");
+      line.className="driveLine";
+      for(const [cost,color] of [[r.mana-r.turn,trendColors[i]],[r.turn,"#c57719"]]){
+        const part=document.createElement("i");
+        part.style.width=(100*cost/peak)+"%";part.style.background=color;
+        track.append(part);
+      }
+      number.textContent=format(r.mana);
+      line.append(r.policy.slice(0,2),track,number);article.append(line);
+    }
+    const note=document.createElement("p");
+    note.textContent="Phần cam là phí xoay · "+format(a.turn)+" → "+format(b.turn)+" mana/ca. Ca dưới 18 mana · "+a.low+" → "+b.low+".";
+    article.append(note);box.append(article);
+  }
+}
+
+function loadSteering(){
+  const times=[];
+  run.robots.forEach((r,i)=>{
+    for(const [t,q,fee] of r.turns){
+      times.push(t);
+      events.push({t,i,kind:"turn",text:"Xoay "+q*90+"° · −"+format(fee)+" mana ngoài phí hoạt động"});
+    }
+  });
+  times.sort((a,b)=>a-b);
+  $("nextTurn").disabled=!times.length;
+  $("nextTurn").onclick=()=>jump(times);
+}
+
+function showSteering(t){
+  const fees=run.robots.flatMap(r=>r.turns).filter(([when])=>when<=t);
+  const now=fees.filter(e=>e[0]===t).map(e=>e[1]*90+"°");
+  $("steerNow").textContent="Phí xoay cả đội · "+format(fees.reduce((v,e)=>v+e[2],0))+" mana"+(now.length?" · T"+t+" · "+now.join(" / "):"");
 }

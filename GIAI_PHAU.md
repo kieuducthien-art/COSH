@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Chi phí xoay 5N](#tang-5n) · [Mở dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n#objectives)
+
 [Ba xe 5M](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m#objectives) · [So sánh 5L và 5M](#tang-5m)
 
 [Dự phòng 5L](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l#objectives) · [So sánh 5K và 5L](#tang-5l)
@@ -567,6 +569,36 @@ Nhóm 145000–145029 được tách riêng trong dashboard. Vì đã dùng ca 1
 - **Chi phí**. Tính cả 75 ca mỗi phiên bản không xuất xe, điểm tổng bình quân tăng từ 259,30 lên 264,59. Cả đội dùng bình quân 417,04 mana/ca so với 402,48 của 5L. Cả hai giữ mức pin thấp nhất 18/200. Đây là mức quan sát, có thể thấp hơn dự phòng lúc nhận việc vì phải nhường đường.
 - **Đổi riêng trọng số**. Giữ nguyên bộ điều phối 5M và [chạy 240 ca](results/p5m_ablation.csv) với mạng 5L có thêm các trọng số 0 ở đầu vào mới. Khi chuyển sang trọng số 5M, với lửa xa, chỉ lấy tăng 0,62 điểm, lấy kèm fill giảm 0,02 và số kiện giữ nguyên. Khi lửa gần, hai mức tăng tương ứng là 1,75 và 1,00 điểm, thêm 0,033 kiện/ca có fill. Như vậy, khi lửa xa, thay đổi ở cách phân công và ghép tuyến đóng góp phần lớn mức tăng quan sát được.
 - **Độ bất định**. Khoảng bootstrap 95% theo seed cho chênh lệch giá trị giao khi lửa xa là [12,66 đến 16,41] khi chỉ lấy và [9,30 đến 13,50] khi lấy kèm fill. Với số kiện fill gộp hai vùng, khoảng từ −0,0045 đến +0,0273 kiện/ca bao gồm 0. Chênh lệch 10 kiện trên bộ này chưa đủ để khẳng định 5M sẽ fill nhiều hơn trên kho mới.
+
+<a id="tang-5n"></a>
+## 19. Tầng 5N · Giao hàng theo ngân sách năng lượng có phí xoay
+
+[Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n#objectives) · [Thực nghiệm 05N](notebooks/05n_chi_phi_xoay.ipynb) · [Cấu hình](configs/p5n_eco.json)
+
+### Pin thay đổi lúc nào?
+
+[Đồng hồ năng lượng](src/simulation/steering.py) ghi hướng của bước đã đi sau phân xử va chạm. Hướng đầu tiên miễn phí. Nếu xe đứng yên, nâng, chờ hoặc sạc thì hướng cũ vẫn được giữ. Xe phải nhường sang ô bên cũng mất phí khi đổi hướng. Không cộng tick giả khi rẽ. Với hướng được đánh số vòng tròn từ 0 đến 3, gọi d là trị tuyệt đối của hiệu hai hướng.
+
+- Mỗi tick hoạt động trên sàn tiêu 1 mana. Phí bổ sung khi di chuyển bằng 0,5 × min(d, 4 − d), theo [chi phí đường đi](src/core/graph.py).
+- Mỗi ca tính lượng dùng bằng tổng tick hoạt động của cả đội cộng tổng phí xoay. Đối chiếu với 600 trừ pin cuối của ba xe rồi cộng lượng đã nạp. Một cổng nạp tối đa 10 mana/tick cho đến khi xe đầy 200.
+- Điểm tổng bằng giá trị giao cộng 20 cho mỗi kiện fill hoàn tất, trừ 100 cho mỗi xe cháy và 0,1 cho mỗi mana dùng. Cả 5M và 5N chịu cùng phí khi chạy trên trang 5N. Dữ liệu lịch sử 5M ở trang cũ chỉ tính tick.
+
+### Ba mạng và cách chọn tuyến
+
+1. [Huấn luyện](experiments/train_p5n.py) từ ba mạng 5M trên 128 ca ba xe trong kho 120 × 60, seed 150000–150127. Mỗi mạng cập nhật 640 lần. Mạng phân công có 70 đầu vào. Sáu biến mới mô tả phí xoay, năng lượng hai chiều, pin dư, hiệu suất nhóm việc, giá trị theo chi phí đi thêm và số món nhân khoảng cách về cửa. Trọng số mới khởi tạo bằng 0.
+2. Mạng online chọn hành động kế tiếp. Mạng đích định giá hành động đó. Phần thưởng cộng thêm vào 5M bằng 0,5 × giá trị giao + 0,65 × điểm fill − 0,24 × mana đã dùng − 0,35 × phí xoay. Đây là phần điều chỉnh trong học. Khi báo cáo, phí xoay chỉ tính một lần.
+3. [Hai mốc](results/p5n_validation.csv) 64 và 128 so với [5M chạy lại](results/p5n_control.csv) trên 32 ca riêng. Xếp theo số sự cố, độ hụt so với 18 mana, rồi giá trị giao + 24 × số kiện fill − 0,2 × mana. Mốc 128 đứng đầu. [Hiệu chỉnh](results/p5n_calibration.csv) bốn cấu hình trên seed 152000–152019. Từ đó tiếp tục sửa luật trên bộ chính. Cấu hình 4 kế thừa cách gom hàng của cấu hình 2 khi lửa xa.
+4. [Bộ điều phối](src/planners/rl_dqn/eco.py) so phí xoay của hai đường ngắn nhất theo thứ tự duyệt ngược nhau. Khi lửa xa, xe đi theo đường ít tốn hơn và quay về bộ lập đường tránh vật cản nếu gặp người hoặc vùng nguy hiểm. Đây là lựa chọn giữa hai đường ứng viên. Có thể tồn tại đường khác ít rẽ hơn.
+5. Ghép tối đa ba món lấy sau một kiện fill. Điểm ghép xét quãng đường tiết kiệm so với đi từng món, giá trị, thời gian và điểm phân công. Chỉ giữ chỗ chắc chắn cho đích đầu, hạ ưu tiên của món mà xe khác dự kiến lấy. Khi lửa xa, ưu tiên chuyến cần từ 163 mana trong mười tick đầu khi chỉ lấy. Khi có fill, dành tick đầu cho món cần từ 170 mana rồi tăng ưu tiên fill từ tick 1. Khi lửa gần và có fill, nếu còn cách lửa ít nhất 7 ô tại cửa thì cho phép tối đa ba xe, vẫn kiểm tra an toàn từng đích.
+6. Dự phòng thông thường 22 mana, ngưỡng xét phí xoay ở cửa khi lửa xa là 19 ở tick đầu và 20 ở các tick sau. Sau khi nhường, xe đang đi làm việc trong nhóm lửa xa tính lại phí tới kệ, nâng và về. Nếu không còn đủ 22 mana dự phòng, xe về sạc. Ở seed 124008, bản thử từng xuống 17 vì một xe bị đẩy lùi liên tiếp rồi cố trở lại kệ. Mức pin tối thiểu được đo sau mô phỏng.
+
+### Đọc kết quả
+
+- [5M](results/p5n_baseline.csv) và [5N](results/p5n_eco.csv) cùng 250 seed × 2 vùng lửa × 2 chế độ, giữ cả ca không xuất xe. Bảng phát lại dùng 20 seed trong số này. Bộ chính có các tình huống dùng để sửa luật nên cần xem thêm nhóm kiểm tra độc lập.
+- Giá trị giao tăng từ 199,298 lên 200,805 điểm/ca. Tổng fill tăng 2.142 → 2.148, thêm sáu kiện khi lửa gần. Lửa xa đã đạt trần 1.500 kiện ở cả hai bản. Phí xoay giảm 24,290 → 18,834 mana/ca. Tổng tiêu hao giảm 447,258 → 385,811. Riêng khi lửa gần, chi phí tăng 0,232 mana/ca chỉ lấy và 1,556 khi có fill.
+- [Thử đổi trọng số](results/p5n_ablation.csv) trên 120 cặp seed 153000–153029, giữ nguyên luật 5N. Mạng mới tăng 0,175 điểm giao/ca, thêm một kiện và giảm 0,183 mana/ca so với mạng 5M có sáu trọng số đầu vào mới bằng 0. Phần lớn cải thiện năng lượng gắn với cách chọn và ghép tuyến.
+- [Kiểm tra độc lập](results/p5n_holdout.csv) trên 120 cặp mới, seed 154000–154029. Giao tăng 197,85 → 198,90 điểm/ca. Riêng nhóm chỉ lấy khi lửa xa giảm 0,47 điểm/ca. Pin thấp nhất của 5N là 20. Cả hai fill 251 kiện. Trong 1.120 ca 5N chưa thấy xe cháy hay cạn pin. Kết quả có giới hạn theo sơ đồ, quy luật lửa và các seed đã chạy.
+- Bootstrap 5.000 lần theo seed trên bộ chính cho khoảng 95% của mức tăng giao từ 0,746 đến 2,258 điểm/ca. Khoảng của số kiện thay đổi từ −0,002 đến +0,014 tính trên mọi ca, gồm cả ca chỉ lấy. Chưa đủ bằng chứng rằng số kiện fill sẽ tăng trên các seed mới.
 
 <a id="hoc-lien-ket"></a>
 ## Mở rộng · Học liên kết trên từng xe

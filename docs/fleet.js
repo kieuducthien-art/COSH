@@ -53,7 +53,7 @@ else{
 }
 const warningAt=(stage5e?chargeData:teamData).thresholds[1];
 choices("seed",[...new Set(maps[0].cases.map(s=>s.seed))].map(i=>["Seed "+i,i]));
-for(const [id,def] of Object.entries({size:stage5g?60:stage5e?120:60,fire:stage5c||stage5d?"near":"far",count:stage5m||(stage5k&&!chargeData.mixed)?3:stage5i?1:3,seed:stage5m?2:stage5l?(chargeData.mixed?62001:7):stage5k?(chargeData.mixed?4:2):stage5j&&chargeData.mixed?2:stage5i&&chargeData.mixed?9:stage5g&&!chargeData.mixed?62006:stage5e?2:stage5d?3:stage5c?7:4,policy:stage5d||stage5e?learned:stage5c?"5C Linh hoạt":"D* Lite"})){
+for(const [id,def] of Object.entries({size:stage5n?120:stage5g?60:stage5e?120:60,fire:stage5c||stage5d?"near":"far",count:stage5m||(stage5k&&!chargeData.mixed)?3:stage5i?1:3,seed:stage5m?2:stage5l?(chargeData.mixed?62001:7):stage5k?(chargeData.mixed?4:2):stage5j&&chargeData.mixed?2:stage5i&&chargeData.mixed?9:stage5g&&!chargeData.mixed?62006:stage5e?2:stage5d?3:stage5c?7:4,policy:stage5d||stage5e?learned:stage5c?"5C Linh hoạt":"D* Lite"})){
   $(id).value=query.get(id)??def;
   if($(id).selectedIndex<0)$(id).value=def;
 }
@@ -225,8 +225,10 @@ function dispatchPanel(t){
   if(run.control?.length){
     const [at,cap,values]=run.control.filter(c=>c[0]<=t).at(-1);
     $("reason").textContent="Tick "+at+" · Mạng điều phối chọn tối đa "+cap+" xe làm việc. Điểm Q cho từng phương án";
-    const raw=run.capacityQ?.[at/(stage5h&&run.bundles?challenger.interval:budgetData.interval)];
+    const raw=run.capacityQ?.[at/(stage5n?challenger.interval:stage5h&&run.bundles?challenger.interval:budgetData.interval)];
     if(raw)$("reason").textContent="Tick "+at+" · Chọn tối đa "+cap+" xe. Q của mạng → điểm sau điều chỉnh theo khoảng cách tới lửa.";
+    if(stage5n&&run.metrics.policy===learned&&chargeData.mixed&&scenario.fire==="near"&&run.limits[at][0]>=7)
+      $("reason").textContent="Tick "+at+" · Còn ít nhất 7 ô đến lửa, cho phép tới 3 xe. Điểm Q bên dưới được tính trước khi áp dụng quy tắc này.";
     $("scores").replaceChildren(...values.map((v,i)=>{
       const el=document.createElement("span");
       if(i===cap)el.className="active";
@@ -267,6 +269,7 @@ function panel(){
   if(stage5h)deliveryPanel(t);
   $("scrub").value=t;$("time").textContent="Tick "+t+" / "+end;
   $("vehicles").replaceChildren();
+  if(stage5n)showSteering(t);
   for(const [i,r] of run.robots.entries()){
     const [pos,phase,load,delivered,drops,goal]=r.frames[t];
     const row=document.createElement("div");row.className="bot";
@@ -287,7 +290,16 @@ function panel(){
     bar.setAttribute("aria-label","Mana "+bot(i));
     if(bar.value<=bar.max/2)bar.className="low";
     if(phase==="charge")bar.className="charging";
-    battery.append(bar,bar.value+" / "+bar.max+" mana");
+    battery.append(bar,format(bar.value)+" / "+bar.max+" mana");
+    if(stage5n){
+      const turn=r.turns.find(e=>e[0]===t);
+      if(turn){
+        const debit=document.createElement("span");
+        debit.className="turnDebit";
+        debit.textContent="Xoay "+90*turn[1]+"° · −"+format(turn[2])+" mana";
+        battery.append(debit);
+      }
+    }
     row.append(name,main,amount,battery);$("vehicles").append(row);
   }
   const done=events.filter(e=>e.t<=t);

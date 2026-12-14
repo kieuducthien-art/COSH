@@ -42,11 +42,17 @@ def evaluate(case, zone, count, name):
 
 def replay(case, row, agent, fleet):
     station = agent.station
-    row.update(mana_used=row["active_ticks"], clearance=len(getattr(agent,"clearances",[])),
+    turns = sum(getattr(r, "turn_cost", 0) for r in fleet)
+    if hasattr(fleet[0], "turns"):
+        row["turn_cost"] = turns
+        row["net"] = round(row["delivered"] - 100 * row["burned"]
+                           - (row["active_ticks"] + turns) * case.cfg["time_cost"], 4)
+        row["total"] = round(row["net"] + row["fill_value"], 4)
+    row.update(mana_used=row["active_ticks"] + turns, clearance=len(getattr(agent,"clearances",[])),
                full=sum(e[2]=="full" for e in station.events),
                charge_ticks=sum(f[1]=="charge" for r in fleet for f in r.frames[:-1]),
                idle=row["active_ticks"] == 0, mean_cap=sum(s[1] for s in agent.trace)/case.limit)
-    assert sum(MANA-r.mana for r in fleet)+row["charged"] == row["active_ticks"]
+    assert sum(MANA-r.mana for r in fleet)+row["charged"] == row["mana_used"]
     complete = set()
     for r in fleet:
         for t, kind, slot, value in r.events:
@@ -63,6 +69,7 @@ def replay(case, row, agent, fleet):
                 clearance=getattr(agent,"clearances",[]),
                 assignments=[a for a in agent.decisions if tuple(a[:2]) not in cancelled],
                 robots=[dict(frames=r.frames, events=r.events, energy=r.energy,
+                             **({"turns": r.turns} if hasattr(r, "turns") else {}),
                              inbound=[[t,p] for t,p in enumerate(r.job_frames)
                                       if p != (r.job_frames[t-1] if t else None)]) for r in fleet])
 

@@ -13,7 +13,7 @@ function setupJoint(){
   $("work").hidden=false;
   $("work").value=d.mixed?"mixed":"pick";
   $("work").onchange=()=>{
-    const params=new URLSearchParams({stage:stage5m?"5m":stage5l?"5l":stage5k?"5k":stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
+    const params=new URLSearchParams({stage:stage5n?"5n":stage5m?"5m":stage5l?"5l":stage5k?"5k":stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
     for(const id of ["size","seed","fire","count","scope"])params.set(id,$(id).value);
     params.set("policy",$("policy").value);
     if(!stage5h&&$("policy").value===fixed)params.set("policy",d.mixed?"5E Double-DQN":"5E + Fill");
@@ -99,7 +99,7 @@ function showReserve(t){
   if(stage5l){
     const f=run.forecasts?.filter(e=>e[0]<=t).at(-1);
     $("forecast").textContent=f?
-      "Tick "+f[0]+" · "+bot(f[1])+" có "+f[2]+" mana. Chuyến dự kiến tốn "+f[3]+
+      "Tick "+f[0]+" · "+bot(f[1])+" có "+f[2]+" mana. "+(stage5n?"Ước tính theo thời gian, chưa cộng phí xoay, chuyến tốn ":"Chuyến dự kiến tốn ")+f[3]+
       " mana, cần thêm "+run.reserve+" mana dự phòng. "+(f[4]?"Chờ và sạc đầy ước tính "+f[4]+" tick. ":"Đủ pin cho chuyến dự kiến. ")+
       (f[5]<0?"Vượt thời hạn "+(-f[5])+" tick.":"Dư "+f[5]+" tick trước khi hết ca."):
       run.forecasts?"Chưa có lần đánh giá sạc tại cửa trong ca này.":"Chọn 5L để xem dự báo pin cho cả chuyến.";
@@ -108,7 +108,7 @@ function showReserve(t){
   const guards=run.guards.filter(e=>e[0]<=t), last=guards.at(-1);
   $("reserveNote").textContent=(stage5h||run.metrics.policy===learned||(stage5g&&run.metrics.policy===policies[1]))?
     "Dự phòng · "+guards.length+" lần bắt buộc về sạc · "+run.clearance.filter(e=>e[0]<=t).length+" lần giải phóng cửa. "+
-    (last?"Lần gần nhất ở tick "+last[0]+", "+bot(last[1])+" còn "+last[2]+" mana ≤ "+last[3]+" bước + "+buffer+" dự trữ.":"Ngưỡng về sạc bằng số bước tĩnh về cửa cộng "+buffer+" mana."):
+    (stage5n&&last&&last[2]>last[3]+buffer?"Tick "+last[0]+" · "+bot(last[1])+" không đủ pin tiếp tục sau khi nhường. Xe về sạc.":last?"Lần gần nhất ở tick "+last[0]+", "+bot(last[1])+" còn "+last[2]+" mana ≤ "+last[3]+" bước + "+buffer+" dự trữ.":"Ngưỡng về sạc bằng số bước tĩnh về cửa cộng "+buffer+" mana."):
     "Đang xem "+run.metrics.policy+" · Không dùng lớp dự phòng của 5F.";
 }
 

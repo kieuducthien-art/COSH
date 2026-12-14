@@ -252,3 +252,13 @@ Xem [giải phẫu 5J](GIAI_PHAU.md#tang-5j) và [notebook 05J](notebooks/05j_ca
 | [run_p5m](experiments/run_p5m.py) | Ghép theo khóa của 5L. Tạo bảng relay, regressions, unseen, ablation và audit trong results với tiền tố p5m_. |
 | [Dashboard](docs/relay.js) | stage=5m dùng cảnh và đường đi 5L trong reserve-*.js, đường đi và bảng đối chiếu 5M trong relay-*.js. |
 | [Kiểm thử](tests/test_relay.py) và [notebook](notebooks/05m_ba_xe_giao_va_fill.ipynb) | Kiểm tra an toàn, thời gian fill và mức đóng góp của các mạng. |
+
+## Tầng 5N · Năng lượng khi xoay
+
+| Thành phần | Vai trò |
+|---|---|
+| [steering.py](src/simulation/steering.py) | Tính phí sau khi đã phân xử di chuyển. Dùng chung cho 5M đối chứng và 5N. |
+| [eco.py](src/planners/rl_dqn/eco.py) | So sánh đường, ghép món, tính lại chi phí sau khi nhường. |
+| [baseline_p5n](experiments/baseline_p5n.py) → [train_p5n](experiments/train_p5n.py) → [tune_p5n](experiments/tune_p5n.py) | Đối chứng, tiếp tục huấn luyện và hiệu chỉnh. |
+| [check_p5n](experiments/check_p5n.py) → [run_p5n](experiments/run_p5n.py) | Kiểm tra độc lập, so sánh trên bộ chính và tạo eco-mixed.js cùng eco-pick.js. |
+| [Dashboard](docs/relay.js) và [kiểm thử](tests/test_eco.py) | Tua tới lần xoay, kiểm tra khấu trừ từng tick, so sánh mức pin và lượng tiêu hao. |

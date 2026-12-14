@@ -1,5 +1,7 @@
 # COSH · Robot tìm đường trong kho hàng
 
+**Tầng 5N** · [Kho lớn và phí xoay](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n#objectives) · [Notebook 05N](notebooks/05n_chi_phi_xoay.ipynb) · [Giải phẫu 5N](GIAI_PHAU.md#tang-5n)
+
 **Tầng 5M** · [Ba xe khi lửa xa cửa](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m#objectives) · [Cả hai vùng lửa](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m&region=all#objectives) · [Notebook 05M](notebooks/05m_ba_xe_giao_va_fill.ipynb) · [Giải phẫu 5M](GIAI_PHAU.md#tang-5m)
 
 **Tầng 5L** · [Giao hàng và dự phòng năng lượng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l#objectives) · [Chỉ lấy](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l&mode=pick) · [Notebook 05L](notebooks/05l_du_phong_nang_luong.ipynb) · [Giải phẫu 5L](GIAI_PHAU.md#tang-5l)
@@ -29,6 +31,34 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5N · Chi phí xoay của ba xe trong kho 120 × 60
+
+[So sánh 5M và 5N](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n#objectives) · [Xem R2 xoay tại tick 3](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n&seed=2&tick=3&scope=case) · [Kiểm tra độc lập](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n&subset=holdout#objectives)
+
+Mỗi tick trên sàn tốn 1 mana, cộng 0,5 khi rẽ 90° hoặc 1 khi quay 180°. Thanh pin hiển thị số thực sau khi trừ phí. Bấm **Tới lần xoay tiếp** để kiểm tra, rồi đổi giữa hai thuật toán cùng tick. Bản 5M trong trang này đã được chạy lại với phí xoay. Trang 5M gốc giữ nguyên kết quả cũ.
+
+| Nhóm ca | Điểm giao/ca 5M → 5N | Kiện fill 5M → 5N | Mana đội/ca 5M → 5N |
+|---|---:|---:|---:|
+| Xa · chỉ lấy | 345,27 → 347,46 | — | 741,56 → 635,41 |
+| Xa · lấy + fill | 340,36 → 343,33 | 1.500 → 1.500 | 835,74 → 694,32 |
+| Gần · chỉ lấy | 58,86 → 59,03 | — | 81,79 → 82,02 |
+| Gần · lấy + fill | 52,69 → 53,40 | 642 → 648 | 129,94 → 131,50 |
+
+Mỗi dòng có 250 cặp ca. Tính trên 1.000 cặp, giá trị giao tăng 1,507 điểm/ca, tiêu hao giảm **13,74%**. Mức tiết kiệm tập trung ở nhóm lửa xa. Pin thấp nhất 15 → 19 trên 200, số ca dưới 18 mana giảm 80 → 0. Không ghi nhận xe cháy hay cạn pin. Trên [120 cặp độc lập](results/p5n_holdout.csv), mức giao tăng 1,05 điểm/ca, tiêu hao giảm 66,05 mana/ca, hai bản cùng fill 251 kiện.
+
+[Giải phẫu 5N](GIAI_PHAU.md#tang-5n) · [Notebook](notebooks/05n_chi_phi_xoay.ipynb) · [Mã điều phối](src/planners/rl_dqn/eco.py)
+
+Để tái lập từ 5M, chạy theo thứ tự sau tại thư mục gốc.
+
+```bash
+python -m experiments.baseline_p5n
+python -m experiments.train_p5n
+python -m experiments.tune_p5n
+python -m experiments.check_p5n
+python -m experiments.run_p5n
+python -m pytest -q
+```
 
 ## Tầng 5M · Ba xe giao hàng và fill
 
@@ -492,8 +522,9 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [05K · Hai lối về](notebooks/05k_hai_loi_ve.ipynb) | Chọn lối về và huấn luyện tiếp giúp gì cho từng đội? | 2.080 cặp 5J/5K và 480 ca đổi trọng số. |
 | [05L · Dự phòng năng lượng](notebooks/05l_du_phong_nang_luong.ipynb) | Tăng fill và giao mà vẫn còn bao nhiêu pin? | 2.560 cặp 5K/5L và 480 ca đổi trọng số. |
 | [05M · Ba xe giao và fill](notebooks/05m_ba_xe_giao_va_fill.ipynb) | Tăng giá trị giao khi gần chạm trần fill bằng cách nào? | 1.760 cặp 5L/5M và 80 ca kiểm tra an toàn. |
+| [05N · Chi phí xoay](notebooks/05n_chi_phi_xoay.ipynb) | Đội ba xe tiết kiệm bao nhiêu khi tính cả phí xoay? | 1.000 cặp 5M/5N và 120 cặp độc lập. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Mười chín notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Hai mươi notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 
@@ -576,7 +607,7 @@ Xem [nhật ký dự án](NHAT_KY.md) để đối chiếu từng phần với k
 
 ## Thuyết minh và kết quả từ bản COSH gốc
 
-Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5M nằm trong các notebook phía trên.
+Các mục dưới đây trình bày lộ trình dài hạn và số liệu có sẵn trong README gốc. Phần kiểm chứng đến tầng 5N nằm trong các notebook phía trên.
 
 Hệ thống Tìm đường & Lập kế hoạch cho Robot trong Kho hàng Hiện đại (Từ Tìm kiếm Cổ điển đến Học tăng cường)
 

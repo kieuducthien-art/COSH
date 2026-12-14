@@ -1,0 +1,32 @@
+{
+  "seed": 353,
+  "train_start": 150000,
+  "episodes": 128,
+  "block": 16,
+  "validate_every": 64,
+  "validation_start": 151000,
+  "validation_seeds": 8,
+  "workers": 8,
+  "lr": 0.0002,
+  "training_counts": [
+    3
+  ],
+  "training_layouts": [
+    1
+  ],
+  "buffer_ticks": 22,
+  "short": 2.2,
+  "steer": 0.085,
+  "long": 1.4,
+  "link": 0.55,
+  "profile": {
+    "far": [
+      4,
+      4
+    ],
+    "near": [
+      2,
+      4
+    ]
+  }
+}

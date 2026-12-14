@@ -181,3 +181,9 @@
 - So sánh 1.760 cặp ca. Khi lửa xa, giá trị giao tăng 14,50 điểm/ca chỉ lấy và 11,38 điểm/ca có fill. Fill cả hai vùng tăng 3.716 → 3.726. Giá trị giao giảm nhẹ khi lửa gần và ở kho lớn khi lửa xa có fill.
 - Đã chạy lại 960 ca lửa gần sau khi sửa lỗi chuyến thứ hai ở seed 146012. Trong 1.840 ca 5M không có xe cháy hoặc chạm 0 mana. Pin thấp nhất 18/200. Các ca sửa luật được giữ lại làm kiểm tra hồi quy.
 - Thêm [dashboard 5M](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m#objectives), [notebook](notebooks/05m_ba_xe_giao_va_fill.ipynb) và [giải phẫu](GIAI_PHAU.md#tang-5m). Kiểm tra 151 bài kiểm thử Python và 320 lượt phát lại của hai chính sách ở cả hai chế độ.
+
+## 15-12-2026 · Tầng 5N
+
+- Chạy lại 5M với 0,5 mana mỗi góc vuông. Huấn luyện tiếp ba mạng trên 128 ca ba xe, kho 120 × 60. Bổ sung ghép tuyến và kiểm tra đường về sau khi nhường.
+- Bộ chính gồm 1.000 cặp. Giao tăng 1,507 điểm/ca, fill thêm 6 kiện và tiết kiệm 13,74% mana. Pin thấp nhất 19/200. Trong 120 cặp độc lập, số kiện bằng nhau và giao tăng 1,05 điểm/ca. Không ghi nhận xe cháy hoặc cạn pin ở 5N.
+- Kiểm tra 159 bài thử Python và 160 lượt phát lại. Cập nhật [dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n#objectives), [giải phẫu](GIAI_PHAU.md#tang-5n) và [notebook](notebooks/05n_chi_phi_xoay.ipynb).
