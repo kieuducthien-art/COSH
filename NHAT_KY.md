@@ -165,3 +165,12 @@
 - Đối chiếu 2.080 cặp với 5J. Ba xe chỉ lấy tăng 7,456 điểm/ca. Khi lấy + fill, một xe tăng 2,598 điểm và 21 kiện trên 520 ca, ba xe tăng 6,327 điểm và 34 kiện trên 520 ca. Điểm giao tính bình quân mỗi ca. Không ghi nhận cháy hoặc chạm 0, pin thấp nhất 8/200.
 - Chạy đối chứng đổi trọng số trên 480 ca mới. [Phân tích 05K](notebooks/05k_hai_loi_ve.ipynb) phân biệt phần đóng góp của mạng và luật điều phối. Độ tăng fill một xe còn bất định.
 - Bổ sung [bảng năm mục tiêu](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5k#objectives), bộ lọc và nút xem bước đổi lối. Kiểm tra 640 lượt phát lại và 137 kiểm thử Python. [Học liên kết](GIAI_PHAU.md#hoc-lien-ket) ở mức đề xuất.
+
+## 14-12-2026 · Tầng 5L
+
+- Huấn luyện 240 ca, thêm sáu đầu vào cho phân công và tăng dự phòng kế hoạch lên 19 mana. Tái sử dụng danh sách ô lân cận và trường khoảng cách lửa để giảm tính toán lặp.
+- Bản thử ghi nhận 22 ca cháy khi lửa gần cửa. Giới hạn dự báo ban đầu ở 6 tick mỗi ô, giảm còn 5 khi lửa tiến nhanh. Chạy lại [22 ca lỗi](results/p5l_regressions.csv), toàn bộ 1.040 ca lửa gần trong bộ cũ và kiểm tra độc lập trên seed 135000–135029.
+- [So sánh 2.560 cặp](GIAI_PHAU.md#tang-5l) có 0 xe cháy hoặc cạn pin, pin thấp nhất 8 → 18. Một xe fill thêm 70 kiện. Điểm giao trung bình tăng ở cả bốn nhóm. Riêng 120 ca ba xe hỗn hợp mới giảm 1,708 điểm giao/ca.
+- [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l#objectives) thêm đối chiếu mức pin, dự báo từng chuyến và nút tua tới pin thấp nhất.
+
+- Đã qua 144 kiểm thử Python, đối chiếu 640 lượt phát lại và kiểm tra các nút phát, dừng, đổi chính sách, tua tới pin thấp nhất và dự báo sạc trên giao diện máy tính và điện thoại.

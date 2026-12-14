@@ -232,3 +232,13 @@ Xem [giải phẫu 5J](GIAI_PHAU.md#tang-5j) và [notebook 05J](notebooks/05j_ca
 | [run_p5k](experiments/run_p5k.py) và [ablation_p5k](experiments/ablation_p5k.py) | Tạo dữ liệu cặp ca và thử lại với mạng 5J giữ nguyên. |
 | [Dashboard](docs/fleet.html) và [bảng so sánh](docs/balanced.js) | Tham số stage=5k nạp corridor-pick.js hoặc corridor-mixed.js theo chế độ. |
 | [Kiểm thử](tests/test_corridor.py) và [phân tích](notebooks/05k_hai_loi_ve.ipynb) | Kiểm tra lối đi, mạng, dữ liệu theo cặp và tính khoảng tin cậy theo seed. |
+
+## Tầng 5L · Dự phòng năng lượng
+
+| Thành phần | Vai trò |
+|---|---|
+| [reserve.py](src/planners/rl_dqn/reserve.py) và [p5l_reserve.json](configs/p5l_reserve.json) | Chấm cả chuyến với 56 đầu vào, dự phòng 19 mana và kiểm tra tốc độ tiến của lửa. |
+| [train_p5l](experiments/train_p5l.py) → [tune_p5l](experiments/tune_p5l.py) | Huấn luyện từ 5K, chọn ba mạng reserve_*.npz trong data/checkpoints và tham số theo nhóm. |
+| [run_p5l](experiments/run_p5l.py) | Đánh giá với lớp kiểm tra lửa sau hiệu chỉnh. Tạo bảng p5l_reserve, p5l_unseen, p5l_ablation trong results và hai tệp reserve-*.js trong docs. |
+| [Bảng so sánh](docs/balanced.js) và [trạm sạc](docs/joint.js) | stage=5l đọc cảnh từ reserve và đối chiếu cùng tick với corridor của 5K. |
+| [Kiểm thử](tests/test_reserve.py) và [notebook](notebooks/05l_du_phong_nang_luong.ipynb) | Đối chiếu trọng số, ca lỗi, pin thực tế, dự báo và phát lại. |

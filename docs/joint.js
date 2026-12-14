@@ -13,7 +13,7 @@ function setupJoint(){
   $("work").hidden=false;
   $("work").value=d.mixed?"mixed":"pick";
   $("work").onchange=()=>{
-    const params=new URLSearchParams({stage:stage5k?"5k":stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
+    const params=new URLSearchParams({stage:stage5l?"5l":stage5k?"5k":stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
     for(const id of ["size","seed","fire","count","scope"])params.set(id,$(id).value);
     params.set("policy",$("policy").value);
     if(!stage5h&&$("policy").value===fixed)params.set("policy",d.mixed?"5E Double-DQN":"5E + Fill");
@@ -62,6 +62,14 @@ function jointStart(){
   return Math.min(...r.robots.flatMap(b=>b.events.filter(e=>e[1]==="fill").map(e=>e[0])),84);
 }
 function loadJoint(){
+  if(stage5l){
+    const forecasts=run.forecasts||[];
+    $("toForecast").disabled=!forecasts.length;
+    $("toForecast").onclick=()=>jump(forecasts.map(e=>e[0]));
+    const times=run.robots.map(r=>r.energy.indexOf(run.metrics.minimum)).filter(t=>t>=0);
+    $("toMinimum").textContent="Pin thấp nhất · "+run.metrics.minimum+"/200";
+    $("toMinimum").onclick=()=>seek(Math.min(...times));
+  }
   if(stage5k){
     const log=run.corridors||[];
     for(const [t,i,mode,score] of log)events.push({t,i,kind:"corridor",text:"Kiểm tra hai lối "+(mode==="go"?"tới kệ":"về cửa")+" · Biên "+score+" tick"});
@@ -88,6 +96,14 @@ function loadJoint(){
 }
 
 function showReserve(t){
+  if(stage5l){
+    const f=run.forecasts?.filter(e=>e[0]<=t).at(-1);
+    $("forecast").textContent=f?
+      "Tick "+f[0]+" · "+bot(f[1])+" có "+f[2]+" mana. Chuyến dự kiến tốn "+f[3]+
+      " mana, cần thêm "+run.reserve+" mana dự phòng. "+(f[4]?"Chờ và sạc đầy ước tính "+f[4]+" tick. ":"Đủ pin cho chuyến dự kiến. ")+
+      (f[5]<0?"Vượt thời hạn "+(-f[5])+" tick.":"Dư "+f[5]+" tick trước khi hết ca."):
+      run.forecasts?"Chưa có lần đánh giá sạc tại cửa trong ca này.":"Chọn 5L để xem dự báo pin cho cả chuyến.";
+  }
   const buffer=run.reserve??chargeData.buffer;
   const guards=run.guards.filter(e=>e[0]<=t), last=guards.at(-1);
   $("reserveNote").textContent=(stage5h||run.metrics.policy===learned||(stage5g&&run.metrics.policy===policies[1]))?

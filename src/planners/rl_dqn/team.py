@@ -93,12 +93,15 @@ class Team:
                     bids[i] -= self.cfg["crowding"]*max(0, 1-3*x[i, -4])
         return x, q, bids
 
+    def door_distance(self, case, t):
+        return min(manhattan(case.layout.floor.exit, p) for p in case.frame(t))
+
     def step(self, case, t, fleet, live, entering):
         if t == case.limit:
             for r in list(self.pending):
                 self.transition(r, fleet, [])
             return
-        distance = min(manhattan(case.layout.floor.exit, p) for p in case.frame(t))
+        distance = self.door_distance(case, t)
         limit = self.capacity(case, t, fleet, live, distance)
         self.retiring.intersection_update(live)
         # Prefer to recall vehicles with cargo and those closest to the exit.

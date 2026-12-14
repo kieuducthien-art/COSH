@@ -1,0 +1,25 @@
+{
+  "seed": 281,
+  "train_start": 130000,
+  "episodes": 240,
+  "block": 16,
+  "validate_every": 80,
+  "validation_start": 131000,
+  "validation_seeds": 6,
+  "stress_start": 135000,
+  "stress_seeds": 30,
+  "workers": 12,
+  "lr": 0.00022,
+  "buffer_ticks": 19,
+  "match": 0.73,
+  "density": 0.25,
+  "advance": 1.3,
+  "skip": 0.32,
+  "near_pace": 6,
+  "door_budget": 6,
+  "gate": [
+    4,
+    5,
+    7
+  ]
+}

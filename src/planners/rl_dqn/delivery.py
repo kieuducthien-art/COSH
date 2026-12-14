@@ -61,6 +61,7 @@ class FireField:
         self.field = np.full((grid.rows, grid.cols), 10**6)
         self.seen = frozenset()
         self.halo = set()
+        self.narrow = set()
         self.exit = exit_cell
         self.tick = -1
 
@@ -70,6 +71,10 @@ class FireField:
             for dy in range(-2, 3):
                 for dx in range(-2 + abs(dy), 3 - abs(dy)):
                     self.halo.add((y + dy, x + dx))
+                    if (abs(dx) + abs(dy) <= 1 and 0 <= y+dy < self.field.shape[0]
+                            and 0 <= x+dx < self.field.shape[1]):
+                        self.narrow.add((y + dy, x + dx))
+        self.narrow.discard(self.exit)
         self.halo.discard(self.exit)
         self.tick, self.seen = t, fire
 
@@ -140,13 +145,7 @@ class DeliveryVehicle(MixedVehicle):
         if self.plan_config.get("shield") and not self.goal.slot:
             # Prefer short evacuation over circling a fire. Try one cell
             # clearance, then the shortest currently open way if blocked.
-            narrow = {
-                p
-                for p in self.front.halo
-                if 0 <= p[0] < self.grid.rows
-                and 0 <= p[1] < self.grid.cols
-                and self.front.field[p] <= 1
-            }
+            narrow = self.front.narrow
             dest, mode = super().propose(policy, forbidden | narrow)
             if mode == "wait" or (self.path and len(self.path) > self.home[self.position] + 3):
                 self.cut = False
@@ -261,6 +260,10 @@ class DeliveryDispatch(BudgetDispatch):
                     self.fire_recalls.append([t, r.number])
                     r.assign(r.return_action(), PLANNERS[HYBRID])
         super().step(case, t, fleet, live, entering)
+
+    def door_distance(self, case, t):
+        # step() has already updated the exact Manhattan field for this tick.
+        return int(self.front.field[self.front.exit])
 
     def offers_for(self, r, actions, live, distance):
         estimates = bundle(r, actions)

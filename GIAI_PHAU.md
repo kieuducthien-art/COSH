@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Dự phòng 5L](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l#objectives) · [So sánh 5K và 5L](#tang-5l)
+
 [Năm mục tiêu 5K](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5k#objectives) · [So sánh 5J và 5K](#tang-5k) · [Học liên kết](#hoc-lien-ket)
 
 [Hai đội 5J](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5j#balance) · [So sánh 5I và 5J](#tang-5j) · [Notebook 05J](notebooks/05j_can_bang_giao_va_fill.ipynb)
@@ -490,6 +492,40 @@ Một xe tăng cả hai chỉ số trong 23/400 cặp và tăng fill nhưng gi�
 [Notebook 05K](notebooks/05k_hai_loi_ve.ipynb) lấy mẫu lại theo cụm seed 5.000 lần. Khoảng 95% cho chênh lệch fill một xe là [−0,023 · +0,104] kiện/ca, vẫn bao gồm 0. Với ba xe, khoảng tương ứng là [+0,031 · +0,102]. Trên 520 cặp mỗi nhóm, một xe fill thêm tổng cộng 21 kiện và ba xe thêm 34 kiện. Cả hai chỉ số cùng tăng trong 12 ca một xe và 15 ca ba xe. Có 42 ca một xe và 11 ca ba xe tăng fill nhưng giảm giao.
 
 Ở kho 60 × 30 khi lửa xa, ba xe chỉ lấy giảm 5,331 điểm/ca, còn một xe hỗn hợp tăng 4,962 điểm và giảm 0,400 kiện. Nên dùng bộ lọc vùng lửa và xem cả ca bất lợi. Tính trên 2.080 ca mỗi phiên bản, tiêu hao bình quân của đội tăng từ 283,90 lên 290,05 mana/ca. Pin thấp nhất giảm từ 16 xuống 8/200. Không ghi nhận cháy hoặc chạm 0 ở cả hai phiên bản trong bộ so sánh. Kết quả này chỉ áp dụng cho các tình huống đã đo.
+
+<a id="tang-5l"></a>
+## 17. Tầng 5L · Tính pin cho cả chuyến
+
+[Điều phối và kiểm tra đường về](src/planners/rl_dqn/reserve.py) · [Cấu hình](configs/p5l_reserve.json) · [Phân tích từng nhóm](notebooks/05l_du_phong_nang_luong.ipynb)
+
+### Từ ngăn hàng tới quyết định sạc
+
+Giả sử xe ở cửa còn 70 mana. Một kiện fill ghép với giỏ lấy hàng cần 65 tick cả đi, nâng và về. Nếu chỉ nhìn điểm đầu, xe có thể khởi hành. Khi cộng 19 mana dự phòng, cả chuyến cần 84 mana. 5L đưa thời gian chờ và sạc đầy vào điểm ưu tiên cho phương án này.
+
+- Gọi **C** là chi phí của tổ hợp dự kiến, **E** là pin đang có. Mỗi tick hoạt động tốn một mana. Khi ở cửa và **C + 19 > E**, thời gian **W** là tổng số tick sạc đầy từng xe đang xếp hàng và chính xe này, làm tròn lên cho từng xe. Nếu đủ pin, **W = 0**. Xe đang đi về trạm có thể tới sau, nên đây là ước lượng.
+- Mạng phân công thêm sáu đầu vào, từ 50 lên 56. Chúng mô tả W, thời gian dư **360 − t − C − W**, cờ fill một xe, khả năng ghép món lấy sau fill, lượng pin thiếu so với dự phòng và giá trị dự kiến chia cho **10 + C + W**. Chỉ giữ ngăn đầu tiên, tính lại sau khi làm xong việc.
+- Khi cần sạc và vẫn đủ thời gian làm cả chuyến, 5L tăng điểm sạc tại cửa. Nếu đủ pin, 5L giảm ưu tiên sạc. Nếu phải sạc nhưng dự kiến trễ hạn, phương án ghép bị trừ điểm. Mạng sạc và kiểm tra pin từng tick của tầng trước tiếp tục hoạt động. Mốc **19** là dự phòng kế hoạch. Mốc **15** dùng để theo dõi ca có pin thấp và xếp hạng mô hình.
+- [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5l#objectives) có nút **Dự báo trước chuyến** tại trạm để xem C, W và số tick dư. **Pin thấp nhất** tua tới lần đầu một xe đạt mức thấp nhất toàn đội trong ca đang xem. Dùng **Đổi thuật toán** để đối chiếu cùng tick.
+
+### Huấn luyện và kiểm tra
+
+[Huấn luyện](experiments/train_p5l.py) khởi tạo bằng ba mạng 5K. Sáu hàng trọng số đầu vào mới bắt đầu bằng 0. Mạng online chọn hành động kế, mạng đích ước lượng giá trị của nó. Phần thưởng tăng theo giá trị đã giao và hàng đã fill, ưu tiên fill cho một xe, trừ điểm khi mức pin thấp nhất quan sát được giảm dưới 24. Dùng 240 ca từ seed 130000–130239, 1.200 cập nhật mỗi mạng. Kiểm tra ở ca 80, 160 và 240 trên cùng 96 ca từ seed 131000–131005. Chọn mốc 240 theo thứ tự ít sự cố, ít hụt dưới 15 mana, mức tăng thấp nhất của năm chỉ tiêu, tăng trung bình rồi điểm tổng.
+
+[Hiệu chỉnh](experiments/tune_p5l.py) trên seed 132000–132011 thử ba cấu hình mỗi vùng lửa. Sau hai tiêu chí an toàn, điểm xếp hạng so sánh tỷ lệ tăng giao và cộng 0,3 lần tỷ lệ tăng fill giới hạn trên ở 6% cho một xe. Với ba xe, chỉ trừ điểm nếu fill giảm.
+
+**Lỗi phát hiện trong bản thử.** Trên 2.560 ca gồm bộ cũ và seed 134000–134029, có 22 ca cháy khi lửa xuất phát gần cửa. Một số cấu hình dự báo tới 7 tick mỗi ô. Điều này khiến xe đánh giá quá cao thời gian còn lại. Ở kho lớn seed 62002, xe nhận việc sau khi fill, đường về bị cắt và xe cháy ở tick 93.
+
+**Lớp kiểm tra bổ sung sau hiệu chỉnh.** Khi lửa xuất phát gần cửa, 5L giới hạn dự báo ở 6 tick mỗi ô. Tại mỗi lần xét việc, nếu lửa đã tiến gần cửa ít nhất hai ô và số ô tiến tới nhân 5 lớn hơn tick hiện tại, xe dùng hệ số 5 cho phần còn lại của ca. Cả giới hạn thời gian chuyến theo khoảng cách tới cửa lẫn phép tính biên trên đường đều dùng hệ số mới. Quyết định chỉ đọc lửa lúc đầu và tại tick hiện tại. Không thay đổi tốc độ lan lửa của mô phỏng.
+
+[Kiểm tra lại 22 ca lỗi](results/p5l_regressions.csv) tách riêng với [bộ cũ 2.080 cặp](results/p5l_reserve.csv) và [480 cặp mới](results/p5l_unseen.csv). Bộ cũ dùng kiểm thử hồi quy vì đã được xem khi chỉnh thuật toán. Nhóm 134000–134029 không tham gia tổng kết. Sau khi sửa dùng 30 seed khác, mỗi seed có 16 tổ hợp bản đồ, vùng lửa, số xe và chế độ. Tổng hợp tính cả ca không xuất xe. Mỗi nhóm có 640 cặp, trong đó phát lại được 80 cặp.
+
+### Đọc kết quả
+
+- Trên 640 ca một xe hỗn hợp, số kiện tăng từ 1.354 lên 1.424. Khoảng tin cậy 95% theo cụm seed cho chênh lệch fill là +0,058 đến +0,161 kiện/ca. Với điểm giao, khoảng từ −0,263 đến +2,905 vẫn bao gồm 0. Có 26 ca tăng đồng thời cả hai chỉ tiêu và 61 ca tăng fill nhưng giảm giao.
+- Đội ba xe được lợi chủ yếu khi lửa gần cửa. Giá trị giao tăng 12,794 điểm/ca khi chỉ lấy và 6,531 khi lấy kèm fill. Với lửa xa, hai giá trị lần lượt giảm 4,134 và 1,766 điểm/ca. Trung bình cả bốn nhóm tăng, nhưng có sự khác biệt giữa các vùng lửa.
+- Riêng 30 seed mới 135000–135029, một xe chỉ lấy tăng 5,892 điểm/ca. Một xe hỗn hợp tăng 3,075 điểm và 0,083 kiện/ca. Ba xe chỉ lấy tăng 5,808 điểm/ca. Ba xe hỗn hợp giảm 1,708 điểm và tăng 0,133 kiện/ca. Không bỏ các ca bất lợi.
+- [Đổi trọng số](results/p5l_ablation.csv) trên 480 ca mới, giữ nguyên luật 5L và thay ba mạng đã học bằng mạng 5K, đặt sáu hàng trọng số mới bằng 0. Lấy bản đã huấn luyện trừ bản đóng băng, chế độ chỉ lấy tăng 0,308 điểm với một xe và 0,050 điểm với ba xe. Chế độ hỗn hợp tăng 0,017 và 0,008 kiện, nhưng giảm 1,058 và 1,400 điểm giao/ca. Hiệu quả gộp còn phụ thuộc vào các luật điều phối và dự phòng.
+- Cả 22 ca lỗi đều vượt qua khi thử lại. Không ghi nhận cháy hoặc chạm 0 trong 2.560 ca đánh giá 5L. Pin thấp nhất tăng từ 8 lên 18/200. Tiêu hao bình quân cả đội tăng từ 290,027 lên 291,829 mana/ca. Các quan sát này có giới hạn trong mô phỏng.
 
 <a id="hoc-lien-ket"></a>
 ## Mở rộng · Học liên kết trên từng xe

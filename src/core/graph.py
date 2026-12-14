@@ -1,5 +1,6 @@
 """Static, four-connected warehouse topology. Coordinates are (row, column)."""
 from dataclasses import dataclass
+from functools import lru_cache
 import json
 from pathlib import Path
 from typing import NamedTuple
@@ -46,10 +47,15 @@ class GridMap:
             if self.is_within_bounds(q):
                 yield q
 
-    def get_neighbors(self, p):
+    @lru_cache(maxsize=16384)
+    def _neighbors(self, p):
         if not self.is_walkable(p):
-            return []
-        return [q for q in self.adjacent(p) if self.is_walkable(q)]
+            return ()
+        return tuple(q for q in self.adjacent(p) if self.is_walkable(q))
+
+    def get_neighbors(self, p):
+        # Keep the public result independent of the immutable cache.
+        return list(self._neighbors(tuple(p)))
 
     def edges_from(self, p):
         return (Edge(p, q) for q in self.get_neighbors(p))

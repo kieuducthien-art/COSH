@@ -1,0 +1,961 @@
+mixed,width,fire,seed,robots,policy,delivered,fills,total,burned,zero,minimum
+False,60,far,135000,1,5L Double-DQN,368,0,336.8,0,0,25
+False,60,far,135000,1,5L frozen 5K,368,0,336.8,0,0,25
+False,60,far,135000,3,5L Double-DQN,438,0,380.2,0,0,20
+False,60,far,135000,3,5L frozen 5K,473,0,403.0,0,0,20
+False,60,far,135001,1,5L Double-DQN,361,0,334.6,0,0,57
+False,60,far,135001,1,5L frozen 5K,361,0,334.4,0,0,57
+False,60,far,135001,3,5L Double-DQN,500,0,439.3,0,0,33
+False,60,far,135001,3,5L frozen 5K,500,0,435.7,0,0,26
+False,60,far,135002,1,5L Double-DQN,325,0,293.9,0,0,69
+False,60,far,135002,1,5L frozen 5K,279,0,248.1,0,0,37
+False,60,far,135002,3,5L Double-DQN,429,0,370.8,0,0,21
+False,60,far,135002,3,5L frozen 5K,429,0,370.8,0,0,21
+False,60,far,135003,1,5L Double-DQN,456,0,423.6,0,0,27
+False,60,far,135003,1,5L frozen 5K,456,0,423.6,0,0,27
+False,60,far,135003,3,5L Double-DQN,554,0,494.2,0,0,20
+False,60,far,135003,3,5L frozen 5K,554,0,494.2,0,0,20
+False,60,far,135004,1,5L Double-DQN,392,0,361.8,0,0,46
+False,60,far,135004,1,5L frozen 5K,392,0,361.8,0,0,46
+False,60,far,135004,3,5L Double-DQN,493,0,445.8,0,0,45
+False,60,far,135004,3,5L frozen 5K,493,0,447.4,0,0,37
+False,60,far,135005,1,5L Double-DQN,319,0,285.3,0,0,25
+False,60,far,135005,1,5L frozen 5K,319,0,285.3,0,0,25
+False,60,far,135005,3,5L Double-DQN,468,0,397.3,0,0,25
+False,60,far,135005,3,5L frozen 5K,468,0,392.7,0,0,25
+False,60,far,135006,1,5L Double-DQN,267,0,234.5,0,0,43
+False,60,far,135006,1,5L frozen 5K,267,0,234.5,0,0,43
+False,60,far,135006,3,5L Double-DQN,516,0,442.1,0,0,19
+False,60,far,135006,3,5L frozen 5K,516,0,442.1,0,0,19
+False,60,far,135007,1,5L Double-DQN,341,0,311.9,0,0,43
+False,60,far,135007,1,5L frozen 5K,341,0,311.3,0,0,43
+False,60,far,135007,3,5L Double-DQN,478,0,410.7,0,0,30
+False,60,far,135007,3,5L frozen 5K,478,0,412.6,0,0,30
+False,60,far,135008,1,5L Double-DQN,380,0,352.2,0,0,26
+False,60,far,135008,1,5L frozen 5K,380,0,352.2,0,0,26
+False,60,far,135008,3,5L Double-DQN,514,0,442.4,0,0,40
+False,60,far,135008,3,5L frozen 5K,514,0,444.8,0,0,40
+False,60,far,135009,1,5L Double-DQN,302,0,272.2,0,0,43
+False,60,far,135009,1,5L frozen 5K,298,0,269.4,0,0,43
+False,60,far,135009,3,5L Double-DQN,465,0,412.8,0,0,25
+False,60,far,135009,3,5L frozen 5K,465,0,412.8,0,0,25
+False,60,far,135010,1,5L Double-DQN,409,0,376.1,0,0,23
+False,60,far,135010,1,5L frozen 5K,423,0,391.3,0,0,22
+False,60,far,135010,3,5L Double-DQN,462,0,401.9,0,0,22
+False,60,far,135010,3,5L frozen 5K,462,0,414.8,0,0,24
+False,60,far,135011,1,5L Double-DQN,313,0,281.6,0,0,33
+False,60,far,135011,1,5L frozen 5K,268,0,236.2,0,0,20
+False,60,far,135011,3,5L Double-DQN,454,0,383.2,0,0,23
+False,60,far,135011,3,5L frozen 5K,454,0,382.8,0,0,23
+False,60,far,135012,1,5L Double-DQN,457,0,425.8,0,0,89
+False,60,far,135012,1,5L frozen 5K,504,0,473.4,0,0,46
+False,60,far,135012,3,5L Double-DQN,618,0,562.4,0,0,26
+False,60,far,135012,3,5L frozen 5K,618,0,564.8,0,0,26
+False,60,far,135013,1,5L Double-DQN,429,0,397.3,0,0,58
+False,60,far,135013,1,5L frozen 5K,428,0,396.9,0,0,32
+False,60,far,135013,3,5L Double-DQN,563,0,494.4,0,0,69
+False,60,far,135013,3,5L frozen 5K,563,0,497.3,0,0,71
+False,60,far,135014,1,5L Double-DQN,382,0,351.2,0,0,30
+False,60,far,135014,1,5L frozen 5K,382,0,351.2,0,0,30
+False,60,far,135014,3,5L Double-DQN,528,0,456.2,0,0,62
+False,60,far,135014,3,5L frozen 5K,528,0,454.5,0,0,49
+False,60,far,135015,1,5L Double-DQN,262,0,228.8,0,0,34
+False,60,far,135015,1,5L frozen 5K,274,0,245.8,0,0,76
+False,60,far,135015,3,5L Double-DQN,419,0,359.3,0,0,55
+False,60,far,135015,3,5L frozen 5K,453,0,391.3,0,0,64
+False,60,far,135016,1,5L Double-DQN,479,0,447.3,0,0,32
+False,60,far,135016,1,5L frozen 5K,479,0,447.3,0,0,32
+False,60,far,135016,3,5L Double-DQN,568,0,521.3,0,0,25
+False,60,far,135016,3,5L frozen 5K,568,0,521.9,0,0,23
+False,60,far,135017,1,5L Double-DQN,426,0,394.3,0,0,19
+False,60,far,135017,1,5L frozen 5K,426,0,392.9,0,0,64
+False,60,far,135017,3,5L Double-DQN,534,0,471.9,0,0,43
+False,60,far,135017,3,5L frozen 5K,534,0,472.0,0,0,43
+False,60,far,135018,1,5L Double-DQN,409,0,375.4,0,0,25
+False,60,far,135018,1,5L frozen 5K,409,0,375.4,0,0,25
+False,60,far,135018,3,5L Double-DQN,566,0,499.5,0,0,33
+False,60,far,135018,3,5L frozen 5K,566,0,499.1,0,0,33
+False,60,far,135019,1,5L Double-DQN,402,0,371.0,0,0,40
+False,60,far,135019,1,5L frozen 5K,386,0,355.4,0,0,36
+False,60,far,135019,3,5L Double-DQN,492,0,444.7,0,0,29
+False,60,far,135019,3,5L frozen 5K,492,0,444.7,0,0,29
+False,60,far,135020,1,5L Double-DQN,340,0,308.1,0,0,34
+False,60,far,135020,1,5L frozen 5K,340,0,308.3,0,0,34
+False,60,far,135020,3,5L Double-DQN,475,0,407.6,0,0,50
+False,60,far,135020,3,5L frozen 5K,475,0,407.0,0,0,50
+False,60,far,135021,1,5L Double-DQN,428,0,398.9,0,0,37
+False,60,far,135021,1,5L frozen 5K,402,0,369.7,0,0,50
+False,60,far,135021,3,5L Double-DQN,576,0,514.0,0,0,21
+False,60,far,135021,3,5L frozen 5K,576,0,514.0,0,0,21
+False,60,far,135022,1,5L Double-DQN,321,0,290.4,0,0,44
+False,60,far,135022,1,5L frozen 5K,321,0,289.2,0,0,40
+False,60,far,135022,3,5L Double-DQN,400,0,340.3,0,0,24
+False,60,far,135022,3,5L frozen 5K,386,0,330.9,0,0,23
+False,60,far,135023,1,5L Double-DQN,423,0,393.9,0,0,29
+False,60,far,135023,1,5L frozen 5K,423,0,392.3,0,0,25
+False,60,far,135023,3,5L Double-DQN,506,0,443.0,0,0,35
+False,60,far,135023,3,5L frozen 5K,506,0,443.0,0,0,35
+False,60,far,135024,1,5L Double-DQN,384,0,353.3,0,0,46
+False,60,far,135024,1,5L frozen 5K,384,0,353.5,0,0,47
+False,60,far,135024,3,5L Double-DQN,507,0,451.3,0,0,52
+False,60,far,135024,3,5L frozen 5K,507,0,451.3,0,0,52
+False,60,far,135025,1,5L Double-DQN,468,0,436.1,0,0,54
+False,60,far,135025,1,5L frozen 5K,468,0,436.3,0,0,56
+False,60,far,135025,3,5L Double-DQN,564,0,497.8,0,0,23
+False,60,far,135025,3,5L frozen 5K,564,0,490.8,0,0,50
+False,60,far,135026,1,5L Double-DQN,355,0,321.2,0,0,22
+False,60,far,135026,1,5L frozen 5K,355,0,321.2,0,0,22
+False,60,far,135026,3,5L Double-DQN,478,0,408.8,0,0,24
+False,60,far,135026,3,5L frozen 5K,478,0,405.8,0,0,30
+False,60,far,135027,1,5L Double-DQN,352,0,322.4,0,0,41
+False,60,far,135027,1,5L frozen 5K,352,0,322.4,0,0,41
+False,60,far,135027,3,5L Double-DQN,427,0,382.8,0,0,48
+False,60,far,135027,3,5L frozen 5K,454,0,396.8,0,0,44
+False,60,far,135028,1,5L Double-DQN,315,0,284.5,0,0,36
+False,60,far,135028,1,5L frozen 5K,315,0,284.5,0,0,36
+False,60,far,135028,3,5L Double-DQN,467,0,398.5,0,0,27
+False,60,far,135028,3,5L frozen 5K,467,0,398.5,0,0,27
+False,60,far,135029,1,5L Double-DQN,332,0,300.2,0,0,51
+False,60,far,135029,1,5L frozen 5K,332,0,300.2,0,0,51
+False,60,far,135029,3,5L Double-DQN,477,0,409.8,0,0,64
+False,60,far,135029,3,5L frozen 5K,461,0,389.1,0,0,30
+False,60,near,135000,1,5L Double-DQN,103,0,98.7,0,0,157
+False,60,near,135000,1,5L frozen 5K,103,0,98.7,0,0,157
+False,60,near,135000,3,5L Double-DQN,119,0,105.8,0,0,144
+False,60,near,135000,3,5L frozen 5K,159,0,145.6,0,0,150
+False,60,near,135001,1,5L Double-DQN,196,0,184.9,0,0,89
+False,60,near,135001,1,5L frozen 5K,196,0,184.9,0,0,89
+False,60,near,135001,3,5L Double-DQN,249,0,231.0,0,0,129
+False,60,near,135001,3,5L frozen 5K,249,0,231.0,0,0,129
+False,60,near,135002,1,5L Double-DQN,151,0,142.8,0,0,118
+False,60,near,135002,1,5L frozen 5K,151,0,142.8,0,0,118
+False,60,near,135002,3,5L Double-DQN,182,0,169.5,0,0,147
+False,60,near,135002,3,5L frozen 5K,182,0,169.5,0,0,147
+False,60,near,135003,1,5L Double-DQN,138,0,132.0,0,0,140
+False,60,near,135003,1,5L frozen 5K,138,0,132.0,0,0,140
+False,60,near,135003,3,5L Double-DQN,287,0,266.0,0,0,116
+False,60,near,135003,3,5L frozen 5K,277,0,255.8,0,0,117
+False,60,near,135004,1,5L Double-DQN,93,0,90.1,0,0,171
+False,60,near,135004,1,5L frozen 5K,93,0,90.1,0,0,171
+False,60,near,135004,3,5L Double-DQN,113,0,107.5,0,0,173
+False,60,near,135004,3,5L frozen 5K,113,0,107.5,0,0,173
+False,60,near,135005,1,5L Double-DQN,98,0,88.3,0,0,103
+False,60,near,135005,1,5L frozen 5K,98,0,88.3,0,0,103
+False,60,near,135005,3,5L Double-DQN,126,0,107.7,0,0,133
+False,60,near,135005,3,5L frozen 5K,126,0,107.7,0,0,133
+False,60,near,135006,1,5L Double-DQN,35,0,31.0,0,0,160
+False,60,near,135006,1,5L frozen 5K,35,0,31.0,0,0,160
+False,60,near,135006,3,5L Double-DQN,85,0,73.7,0,0,160
+False,60,near,135006,3,5L frozen 5K,85,0,72.4,0,0,152
+False,60,near,135007,1,5L Double-DQN,73,0,68.2,0,0,152
+False,60,near,135007,1,5L frozen 5K,73,0,68.2,0,0,152
+False,60,near,135007,3,5L Double-DQN,81,0,70.6,0,0,152
+False,60,near,135007,3,5L frozen 5K,81,0,70.6,0,0,152
+False,60,near,135008,1,5L Double-DQN,178,0,170.3,0,0,123
+False,60,near,135008,1,5L frozen 5K,178,0,170.3,0,0,123
+False,60,near,135008,3,5L Double-DQN,251,0,235.9,0,0,134
+False,60,near,135008,3,5L frozen 5K,251,0,235.9,0,0,134
+False,60,near,135009,1,5L Double-DQN,11,0,9.7,0,0,187
+False,60,near,135009,1,5L frozen 5K,11,0,9.7,0,0,187
+False,60,near,135009,3,5L Double-DQN,11,0,9.7,0,0,187
+False,60,near,135009,3,5L frozen 5K,11,0,9.7,0,0,187
+False,60,near,135010,1,5L Double-DQN,68,0,65.4,0,0,174
+False,60,near,135010,1,5L frozen 5K,68,0,65.4,0,0,174
+False,60,near,135010,3,5L Double-DQN,68,0,61.4,0,0,175
+False,60,near,135010,3,5L frozen 5K,68,0,61.4,0,0,175
+False,60,near,135011,1,5L Double-DQN,67,0,63.0,0,0,160
+False,60,near,135011,1,5L frozen 5K,67,0,63.0,0,0,160
+False,60,near,135011,3,5L Double-DQN,82,0,75.0,0,0,168
+False,60,near,135011,3,5L frozen 5K,82,0,75.0,0,0,167
+False,60,near,135012,1,5L Double-DQN,168,0,161.9,0,0,139
+False,60,near,135012,1,5L frozen 5K,168,0,161.9,0,0,139
+False,60,near,135012,3,5L Double-DQN,355,0,334.9,0,0,126
+False,60,near,135012,3,5L frozen 5K,355,0,334.9,0,0,126
+False,60,near,135013,1,5L Double-DQN,41,0,38.3,0,0,173
+False,60,near,135013,1,5L frozen 5K,41,0,38.3,0,0,173
+False,60,near,135013,3,5L Double-DQN,41,0,36.7,0,0,173
+False,60,near,135013,3,5L frozen 5K,41,0,36.7,0,0,173
+False,60,near,135014,1,5L Double-DQN,76,0,71.0,0,0,150
+False,60,near,135014,1,5L frozen 5K,76,0,71.0,0,0,150
+False,60,near,135014,3,5L Double-DQN,125,0,114.0,0,0,154
+False,60,near,135014,3,5L frozen 5K,125,0,114.0,0,0,154
+False,60,near,135015,1,5L Double-DQN,0,0,-0.6,0,0,194
+False,60,near,135015,1,5L frozen 5K,0,0,-0.6,0,0,194
+False,60,near,135015,3,5L Double-DQN,0,0,-0.6,0,0,194
+False,60,near,135015,3,5L frozen 5K,0,0,-0.6,0,0,194
+False,60,near,135016,1,5L Double-DQN,156,0,146.6,0,0,106
+False,60,near,135016,1,5L frozen 5K,156,0,146.6,0,0,106
+False,60,near,135016,3,5L Double-DQN,316,0,291.4,0,0,115
+False,60,near,135016,3,5L frozen 5K,275,0,257.3,0,0,138
+False,60,near,135017,1,5L Double-DQN,45,0,43.6,0,0,186
+False,60,near,135017,1,5L frozen 5K,45,0,43.6,0,0,186
+False,60,near,135017,3,5L Double-DQN,45,0,43.6,0,0,186
+False,60,near,135017,3,5L frozen 5K,45,0,43.6,0,0,186
+False,60,near,135018,1,5L Double-DQN,146,0,138.6,0,0,126
+False,60,near,135018,1,5L frozen 5K,146,0,138.6,0,0,126
+False,60,near,135018,3,5L Double-DQN,219,0,206.8,0,0,151
+False,60,near,135018,3,5L frozen 5K,219,0,206.8,0,0,151
+False,60,near,135019,1,5L Double-DQN,121,0,115.5,0,0,145
+False,60,near,135019,1,5L frozen 5K,121,0,115.5,0,0,145
+False,60,near,135019,3,5L Double-DQN,207,0,193.0,0,0,143
+False,60,near,135019,3,5L frozen 5K,157,0,143.2,0,0,145
+False,60,near,135020,1,5L Double-DQN,78,0,73.6,0,0,156
+False,60,near,135020,1,5L frozen 5K,78,0,73.6,0,0,156
+False,60,near,135020,3,5L Double-DQN,126,0,114.8,0,0,152
+False,60,near,135020,3,5L frozen 5K,162,0,151.4,0,0,153
+False,60,near,135021,1,5L Double-DQN,137,0,132.5,0,0,155
+False,60,near,135021,1,5L frozen 5K,137,0,132.7,0,0,157
+False,60,near,135021,3,5L Double-DQN,171,0,160.7,0,0,157
+False,60,near,135021,3,5L frozen 5K,171,0,160.7,0,0,157
+False,60,near,135022,1,5L Double-DQN,44,0,40.6,0,0,166
+False,60,near,135022,1,5L frozen 5K,44,0,40.6,0,0,166
+False,60,near,135022,3,5L Double-DQN,44,0,37.1,0,0,166
+False,60,near,135022,3,5L frozen 5K,44,0,38.7,0,0,166
+False,60,near,135023,1,5L Double-DQN,124,0,119.4,0,0,154
+False,60,near,135023,1,5L frozen 5K,124,0,119.4,0,0,154
+False,60,near,135023,3,5L Double-DQN,143,0,132.8,0,0,157
+False,60,near,135023,3,5L frozen 5K,108,0,98.5,0,0,157
+False,60,near,135024,1,5L Double-DQN,159,0,150.4,0,0,114
+False,60,near,135024,1,5L frozen 5K,159,0,150.4,0,0,114
+False,60,near,135024,3,5L Double-DQN,237,0,218.5,0,0,123
+False,60,near,135024,3,5L frozen 5K,237,0,218.5,0,0,123
+False,60,near,135025,1,5L Double-DQN,126,0,120.7,0,0,147
+False,60,near,135025,1,5L frozen 5K,126,0,120.7,0,0,147
+False,60,near,135025,3,5L Double-DQN,156,0,145.8,0,0,163
+False,60,near,135025,3,5L frozen 5K,156,0,145.2,0,0,157
+False,60,near,135026,1,5L Double-DQN,123,0,120.0,0,0,170
+False,60,near,135026,1,5L frozen 5K,123,0,120.0,0,0,170
+False,60,near,135026,3,5L Double-DQN,161,0,151.0,0,0,161
+False,60,near,135026,3,5L frozen 5K,161,0,151.0,0,0,161
+False,60,near,135027,1,5L Double-DQN,129,0,124.8,0,0,158
+False,60,near,135027,1,5L frozen 5K,129,0,124.8,0,0,158
+False,60,near,135027,3,5L Double-DQN,137,0,127.0,0,0,158
+False,60,near,135027,3,5L frozen 5K,137,0,127.0,0,0,158
+False,60,near,135028,1,5L Double-DQN,86,0,82.2,0,0,162
+False,60,near,135028,1,5L frozen 5K,86,0,82.2,0,0,162
+False,60,near,135028,3,5L Double-DQN,136,0,126.8,0,0,162
+False,60,near,135028,3,5L frozen 5K,136,0,126.8,0,0,162
+False,60,near,135029,1,5L Double-DQN,104,0,100.7,0,0,167
+False,60,near,135029,1,5L frozen 5K,104,0,100.7,0,0,167
+False,60,near,135029,3,5L Double-DQN,156,0,147.2,0,0,161
+False,60,near,135029,3,5L frozen 5K,156,0,147.2,0,0,161
+False,120,far,135000,1,5L Double-DQN,310,0,276.2,0,0,28
+False,120,far,135000,1,5L frozen 5K,310,0,276.4,0,0,30
+False,120,far,135000,3,5L Double-DQN,398,0,332.6,0,0,24
+False,120,far,135000,3,5L frozen 5K,398,0,332.6,0,0,24
+False,120,far,135001,1,5L Double-DQN,209,0,181.9,0,0,59
+False,120,far,135001,1,5L frozen 5K,209,0,181.9,0,0,59
+False,120,far,135001,3,5L Double-DQN,309,0,256.3,0,0,31
+False,120,far,135001,3,5L frozen 5K,309,0,256.3,0,0,31
+False,120,far,135002,1,5L Double-DQN,239,0,208.6,0,0,72
+False,120,far,135002,1,5L frozen 5K,233,0,200.7,0,0,19
+False,120,far,135002,3,5L Double-DQN,330,0,241.7,0,0,19
+False,120,far,135002,3,5L frozen 5K,330,0,241.7,0,0,19
+False,120,far,135003,1,5L Double-DQN,298,0,266.5,0,0,30
+False,120,far,135003,1,5L frozen 5K,278,0,245.4,0,0,43
+False,120,far,135003,3,5L Double-DQN,412,0,333.6,0,0,31
+False,120,far,135003,3,5L frozen 5K,412,0,333.6,0,0,31
+False,120,far,135004,1,5L Double-DQN,261,0,230.8,0,0,67
+False,120,far,135004,1,5L frozen 5K,261,0,230.8,0,0,67
+False,120,far,135004,3,5L Double-DQN,414,0,333.8,0,0,19
+False,120,far,135004,3,5L frozen 5K,414,0,333.8,0,0,19
+False,120,far,135005,1,5L Double-DQN,172,0,146.2,0,0,46
+False,120,far,135005,1,5L frozen 5K,172,0,146.2,0,0,46
+False,120,far,135005,3,5L Double-DQN,214,0,165.5,0,0,49
+False,120,far,135005,3,5L frozen 5K,214,0,165.5,0,0,49
+False,120,far,135006,1,5L Double-DQN,349,0,317.0,0,0,21
+False,120,far,135006,1,5L frozen 5K,349,0,317.0,0,0,21
+False,120,far,135006,3,5L Double-DQN,455,0,385.2,0,0,49
+False,120,far,135006,3,5L frozen 5K,455,0,385.2,0,0,49
+False,120,far,135007,1,5L Double-DQN,272,0,240.2,0,0,25
+False,120,far,135007,1,5L frozen 5K,272,0,240.2,0,0,25
+False,120,far,135007,3,5L Double-DQN,348,0,269.8,0,0,31
+False,120,far,135007,3,5L frozen 5K,348,0,269.5,0,0,31
+False,120,far,135008,1,5L Double-DQN,222,0,190.2,0,0,31
+False,120,far,135008,1,5L frozen 5K,222,0,190.2,0,0,31
+False,120,far,135008,3,5L Double-DQN,287,0,216.5,0,0,19
+False,120,far,135008,3,5L frozen 5K,275,0,211.8,0,0,25
+False,120,far,135009,1,5L Double-DQN,257,0,225.2,0,0,40
+False,120,far,135009,1,5L frozen 5K,257,0,225.2,0,0,40
+False,120,far,135009,3,5L Double-DQN,349,0,269.0,0,0,20
+False,120,far,135009,3,5L frozen 5K,349,0,269.0,0,0,20
+False,120,far,135010,1,5L Double-DQN,198,0,165.7,0,0,24
+False,120,far,135010,1,5L frozen 5K,198,0,166.7,0,0,34
+False,120,far,135010,3,5L Double-DQN,198,0,160.3,0,0,49
+False,120,far,135010,3,5L frozen 5K,198,0,153.1,0,0,51
+False,120,far,135011,1,5L Double-DQN,232,0,198.1,0,0,29
+False,120,far,135011,1,5L frozen 5K,232,0,198.7,0,0,29
+False,120,far,135011,3,5L Double-DQN,294,0,223.1,0,0,25
+False,120,far,135011,3,5L frozen 5K,294,0,228.1,0,0,26
+False,120,far,135012,1,5L Double-DQN,289,0,259.8,0,0,92
+False,120,far,135012,1,5L frozen 5K,328,0,295.1,0,0,29
+False,120,far,135012,3,5L Double-DQN,360,0,303.6,0,0,45
+False,120,far,135012,3,5L frozen 5K,360,0,311.0,0,0,27
+False,120,far,135013,1,5L Double-DQN,267,0,236.1,0,0,88
+False,120,far,135013,1,5L frozen 5K,267,0,236.1,0,0,88
+False,120,far,135013,3,5L Double-DQN,336,0,256.9,0,0,29
+False,120,far,135013,3,5L frozen 5K,336,0,256.9,0,0,29
+False,120,far,135014,1,5L Double-DQN,206,0,173.4,0,0,21
+False,120,far,135014,1,5L frozen 5K,221,0,188.3,0,0,21
+False,120,far,135014,3,5L Double-DQN,294,0,224.7,0,0,23
+False,120,far,135014,3,5L frozen 5K,294,0,224.9,0,0,22
+False,120,far,135015,1,5L Double-DQN,220,0,193.2,0,0,32
+False,120,far,135015,1,5L frozen 5K,220,0,193.2,0,0,32
+False,120,far,135015,3,5L Double-DQN,272,0,211.2,0,0,27
+False,120,far,135015,3,5L frozen 5K,272,0,218.0,0,0,24
+False,120,far,135016,1,5L Double-DQN,235,0,203.8,0,0,20
+False,120,far,135016,1,5L frozen 5K,235,0,203.8,0,0,20
+False,120,far,135016,3,5L Double-DQN,448,0,365.4,0,0,19
+False,120,far,135016,3,5L frozen 5K,448,0,366.6,0,0,19
+False,120,far,135017,1,5L Double-DQN,230,0,200.0,0,0,54
+False,120,far,135017,1,5L frozen 5K,235,0,203.4,0,0,55
+False,120,far,135017,3,5L Double-DQN,358,0,293.8,0,0,20
+False,120,far,135017,3,5L frozen 5K,358,0,299.4,0,0,21
+False,120,far,135018,1,5L Double-DQN,293,0,262.5,0,0,47
+False,120,far,135018,1,5L frozen 5K,293,0,262.5,0,0,47
+False,120,far,135018,3,5L Double-DQN,370,0,291.6,0,0,29
+False,120,far,135018,3,5L frozen 5K,370,0,291.2,0,0,24
+False,120,far,135019,1,5L Double-DQN,292,0,258.8,0,0,71
+False,120,far,135019,1,5L frozen 5K,285,0,251.7,0,0,65
+False,120,far,135019,3,5L Double-DQN,363,0,288.4,0,0,45
+False,120,far,135019,3,5L frozen 5K,363,0,288.4,0,0,45
+False,120,far,135020,1,5L Double-DQN,244,0,212.2,0,0,31
+False,120,far,135020,1,5L frozen 5K,244,0,212.2,0,0,31
+False,120,far,135020,3,5L Double-DQN,370,0,297.3,0,0,43
+False,120,far,135020,3,5L frozen 5K,370,0,295.5,0,0,43
+False,120,far,135021,1,5L Double-DQN,278,0,244.5,0,0,66
+False,120,far,135021,1,5L frozen 5K,278,0,244.5,0,0,66
+False,120,far,135021,3,5L Double-DQN,329,0,249.3,0,0,19
+False,120,far,135021,3,5L frozen 5K,329,0,249.3,0,0,19
+False,120,far,135022,1,5L Double-DQN,233,0,209.6,0,0,52
+False,120,far,135022,1,5L frozen 5K,245,0,212.1,0,0,19
+False,120,far,135022,3,5L Double-DQN,289,0,210.9,0,0,19
+False,120,far,135022,3,5L frozen 5K,289,0,216.0,0,0,19
+False,120,far,135023,1,5L Double-DQN,351,0,319.5,0,0,79
+False,120,far,135023,1,5L frozen 5K,351,0,319.3,0,0,79
+False,120,far,135023,3,5L Double-DQN,409,0,334.1,0,0,19
+False,120,far,135023,3,5L frozen 5K,409,0,335.1,0,0,24
+False,120,far,135024,1,5L Double-DQN,275,0,244.3,0,0,29
+False,120,far,135024,1,5L frozen 5K,305,0,272.9,0,0,54
+False,120,far,135024,3,5L Double-DQN,412,0,339.4,0,0,31
+False,120,far,135024,3,5L frozen 5K,412,0,339.4,0,0,31
+False,120,far,135025,1,5L Double-DQN,330,0,299.8,0,0,37
+False,120,far,135025,1,5L frozen 5K,330,0,299.8,0,0,37
+False,120,far,135025,3,5L Double-DQN,456,0,376.7,0,0,25
+False,120,far,135025,3,5L frozen 5K,456,0,377.9,0,0,25
+False,120,far,135026,1,5L Double-DQN,258,0,224.1,0,0,30
+False,120,far,135026,1,5L frozen 5K,238,0,210.0,0,0,25
+False,120,far,135026,3,5L Double-DQN,283,0,235.7,0,0,29
+False,120,far,135026,3,5L frozen 5K,283,0,235.6,0,0,30
+False,120,far,135027,1,5L Double-DQN,274,0,240.7,0,0,29
+False,120,far,135027,1,5L frozen 5K,274,0,240.7,0,0,29
+False,120,far,135027,3,5L Double-DQN,384,0,316.6,0,0,24
+False,120,far,135027,3,5L frozen 5K,384,0,316.6,0,0,24
+False,120,far,135028,1,5L Double-DQN,205,0,174.7,0,0,21
+False,120,far,135028,1,5L frozen 5K,205,0,174.7,0,0,21
+False,120,far,135028,3,5L Double-DQN,301,0,245.2,0,0,23
+False,120,far,135028,3,5L frozen 5K,301,0,245.2,0,0,23
+False,120,far,135029,1,5L Double-DQN,289,0,258.1,0,0,20
+False,120,far,135029,1,5L frozen 5K,289,0,258.1,0,0,20
+False,120,far,135029,3,5L Double-DQN,399,0,324.6,0,0,20
+False,120,far,135029,3,5L frozen 5K,399,0,320.0,0,0,22
+False,120,near,135000,1,5L Double-DQN,59,0,55.9,0,0,169
+False,120,near,135000,1,5L frozen 5K,59,0,55.9,0,0,169
+False,120,near,135000,3,5L Double-DQN,99,0,90.9,0,0,162
+False,120,near,135000,3,5L frozen 5K,99,0,90.9,0,0,162
+False,120,near,135001,1,5L Double-DQN,108,0,98.6,0,0,106
+False,120,near,135001,1,5L frozen 5K,108,0,98.6,0,0,106
+False,120,near,135001,3,5L Double-DQN,196,0,168.7,0,0,102
+False,120,near,135001,3,5L frozen 5K,196,0,168.7,0,0,102
+False,120,near,135002,1,5L Double-DQN,36,0,32.9,0,0,169
+False,120,near,135002,1,5L frozen 5K,36,0,32.9,0,0,169
+False,120,near,135002,3,5L Double-DQN,127,0,111.5,0,0,134
+False,120,near,135002,3,5L frozen 5K,127,0,111.5,0,0,134
+False,120,near,135003,1,5L Double-DQN,23,0,17.2,0,0,142
+False,120,near,135003,1,5L frozen 5K,23,0,17.2,0,0,142
+False,120,near,135003,3,5L Double-DQN,23,0,12.8,0,0,145
+False,120,near,135003,3,5L frozen 5K,23,0,12.8,0,0,145
+False,120,near,135004,1,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135004,1,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135004,3,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135004,3,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135005,1,5L Double-DQN,83,0,72.6,0,0,96
+False,120,near,135005,1,5L frozen 5K,83,0,72.6,0,0,96
+False,120,near,135005,3,5L Double-DQN,83,0,68.0,0,0,144
+False,120,near,135005,3,5L frozen 5K,83,0,68.1,0,0,148
+False,120,near,135006,1,5L Double-DQN,0,0,-1.0,0,0,190
+False,120,near,135006,1,5L frozen 5K,0,0,-1.0,0,0,190
+False,120,near,135006,3,5L Double-DQN,0,0,-2.0,0,0,189
+False,120,near,135006,3,5L frozen 5K,0,0,-2.0,0,0,189
+False,120,near,135007,1,5L Double-DQN,12,0,8.7,0,0,167
+False,120,near,135007,1,5L frozen 5K,12,0,8.7,0,0,167
+False,120,near,135007,3,5L Double-DQN,20,0,11.7,0,0,158
+False,120,near,135007,3,5L frozen 5K,20,0,11.7,0,0,158
+False,120,near,135008,1,5L Double-DQN,68,0,63.4,0,0,154
+False,120,near,135008,1,5L frozen 5K,68,0,63.4,0,0,154
+False,120,near,135008,3,5L Double-DQN,63,0,57.1,0,0,170
+False,120,near,135008,3,5L frozen 5K,63,0,57.1,0,0,170
+False,120,near,135009,1,5L Double-DQN,106,0,99.1,0,0,131
+False,120,near,135009,1,5L frozen 5K,106,0,99.1,0,0,131
+False,120,near,135009,3,5L Double-DQN,155,0,136.6,0,0,132
+False,120,near,135009,3,5L frozen 5K,155,0,136.6,0,0,132
+False,120,near,135010,1,5L Double-DQN,76,0,67.3,0,0,113
+False,120,near,135010,1,5L frozen 5K,76,0,67.3,0,0,113
+False,120,near,135010,3,5L Double-DQN,84,0,66.7,0,0,122
+False,120,near,135010,3,5L frozen 5K,84,0,66.7,0,0,122
+False,120,near,135011,1,5L Double-DQN,12,0,8.6,0,0,166
+False,120,near,135011,1,5L frozen 5K,12,0,8.6,0,0,166
+False,120,near,135011,3,5L Double-DQN,12,0,8.6,0,0,166
+False,120,near,135011,3,5L frozen 5K,12,0,8.6,0,0,166
+False,120,near,135012,1,5L Double-DQN,66,0,62.1,0,0,161
+False,120,near,135012,1,5L frozen 5K,66,0,62.1,0,0,161
+False,120,near,135012,3,5L Double-DQN,66,0,60.5,0,0,163
+False,120,near,135012,3,5L frozen 5K,66,0,60.5,0,0,163
+False,120,near,135013,1,5L Double-DQN,0,0,-1.6,0,0,184
+False,120,near,135013,1,5L frozen 5K,0,0,-1.6,0,0,184
+False,120,near,135013,3,5L Double-DQN,0,0,-0.8,0,0,192
+False,120,near,135013,3,5L frozen 5K,0,0,-0.8,0,0,192
+False,120,near,135014,1,5L Double-DQN,0,0,-0.6,0,0,194
+False,120,near,135014,1,5L frozen 5K,0,0,-0.6,0,0,194
+False,120,near,135014,3,5L Double-DQN,0,0,-0.6,0,0,194
+False,120,near,135014,3,5L frozen 5K,0,0,-0.6,0,0,194
+False,120,near,135015,1,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135015,1,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135015,3,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135015,3,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135016,1,5L Double-DQN,18,0,9.7,0,0,117
+False,120,near,135016,1,5L frozen 5K,18,0,9.7,0,0,117
+False,120,near,135016,3,5L Double-DQN,63,0,47.0,0,0,121
+False,120,near,135016,3,5L frozen 5K,63,0,47.0,0,0,121
+False,120,near,135017,1,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135017,1,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135017,3,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135017,3,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135018,1,5L Double-DQN,94,0,87.5,0,0,135
+False,120,near,135018,1,5L frozen 5K,94,0,87.5,0,0,135
+False,120,near,135018,3,5L Double-DQN,94,0,86.7,0,0,135
+False,120,near,135018,3,5L frozen 5K,94,0,86.7,0,0,135
+False,120,near,135019,1,5L Double-DQN,0,0,-1.0,0,0,190
+False,120,near,135019,1,5L frozen 5K,0,0,-1.0,0,0,190
+False,120,near,135019,3,5L Double-DQN,0,0,-0.6,0,0,194
+False,120,near,135019,3,5L frozen 5K,0,0,-0.6,0,0,194
+False,120,near,135020,1,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135020,1,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135020,3,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135020,3,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135021,1,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135021,1,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135021,3,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135021,3,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135022,1,5L Double-DQN,21,0,17.6,0,0,166
+False,120,near,135022,1,5L frozen 5K,21,0,17.6,0,0,166
+False,120,near,135022,3,5L Double-DQN,21,0,17.6,0,0,166
+False,120,near,135022,3,5L frozen 5K,21,0,17.6,0,0,166
+False,120,near,135023,1,5L Double-DQN,35,0,33.3,0,0,183
+False,120,near,135023,1,5L frozen 5K,35,0,33.3,0,0,183
+False,120,near,135023,3,5L Double-DQN,35,0,32.1,0,0,183
+False,120,near,135023,3,5L frozen 5K,35,0,32.1,0,0,183
+False,120,near,135024,1,5L Double-DQN,121,0,113.0,0,0,120
+False,120,near,135024,1,5L frozen 5K,121,0,113.0,0,0,120
+False,120,near,135024,3,5L Double-DQN,189,0,163.8,0,0,95
+False,120,near,135024,3,5L frozen 5K,189,0,163.8,0,0,95
+False,120,near,135025,1,5L Double-DQN,66,0,61.3,0,0,153
+False,120,near,135025,1,5L frozen 5K,66,0,61.3,0,0,153
+False,120,near,135025,3,5L Double-DQN,66,0,61.3,0,0,153
+False,120,near,135025,3,5L frozen 5K,66,0,61.3,0,0,153
+False,120,near,135026,1,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135026,1,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135026,3,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135026,3,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135027,1,5L Double-DQN,54,0,49.6,0,0,156
+False,120,near,135027,1,5L frozen 5K,34,0,29.5,0,0,155
+False,120,near,135027,3,5L Double-DQN,54,0,47.0,0,0,163
+False,120,near,135027,3,5L frozen 5K,54,0,46.8,0,0,163
+False,120,near,135028,1,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135028,1,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135028,3,5L Double-DQN,0,0,0.0,0,0,200
+False,120,near,135028,3,5L frozen 5K,0,0,0.0,0,0,200
+False,120,near,135029,1,5L Double-DQN,108,0,103.4,0,0,154
+False,120,near,135029,1,5L frozen 5K,108,0,103.4,0,0,154
+False,120,near,135029,3,5L Double-DQN,108,0,100.2,0,0,165
+False,120,near,135029,3,5L frozen 5K,108,0,100.2,0,0,165
+True,60,far,135000,1,5L Double-DQN,368,4,414.9,0,0,33
+True,60,far,135000,1,5L frozen 5K,368,4,415.1,0,0,33
+True,60,far,135000,3,5L Double-DQN,489,6,537.7,0,0,24
+True,60,far,135000,3,5L frozen 5K,489,6,538.1,0,0,24
+True,60,far,135001,1,5L Double-DQN,395,4,442.5,0,0,71
+True,60,far,135001,1,5L frozen 5K,361,4,410.1,0,0,60
+True,60,far,135001,3,5L Double-DQN,500,6,553.1,0,0,35
+True,60,far,135001,3,5L frozen 5K,500,6,544.9,0,0,49
+True,60,far,135002,1,5L Double-DQN,325,2,333.8,0,0,21
+True,60,far,135002,1,5L frozen 5K,325,3,352.1,0,0,30
+True,60,far,135002,3,5L Double-DQN,437,6,484.9,0,0,24
+True,60,far,135002,3,5L frozen 5K,411,6,468.8,0,0,28
+True,60,far,135003,1,5L Double-DQN,456,2,462.7,0,0,22
+True,60,far,135003,1,5L frozen 5K,456,2,462.7,0,0,22
+True,60,far,135003,3,5L Double-DQN,505,6,567.8,0,0,43
+True,60,far,135003,3,5L frozen 5K,554,6,607.8,0,0,44
+True,60,far,135004,1,5L Double-DQN,410,3,438.1,0,0,38
+True,60,far,135004,1,5L frozen 5K,410,3,438.1,0,0,38
+True,60,far,135004,3,5L Double-DQN,493,6,555.7,0,0,25
+True,60,far,135004,3,5L frozen 5K,509,6,569.4,0,0,35
+True,60,far,135005,1,5L Double-DQN,308,2,314.6,0,0,27
+True,60,far,135005,1,5L frozen 5K,308,2,314.6,0,0,27
+True,60,far,135005,3,5L Double-DQN,468,6,516.0,0,0,22
+True,60,far,135005,3,5L frozen 5K,468,6,516.0,0,0,22
+True,60,far,135006,1,5L Double-DQN,332,3,360.3,0,0,58
+True,60,far,135006,1,5L frozen 5K,332,3,360.3,0,0,58
+True,60,far,135006,3,5L Double-DQN,516,6,548.4,0,0,19
+True,60,far,135006,3,5L frozen 5K,516,6,545.7,0,0,19
+True,60,far,135007,1,5L Double-DQN,341,5,408.6,0,0,19
+True,60,far,135007,1,5L frozen 5K,358,4,405.5,0,0,69
+True,60,far,135007,3,5L Double-DQN,461,6,515.3,0,0,30
+True,60,far,135007,3,5L frozen 5K,436,6,491.6,0,0,41
+True,60,far,135008,1,5L Double-DQN,371,4,418.2,0,0,36
+True,60,far,135008,1,5L frozen 5K,380,4,428.7,0,0,21
+True,60,far,135008,3,5L Double-DQN,485,6,537.3,0,0,32
+True,60,far,135008,3,5L frozen 5K,485,6,547.0,0,0,39
+True,60,far,135009,1,5L Double-DQN,283,4,332.4,0,0,25
+True,60,far,135009,1,5L frozen 5K,263,5,331.8,0,0,42
+True,60,far,135009,3,5L Double-DQN,386,6,441.4,0,0,25
+True,60,far,135009,3,5L frozen 5K,386,6,441.4,0,0,25
+True,60,far,135010,1,5L Double-DQN,399,3,429.0,0,0,37
+True,60,far,135010,1,5L frozen 5K,387,3,415.2,0,0,24
+True,60,far,135010,3,5L Double-DQN,462,6,522.2,0,0,23
+True,60,far,135010,3,5L frozen 5K,462,6,524.6,0,0,19
+True,60,far,135011,1,5L Double-DQN,269,2,276.3,0,0,60
+True,60,far,135011,1,5L frozen 5K,291,2,298.5,0,0,26
+True,60,far,135011,3,5L Double-DQN,430,6,474.3,0,0,44
+True,60,far,135011,3,5L frozen 5K,430,6,473.6,0,0,44
+True,60,far,135012,1,5L Double-DQN,504,3,532.7,0,0,40
+True,60,far,135012,1,5L frozen 5K,504,3,532.7,0,0,40
+True,60,far,135012,3,5L Double-DQN,608,6,658.6,0,0,32
+True,60,far,135012,3,5L frozen 5K,608,6,663.0,0,0,38
+True,60,far,135013,1,5L Double-DQN,429,3,456.3,0,0,50
+True,60,far,135013,1,5L frozen 5K,429,3,456.3,0,0,50
+True,60,far,135013,3,5L Double-DQN,563,6,604.1,0,0,19
+True,60,far,135013,3,5L frozen 5K,563,6,607.5,0,0,30
+True,60,far,135014,1,5L Double-DQN,382,3,410.4,0,0,29
+True,60,far,135014,1,5L frozen 5K,380,3,406.6,0,0,46
+True,60,far,135014,3,5L Double-DQN,528,6,569.2,0,0,30
+True,60,far,135014,3,5L frozen 5K,509,6,551.9,0,0,47
+True,60,far,135015,1,5L Double-DQN,274,4,320.2,0,0,31
+True,60,far,135015,1,5L frozen 5K,274,4,320.2,0,0,31
+True,60,far,135015,3,5L Double-DQN,400,6,453.0,0,0,34
+True,60,far,135015,3,5L frozen 5K,453,6,499.5,0,0,64
+True,60,far,135016,1,5L Double-DQN,477,4,525.0,0,0,23
+True,60,far,135016,1,5L frozen 5K,477,4,524.4,0,0,23
+True,60,far,135016,3,5L Double-DQN,568,6,637.1,0,0,32
+True,60,far,135016,3,5L frozen 5K,568,6,636.6,0,0,48
+True,60,far,135017,1,5L Double-DQN,418,3,445.2,0,0,18
+True,60,far,135017,1,5L frozen 5K,445,3,472.9,0,0,25
+True,60,far,135017,3,5L Double-DQN,508,6,559.8,0,0,30
+True,60,far,135017,3,5L frozen 5K,534,6,583.4,0,0,43
+True,60,far,135018,1,5L Double-DQN,409,3,435.8,0,0,24
+True,60,far,135018,1,5L frozen 5K,428,3,454.6,0,0,30
+True,60,far,135018,3,5L Double-DQN,535,6,597.9,0,0,42
+True,60,far,135018,3,5L frozen 5K,576,6,631.7,0,0,42
+True,60,far,135019,1,5L Double-DQN,386,3,414.0,0,0,35
+True,60,far,135019,1,5L frozen 5K,369,3,396.8,0,0,39
+True,60,far,135019,3,5L Double-DQN,492,6,550.7,0,0,22
+True,60,far,135019,3,5L frozen 5K,503,6,555.6,0,0,22
+True,60,far,135020,1,5L Double-DQN,340,3,367.4,0,0,27
+True,60,far,135020,1,5L frozen 5K,340,3,367.4,0,0,27
+True,60,far,135020,3,5L Double-DQN,475,6,518.2,0,0,41
+True,60,far,135020,3,5L frozen 5K,475,6,518.2,0,0,41
+True,60,far,135021,1,5L Double-DQN,428,2,438.4,0,0,34
+True,60,far,135021,1,5L frozen 5K,402,3,428.6,0,0,39
+True,60,far,135021,3,5L Double-DQN,550,6,603.8,0,0,42
+True,60,far,135021,3,5L frozen 5K,550,6,603.8,0,0,42
+True,60,far,135022,1,5L Double-DQN,321,3,347.6,0,0,23
+True,60,far,135022,1,5L frozen 5K,321,3,347.6,0,0,23
+True,60,far,135022,3,5L Double-DQN,374,6,432.4,0,0,20
+True,60,far,135022,3,5L frozen 5K,360,6,427.4,0,0,32
+True,60,far,135023,1,5L Double-DQN,423,3,451.8,0,0,27
+True,60,far,135023,1,5L frozen 5K,423,3,450.3,0,0,27
+True,60,far,135023,3,5L Double-DQN,506,6,560.4,0,0,20
+True,60,far,135023,3,5L frozen 5K,506,6,553.8,0,0,44
+True,60,far,135024,1,5L Double-DQN,384,4,431.2,0,0,28
+True,60,far,135024,1,5L frozen 5K,384,3,412.3,0,0,39
+True,60,far,135024,3,5L Double-DQN,507,6,560.5,0,0,21
+True,60,far,135024,3,5L frozen 5K,507,6,559.3,0,0,47
+True,60,far,135025,1,5L Double-DQN,421,5,489.1,0,0,27
+True,60,far,135025,1,5L frozen 5K,421,4,469.8,0,0,24
+True,60,far,135025,3,5L Double-DQN,508,6,562.1,0,0,34
+True,60,far,135025,3,5L frozen 5K,508,6,562.1,0,0,34
+True,60,far,135026,1,5L Double-DQN,345,3,373.5,0,0,19
+True,60,far,135026,1,5L frozen 5K,345,3,374.1,0,0,21
+True,60,far,135026,3,5L Double-DQN,478,6,518.4,0,0,19
+True,60,far,135026,3,5L frozen 5K,527,6,560.2,0,0,20
+True,60,far,135027,1,5L Double-DQN,334,5,401.3,0,0,30
+True,60,far,135027,1,5L frozen 5K,334,5,401.3,0,0,30
+True,60,far,135027,3,5L Double-DQN,454,6,511.4,0,0,22
+True,60,far,135027,3,5L frozen 5K,454,6,508.4,0,0,34
+True,60,far,135028,1,5L Double-DQN,267,3,295.1,0,0,22
+True,60,far,135028,1,5L frozen 5K,315,3,343.0,0,0,23
+True,60,far,135028,3,5L Double-DQN,441,6,491.9,0,0,32
+True,60,far,135028,3,5L frozen 5K,441,6,491.9,0,0,32
+True,60,far,135029,1,5L Double-DQN,334,3,360.3,0,0,19
+True,60,far,135029,1,5L frozen 5K,323,3,351.1,0,0,28
+True,60,far,135029,3,5L Double-DQN,487,6,535.0,0,0,43
+True,60,far,135029,3,5L frozen 5K,487,6,535.2,0,0,47
+True,60,near,135000,1,5L Double-DQN,103,1,118.0,0,0,150
+True,60,near,135000,1,5L frozen 5K,103,1,118.0,0,0,150
+True,60,near,135000,3,5L Double-DQN,119,4,184.0,0,0,143
+True,60,near,135000,3,5L frozen 5K,119,4,184.0,0,0,143
+True,60,near,135001,1,5L Double-DQN,185,2,213.7,0,0,87
+True,60,near,135001,1,5L frozen 5K,196,2,224.6,0,0,86
+True,60,near,135001,3,5L Double-DQN,205,4,260.3,0,0,114
+True,60,near,135001,3,5L frozen 5K,205,4,260.3,0,0,114
+True,60,near,135002,1,5L Double-DQN,110,2,142.7,0,0,127
+True,60,near,135002,1,5L frozen 5K,110,2,142.7,0,0,127
+True,60,near,135002,3,5L Double-DQN,151,4,215.5,0,0,144
+True,60,near,135002,3,5L frozen 5K,151,4,215.5,0,0,144
+True,60,near,135003,1,5L Double-DQN,138,1,150.6,0,0,126
+True,60,near,135003,1,5L frozen 5K,119,2,150.6,0,0,116
+True,60,near,135003,3,5L Double-DQN,220,3,260.8,0,0,127
+True,60,near,135003,3,5L frozen 5K,220,3,260.8,0,0,127
+True,60,near,135004,1,5L Double-DQN,93,0,90.1,0,0,171
+True,60,near,135004,1,5L frozen 5K,93,0,90.1,0,0,171
+True,60,near,135004,3,5L Double-DQN,113,0,108.1,0,0,171
+True,60,near,135004,3,5L frozen 5K,113,0,108.1,0,0,171
+True,60,near,135005,1,5L Double-DQN,62,1,75.5,0,0,135
+True,60,near,135005,1,5L frozen 5K,62,1,75.5,0,0,135
+True,60,near,135005,3,5L Double-DQN,101,3,142.1,0,0,134
+True,60,near,135005,3,5L frozen 5K,101,3,142.1,0,0,134
+True,60,near,135006,1,5L Double-DQN,35,2,67.6,0,0,126
+True,60,near,135006,1,5L frozen 5K,35,2,67.6,0,0,126
+True,60,near,135006,3,5L Double-DQN,65,3,113.4,0,0,154
+True,60,near,135006,3,5L frozen 5K,65,3,113.4,0,0,154
+True,60,near,135007,1,5L Double-DQN,61,1,76.0,0,0,150
+True,60,near,135007,1,5L frozen 5K,61,1,76.0,0,0,150
+True,60,near,135007,3,5L Double-DQN,81,3,127.1,0,0,148
+True,60,near,135007,3,5L frozen 5K,81,3,127.1,0,0,148
+True,60,near,135008,1,5L Double-DQN,178,2,209.5,0,0,115
+True,60,near,135008,1,5L frozen 5K,178,2,209.5,0,0,115
+True,60,near,135008,3,5L Double-DQN,278,4,333.6,0,0,111
+True,60,near,135008,3,5L frozen 5K,278,4,333.6,0,0,111
+True,60,near,135009,1,5L Double-DQN,11,1,28.3,0,0,173
+True,60,near,135009,1,5L frozen 5K,11,1,28.3,0,0,173
+True,60,near,135009,3,5L Double-DQN,11,1,28.2,0,0,185
+True,60,near,135009,3,5L frozen 5K,11,1,28.2,0,0,185
+True,60,near,135010,1,5L Double-DQN,29,0,23.5,0,0,145
+True,60,near,135010,1,5L frozen 5K,68,0,65.4,0,0,174
+True,60,near,135010,3,5L Double-DQN,29,1,39.6,0,0,160
+True,60,near,135010,3,5L frozen 5K,29,1,40.5,0,0,160
+True,60,near,135011,1,5L Double-DQN,15,1,31.1,0,0,161
+True,60,near,135011,1,5L frozen 5K,55,1,71.2,0,0,162
+True,60,near,135011,3,5L Double-DQN,70,1,83.2,0,0,166
+True,60,near,135011,3,5L frozen 5K,70,1,83.2,0,0,166
+True,60,near,135012,1,5L Double-DQN,168,2,199.8,0,0,118
+True,60,near,135012,1,5L frozen 5K,168,2,199.8,0,0,118
+True,60,near,135012,3,5L Double-DQN,323,3,363.9,0,0,126
+True,60,near,135012,3,5L frozen 5K,323,3,363.9,0,0,126
+True,60,near,135013,1,5L Double-DQN,0,1,17.7,0,0,177
+True,60,near,135013,1,5L frozen 5K,0,1,17.7,0,0,177
+True,60,near,135013,3,5L Double-DQN,0,1,15.7,0,0,183
+True,60,near,135013,3,5L frozen 5K,0,1,15.7,0,0,183
+True,60,near,135014,1,5L Double-DQN,27,1,42.2,0,0,152
+True,60,near,135014,1,5L frozen 5K,27,1,42.2,0,0,152
+True,60,near,135014,3,5L Double-DQN,92,3,137.4,0,0,149
+True,60,near,135014,3,5L frozen 5K,92,3,137.4,0,0,149
+True,60,near,135015,1,5L Double-DQN,0,0,-0.6,0,0,194
+True,60,near,135015,1,5L frozen 5K,0,0,-0.6,0,0,194
+True,60,near,135015,3,5L Double-DQN,0,0,-1.2,0,0,195
+True,60,near,135015,3,5L frozen 5K,0,0,-0.8,0,0,195
+True,60,near,135016,1,5L Double-DQN,179,3,229.8,0,0,108
+True,60,near,135016,1,5L frozen 5K,179,3,229.8,0,0,108
+True,60,near,135016,3,5L Double-DQN,250,4,308.9,0,0,125
+True,60,near,135016,3,5L frozen 5K,271,4,330.1,0,0,114
+True,60,near,135017,1,5L Double-DQN,45,0,43.6,0,0,186
+True,60,near,135017,1,5L frozen 5K,45,0,43.6,0,0,186
+True,60,near,135017,3,5L Double-DQN,45,0,43.4,0,0,186
+True,60,near,135017,3,5L frozen 5K,45,0,43.4,0,0,186
+True,60,near,135018,1,5L Double-DQN,129,2,162.5,0,0,135
+True,60,near,135018,1,5L frozen 5K,129,2,162.5,0,0,135
+True,60,near,135018,3,5L Double-DQN,148,3,196.8,0,0,158
+True,60,near,135018,3,5L frozen 5K,148,3,196.8,0,0,158
+True,60,near,135019,1,5L Double-DQN,139,1,152.3,0,0,133
+True,60,near,135019,1,5L frozen 5K,139,1,152.3,0,0,133
+True,60,near,135019,3,5L Double-DQN,207,3,253.2,0,0,142
+True,60,near,135019,3,5L frozen 5K,207,3,251.8,0,0,142
+True,60,near,135020,1,5L Double-DQN,78,1,93.6,0,0,156
+True,60,near,135020,1,5L frozen 5K,78,1,93.6,0,0,156
+True,60,near,135020,3,5L Double-DQN,106,3,154.7,0,0,153
+True,60,near,135020,3,5L frozen 5K,136,2,167.1,0,0,155
+True,60,near,135021,1,5L Double-DQN,34,1,49.7,0,0,157
+True,60,near,135021,1,5L frozen 5K,34,1,49.7,0,0,157
+True,60,near,135021,3,5L Double-DQN,84,3,132.2,0,0,156
+True,60,near,135021,3,5L frozen 5K,84,3,132.2,0,0,156
+True,60,near,135022,1,5L Double-DQN,44,0,40.6,0,0,166
+True,60,near,135022,1,5L frozen 5K,44,0,40.6,0,0,166
+True,60,near,135022,3,5L Double-DQN,85,1,96.8,0,0,166
+True,60,near,135022,3,5L frozen 5K,85,1,98.4,0,0,166
+True,60,near,135023,1,5L Double-DQN,124,1,139.2,0,0,152
+True,60,near,135023,1,5L frozen 5K,124,1,139.2,0,0,152
+True,60,near,135023,3,5L Double-DQN,124,3,174.2,0,0,155
+True,60,near,135023,3,5L frozen 5K,124,2,154.3,0,0,152
+True,60,near,135024,1,5L Double-DQN,159,3,207.2,0,0,82
+True,60,near,135024,1,5L frozen 5K,159,3,207.2,0,0,82
+True,60,near,135024,3,5L Double-DQN,237,4,292.4,0,0,102
+True,60,near,135024,3,5L frozen 5K,237,4,292.4,0,0,102
+True,60,near,135025,1,5L Double-DQN,126,1,140.7,0,0,147
+True,60,near,135025,1,5L frozen 5K,126,1,140.7,0,0,147
+True,60,near,135025,3,5L Double-DQN,211,3,257.8,0,0,152
+True,60,near,135025,3,5L frozen 5K,211,3,257.8,0,0,152
+True,60,near,135026,1,5L Double-DQN,74,1,89.8,0,0,158
+True,60,near,135026,1,5L frozen 5K,74,1,89.8,0,0,158
+True,60,near,135026,3,5L Double-DQN,74,3,122.2,0,0,158
+True,60,near,135026,3,5L frozen 5K,74,3,122.2,0,0,158
+True,60,near,135027,1,5L Double-DQN,129,1,142.9,0,0,139
+True,60,near,135027,1,5L frozen 5K,129,1,142.9,0,0,139
+True,60,near,135027,3,5L Double-DQN,137,2,166.2,0,0,160
+True,60,near,135027,3,5L frozen 5K,137,2,166.2,0,0,160
+True,60,near,135028,1,5L Double-DQN,82,1,97.4,0,0,154
+True,60,near,135028,1,5L frozen 5K,82,1,97.4,0,0,154
+True,60,near,135028,3,5L Double-DQN,102,2,132.6,0,0,157
+True,60,near,135028,3,5L frozen 5K,102,2,132.6,0,0,157
+True,60,near,135029,1,5L Double-DQN,118,1,133.8,0,0,158
+True,60,near,135029,1,5L frozen 5K,118,1,133.8,0,0,158
+True,60,near,135029,3,5L Double-DQN,118,2,148.3,0,0,157
+True,60,near,135029,3,5L frozen 5K,118,2,148.9,0,0,155
+True,120,far,135000,1,5L Double-DQN,301,3,327.2,0,0,25
+True,120,far,135000,1,5L frozen 5K,297,3,323.1,0,0,25
+True,120,far,135000,3,5L Double-DQN,424,6,464.3,0,0,22
+True,120,far,135000,3,5L frozen 5K,424,6,465.3,0,0,22
+True,120,far,135001,1,5L Double-DQN,228,3,255.3,0,0,32
+True,120,far,135001,1,5L frozen 5K,228,3,255.3,0,0,32
+True,120,far,135001,3,5L Double-DQN,347,6,383.2,0,0,19
+True,120,far,135001,3,5L frozen 5K,347,6,378.6,0,0,19
+True,120,far,135002,1,5L Double-DQN,265,3,291.2,0,0,28
+True,120,far,135002,1,5L frozen 5K,265,3,291.2,0,0,28
+True,120,far,135002,3,5L Double-DQN,312,6,350.4,0,0,21
+True,120,far,135002,3,5L frozen 5K,312,6,350.4,0,0,21
+True,120,far,135003,1,5L Double-DQN,301,3,327.5,0,0,24
+True,120,far,135003,1,5L frozen 5K,301,3,327.5,0,0,24
+True,120,far,135003,3,5L Double-DQN,412,6,444.0,0,0,28
+True,120,far,135003,3,5L frozen 5K,412,6,444.0,0,0,28
+True,120,far,135004,1,5L Double-DQN,261,4,308.2,0,0,49
+True,120,far,135004,1,5L frozen 5K,261,4,308.2,0,0,49
+True,120,far,135004,3,5L Double-DQN,379,6,420.0,0,0,33
+True,120,far,135004,3,5L frozen 5K,379,6,432.6,0,0,31
+True,120,far,135005,1,5L Double-DQN,172,5,240.6,0,0,43
+True,120,far,135005,1,5L frozen 5K,172,5,241.0,0,0,47
+True,120,far,135005,3,5L Double-DQN,214,6,284.7,0,0,23
+True,120,far,135005,3,5L frozen 5K,214,6,259.1,0,0,18
+True,120,far,135006,1,5L Double-DQN,365,5,431.8,0,0,19
+True,120,far,135006,1,5L frozen 5K,365,5,431.8,0,0,19
+True,120,far,135006,3,5L Double-DQN,455,6,492.1,0,0,26
+True,120,far,135006,3,5L frozen 5K,455,6,492.1,0,0,26
+True,120,far,135007,1,5L Double-DQN,272,3,299.7,0,0,28
+True,120,far,135007,1,5L frozen 5K,272,3,299.7,0,0,28
+True,120,far,135007,3,5L Double-DQN,348,6,385.9,0,0,28
+True,120,far,135007,3,5L frozen 5K,348,6,386.3,0,0,28
+True,120,far,135008,1,5L Double-DQN,222,4,268.1,0,0,27
+True,120,far,135008,1,5L frozen 5K,222,3,249.7,0,0,27
+True,120,far,135008,3,5L Double-DQN,275,6,329.3,0,0,30
+True,120,far,135008,3,5L frozen 5K,275,6,332.7,0,0,19
+True,120,far,135009,1,5L Double-DQN,257,3,283.9,0,0,33
+True,120,far,135009,1,5L frozen 5K,257,3,283.9,0,0,33
+True,120,far,135009,3,5L Double-DQN,333,6,365.2,0,0,21
+True,120,far,135009,3,5L frozen 5K,298,6,340.3,0,0,35
+True,120,far,135010,1,5L Double-DQN,198,3,225.1,0,0,19
+True,120,far,135010,1,5L frozen 5K,198,3,225.9,0,0,27
+True,120,far,135010,3,5L Double-DQN,198,6,266.5,0,0,34
+True,120,far,135010,3,5L frozen 5K,198,6,274.3,0,0,45
+True,120,far,135011,1,5L Double-DQN,191,4,240.4,0,0,40
+True,120,far,135011,1,5L frozen 5K,191,4,240.0,0,0,34
+True,120,far,135011,3,5L Double-DQN,294,6,336.4,0,0,23
+True,120,far,135011,3,5L frozen 5K,294,6,350.1,0,0,23
+True,120,far,135012,1,5L Double-DQN,328,2,336.3,0,0,36
+True,120,far,135012,1,5L frozen 5K,289,4,335.4,0,0,22
+True,120,far,135012,3,5L Double-DQN,360,6,419.8,0,0,26
+True,120,far,135012,3,5L frozen 5K,360,6,419.8,0,0,26
+True,120,far,135013,1,5L Double-DQN,267,4,313.8,0,0,72
+True,120,far,135013,1,5L frozen 5K,267,3,295.1,0,0,81
+True,120,far,135013,3,5L Double-DQN,336,6,363.9,0,0,29
+True,120,far,135013,3,5L frozen 5K,336,6,365.4,0,0,28
+True,120,far,135014,1,5L Double-DQN,207,3,234.4,0,0,23
+True,120,far,135014,1,5L frozen 5K,207,3,234.4,0,0,23
+True,120,far,135014,3,5L Double-DQN,294,6,334.9,0,0,24
+True,120,far,135014,3,5L frozen 5K,294,6,337.7,0,0,21
+True,120,far,135015,1,5L Double-DQN,222,4,270.2,0,0,28
+True,120,far,135015,1,5L frozen 5K,222,4,270.2,0,0,28
+True,120,far,135015,3,5L Double-DQN,272,6,326.8,0,0,24
+True,120,far,135015,3,5L frozen 5K,272,6,326.8,0,0,24
+True,120,far,135016,1,5L Double-DQN,248,4,295.0,0,0,47
+True,120,far,135016,1,5L frozen 5K,271,3,300.7,0,0,51
+True,120,far,135016,3,5L Double-DQN,399,6,441.0,0,0,21
+True,120,far,135016,3,5L frozen 5K,448,6,482.3,0,0,20
+True,120,far,135017,1,5L Double-DQN,216,3,244.8,0,0,44
+True,120,far,135017,1,5L frozen 5K,240,3,266.8,0,0,54
+True,120,far,135017,3,5L Double-DQN,358,6,414.6,0,0,25
+True,120,far,135017,3,5L frozen 5K,358,6,414.6,0,0,25
+True,120,far,135018,1,5L Double-DQN,293,4,339.6,0,0,23
+True,120,far,135018,1,5L frozen 5K,293,4,339.6,0,0,23
+True,120,far,135018,3,5L Double-DQN,370,6,417.2,0,0,28
+True,120,far,135018,3,5L frozen 5K,370,6,410.6,0,0,28
+True,120,far,135019,1,5L Double-DQN,250,4,298.1,0,0,32
+True,120,far,135019,1,5L frozen 5K,250,4,298.1,0,0,32
+True,120,far,135019,3,5L Double-DQN,363,6,404.6,0,0,36
+True,120,far,135019,3,5L frozen 5K,363,6,408.2,0,0,41
+True,120,far,135020,1,5L Double-DQN,270,5,337.2,0,0,71
+True,120,far,135020,1,5L frozen 5K,270,5,337.2,0,0,71
+True,120,far,135020,3,5L Double-DQN,370,6,413.0,0,0,26
+True,120,far,135020,3,5L frozen 5K,361,6,404.0,0,0,30
+True,120,far,135021,1,5L Double-DQN,243,5,312.9,0,0,22
+True,120,far,135021,1,5L frozen 5K,275,3,301.8,0,0,65
+True,120,far,135021,3,5L Double-DQN,315,6,365.4,0,0,19
+True,120,far,135021,3,5L frozen 5K,312,6,349.6,0,0,20
+True,120,far,135022,1,5L Double-DQN,233,5,301.5,0,0,42
+True,120,far,135022,1,5L frozen 5K,233,5,301.1,0,0,38
+True,120,far,135022,3,5L Double-DQN,289,6,316.7,0,0,19
+True,120,far,135022,3,5L frozen 5K,289,6,316.7,0,0,19
+True,120,far,135023,1,5L Double-DQN,351,3,378.5,0,0,69
+True,120,far,135023,1,5L frozen 5K,351,3,378.1,0,0,68
+True,120,far,135023,3,5L Double-DQN,409,6,445.1,0,0,32
+True,120,far,135023,3,5L frozen 5K,409,6,444.9,0,0,32
+True,120,far,135024,1,5L Double-DQN,255,3,283.2,0,0,87
+True,120,far,135024,1,5L frozen 5K,255,3,283.2,0,0,87
+True,120,far,135024,3,5L Double-DQN,412,6,452.3,0,0,28
+True,120,far,135024,3,5L frozen 5K,412,6,452.3,0,0,28
+True,120,far,135025,1,5L Double-DQN,341,4,388.5,0,0,34
+True,120,far,135025,1,5L frozen 5K,341,4,388.3,0,0,34
+True,120,far,135025,3,5L Double-DQN,456,6,491.3,0,0,25
+True,120,far,135025,3,5L frozen 5K,456,6,494.5,0,0,25
+True,120,far,135026,1,5L Double-DQN,238,4,286.4,0,0,66
+True,120,far,135026,1,5L frozen 5K,238,4,286.4,0,0,66
+True,120,far,135026,3,5L Double-DQN,283,6,352.0,0,0,26
+True,120,far,135026,3,5L frozen 5K,283,6,352.0,0,0,26
+True,120,far,135027,1,5L Double-DQN,274,3,300.7,0,0,26
+True,120,far,135027,1,5L frozen 5K,274,3,300.7,0,0,26
+True,120,far,135027,3,5L Double-DQN,384,6,409.0,0,0,18
+True,120,far,135027,3,5L frozen 5K,384,6,410.8,0,0,28
+True,120,far,135028,1,5L Double-DQN,202,4,251.0,0,0,32
+True,120,far,135028,1,5L frozen 5K,202,4,251.0,0,0,32
+True,120,far,135028,3,5L Double-DQN,301,6,355.4,0,0,19
+True,120,far,135028,3,5L frozen 5K,301,6,355.4,0,0,19
+True,120,far,135029,1,5L Double-DQN,281,3,306.9,0,0,23
+True,120,far,135029,1,5L frozen 5K,281,3,306.9,0,0,23
+True,120,far,135029,3,5L Double-DQN,399,6,425.4,0,0,18
+True,120,far,135029,3,5L frozen 5K,399,6,436.0,0,0,20
+True,120,near,135000,1,5L Double-DQN,26,1,40.9,0,0,149
+True,120,near,135000,1,5L frozen 5K,26,1,40.9,0,0,149
+True,120,near,135000,3,5L Double-DQN,59,2,86.8,0,0,143
+True,120,near,135000,3,5L frozen 5K,59,2,86.8,0,0,143
+True,120,near,135001,1,5L Double-DQN,108,1,117.7,0,0,97
+True,120,near,135001,1,5L frozen 5K,108,1,117.7,0,0,97
+True,120,near,135001,3,5L Double-DQN,149,3,182.1,0,0,101
+True,120,near,135001,3,5L frozen 5K,149,3,182.1,0,0,101
+True,120,near,135002,1,5L Double-DQN,36,3,88.1,0,0,121
+True,120,near,135002,1,5L frozen 5K,36,3,88.1,0,0,121
+True,120,near,135002,3,5L Double-DQN,36,3,84.9,0,0,149
+True,120,near,135002,3,5L frozen 5K,36,3,84.9,0,0,149
+True,120,near,135003,1,5L Double-DQN,23,1,36.5,0,0,135
+True,120,near,135003,1,5L frozen 5K,23,1,36.5,0,0,135
+True,120,near,135003,3,5L Double-DQN,23,4,81.4,0,0,118
+True,120,near,135003,3,5L frozen 5K,23,4,81.4,0,0,118
+True,120,near,135004,1,5L Double-DQN,0,1,18.0,0,0,180
+True,120,near,135004,1,5L frozen 5K,0,1,18.0,0,0,180
+True,120,near,135004,3,5L Double-DQN,0,2,35.1,0,0,175
+True,120,near,135004,3,5L frozen 5K,0,2,35.1,0,0,175
+True,120,near,135005,1,5L Double-DQN,83,2,112.0,0,0,90
+True,120,near,135005,1,5L frozen 5K,83,2,112.0,0,0,90
+True,120,near,135005,3,5L Double-DQN,83,4,143.9,0,0,117
+True,120,near,135005,3,5L frozen 5K,83,4,143.9,0,0,117
+True,120,near,135006,1,5L Double-DQN,0,0,-1.1,0,0,189
+True,120,near,135006,1,5L frozen 5K,0,0,-1.1,0,0,189
+True,120,near,135006,3,5L Double-DQN,0,1,17.0,0,0,185
+True,120,near,135006,3,5L frozen 5K,0,1,17.4,0,0,185
+True,120,near,135007,1,5L Double-DQN,0,1,17.1,0,0,171
+True,120,near,135007,1,5L frozen 5K,0,1,17.1,0,0,171
+True,120,near,135007,3,5L Double-DQN,20,2,49.9,0,0,149
+True,120,near,135007,3,5L frozen 5K,20,2,49.9,0,0,149
+True,120,near,135008,1,5L Double-DQN,68,1,83.1,0,0,151
+True,120,near,135008,1,5L frozen 5K,68,1,83.1,0,0,151
+True,120,near,135008,3,5L Double-DQN,95,3,143.4,0,0,151
+True,120,near,135008,3,5L frozen 5K,95,3,143.4,0,0,151
+True,120,near,135009,1,5L Double-DQN,106,1,118.9,0,0,129
+True,120,near,135009,1,5L frozen 5K,106,1,118.9,0,0,129
+True,120,near,135009,3,5L Double-DQN,166,3,205.1,0,0,129
+True,120,near,135009,3,5L frozen 5K,166,3,205.1,0,0,129
+True,120,near,135010,1,5L Double-DQN,76,1,87.1,0,0,111
+True,120,near,135010,1,5L frozen 5K,76,1,87.1,0,0,111
+True,120,near,135010,3,5L Double-DQN,99,3,138.6,0,0,125
+True,120,near,135010,3,5L frozen 5K,99,3,138.6,0,0,125
+True,120,near,135011,1,5L Double-DQN,0,0,-3.3,0,0,167
+True,120,near,135011,1,5L frozen 5K,0,0,-3.3,0,0,167
+True,120,near,135011,3,5L Double-DQN,12,1,23.1,0,0,154
+True,120,near,135011,3,5L frozen 5K,12,1,23.1,0,0,154
+True,120,near,135012,1,5L Double-DQN,66,1,81.0,0,0,150
+True,120,near,135012,1,5L frozen 5K,66,1,81.0,0,0,150
+True,120,near,135012,3,5L Double-DQN,66,3,113.8,0,0,141
+True,120,near,135012,3,5L frozen 5K,66,3,113.8,0,0,141
+True,120,near,135013,1,5L Double-DQN,0,1,16.9,0,0,169
+True,120,near,135013,1,5L frozen 5K,0,1,16.9,0,0,169
+True,120,near,135013,3,5L Double-DQN,0,2,32.5,0,0,169
+True,120,near,135013,3,5L frozen 5K,0,2,32.5,0,0,169
+True,120,near,135014,1,5L Double-DQN,0,2,35.3,0,0,153
+True,120,near,135014,1,5L frozen 5K,0,2,35.3,0,0,153
+True,120,near,135014,3,5L Double-DQN,0,3,52.5,0,0,166
+True,120,near,135014,3,5L frozen 5K,0,3,52.5,0,0,166
+True,120,near,135015,1,5L Double-DQN,0,0,-0.5,0,0,195
+True,120,near,135015,1,5L frozen 5K,0,0,-0.5,0,0,195
+True,120,near,135015,3,5L Double-DQN,0,0,-0.5,0,0,195
+True,120,near,135015,3,5L frozen 5K,0,0,-0.5,0,0,195
+True,120,near,135016,1,5L Double-DQN,36,1,48.4,0,0,124
+True,120,near,135016,1,5L frozen 5K,36,1,48.4,0,0,124
+True,120,near,135016,3,5L Double-DQN,99,3,139.4,0,0,119
+True,120,near,135016,3,5L frozen 5K,76,4,137.5,0,0,131
+True,120,near,135017,1,5L Double-DQN,0,0,0.0,0,0,200
+True,120,near,135017,1,5L frozen 5K,0,0,0.0,0,0,200
+True,120,near,135017,3,5L Double-DQN,0,0,0.0,0,0,200
+True,120,near,135017,3,5L frozen 5K,0,0,0.0,0,0,200
+True,120,near,135018,1,5L Double-DQN,94,1,107.3,0,0,133
+True,120,near,135018,1,5L frozen 5K,94,1,107.3,0,0,133
+True,120,near,135018,3,5L Double-DQN,114,3,155.4,0,0,128
+True,120,near,135018,3,5L frozen 5K,94,3,136.1,0,0,137
+True,120,near,135019,1,5L Double-DQN,0,2,35.1,0,0,151
+True,120,near,135019,1,5L frozen 5K,0,2,35.1,0,0,151
+True,120,near,135019,3,5L Double-DQN,18,3,68.5,0,0,146
+True,120,near,135019,3,5L frozen 5K,18,3,68.5,0,0,146
+True,120,near,135020,1,5L Double-DQN,0,2,35.0,0,0,150
+True,120,near,135020,1,5L frozen 5K,0,2,35.0,0,0,150
+True,120,near,135020,3,5L Double-DQN,0,4,70.9,0,0,154
+True,120,near,135020,3,5L frozen 5K,0,4,70.9,0,0,154
+True,120,near,135021,1,5L Double-DQN,0,1,17.7,0,0,177
+True,120,near,135021,1,5L frozen 5K,0,1,17.7,0,0,177
+True,120,near,135021,3,5L Double-DQN,0,3,50.1,0,0,157
+True,120,near,135021,3,5L frozen 5K,0,3,50.1,0,0,157
+True,120,near,135022,1,5L Double-DQN,0,1,16.6,0,0,166
+True,120,near,135022,1,5L frozen 5K,0,1,16.6,0,0,166
+True,120,near,135022,3,5L Double-DQN,0,3,48.1,0,0,154
+True,120,near,135022,3,5L frozen 5K,0,3,48.1,0,0,154
+True,120,near,135023,1,5L Double-DQN,35,1,53.0,0,0,180
+True,120,near,135023,1,5L frozen 5K,35,1,53.0,0,0,180
+True,120,near,135023,3,5L Double-DQN,0,3,51.7,0,0,162
+True,120,near,135023,3,5L frozen 5K,0,3,51.8,0,0,162
+True,120,near,135024,1,5L Double-DQN,121,1,130.0,0,0,90
+True,120,near,135024,1,5L frozen 5K,121,1,130.0,0,0,90
+True,120,near,135024,3,5L Double-DQN,189,4,241.8,0,0,95
+True,120,near,135024,3,5L frozen 5K,170,4,221.8,0,0,95
+True,120,near,135025,1,5L Double-DQN,66,1,81.2,0,0,152
+True,120,near,135025,1,5L frozen 5K,66,1,81.2,0,0,152
+True,120,near,135025,3,5L Double-DQN,66,3,113.9,0,0,152
+True,120,near,135025,3,5L frozen 5K,66,3,113.9,0,0,152
+True,120,near,135026,1,5L Double-DQN,0,2,36.4,0,0,164
+True,120,near,135026,1,5L frozen 5K,0,2,36.4,0,0,164
+True,120,near,135026,3,5L Double-DQN,0,3,52.4,0,0,160
+True,120,near,135026,3,5L frozen 5K,0,3,52.4,0,0,160
+True,120,near,135027,1,5L Double-DQN,54,1,68.9,0,0,149
+True,120,near,135027,1,5L frozen 5K,54,1,68.9,0,0,149
+True,120,near,135027,3,5L Double-DQN,54,1,65.5,0,0,163
+True,120,near,135027,3,5L frozen 5K,54,1,65.5,0,0,163
+True,120,near,135028,1,5L Double-DQN,25,1,40.0,0,0,150
+True,120,near,135028,1,5L frozen 5K,25,1,40.0,0,0,150
+True,120,near,135028,3,5L Double-DQN,0,1,16.9,0,0,169
+True,120,near,135028,3,5L frozen 5K,0,1,16.9,0,0,169
+True,120,near,135029,1,5L Double-DQN,108,1,123.1,0,0,151
+True,120,near,135029,1,5L frozen 5K,108,1,123.1,0,0,151
+True,120,near,135029,3,5L Double-DQN,70,2,100.6,0,0,161
+True,120,near,135029,3,5L frozen 5K,86,2,116.6,0,0,159
