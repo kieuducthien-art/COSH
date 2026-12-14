@@ -262,3 +262,12 @@ Xem [giải phẫu 5J](GIAI_PHAU.md#tang-5j) và [notebook 05J](notebooks/05j_ca
 | [baseline_p5n](experiments/baseline_p5n.py) → [train_p5n](experiments/train_p5n.py) → [tune_p5n](experiments/tune_p5n.py) | Đối chứng, tiếp tục huấn luyện và hiệu chỉnh. |
 | [check_p5n](experiments/check_p5n.py) → [run_p5n](experiments/run_p5n.py) | Kiểm tra độc lập, so sánh trên bộ chính và tạo eco-mixed.js cùng eco-pick.js. |
 | [Dashboard](docs/relay.js) và [kiểm thử](tests/test_eco.py) | Tua tới lần xoay, kiểm tra khấu trừ từng tick, so sánh mức pin và lượng tiêu hao. |
+
+## Tầng 5O · Lửa gần cửa
+
+| Tệp | Vai trò |
+|---|---|
+| [gate.py](src/planners/rl_dqn/gate.py) | Tám biến phân công mới, kiểm tra hành lang về và năng lượng chuyến nối. Kế thừa phí xoay của 5N. |
+| [train_p5o](experiments/train_p5o.py) → [tune_p5o](experiments/tune_p5o.py) | Huấn luyện từ ba mạng 5N, chọn mốc và hiệu chỉnh trên ca riêng. Cấu hình triển khai trong [p5o_gate.json](configs/p5o_gate.json) trỏ đến hồ sơ cho từng chế độ. |
+| [run_p5o](experiments/run_p5o.py) | Ghép lại đối chứng 5N từ p5n_eco.csv trên bộ chính, chạy cả hai chính sách trên bộ hồi quy và độc lập, thử thay trọng số và xuất gate-mixed.js, gate-pick.js. |
+| [gate.js](docs/gate.js) · [test_gate.py](tests/test_gate.py) | Bộ lọc, thời điểm lửa tiến gần và kiểm tra dữ liệu từng lượt phát lại. |

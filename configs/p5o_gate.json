@@ -1,0 +1,35 @@
+{
+  "seed": 371,
+  "train_start": 160000,
+  "episodes": 160,
+  "validate_every": 80,
+  "block": 16,
+  "validation_start": 161000,
+  "validation_seeds": 12,
+  "training_fires": [
+    "near"
+  ],
+  "lr": 0.00021,
+  "workers": 10,
+  "buffer_ticks": 22,
+  "extra_margin": 1,
+  "open": 0,
+  "short": 0.5,
+  "window": 0.25,
+  "steering": true,
+  "cut": 0,
+  "access": 0.8,
+  "density_o": 0.55,
+  "urgent_o": 0.5,
+  "parallel": 0.65,
+  "gate": [
+    4,
+    5,
+    6
+  ],
+  "q_weight": 0.45,
+  "chosen": [
+    4,
+    4
+  ]
+}

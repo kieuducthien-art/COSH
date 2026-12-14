@@ -187,3 +187,9 @@
 - Chạy lại 5M với 0,5 mana mỗi góc vuông. Huấn luyện tiếp ba mạng trên 128 ca ba xe, kho 120 × 60. Bổ sung ghép tuyến và kiểm tra đường về sau khi nhường.
 - Bộ chính gồm 1.000 cặp. Giao tăng 1,507 điểm/ca, fill thêm 6 kiện và tiết kiệm 13,74% mana. Pin thấp nhất 19/200. Trong 120 cặp độc lập, số kiện bằng nhau và giao tăng 1,05 điểm/ca. Không ghi nhận xe cháy hoặc cạn pin ở 5N.
 - Kiểm tra 159 bài thử Python và 160 lượt phát lại. Cập nhật [dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n#objectives), [giải phẫu](GIAI_PHAU.md#tang-5n) và [notebook](notebooks/05n_chi_phi_xoay.ipynb).
+
+## 15-12-2026 · Tầng 5O
+
+- Huấn luyện tiếp ba mạng Double-DQN từ 5N trong 160 ca lửa gần cửa. Tăng từ 70 lên 78 đầu vào phân công, xét phí xoay, hướng lửa lan và khả năng trở lại cửa. Đưa các ca từng mất đường về vào kiểm thử hồi quy.
+- So 500 cặp chính, 1.000 cặp hồi quy và 200 cặp độc lập. Bộ chính tăng 0,184 điểm giao/ca và 8 kiện fill. Bộ độc lập thêm 5 kiện, giảm 2,248 mana/ca và giảm 1,305 điểm giao/ca. 5O có 0 xe cháy, 0 xe cạn pin, mức thấp nhất 74/200.
+- Cập nhật [dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5o#objectives), [giải phẫu](GIAI_PHAU.md#tang-5o) và [notebook](notebooks/05o_lua_gan_cua.ipynb). Đạt 177 kiểm thử Python. Kiểm tra 80 lượt phát lại của hai chính sách, đổi chế độ, phát, tạm dừng, dừng, tua tới lần xoay và lúc lửa tiến gần.

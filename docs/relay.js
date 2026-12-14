@@ -26,6 +26,7 @@ function setupRelay(info){
     <a href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md#tang-5m">Xem cách chọn mô hình và giới hạn của thí nghiệm ↗</a>`;
   $("results").before(section);
   if(stage5n)setupEco(section,info);
+  if(stage5o)setupGate(section,info);
   for(const [id,key] of [["relayFire","region"],["relayScope","subset"]]){
     const el=$(id),val=params.get(key);
     if([...el.options].some(o=>o.value===val))el.value=val;
@@ -48,7 +49,7 @@ function showRelay(){
   for(const [m,k,label,unit] of [[true,"g","Giao khi có fill"," điểm/ca"],[true,"cartons","Tổng kiện fill"," kiện"],[false,"g","Giao khi chỉ lấy"," điểm/ca"],[true,"total","Điểm tổng khi có fill"," điểm/ca"]]){
     const [x,y]=pair(m),d=y[k]-x[k];
     const link=document.createElement("a"),delta=document.createElement("b"),detail=document.createElement("small");
-    link.href="?"+new URLSearchParams({stage:stage5n?"5n":"5m",mode:m?"mixed":"pick",fire:fire==="all"?"far":fire,scope:fire==="all"?"all":"zone",region:fire,subset:scope});
+    link.href="?"+new URLSearchParams({stage:stage5o?"5o":stage5n?"5n":"5m",mode:m?"mixed":"pick",fire:stage5o?"near":fire==="all"?"far":fire,scope:stage5o||fire==="all"?"all":"zone",region:fire,subset:scope});
     delta.className=d<0?"minus":d>0?"plus":"";
     delta.textContent=signedJoint(d)+unit;
     detail.textContent=format(x[k])+" → "+format(y[k]);
@@ -75,6 +76,7 @@ function showRelay(){
   if(stage5n){
     driveCosts(pair);
     $("relayNetwork").closest("details").hidden=scope==="holdout";
+    if(stage5o)return gateBreakdown(rows,scope,fire);
     $("auditNote").textContent=scope==="holdout"?
       "120 cặp riêng trên seed 154000–154029 sau khi chốt chính sách. Các thẻ mở ca minh họa của bộ phát lại.":
       "Cả hai bản cùng trả phí xoay. Một số ca trong bộ chính dùng để điều chỉnh luật. Chọn 30 seed kiểm tra độc lập để xem kết quả riêng.";
@@ -163,7 +165,7 @@ function driveCosts(pair){
       line.append(r.policy.slice(0,2),track,number);article.append(line);
     }
     const note=document.createElement("p");
-    note.textContent="Phần cam là phí xoay · "+format(a.turn)+" → "+format(b.turn)+" mana/ca. Ca dưới 18 mana · "+a.low+" → "+b.low+".";
+    note.textContent="Phần cam là phí xoay · "+format(a.turn)+" → "+format(b.turn)+" mana/ca. Ca dưới "+(stage5o?19:18)+" mana · "+a.low+" → "+b.low+".";
     article.append(note);box.append(article);
   }
 }

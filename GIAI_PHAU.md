@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Lửa gần cửa 5O](#tang-5o) · [Mở dashboard 5O](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5o#objectives)
+
 [Chi phí xoay 5N](#tang-5n) · [Mở dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n#objectives)
 
 [Ba xe 5M](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5m#objectives) · [So sánh 5L và 5M](#tang-5m)
@@ -599,6 +601,51 @@ Nhóm 145000–145029 được tách riêng trong dashboard. Vì đã dùng ca 1
 - [Thử đổi trọng số](results/p5n_ablation.csv) trên 120 cặp seed 153000–153029, giữ nguyên luật 5N. Mạng mới tăng 0,175 điểm giao/ca, thêm một kiện và giảm 0,183 mana/ca so với mạng 5M có sáu trọng số đầu vào mới bằng 0. Phần lớn cải thiện năng lượng gắn với cách chọn và ghép tuyến.
 - [Kiểm tra độc lập](results/p5n_holdout.csv) trên 120 cặp mới, seed 154000–154029. Giao tăng 197,85 → 198,90 điểm/ca. Riêng nhóm chỉ lấy khi lửa xa giảm 0,47 điểm/ca. Pin thấp nhất của 5N là 20. Cả hai fill 251 kiện. Trong 1.120 ca 5N chưa thấy xe cháy hay cạn pin. Kết quả có giới hạn theo sơ đồ, quy luật lửa và các seed đã chạy.
 - Bootstrap 5.000 lần theo seed trên bộ chính cho khoảng 95% của mức tăng giao từ 0,746 đến 2,258 điểm/ca. Khoảng của số kiện thay đổi từ −0,002 đến +0,014 tính trên mọi ca, gồm cả ca chỉ lấy. Chưa đủ bằng chứng rằng số kiện fill sẽ tăng trên các seed mới.
+
+<a id="tang-5o"></a>
+## 20. Tầng 5O · Giữ đường về cho ba xe khi lửa gần cửa
+
+[Dashboard 5O](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5o#objectives) · [Notebook 05O](notebooks/05o_lua_gan_cua.ipynb) · [Cấu hình](configs/p5o_gate.json) · [Mã điều phối](src/planners/rl_dqn/gate.py)
+
+### Thế nào là một ca có hiệu quả?
+
+Mỗi ca dài 360 tick trong kho 120 × 60. Ba xe dùng chung cửa và một cổng sạc. Mỗi xe có 200 mana. Một tick hoạt động tốn 1 mana, mỗi lần đổi hướng 90° tốn thêm 0,5. Một món chỉ ghi điểm khi về tới cửa. Trong chế độ lấy + fill, xe có thể mang một trong sáu kiện nhập rồi lấy tối đa ba món. Đặt kiện đúng ngăn được 20 điểm. Điểm tổng bằng **giá trị giao + 20 × số kiện fill − 100 × số xe cháy − 0,1 × mana đã dùng**. So sánh ghép từng ca với 5N, giữ nguyên hàng hóa, người đi bộ, diễn biến lửa và phí xoay. Giữ cả ca không xuất xe.
+
+### Ba mạng quyết định gì?
+
+- [Huấn luyện](experiments/train_p5o.py) tiếp ba mạng Double-DQN của 5N trên 160 ca lửa gần, seed 160000–160159. Mạng điều phối chọn số xe hoạt động mỗi 10 tick, mạng phân công chấm việc và mạng sạc chấm quyết định về trạm. Với mỗi chuyển trạng thái, mạng trực tuyến chọn hành động tiếp theo, mạng mục tiêu định giá hành động đó. Hệ số chiết khấu 0,97 và đồng bộ sau 80 cập nhật.
+- Mạng phân công giữ 70 đầu vào cũ, thêm tám đầu vào với trọng số ban đầu bằng 0. Các biến mới đo tốc độ tăng diện tích cháy trong tám tick, tỷ lệ năng lượng chuyến so với thời gian ước tính còn lại ở cửa, tỷ lệ này riêng cho fill, khả năng ghép lấy hàng sau fill, độ gần kệ fill, giá trị trên năng lượng có xét biên thời gian, tỷ trọng phí xoay và giá trị trên thời gian dư. Xe chỉ dùng lửa đã quan sát.
+- Hàm thưởng bổ sung 0,8 × giá trị giao và 1,5 × số kiện đã đặt, trừ 0,45 × mana tiêu hao và 0,6 × số tick nhường đường. [Kiểm định](results/p5o_validation.csv) hai mốc 80 và 160 trên 12 seed × 2 chế độ. Ưu tiên ít sự cố, sau đó xét thiếu hụt so với 19 mana, cuối cùng xét giao + 28 × fill − 0,32 × mana. Mốc 160 đứng đầu. [Hiệu chỉnh](experiments/tune_p5o.py) so sánh bốn cấu hình ban đầu và 5N trên 48 seed riêng, sau đó tinh chỉnh luật trên các ca đã biết.
+
+### Khi nào xe bỏ việc để về?
+
+Xe ước lượng năng lượng đến kệ, nâng và về cửa, kể cả phí xoay, cộng dự phòng 22 mana khi xét việc. Ở mỗi ô, biên lửa bằng số tick lan dự kiến mỗi ô nhân khoảng cách tới lửa trừ thời gian cần để đến ô đó. Nhịp dự báo thường là 6 tick/ô, giảm còn 5 khi lửa áp sát nhanh. Một số chuyến nối về phía cửa dùng 7 khi lửa còn cách cửa ít nhất 12 ô. Các con số này là ước lượng trong mô phỏng.
+
+Khi xe đã có hàng, lợi ích lấy tiếp phải bù được năng lượng đi thêm so với quay về. Xe vừa fill gần cửa có thể quay lại nhận kiện mới nếu không có điểm lấy thuận đường. Sau hai tick phải nhường, xe thử tránh các ô đồng đội đang đứng. Khi lửa lan sát hành lang trên, xe tránh đi vòng sâu qua bên kia đám cháy và ưu tiên rẽ sớm sang phía cửa trên tuyến ngắn còn thông. Các luật này bổ sung cho điểm Q. Bộ phân xử di chuyển, mô phỏng lửa và cách tính pin dùng chung với 5N.
+
+### Đọc các kết quả
+
+| Nhóm ca | Điểm giao/ca 5N → 5O | Tổng kiện fill | Mana đội/ca | Pin thấp nhất |
+|---|---:|---:|---:|---:|
+| Chính · chỉ lấy | 59,028 → 59,244 | 0 → 0 | 82,020 → 81,316 | 88 → 93 |
+| Chính · lấy + fill | 53,404 → 53,556 | 648 → 656 | 131,496 → 131,276 | 69 → 86 |
+| Hồi quy · chỉ lấy | 58,028 → 57,648 | 0 → 0 | 82,288 → 82,318 | 96 → 88 |
+| Hồi quy · lấy + fill | 54,998 → 53,670 | 1353 → 1372 | 133,388 → 132,692 | 65 → 74 |
+| Độc lập · chỉ lấy | 57,870 → 57,000 | 0 → 0 | 84,795 → 81,850 | 76,5 → 105 |
+| Độc lập · lấy + fill | 55,680 → 53,940 | 257 → 262 | 135,680 → 134,130 | 97 → 100 |
+
+Trên [500 cặp chính](results/p5o_gate.csv), giá trị giao bình quân tăng từ 56,216 lên 56,400 điểm/ca. Số kiện fill tăng 648 → 656. Tiêu hao giảm từ 106,758 xuống 106,296 mana/ca (−0,43%). Điểm tổng tăng từ 71,460 lên 72,010. Pin thấp nhất tăng 69 → 86 trên 200. Có 64 ca không xuất xe ở mỗi phiên bản.
+
+**Giới hạn** · Trong 200 cặp độc lập, 5O thêm 5 kiện và tiết kiệm 2,248 mana/ca nhưng giảm 1,305 điểm giao/ca. Điểm tổng giảm 70,951 → 70,871. Tính trên 1.700 ca 5O của cả ba bộ, không ghi nhận xe cháy hoặc chạm 0, pin thấp nhất 74/200. 5N có 7 xe cháy và pin thấp nhất 65/200. Chưa thể kết luận 5O luôn tăng giá trị giao hoặc an toàn trước mọi diễn biến lửa.
+
+- **Bộ chính** dùng cho phát triển. Khoảng cách ban đầu là tổng chênh lệch hàng và cột với cửa. Trên dashboard có thể tách các ca cách cửa tối đa 12 ô và các ca trên 12 ô. Cả hai nhóm đều thuộc kịch bản lửa gần.
+- **[Hồi quy](results/p5o_regression.csv)** gồm 500 seed ở năm dải 164000–164099, 165000–165099, 166000–166099, 167000–167099 và 168000–168099. Đã xem các bộ này khi điều chỉnh thuật toán. Trong các bản thử, seed 62006 cho thấy xe đang chở hàng có thể đi sâu qua lửa sau khi lấy. Ở 164023, rẽ sang phía cửa muộn làm xe bị chặn. Ở 164024, xe vừa fill nhận việc mới khi lửa lan ngang. Ở 166019, kệ còn xa lửa nhưng lối về phía trên đã bị cắt. Ở 168041, xe nhận thêm hàng khi số ô cháy đã lớn hơn số tick trôi qua. Bản cuối kiểm tra cả tốc độ tăng diện tích cháy và hướng đi tiếp. Xe đi xa về bên trái trên hàng đầu nay kiểm tra thời gian trở lại phía cửa trước khi tiếp tục.
+- **[Độc lập](results/p5o_holdout.csv)** dùng 100 seed 169000–169099 sau khi chốt cấu hình. Hai chế độ trên cùng seed chia sẻ môi trường, do đó 200 cặp tương ứng với 100 kịch bản gốc.
+- **[Thay trọng số](results/p5o_ablation.csv)** trên 60 cặp thuộc 30 seed 153000–153029. Dùng cùng luật 5O, thay ba mạng 5N mở rộng bằng mạng đã học tiếp. Điểm giao tăng 55,95 → 57,30 mỗi ca, số kiện giữ ở 84, tiêu hao tăng 0,45 mana/ca và số xe cháy giảm từ 1 xuống 0. Không thể quy toàn bộ mức tiết kiệm năng lượng của 5O cho huấn luyện.
+
+### Khi nào 5O còn yếu?
+
+Ở nhóm chính có lửa ban đầu cách cửa tối đa 12 ô, số kiện fill giảm 73 → 65. Ở nhóm trên 12 ô, fill tăng 575 → 591. Mức tăng gộp tám kiện vì thế che đi phần giảm sát cửa. Trong bộ hồi quy, điểm giao trung bình giảm 56,513 → 55,659. Trên cả ba bộ, 5O tăng 2.258 → 2.290 kiện fill, giảm tiêu hao 107,803 → 107,206 mana/ca, điểm tổng tăng 71,829 → 72,075 nhưng giao giảm 56,456 → 55,855 điểm/ca. Cần xem riêng điểm giao và số kiện khi cân nhắc việc đổi chính sách.
 
 <a id="hoc-lien-ket"></a>
 ## Mở rộng · Học liên kết trên từng xe
