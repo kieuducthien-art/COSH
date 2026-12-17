@@ -19,20 +19,29 @@ def graph(grid):
     return {p: tuple(grid.get_neighbors(p)) for p in grid.nodes()}
 
 
+@lru_cache(maxsize=2)
+def _indexed_graph(grid):
+    """Flatten the immutable graph once for repeated rack-distance queries."""
+    cols = grid.cols
+    adj = [()] * (grid.rows * cols)
+    for (y, x), neighbors in graph(grid).items():
+        adj[y * cols + x] = tuple(r * cols + c for r, c in neighbors)
+    return adj
+
+
 @lru_cache(maxsize=256)
 def steps(grid, end):
-    adj = graph(grid)
-    cols = grid.cols
-    depth = [10**6] * (grid.rows * cols)
-    depth[end[0] * cols + end[1]] = 0
-    todo = [end]
+    adj = _indexed_graph(grid)
+    origin = end[0] * grid.cols + end[1]
+    depth = [10**6] * len(adj)
+    depth[origin] = 0
+    todo = [origin]
     for p in todo:
-        d = depth[p[0] * cols + p[1]] + 1
-        for r, c in adj[p]:
-            i = r * cols + c
+        d = depth[p] + 1
+        for i in adj[p]:
             if depth[i] > d:
                 depth[i] = d
-                todo.append((r, c))
+                todo.append(i)
     return depth
 
 

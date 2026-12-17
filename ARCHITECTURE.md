@@ -376,3 +376,23 @@ Có thể bỏ bước học khi đã có ba tệp `data/checkpoints/passage_*.n
 Chạy `python -m experiments.tune_p5v --preliminary` để tái lập bốn cấu hình thăm dò trước khi siết giới hạn hành lang. `results/p5v_stress_trial.csv` lưu kết quả riêng của 5V trong lần hồi quy với cấu hình 4 và 1, trước khi chọn cấu hình 6.
 
 [Kiểm tra](experiments/audit_p5v.py) phát lại toàn bộ ca độc lập và đối chiếu theo khóa seed, chế độ, chính sách. Trong `deadlines`, mỗi bản ghi có tick, chỉ số xe từ 0, mặt kệ, ô nguy hiểm, thời gian lửa và xe tới tính từ tick hiện tại, biên hai chiều, đường dự kiến từ kệ tới cửa. [Trình xuất](experiments/publish_bundles.py) kiểm tra các ca ghép cặp, số liệu phát lại và sự cố trước khi ghi `docs/passage-{pick,mixed}.js`. [Giao diện](docs/passage.js) đọc diễn biến đã ghi, không gọi mô hình khi người xem tua.
+
+<a id="tai-lap-5w"></a>
+## Tầng 5W · Kiểm tra trước khi thu xe
+
+[FinishVehicle](src/planners/rl_dqn/finish.py) dùng lại dự báo lửa 5V. [FinishDispatch](src/planners/rl_dqn/finish.py) mở rộng mạng lên 140 biến, giữ nguyên thứ tự 132 biến đầu. BFS dùng chỉ mục nguyên trên cùng đồ thị tĩnh. Trong lúc tìm đường thoát, trạng thái có tính góc xoay được xác định một lần cho cả lần tìm.
+
+```powershell
+python -m experiments.train_p5w
+python -m experiments.tune_p5w
+python -m experiments.run_p5w --reuse-controls
+python -m experiments.audit_p5w
+python -m experiments.compare_p5w
+python -m experiments.example_p5w
+python -m experiments.build_tree
+python -m pytest -q
+```
+
+Có thể bỏ hai bước đầu khi đã có ba tệp `data/checkpoints/finish_*.npz` và bảng thăm dò. [Cấu hình](configs/p5w_finish.json) chọn chỉ số cho hai chế độ theo thứ tự chỉ lấy rồi lấy kèm fill. [Thăm dò](experiments/tune_p5w.py) tái lập các ứng viên trước khi thêm kiểm tra lối phía tây. Khi chạy bình thường, `variants` bật kiểm tra này. [Bộ thử](experiments/run_p5w.py) dùng lại hàng đối chứng 5O, 5S, 5V ở bộ phát triển và hồi quy nếu có `--reuse-controls`. Bộ độc lập chạy mới cả bốn chính sách. [Kiểm tra](experiments/audit_p5w.py) chạy lại 5W và 5V cho mỗi seed độc lập để đếm lệnh thu và kiểm tra nhật ký.
+
+[Trình xuất](experiments/publish_bundles.py) ghi hai tệp `docs/finish-{mixed,pick}.js`. Mỗi bản ghi `extensions` gồm tick, chỉ số xe từ 0, ngăn kệ, số tick còn lại, biên đã trừ thời gian chờ và ô dự báo của 5V. [Ca minh họa độc lập](experiments/example_p5w.py) ghi hai dòng thời gian riêng vào `docs/finish-example.js` sau khi kiểm tra với bảng độc lập. [Phân tích ghép cặp](experiments/compare_p5w.py) ghi `docs/finish-stats.js`, `results/p5w_paired.csv` và `results/p5w_calibration.csv`. Chạy lần lượt `python -m experiments.run_p5w --publish --reuse-dev`, `python -m experiments.compare_p5w`, `python -m experiments.example_p5w` và `python -m experiments.build_tree` nếu chỉ xuất lại giao diện từ dữ liệu hiện có. Khi thay đổi luật hoặc trọng số cần chạy lại mô phỏng.

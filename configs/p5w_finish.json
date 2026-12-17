@@ -1,0 +1,25 @@
+{
+  "seed": 1027,
+  "train_start": 360000,
+  "episodes": 96,
+  "validate_every": 48,
+  "block": 16,
+  "validation_start": 361000,
+  "validation_seeds": 12,
+  "workers": 4,
+  "lr": 0.00034,
+  "finish_w": 9,
+  "pace_w": 4.6,
+  "reserve_w": 5,
+  "growth_w": 8,
+  "solo_w": 0.74,
+  "late_w": 8,
+  "rate_w": 2,
+  "finish_bonus": 2.4,
+  "put_w": 3,
+  "back_w": 2,
+  "selected_w": [
+    1,
+    1
+  ]
+}

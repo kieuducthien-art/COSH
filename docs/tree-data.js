@@ -2079,6 +2079,190 @@ const comparisons = {
       }
     }
   },
+  "5w": {
+    "mixed": {
+      "labels": [
+        "5V",
+        "5W"
+      ],
+      "count": 100,
+      "files": [
+        "p5w_holdout"
+      ],
+      "values": {
+        "total": [
+          74.476,
+          71.699
+        ],
+        "delivered": [
+          37.42,
+          35.65
+        ],
+        "fills": [
+          237,
+          232
+        ],
+        "mana_used": [
+          103.44,
+          103.51
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          127,
+          145
+        ],
+        "empty_returns": [
+          44,
+          50
+        ]
+      },
+      "seeds": [
+        370000,
+        370099
+      ]
+    },
+    "pick": {
+      "labels": [
+        "5V",
+        "5W"
+      ],
+      "count": 100,
+      "files": [
+        "p5w_holdout"
+      ],
+      "values": {
+        "total": [
+          35.074,
+          34.595
+        ],
+        "delivered": [
+          40.22,
+          39.42
+        ],
+        "mana_used": [
+          51.46,
+          48.25
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          118,
+          115
+        ],
+        "empty_returns": [
+          43,
+          37
+        ]
+      },
+      "seeds": [
+        370000,
+        370099
+      ]
+    }
+  },
+  "matchedW": {
+    "mixed": {
+      "5O": {
+        "total": 84.025,
+        "delivered": 48.19,
+        "fills": 240,
+        "mana_used": 121.65,
+        "burned": 0,
+        "zero": 0,
+        "close": 241,
+        "empty_returns": 75,
+        "returns": 328
+      },
+      "5S": {
+        "total": 79.677,
+        "delivered": 44.52,
+        "fills": 245,
+        "mana_used": 118.43,
+        "burned": 2,
+        "zero": 0,
+        "close": 200,
+        "empty_returns": 78,
+        "returns": 330
+      },
+      "5V": {
+        "total": 74.476,
+        "delivered": 37.42,
+        "fills": 237,
+        "mana_used": 103.44,
+        "burned": 0,
+        "zero": 0,
+        "close": 127,
+        "empty_returns": 44,
+        "returns": 286
+      },
+      "5W": {
+        "total": 71.699,
+        "delivered": 35.65,
+        "fills": 232,
+        "mana_used": 103.51,
+        "burned": 0,
+        "zero": 0,
+        "close": 145,
+        "empty_returns": 50,
+        "returns": 287
+      }
+    },
+    "pick": {
+      "5O": {
+        "total": 46.411,
+        "delivered": 54.87,
+        "mana_used": 84.59,
+        "burned": 0,
+        "zero": 0,
+        "close": 226,
+        "empty_returns": 52,
+        "returns": 204
+      },
+      "5S": {
+        "total": 37.86,
+        "delivered": 44.15,
+        "mana_used": 62.9,
+        "burned": 0,
+        "zero": 0,
+        "close": 136,
+        "empty_returns": 53,
+        "returns": 162
+      },
+      "5V": {
+        "total": 35.074,
+        "delivered": 40.22,
+        "mana_used": 51.46,
+        "burned": 0,
+        "zero": 0,
+        "close": 118,
+        "empty_returns": 43,
+        "returns": 145
+      },
+      "5W": {
+        "total": 34.595,
+        "delivered": 39.42,
+        "mana_used": 48.25,
+        "burned": 0,
+        "zero": 0,
+        "close": 115,
+        "empty_returns": 37,
+        "returns": 134
+      }
+    }
+  },
   "static": {
     "Baseline DFS": [
       32,

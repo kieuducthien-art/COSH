@@ -253,3 +253,13 @@ Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so vớ
 **Chưa đạt mục tiêu sản lượng.** Giá trị giao của 5V thấp hơn 5O lần lượt 17,79 và 14,69 điểm/ca. 5V hoàn thành 230 kiện fill, ít hơn 5S 17 kiện. So với 5U, điểm tổng bình quân giảm từ 51,688 xuống 49,525. Đội dùng ít pin hơn nhưng cũng thực hiện ít chuyến có nhiều việc hơn.
 
 [Theo dõi R3 ở tick 15](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5v&mode=mixed&seed=330009&robot=2&tick=15#passage) · [Phân tích 5V](GIAI_PHAU.md#tang-5v) · [Tái lập](ARCHITECTURE.md#tai-lap-5v) · [CSV độc lập](results/p5v_holdout.csv)
+
+## 17-12-2026 · 5W · Xét lại lệnh thu xe khi lửa gần cửa
+
+- Huấn luyện tiếp ba mạng Double-DQN qua 96 ca. Mạng phân công dùng 140 biến để đánh giá việc ghép đơn và khả năng hoàn tất trước khi lửa chặn lối về. Kiểm tra lại ở từng tick.
+- Giữ lại dữ liệu hai ca cháy ở lần thử đầu. Bổ sung điều kiện về độ rộng lối đông và quãng đường về từ phía tây. Chạy lại 1.118 ca hồi quy và kiểm tra 200 ca độc lập. Bản cuối không ghi nhận xe cháy hoặc cạn pin ở hai bộ này.
+- Thêm so sánh cùng tick, nút tìm lần tiếp tục hoặc thu xe kế tiếp, dòng thời gian cho R1, bảng chênh lệch ghép cặp và notebook 05W. Đã kiểm tra phát, dừng, chuyển 5V ↔ 5W và biểu đồ trên Chrome. 296 kiểm thử cũ và 18 kiểm thử 5W đều đạt.
+
+**Kết quả độc lập.** So với 5V, mana giảm 2,03% nhưng số chuyến tay không giữ nguyên ở 87. Chỉ một trong bốn việc được giữ lại dẫn tới giao hàng. Giá trị giao thấp hơn 5O ở cả hai chế độ và fill ít hơn 5S 13 kiện. Điểm tổng giảm 1,628/ca so với 5V.
+
+[Dashboard 5W](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5w#objectives) · [Ca 370078](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5w&subset=holdout#finishCase) · [Phân tích](GIAI_PHAU.md#tang-5w) · [Tái lập](ARCHITECTURE.md#tai-lap-5w) · [CSV độc lập](results/p5w_holdout.csv)

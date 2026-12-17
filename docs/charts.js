@@ -30,7 +30,7 @@ const fleetNames={
   "5b":"Ba xe","5c":"Ghép việc","5d":"Giới hạn xe","5e":"Sạc","5f":"Phối hợp","5g":"Dự phòng",
   "5h":"Giao an toàn","5i":"Gom hàng","5j":"Cân bằng Fill","5k":"Hai lối về","5l":"Pin cả giỏ",
   "5m":"Tách ba xe","5n":"Phí xoay","5o":"Lửa gần cửa","5p":"Né người","5q":"Ghé thêm kệ",
-  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về","5u":"Phí xoay cục bộ","5v":"Dự báo lối về"
+  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về","5u":"Phí xoay cục bộ","5v":"Dự báo lối về","5w":"Kiểm tra trước khi thu xe"
 };
 const lowerIsBetter=new Set(["mana_used","burned","zero","close"]);
 const insights={
@@ -87,7 +87,7 @@ byId("metric").onchange=fleetChart;
 fleetChart();
 
 function matchedChart(mode,stage="5s"){
-  const latest=stage==="5t",suffix=stage==="5v"?"V":stage==="5u"?"U":latest?"T":"",target="matched"+suffix;
+  const latest=stage==="5t",suffix=stage==="5w"?"W":stage==="5v"?"V":stage==="5u"?"U":latest?"T":"",target="matched"+suffix;
   const entries=Object.entries(comparisons[target][mode]);
   const series=fn=>entries.map(([key,r])=>[key,fn(r)]);
   const mixed=mode==="mixed";
@@ -99,7 +99,15 @@ function matchedChart(mode,stage="5s"){
   bars(target,"Tỷ lệ về tay không",series(r=>100*r.empty_returns/r.returns),{lower:true,unit:"%"});
   if(mixed)bars(target,"Tổng kiện Fill",series(r=>r.fills));
   else bars(target,"Tổng lượt sát người",series(r=>r.close),{lower:true});
-  if(stage==="5v"){
+  if(stage==="5w"){
+    const { "5O":o,"5S":s,"5V":v,"5W":w }=comparisons[target][mode];
+    const delta=n=>(n>0?"+":"")+fmt(n,3);
+    byId("conclusionW").textContent="Giá trị giao của 5W so với 5O thay đổi "+delta(w.delivered-o.delivered)+" điểm/ca. "+
+      (mixed?"Số kiện Fill so với 5S thay đổi "+delta(w.fills-s.fills)+". ":"")+
+      "So với 5V, giá trị giao thay đổi "+delta(w.delivered-v.delivered)+" điểm/ca, số chuyến tay không "+delta(w.empty_returns-v.empty_returns)+
+      ", tiêu hao "+delta(w.mana_used-v.mana_used)+" mana/ca. 5W có "+w.burned+" xe cháy và "+w.zero+" xe chạm 0.";
+  }
+  else if(stage==="5v"){
     const { "5O":o,"5S":s,"5U":u,"5V":v }=comparisons[target][mode];
     const delta=n=>(n>0?"+":"")+fmt(n,3);
     byId("conclusionV").textContent="Giá trị giao của 5V so với 5O là "+delta(v.delivered-o.delivered)+" điểm/ca. "+
@@ -130,6 +138,8 @@ for(const button of byId("modeU").children)button.onclick=()=>matchedChart(butto
 matchedChart("pick","5u");
 for(const button of byId("modeV").children)button.onclick=()=>matchedChart(button.dataset.mode,"5v");
 matchedChart("pick","5v");
+for(const button of byId("modeW").children)button.onclick=()=>matchedChart(button.dataset.mode,"5w");
+matchedChart("pick","5w");
 
 const tripRows=[["A*","dstar",0],["D* Lite","dstar"],["Utility","utility"],["Double-DQN","q"],
   ["4B · DQN + D*","4b"],["DQN 4C","4c"],["4C + Guard","guard"]];

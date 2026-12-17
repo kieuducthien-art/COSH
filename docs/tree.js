@@ -8,7 +8,7 @@ const groups = [
   ["Một chuyến qua kho cháy", ["4","dstar","utility","q","4b","4c","guard","5"]],
   ["Đội xe · Phân công và sạc", ["5b","5c","5d","5e","5f","5g"]],
   ["Đội xe · Giao và bổ sung hàng", ["5h","5i","5j","5k","5l","5m"]],
-  ["Kho lớn · Ba xe cùng về cửa", ["5n","5o","5p","5q","5r","5s","5t","5u","5v"]]
+  ["Kho lớn · Ba xe cùng về cửa", ["5n","5o","5p","5q","5r","5s","5t","5u","5v","5w"]]
 ];
 
 // Short label, question, change, finding, optional link and evidence file.
@@ -171,7 +171,11 @@ const nodes = {
   "5v":["Dự báo lửa chặn lối về",
     "Sau khi ghé thêm một kệ, xe còn đủ thời gian đi qua đoạn đường hẹp nhất không?",
     "Xe dùng tốc độ lan quan sát trong tám tick để ước tính lúc lửa tới từng ô. Trong các đường ngắn nhất, 5V chọn đường cho xe nhiều thời gian nhất tại điểm nguy hiểm nhất. Double-DQN chấm cả điểm dừng và các kiện có thể lấy thêm.",
-    "Trong 200 ca độc lập, 5V giảm 10 chuyến tay không và 9,22% mana so với 5U. Không xe nào cháy hoặc cạn pin. Giá trị giao thấp hơn 5O và số kiện fill thấp hơn 5S 17 kiện."]
+    "Trong 200 ca độc lập, 5V giảm 10 chuyến tay không và 9,22% mana so với 5U. Không xe nào cháy hoặc cạn pin. Giá trị giao thấp hơn 5O và số kiện fill thấp hơn 5S 17 kiện."],
+  "5w":["Kiểm tra trước khi thu xe",
+    "Nếu xe đã gần kệ, có thể làm nốt việc rồi về mà vẫn đủ thời gian tránh lửa không?",
+    "Khi biên ban đầu không đủ, xe kiểm tra lại lối về với giả định lửa lan nhanh hơn và phải chờ thêm hai tick. Mỗi bước đều được xét lại. Double-DQN cân nhắc giá trị hàng, quãng đường tăng thêm và rủi ro về tay không.",
+    "5W giữ lại bốn việc và hoàn tất một việc. So với 5V, mức dùng mana giảm 2,03%, số chuyến tay không giữ nguyên ở 87 và điểm tổng giảm 1,628/ca."]
 };
 const codes = {root:"Gốc",search:"",astar:"",traps:"",dstar:"",utility:"",q:"",guard:"4C+"};
 const metrics = {
@@ -221,7 +225,7 @@ function scope(key){
   if(key==="5e"||key==="5f")return "3 xe · 360 tick · hai kho";
   if(key>="5g"&&key<="5m")return "3 xe · hai kho · bộ seed mới";
   if(key==="5n")return "3 xe · kho lớn · kiểm tra độc lập";
-  if(/^5[o-v]$/.test(key))return "3 xe · lửa gần cửa · kiểm tra độc lập";
+  if(/^5[o-w]$/.test(key))return "3 xe · lửa gần cửa · kiểm tra độc lập";
   return "2 kho × 50 seed · một chuyến";
 }
 function renderTable(key,data){
@@ -285,10 +289,10 @@ function render(key){
 function navigate(){
   const hash=location.hash.slice(1).toLowerCase();
   if(["tree","tong-hop","nen-tang","mot-chuyen","doi-xe"].includes(hash)){
-    if(!current)render("5v");
+    if(!current)render("5w");
     return;
   }
-  const key=order.includes(hash)?hash:"5v";
+  const key=order.includes(hash)?hash:"5w";
   render(key);
   if(hash&&matchMedia("(max-width:850px)").matches){
     $("panel").focus({preventScroll:true});

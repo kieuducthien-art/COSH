@@ -44,7 +44,7 @@ function setupPassage(section,info,guide){
 
 function forecastReport(panel){
   const title=document.createElement("h3");
-  title.textContent="Kiểm tra dự báo sau khi chạy · 5V";
+  title.textContent="Kiểm tra dự báo sau khi chạy · "+learned.slice(0,2);
   panel.append(title);
   for(const row of challenger.forecastAudit){
     const line=document.createElement("p");
@@ -65,7 +65,7 @@ function showPassage(t){
   $("leastTime").disabled=!criticalPassage(events);
   const rows=$("passageRows");
   rows.replaceChildren();
-  if(!now.length)rows.textContent=run.metrics.policy===fixed?"Đang xem 5U. Chọn 5V để xem dự báo tại cùng thời điểm.":
+  if(!now.length)rows.textContent=!stage5w&&run.metrics.policy===fixed?"Đang xem 5U. Chọn 5V để xem dự báo tại cùng thời điểm.":
     events.length?"Không có xe đang làm việc tại kệ hoặc đang tới kệ ở tick này.":"Không có đơn được nhận trong ca này.";
   const focus=criticalPassage(now);
   $("arrivalTrack").hidden=!focus;

@@ -2,7 +2,7 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
-[Lối về 5T](#tang-5t) · [Phí xoay 5U](#tang-5u) · [Dự báo lửa 5V](#tang-5v) · [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5v#objectives)
+[Lối về 5T](#tang-5t) · [Phí xoay 5U](#tang-5u) · [Dự báo lửa 5V](#tang-5v) · [Thu xe 5W](#tang-5w) · [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5w#objectives)
 
 [Ghép đơn 5S](#tang-5s) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives)
 
@@ -1099,3 +1099,66 @@ Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so vớ
 ### Vì sao R3 bỏ điểm thứ ba?
 
 Trong [ca phát triển 330009](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5v&mode=mixed&seed=330009&robot=2&tick=15#passage), R3 lấy hai kiện trị giá 10 và 38 điểm ở tick 12 và 15. Tại tick 15, xe dự kiến qua ô (2, 112) ở tick 28 và ước tính lửa tới sau đó 12,2 tick. Đến tick 20, kiểm tra an toàn yêu cầu quay về. R3 giao đủ 48 điểm ở tick 25. Ô (2, 112) thực tế cháy ở tick 28. Nếu giữ nguyên lịch cũ, xe và lửa sẽ tới ô đó cùng lúc.
+
+<a id="tang-5w"></a>
+## 28. Tầng 5W · Làm tiếp hay quay về?
+
+[Phát lại](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5w#finish) · [So bốn tầng](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5w) · [Notebook](notebooks/05w_thu_xe.ipynb) · [Tái lập](ARCHITECTURE.md#tai-lap-5w)
+
+### Vấn đề từ 5V
+
+Trong bộ phát lại 5V, xe về tay không có thể vì hàng đã hết trước khi xe đến, hoặc vì phát hiện nguy cơ mất đường về. Ví dụ ở chế độ chỉ lấy, seed 330005 có sự kiện mất hàng ở tick 4. Ở seed 330010 có lệnh thu vì lửa tại tick 25. Giảm số lần gọi xe về chỉ tác động trực tiếp tới nguyên nhân thứ hai. 5W đo riêng lệnh thu vì lửa và kết quả từng việc được giữ lại.
+
+### Hai lần kiểm tra ở mỗi bước
+
+**Bước 1.** [FinishVehicle](src/planners/rl_dqn/finish.py) kế thừa điều kiện quan sát và biên lửa của [5V](src/planners/rl_dqn/passage.py). Nếu đủ biên thì giữ kết quả đó. Khi chuẩn bị rời cửa, xe loại một số chuyến đi đơn lẻ đến kệ xa, giá trị thấp và biên dưới 20 tick. Xe cũng tránh xuất phát muộn để fill ở xa nếu không đủ thời gian dự phòng.
+
+**Bước 2.** Khi biên của bước 1 không đạt, xe đã ở trên sàn có thể xét lại. Đây là một phương án có điều kiện để hoàn tất việc ở gần hoặc ghé thêm một điểm ngắn. Với cấu hình 1, điều kiện gồm những điểm sau.
+
+- Cửa cách lửa ít nhất 8 ô. Số ô mới cháy trong tối đa 8 tick vừa qua không vượt 9. Cả vị trí xe và mặt kệ cách lửa ít nhất 4 ô.
+- Cần tối đa 13 tick để đến kệ và hoàn tất nâng hàng. Đường tới kệ tránh vùng cách lửa hai ô. Vẫn còn đủ thời gian ca và ít nhất 26 mana dự kiến sau khi về, gồm mức dự phòng 22 mana của 5V và 4 mana bổ sung.
+- Xe và kệ cùng ở phía đông mặt lửa với hành lang đông rộng tối thiểu 7 ô, hoặc cùng ở phía bắc với biên trên tối thiểu 6 ô. Nếu chỉ dựa vào lối bắc, hành lang đông cũng phải còn tối thiểu 7 ô và từ kệ về cửa không quá 18 bước. Loại trường hợp lửa đồng thời tiến sát hai mép kho.
+- Đường về dự kiến phải ra cửa và không cắt vùng đệm lửa hiện tại. Kiểm tra lại với tốc độ lan giả định nhanh hơn hoặc bằng dự báo thường, đồng thời dành 2 tick cho chờ người hoặc xe khác. Lấy biên nhỏ hơn giữa dự báo hai chiều và phép thử này. Chỉ cho phép xét tiếp khi còn ít nhất 4 tick.
+
+```text
+τ_thử = min(τ_5V, 4.9)                           # tick/ô
+T = số bước đến mặt kệ + thời gian nâng còn lại
+B(p) = τ_thử × khoảng cách tới lửa ở p − T − số bước từ kệ tới p − 2
+biên xét lại = min(biên hai chiều, min B(p) trên lối về trước cửa)
+```
+
+Ở khoảng cách 5 ô, lửa có thể đến sau 24,5 tick theo hệ số 4,9. Nếu cần 8 tick để xong việc và 9 bước tới ô này, biên còn 5,5 tick sau khi trừ 2 tick chờ. Nếu một ô khác chỉ dư 3 tick thì cả đường không đạt. Lệnh tiếp tục chỉ có hiệu lực cho bước hiện tại. Những kiểm tra va chạm, báo hết hàng, pin, lửa và nhường đường vẫn có thể đổi quyết định.
+
+### Double-DQN ghép đơn
+
+[Ba mạng](experiments/train_p5w.py) khởi tạo từ trọng số 5V. Mạng phân công giữ 132 biến và thêm 8 biến cho mỗi hành động. Các biến mới mô tả thời gian hoàn tất, tỷ lệ dự phòng trên thời gian phục vụ, tình trạng chuyến chưa có hàng hoặc fill, giá trị trên chi phí đi thêm, khả năng fill, số bước có thể tiết kiệm khi ghép và hai cờ vị trí so với mặt lửa. Xe có thể dự định thêm hai điểm lấy, nhưng chỉ giữ chỗ ở đích hiện tại.
+
+- **Học.** Mạng trực tuyến chọn hành động tiếp, mạng đích tính giá trị của hành động đó. Hàm thưởng đánh giá thay đổi của `14 × giá trị giao + 24 × số kiện fill − 1,9 × (tick hoạt động + phí xoay) − 1,4 × số lần chờ − 155 × chuyến tay không − 4500 × chỉ báo sự cố`. Các quy tắc chấm đơn và ngưỡng an toàn vẫn tham gia cùng điểm Q.
+- **Kiểm định.** [96 ca huấn luyện](results/p5w_training.csv) dùng seed 360000–360095. [12 seed kiểm định](results/p5w_validation.csv) từ 361000 đến 361011 chạy ở hai chế độ. Ưu tiên không cháy, không cạn pin và dự phòng 22 mana, rồi xếp theo `giao + 32 × fill − 0,25 × mana − 0,3 × lượt sát người − 20 × chuyến tay không`. Mốc 96 đạt 44,1042 so với 42,0958 ở mốc 48.
+- **Chọn cấu hình.** [Bốn cấu hình](results/p5w_exploration.csv) được thử trên 100 seed 350000–350099 từng là bộ độc lập của 5V. Ở chế độ chỉ lấy, cấu hình 1 đạt điểm tổng cao nhất. Khi có fill, cấu hình 3 giao 35,60 điểm/ca nhưng có 50 chuyến tay không và 228 kiện fill. Chọn cấu hình 1 với 34,87 điểm giao/ca, 45 chuyến tay không và 229 kiện fill, ưu tiên giảm tay không trong khi giữ gần mức giao cao nhất.
+- **Sửa luật sau hồi quy.** [Lần thử đầu](results/p5w_stress_trial.csv) ghi nhận xe cháy ở hai ca lấy kèm fill. Seed 188108 có chuyến đi sâu về phía tây sau khi đã fill. Seed 260130 vẫn cho xe đi tiếp khi lối đông chỉ còn 4 ô. Cả hai đều có lúc đường phía bắc còn trống nhưng không đủ thời gian để quay lại. Sau đó bổ sung giới hạn hành lang đông và độ dài đường về từ phía tây, áp dụng cho mọi ca. [Đối chiếu trước và sau sửa](results/p5w_calibration.csv) dùng cùng bộ phát triển. Không dùng hai ca lỗi làm bộ kiểm tra độc lập.
+- **Đánh giá.** Điểm tổng vẫn là `giá trị giao + 20 × fill − 100 × xe cháy − 0,1 × mana`. Xe có 200 mana, mất một mana mỗi tick hoạt động và 0,5 mana mỗi góc xoay 90°. Khi có lửa, t(n) tự tắt trong tìm đường. Xe nhận biết người trong bán kính Manhattan 3 ô và dự báo 5 tick từ tín hiệu chuyển động. Mỗi ca có ba xe, năm người, một cửa và 360 tick trong kho 120 × 60.
+
+### Cách đọc đối chiếu
+
+[Kiểm tra sau ca](experiments/run_p5w.py) đếm một lần cho mỗi cặp xe và kệ đã có quyết định làm tiếp. Hoàn tất tại kệ nghĩa là đã lấy hoặc đặt hàng. Việc lấy chỉ được tính có kết quả khi giao về cửa trong chính chuyến đó. Lệnh thu được đếm riêng theo cặp tick và xe. 5V và 5W có thể nhận đơn khác nhau, vì vậy không thể coi mỗi lệnh thu giảm đi là một lần tránh được quyết định sai.
+
+[Phân tích ghép cặp](experiments/compare_p5w.py) tính 5W trừ từng mốc trên cùng seed và chế độ. Khi gộp, lấy trung bình hai chế độ của mỗi seed rồi lấy mẫu lại 100 seed có hoàn lại, 10.000 lần. Các khoảng 95% dùng phân vị 2,5% và 97,5%, tính riêng từng chỉ số. Đơn vị là thay đổi bình quân mỗi ca, khác với số kiện hoặc chuyến cộng dồn. Khoảng bao gồm 0 không cho thấy chiều thay đổi rõ trên bộ mẫu này.
+
+### Kết quả trên 100 seed độc lập ở hai chế độ
+
+[Bảng 800 lượt chạy](results/p5w_holdout.csv) áp dụng bốn chính sách cho cùng 200 ca. Kết quả [ghép cặp theo seed](results/p5w_paired.csv) cho thấy chi phí pin giảm chủ yếu khi chỉ lấy hàng.
+
+- **Chỉ lấy.** 5W giảm từ 43 xuống 37 chuyến tay không và từ 51,46 xuống 48,25 mana/ca so với 5V. Khoảng 95% của chênh lệch mana là −6,28 đến −0,37. Giá trị giao giảm 0,80 điểm/ca và thấp hơn 5O 15,45 điểm/ca. Không có lần giữ việc nào ở chế độ này. Phần tiết kiệm xuất hiện khi đội thay đổi cách nhận việc và số chuyến về giảm từ 145 xuống 134.
+- **Lấy kèm fill.** 5W giao 35,65 điểm/ca, thấp hơn 5V 1,77 điểm và thấp hơn 5O 12,54 điểm. Đội fill 232 kiện so với 237 của 5V và 245 của 5S. So với 5V, số chuyến tay không tăng từ 44 lên 50 và mana tăng 0,07/ca. Điểm tổng giảm 2,777/ca, với khoảng 95% từ −5,714 đến −0,235.
+- **Gộp hai chế độ.** So với 5V, mức dùng pin giảm từ 77,45 xuống 75,88 mana/ca. Khoảng 95% từ −3,57 đến +0,33 còn chứa 0. Giá trị giao giảm 1,285 điểm/ca với khoảng từ −2,75 đến +0,025. Số lượt về tay không vẫn là 87, nhưng tỷ lệ tăng từ 87/431 (20,19%) lên 87/421 (20,67%). Điểm tổng giảm từ 54,775 xuống 53,147, với khoảng chênh lệch từ −3,231 đến −0,218. Kết quả chưa ủng hộ việc thay 5V bằng 5W để tăng hiệu quả chung.
+- **Né người và thoát lửa.** 5W đổi đường 399 lần. Lượt sát người tăng từ 245 lên 260. [Nhật ký kiểm tra](results/p5w_audit.csv) không ghi nhận trùng ô hay đổi chỗ trực diện. Pin thấp nhất còn 97/200. Không có xe cháy hoặc cạn pin ở bộ độc lập, [200 ca phát triển](results/p5w_finish.csv) và [1.118 ca hồi quy](results/p5w_regression.csv) sau sửa. Các số 0 chỉ mô tả những ca đã chạy.
+
+### Khi nào việc giữ xe lại giúp ích?
+
+Trong 240 kế hoạch ghép, 45 chuyến thực hiện hai điểm đầu và giao hàng, 34 chuyến hoàn thành cả kế hoạch. Lệnh thu vì lửa giảm từ 53 xuống 48 khi chỉ lấy nhưng tăng từ 81 lên 93 khi có fill. Tám quyết định cho phép đi tiếp chỉ ứng với bốn việc, đều ở chế độ có fill.
+
+1. [Seed 370078, R1](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5w&subset=holdout#finishCase) đã fill tại tick 16. 5V thu xe ở tick 37. 5W cho R1 tiếp tục ở tick 37, 38 và 42, lấy hàng tại tick 43 và giao 34 điểm tại tick 80. Cả đội giao 91 thay vì 57 điểm, cùng fill hai kiện và dùng thêm 11 mana. Ca này được chọn sau đánh giá để xem cách quyết định thay đổi. Thanh thời gian riêng không cộng lại ca này vào bảng thống kê.
+2. [Seed phát triển 350046, R2](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5w&mode=mixed&seed=350046&robot=1&tick=24#finish) cho thấy giới hạn của việc kiểm tra từng tick. 5W làm tiếp ở tick 24 rồi thu xe ở tick 25. Cả hai đội giao 0 điểm và fill hai kiện, 5W dùng 97 mana so với 94 của 5V. Các ca 350046 và 350055 được chọn bổ sung cho 18 seed đầu trong phần phát lại để minh họa quyết định hiếm này.
+
+[Thử giữ nguyên trọng số 5V trong cùng luật 5W](results/p5w_ablation.csv) giúp tách ảnh hưởng của huấn luyện. Trên 30 seed phát triển mỗi chế độ, học tiếp giữ nguyên 1.136 điểm giao khi chỉ lấy và tăng từ 1.140 lên 1.168 điểm khi có fill. Tổng mana giảm lần lượt 6 và 21. Số kiện fill và chuyến tay không giữ nguyên. Lợi ích trên mẫu phát triển này chưa chuyển thành mức tăng sản lượng khi so toàn bộ 5W với 5V trên bộ độc lập.
