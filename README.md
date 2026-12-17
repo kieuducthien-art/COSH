@@ -1,5 +1,9 @@
 # COSH · Robot tìm đường trong kho hàng
 
+[**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5O. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
+
+[Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
+
 **Tầng 5O** · [Ba xe khi lửa gần cửa](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5o#objectives) · [Notebook 05O](notebooks/05o_lua_gan_cua.ipynb) · [Giải phẫu 5O](GIAI_PHAU.md#tang-5o)
 
 **Tầng 5N** · [Kho lớn và phí xoay](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n#objectives) · [Notebook 05N](notebooks/05n_chi_phi_xoay.ipynb) · [Giải phẫu 5N](GIAI_PHAU.md#tang-5n)
@@ -555,7 +559,7 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [05O · Lửa gần cửa](notebooks/05o_lua_gan_cua.ipynb) | Khi nào cần dừng lấy hàng để về cửa? | 500 cặp chính, kiểm tra độc lập và thử đổi trọng số. |
 | [05N · Chi phí xoay](notebooks/05n_chi_phi_xoay.ipynb) | Đội ba xe tiết kiệm bao nhiêu khi tính cả phí xoay? | 1.000 cặp 5M/5N và 120 cặp độc lập. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. Hai mươi notebook lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. 21 notebook thực hành lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 

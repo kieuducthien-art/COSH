@@ -193,3 +193,9 @@
 - Huấn luyện tiếp ba mạng Double-DQN từ 5N trong 160 ca lửa gần cửa. Tăng từ 70 lên 78 đầu vào phân công, xét phí xoay, hướng lửa lan và khả năng trở lại cửa. Đưa các ca từng mất đường về vào kiểm thử hồi quy.
 - So 500 cặp chính, 1.000 cặp hồi quy và 200 cặp độc lập. Bộ chính tăng 0,184 điểm giao/ca và 8 kiện fill. Bộ độc lập thêm 5 kiện, giảm 2,248 mana/ca và giảm 1,305 điểm giao/ca. 5O có 0 xe cháy, 0 xe cạn pin, mức thấp nhất 74/200.
 - Cập nhật [dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5o#objectives), [giải phẫu](GIAI_PHAU.md#tang-5o) và [notebook](notebooks/05o_lua_gan_cua.ipynb). Đạt 177 kiểm thử Python. Kiểm tra 80 lượt phát lại của hai chính sách, đổi chế độ, phát, tạm dừng, dừng, tua tới lần xoay và lúc lửa tiến gần.
+
+## 17-12-2026 · Cây thuật toán COSH
+
+- Thêm [cây thuật toán](CAY_THUAT_TOAN.md) từ các thử nghiệm tìm đường trên lưới đến tầng 5O. Mỗi nhánh liên kết tới mã nguồn, notebook hoặc kết quả thực nghiệm liên quan.
+- Đối chiếu [ca 5N và 5O cùng seed 0](CAY_THUAT_TOAN.md#vi-du) để giải thích vì sao hai đội giao cùng giá trị hàng nhưng tiêu hao khác nhau. Tách kết quả bộ chính, hồi quy và độc lập trong [bảng so sánh](CAY_THUAT_TOAN.md#ket-qua).
+- Thêm mục tra cứu ở đầu [README](README.md) và cập nhật số notebook thực hành lên 21.
