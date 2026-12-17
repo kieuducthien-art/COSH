@@ -118,7 +118,7 @@ class FireTrip:
 
     def distance_to_fire(self, p):
         # A lower bound through walls, used as a conservative proximity estimate.
-        return min(manhattan(p, q) for q in self.burned)
+        return min((manhattan(p, q) for q in self.burned), default=float("inf"))
 
     def return_action(self):
         home = self.home[self.position]

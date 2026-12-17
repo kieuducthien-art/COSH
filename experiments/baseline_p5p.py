@@ -30,7 +30,7 @@ def measure(case, data):
         if p is not None and mode not in ("drop", "burn")
     )
     row["reroutes"] = len(data.get("avoidance", []))
-    row["distance"] = min(y + 119 - x for y, x in case.frame(0))
+    row["distance"] = min((y + 119 - x for y, x in case.frame(0)), default=None)
     return row
 
 

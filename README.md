@@ -1,8 +1,10 @@
 # COSH · Robot tìm đường trong kho hàng
 
-[**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5T. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
+[**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5U. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
+
+**Tầng 5U** · [Bật/tắt t(n)](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u&scene=clear&tick=11#turns) · [Đối chiếu 5O, 5S, 5T và 5U](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u#objectives) · [Biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5u) · [Cây thuật toán](https://kieuducthien-art.github.io/COSH/tree.html#5u) · [Notebook 05U](notebooks/05u_phi_xoay.ipynb) · [Giải phẫu 5U](GIAI_PHAU.md#tang-5u)
 
 **Tầng 5T** · [Mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t) · [Đối chiếu 5O, 5R, 5S và 5T](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives) · [Biểu đồ 5T](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5t) · [Cây thuật toán](https://kieuducthien-art.github.io/COSH/tree.html#5t) · [Notebook 05T](notebooks/05t_loi_ve.ipynb) · [Giải phẫu 5T](GIAI_PHAU.md#tang-5t)
 
@@ -47,6 +49,25 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5U · Ghép đơn và phí xoay cục bộ
+
+**f(n) = g(n) + h(n) + t(n)**. Khi bật t, xe cộng 0,5 cho mỗi góc 90° tại ô xoay trong bán kính Manhattan ba ô. Khi có lửa, xe tự tắt t. Mana luôn trừ theo góc xoay thực. Trên 20 cặp ca không cháy, bật t giảm phí xoay bình quân 28,3 → 18,3 mana/ca.
+
+Trên **200 ca độc lập**, 5U giảm tiêu hao từ 81,92 xuống 77,97 mana/ca (−4,82%) và giảm số chuyến tay không từ 92 xuống 86 so với 5T. Không ghi nhận xe 5U cháy, cạn pin, trùng ô hoặc đổi chỗ trực diện. Pin thấp nhất còn 92/200. Giá trị giao chưa vượt 5O ở cả hai chế độ và Fill thiếu 4 kiện so với 5S. Điểm tổng của 5U giảm từ 54,948 xuống 52,708 điểm/ca so với 5T.
+
+| Chế độ | Tầng | Giao/ca | Fill | Tay không | Mana/ca | Điểm/ca | Cháy | Cạn pin |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Chỉ lấy | 5O | 50,64 | — | 44 | 73,365 | 42,304 | 1 | 0 |
+| Chỉ lấy | 5S | 42,42 | — | 30 | 56,370 | 36,783 | 0 | 0 |
+| Chỉ lấy | 5T | 40,17 | — | 28 | 53,590 | 34,811 | 0 | 0 |
+| Chỉ lấy | 5U | 38,00 | — | 27 | 50,680 | 32,932 | 0 | 0 |
+| Lấy + Fill | 5O | 48,09 | 241 | 76 | 124,310 | 82,859 | 1 | 0 |
+| Lấy + Fill | 5S | 38,97 | 238 | 69 | 112,390 | 75,331 | 0 | 0 |
+| Lấy + Fill | 5T | 38,71 | 237 | 64 | 110,250 | 75,085 | 0 | 0 |
+| Lấy + Fill | 5U | 36,21 | 234 | 59 | 105,260 | 72,484 | 0 | 0 |
+
+[Phân tích và giới hạn](GIAI_PHAU.md#tang-5u) · [Các lệnh tái lập](ARCHITECTURE.md#tai-lap-5u) · [Kết quả độc lập](results/p5u_holdout.csv)
 
 ## Tầng 5T · Chọn lối về sau khi ghép đơn
 
@@ -657,6 +678,7 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [05K · Hai lối về](notebooks/05k_hai_loi_ve.ipynb) | Chọn lối về và huấn luyện tiếp giúp gì cho từng đội? | 2.080 cặp 5J/5K và 480 ca đổi trọng số. |
 | [05L · Dự phòng năng lượng](notebooks/05l_du_phong_nang_luong.ipynb) | Tăng fill và giao mà vẫn còn bao nhiêu pin? | 2.560 cặp 5K/5L và 480 ca đổi trọng số. |
 | [05M · Ba xe giao và fill](notebooks/05m_ba_xe_giao_va_fill.ipynb) | Tăng giá trị giao khi gần chạm trần fill bằng cách nào? | 1.760 cặp 5L/5M và 80 ca kiểm tra an toàn. |
+| [05U · Phí xoay](notebooks/05u_phi_xoay.ipynb) | Khi nào t(n) đổi đường đi? | Tách kiểm tra bật/tắt và đối chiếu bốn tầng khi có cháy. |
 | [05T · Lối về](notebooks/05t_loi_ve.ipynb) | Lối về nào còn đủ thời gian sau khi ghép đơn? | So sánh giao, fill, năng lượng, số chuyến và các sự cố theo từng cặp ca. |
 | [05S · Ghép đơn](notebooks/05s_ghep_don.ipynb) | Ghép đơn giúp giảm bao nhiêu chuyến về tay không? | So sánh bốn tầng trên cùng ca và kiểm tra ảnh hưởng của trọng số. |
 | [05R · Đổi mặt kệ](notebooks/05r_doi_mat_ke.ipynb) | Khi nào xe có thể giữ đơn nếu lửa lan? | So sánh bốn tầng, hiệu quả từng mục tiêu và thử đổi trọng số. |

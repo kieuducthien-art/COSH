@@ -377,8 +377,8 @@ class YieldDispatch(FlowDispatch):
 
     def assignment_features(self, r, actions, est, x):
         base = super().assignment_features(r, actions, est, x)
-        east = max(c for _, c in r.burned)
-        top = min(y for y, _ in r.burned)
+        east = max((c for _, c in r.burned), default=-1)
+        top = min((y for y, _ in r.burned), default=r.grid.rows)
         extra = []
         for a, (_, value, cost, count, detour) in zip(actions, est):
             turns, need = r.costs[a.slot]

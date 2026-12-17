@@ -2,7 +2,7 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
-[Lối về 5T](#tang-5t) · [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives)
+[Lối về 5T](#tang-5t) · [Phí xoay 5U](#tang-5u) · [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u#objectives)
 
 [Ghép đơn 5S](#tang-5s) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives)
 
@@ -975,3 +975,61 @@ Ba xe dùng chung một cửa trong kho 120 × 60, năm người đi bộ, 360 t
 - **Khi chạy** mỗi xe tự chấm việc, ước tính đường về và thời điểm sạc. Xe gửi vài lựa chọn tốt nhất cùng mức pin và thời gian dự kiến. Trung tâm giữ quyền phân công cuối, khóa ngăn, giải quyết xung đột di chuyển và điều tiết cửa, trạm sạc. Phần giảm tải theo tick đến từ chuyển suy luận sang xe.
 - **Giữa các ca** có thể thử FedAvg cho phần chung của mạng phân công, giữ lớp cuối riêng để mỗi xe thích nghi với tuyến thường đi. Chỉ cập nhật khi đỗ hoặc sạc. Xe làm việc ở các vùng khác nhau có thể học lệch nhau, một rủi ro được phân tích trong [SCAFFOLD](https://proceedings.mlr.press/v119/karimireddy20a.html).
 - **Cách kiểm chứng** so sánh 5K tập trung, suy luận cục bộ với trọng số cố định và suy luận cục bộ kèm FedAvg trên cùng seed. Đo thời gian CPU trung tâm, độ trễ p95 mỗi tick, byte trao đổi mỗi ca, chi phí tính toán từng xe, giao, fill, cháy và chạm 0 pin. Một xe đơn lẻ chỉ cần học cục bộ. Chi phí đồng bộ có thể lớn hơn phần tiết kiệm khi đội chỉ có ba xe.
+
+<a id="tang-5u"></a>
+## 26. Tầng 5U · Phí xoay trong bán kính ba ô
+
+[Bật/tắt t(n)](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u&scene=clear&tick=11#turns) · [Đối chiếu 5O, 5S, 5T và 5U](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u#objectives) · [Biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5u) · [Cây thuật toán](https://kieuducthien-art.github.io/COSH/tree.html#5u) · [Notebook 05U](notebooks/05u_phi_xoay.ipynb)
+
+### Khi nào tính phí xoay?
+
+[Trình tìm đường](src/planners/turns.py) lưu vị trí, hướng đến ô và thời điểm dự báo khi có người. Hàng đợi A* sắp theo **f(n) = g(n) + h(n) + t(n)**.
+
+- **g** cộng một đơn vị mỗi bước hoặc tick chờ. Khi dự báo người đi bộ, g còn cộng chi phí đến gần và chờ. Cấm bước vào ô người đang đứng hoặc sắp tới. Tầng đặt chỗ kiểm tra lại cả đội trước khi di chuyển.
+- **h** là khoảng cách BFS trên lưới kho tĩnh tới đích, bỏ qua vật cản di động. Khi dự báo người trong năm tick, h ước lượng phần đường còn lại sau chân trời dự báo.
+- **t** cộng dồn 0,5 cho mỗi góc 90° tại các **ô nơi xe đổi hướng** thỏa |Δhàng| + |Δcột| ≤ 3, đo từ vị trí xe khi bắt đầu lần tìm đường này. Đổi hướng 180° cộng 1. Xe chưa có hướng hoặc đứng chờ không phát sinh góc xoay. Một góc ở ô thứ tư chưa ảnh hưởng lần tìm này. Sau mỗi bước, xe đặt lại tâm và tính lại.
+- **Công tắc** `turn_enabled` trong [cấu hình](configs/p5u_local.json) bật mặc định. Chỉ cần quan sát có lửa ở bất cứ vị trí nào, đội 5U đặt t = 0. [Kiểm thử báo cháy giữa chuyến](tests/test_local.py) kiểm tra t còn bật ở tick 11 và tắt từ tick 12 khi có lửa. Ưu tiên thoát hiểm và các ràng buộc về người, ô cấm, lối về vẫn áp dụng. Khi đường ngắn đã biết còn trống và không cần tính t, xe dùng trực tiếp đường ngắn đó. Phép kiểm tra ngân sách chuyến vẫn ước lượng cả năng lượng xoay.
+- **Pin thực** luôn trừ 1 mana/tick hoạt động và 0,5 mana/góc 90° đã thực hiện, gồm cả khi nhường đường. [Bộ đo](src/simulation/steering.py) ghi giao dịch khi xe thực sự di chuyển. Không trừ t lần thứ hai.
+
+### Thử riêng công tắc khi không có lửa
+
+[20 cặp ca](results/p5u_turns.csv) dùng 10 seed 322000–322009, mỗi seed ở hai chế độ. Giữ cùng mạng, đơn hàng, đường đi của năm người và ba xe. Dashboard phát lại cả hai phương án của seed 322000. Bấm **Tới bước đầu tiên khác nhau** rồi đổi công tắc để xem khác biệt. Chuyển công tắc thay toàn bộ lượt chạy từ tick 0 và giữ con trỏ ở cùng tick.
+
+| Chế độ | Tắt → bật · mana xoay/ca | Tổng mana/ca | Giao/ca | Fill tổng |
+|---|---:|---:|---:|---:|
+| Chỉ lấy | 22,2 → 11,4 | 304,5 → 300,5 | 231 → 234,9 | — |
+| Lấy + Fill | 34,4 → 25,2 | 445,4 → 441,1 | 234,3 → 233,8 | 56 → 60 |
+
+Phí xoay giảm 35,34% nhưng tổng mana chỉ giảm 1,11%. Đổi đường có thể làm thay đổi số bước và những việc được giao tiếp theo. Trong quá trình phát triển, một xe đi sau hai người bị cạn pin tại seed 322008 khi tắt t. 5U bổ sung dự phòng bằng nửa quãng đường về trong ca không lửa và kiểm tra khả năng chờ an toàn. Ở 40 lượt thử cuối, pin thấp nhất còn 21 mana. Bộ này có tham gia sửa luật.
+
+### Ghép đơn khi lửa gần cửa
+
+[LocalDispatch](src/planners/rl_dqn/local.py) học tiếp ba mạng phân công, giới hạn xe và sạc từ 5T. Mạng phân công mở rộng 118 → 124 đầu vào. Sáu biến mới mô tả giá trị trên mỗi bước tăng thêm, tỷ lệ này sau khi xét biên thời gian, giá trị của điểm đầu trên thời gian phục vụ, cơ hội ghép Fill, chi phí đi thêm và biên thời gian chuẩn hóa. Biên được chia cho 8 cộng thời gian đến và nâng, rồi chặn trong [0,1]. Đây là hệ số xếp hạng, không phải xác suất thống kê.
+
+Mỗi phương án gồm điểm đầu và tối đa hai lượt lấy tiếp. Xe giữ chỗ cho điểm đầu, thông báo dự định, chấm lại sau mỗi lần phục vụ. Điểm trạng thái dùng khi học là 9 × (giá trị đã giao + giá trị Fill) − 1,75 × (tick hoạt động + mana xoay) − số lần nhường − 110 × số chuyến trống − 2.200 × chỉ báo mất xe. Mạng dùng chênh lệch điểm và thông tin cả đội. Điểm báo cáo giữ công thức chung **giao + 20 × Fill − 100 × xe cháy − 0,1 × mana**.
+
+[Huấn luyện](results/p5u_training.csv) dùng 192 ca từ seed 320000. [Kiểm định](results/p5u_validation.csv) so mốc 64, 128 và 192 trên 20 seed từ 321000 ở cả hai chế độ. Chọn mốc 64. [Bộ phát triển](results/p5u_calibration.csv) dùng lại 100 seed của 5T. Chọn cấu hình 2 khi chỉ lấy và 1 khi có Fill, đánh số từ 0. Sau hiệu chỉnh, chạy lại ba cấu hình để lưu số liệu cùng luật. Không dùng bộ độc lập mới để chọn luật.
+
+Xe 5U từng đi sát lửa khi né người ở seed 310025. Khi còn một đường về cách lửa ít nhất ba ô, xe giữ vùng đệm này trong tìm kiếm né người. Tám ca hồi quy ban đầu bị cắt lối về ở sáu seed 172060, 173063, 186096, 191017, 260009 và 260192. Xe kiểm tra thêm thời gian đi tới kệ, nâng và băng qua lối phía bắc hoặc phía đông khi lửa lan. [1.118 ca hồi quy](results/p5u_regression.csv) sau sửa không có xe 5U cháy hoặc cạn pin. Chuyến tay không giảm từ 632 xuống 604 so với 5T.
+
+### Kết quả độc lập
+
+[800 lượt](results/p5u_holdout.csv) dùng cùng 100 seed 330000–330099 cho hai chế độ và bốn phiên bản. Mỗi ca 360 tick, kho 120 × 60, ba xe, năm người. Vì cả bộ có lửa ngay từ đầu, kết quả này không đo tác dụng riêng của t(n).
+
+| Chế độ | Tầng | Giao/ca | Fill | Tay không | Mana/ca | Điểm/ca | Cháy | Cạn pin |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Chỉ lấy | 5O | 50,64 | — | 44 | 73,365 | 42,304 | 1 | 0 |
+| Chỉ lấy | 5S | 42,42 | — | 30 | 56,370 | 36,783 | 0 | 0 |
+| Chỉ lấy | 5T | 40,17 | — | 28 | 53,590 | 34,811 | 0 | 0 |
+| Chỉ lấy | 5U | 38,00 | — | 27 | 50,680 | 32,932 | 0 | 0 |
+| Lấy + Fill | 5O | 48,09 | 241 | 76 | 124,310 | 82,859 | 1 | 0 |
+| Lấy + Fill | 5S | 38,97 | 238 | 69 | 112,390 | 75,331 | 0 | 0 |
+| Lấy + Fill | 5T | 38,71 | 237 | 64 | 110,250 | 75,085 | 0 | 0 |
+| Lấy + Fill | 5U | 36,21 | 234 | 59 | 105,260 | 72,484 | 0 | 0 |
+
+Trên **200 ca độc lập**, 5U giảm tiêu hao từ 81,92 xuống 77,97 mana/ca (−4,82%) và giảm số chuyến tay không từ 92 xuống 86 so với 5T. Không ghi nhận xe 5U cháy, cạn pin, trùng ô hoặc đổi chỗ trực diện. Pin thấp nhất còn 92/200. Giá trị giao chưa vượt 5O ở cả hai chế độ và Fill thiếu 4 kiện so với 5S. Điểm tổng của 5U giảm từ 54,948 xuống 52,708 điểm/ca so với 5T.
+
+- **Hiệu quả ghép việc.** 5U giảm số chuyến về từ 431 xuống 414. Tỷ lệ tay không giảm từ 21,35% còn 20,77%, nhưng số chuyến làm ít nhất hai việc cũng giảm từ 123 xuống 114. Trong 194 kế hoạch có ghép, 43 lần xe thực hiện đúng hai điểm đầu và giao hàng, 33 lần thực hiện đủ chuỗi. Một chuyến có thể phát sinh nhiều kế hoạch.
+- **Năng lượng.** So với 5T, 5U giảm 4,88 tick hoạt động/ca, phí xoay lại tăng từ 6,97 lên 7,90 mana/ca. Mức giảm tiêu hao chung chủ yếu đến từ việc xe hoạt động ít hơn.
+- **An toàn.** [Kiểm tra từng tick](results/p5u_audit.csv) cho thấy 276 lượt đổi bước hoặc chờ khi thấy người, không có xe trùng ô hay đổi chỗ trực diện với người hoặc xe khác. Số lượt xe cách người tối đa một ô giảm từ 217 xuống 167. Kết quả mô phỏng chưa bảo đảm cho kịch bản khác.
+- **Tác động riêng của trọng số.** [Giữ luật 5U, đổi mạng](results/p5u_ablation.csv) trên 30 seed phát triển. Chỉ lấy cho cùng kết quả trung bình. Khi có Fill, mạng mới giao thêm 0,30 điểm/ca và dùng thêm 1,63 mana/ca, cả hai cùng đặt 81 kiện. Chưa có bằng chứng việc học thêm giúp giảm tiêu hao riêng rẽ.

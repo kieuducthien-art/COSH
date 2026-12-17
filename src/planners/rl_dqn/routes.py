@@ -31,7 +31,7 @@ def escape(r, cell, heading, pace):
             continue
         h = direction(cell, q)
         slack, cost, tail = escape(r, q, h, pace)
-        turns = cost + 0.5 * change(heading, h)
+        turns = cost + (0.5 * change(heading, h) if getattr(r, 'turn_enabled', True) else 0)
         choices.append((min(local, slack - 1), turns, (q,) + tail))
     best = max(choices, key=lambda z: (min(65, z[0]), -z[1], z[0]))
     cache[key] = best

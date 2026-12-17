@@ -340,3 +340,19 @@ python -m experiments.run_p5t --reuse-controls
 python -m experiments.audit_p5t
 python -m pytest -q
 ```
+
+<a id="tai-lap-5u"></a>
+## Tầng 5U · Phí xoay và đối chiếu ghép đơn
+
+[LocalVehicle](src/planners/rl_dqn/local.py) gọi [A* cục bộ](src/planners/turns.py). [Cấu hình](configs/p5u_local.json) lưu công tắc và chỉ số cấu hình theo thứ tự chỉ lấy rồi lấy kèm Fill. [Bộ xuất dùng chung](experiments/publish_bundles.py) kiểm tra cặp ca và ghi tệp tạm trước khi cập nhật dữ liệu 5T hoặc 5U.
+
+```powershell
+python -m experiments.train_p5u
+python -m experiments.tune_p5u
+python -m experiments.run_p5u --reuse-controls
+python -m experiments.compare_turns
+python -m experiments.build_tree
+python -m pytest -q
+```
+
+Với trọng số đã lưu, có thể bỏ bước huấn luyện. Tham số `--reuse-controls` dùng lại các dòng 5O, 5S, 5T từ bộ cũ trên ca phát triển và hồi quy. Bộ độc lập chạy lại bốn phiên bản và kiểm tra xung đột ở từng tick. Chạy `python -m experiments.audit_p5u` để phát lại và kiểm tra riêng. [Trang 5U](docs/local.js) đọc `local-{mixed,pick}.js` cho ca cháy và `turns-{mixed,pick}.js` cho hai nhánh thử không lửa. Mỗi nhánh đã mô phỏng từ tick 0.

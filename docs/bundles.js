@@ -56,7 +56,7 @@ function bundlesReport(rows,scope){
     <small>Một chuyến bắt đầu khi xe rời cửa. Xe quay về mà chưa fill hay giao được kiện nào được tính là về tay không. Tỷ lệ tính trên số chuyến đã về. Chuyến fill kèm giao cũng được tính trong cột ≥ 2 việc. Xe gặp sự cố ngoài khoang sạc được tính vào chuyến chưa về.</small>`);
   for(const m of [false,true]){
     const label=m?"Lấy + fill":"Chỉ lấy";
-    const [o,flow]=["5O",stage5t?"5R":"5P"].map(k=>historical.find(r=>r.mixed===m&&r.policy.startsWith(k)));
+    const [o,flow]=["5O",stage5u?"5S":stage5t?"5R":"5P"].map(k=>historical.find(r=>r.mixed===m&&r.policy.startsWith(k)));
     const [p,q]=[fixed,learned].map(k=>rows.find(r=>r.mixed===m&&r.policy===k));
     for(const r of [o,flow,p,q]){
       const counts=$("bundleTrips").tBodies[0].insertRow();
@@ -78,7 +78,7 @@ function bundlesReport(rows,scope){
   $("auditNote").textContent=scope==="holdout"?challenger.independentNote:scope==="stress"?"Bộ hồi quy gồm cả 200 seed của lần thử đầu. Trước khi sửa lối về, 5S gặp ba lượt xe cháy ở seed 260130 và 260167.":"Bộ phát triển gồm 100 seed đầu của bộ độc lập 5R. Đã dùng để điều chỉnh 5S.";
   if(scope==="holdout"){
     const audit=document.createElement("a");
-    audit.href=stage5t?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5t_audit.csv":"https://github.com/kieuducthien-art/COSH/blob/main/results/p5s_audit.csv";
+    audit.href=stage5u?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5u_audit.csv":stage5t?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5t_audit.csv":"https://github.com/kieuducthien-art/COSH/blob/main/results/p5s_audit.csv";
     audit.textContent="Xem số kế hoạch đã hoàn tất và kiểm tra va chạm theo từng seed ↗";
     panel.append(audit);
   }

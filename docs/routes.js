@@ -8,7 +8,8 @@ function setupRoutes(section,info,guide){
   $("learning").textContent="5T học tiếp ba mạng từ 5S qua "+challenger.episodes+" ca. Mốc "+challenger.selected+" có điểm kiểm định cao nhất. Mạng phân công nhận 118 biến. Xe xem xét giá trị của các điểm lấy thêm, chi phí xoay và thời gian còn lại trước khi lửa có thể chặn lối về. Xe nhận biết người trong bán kính 3 ô.";
   info.textContent="So sánh 5S và 5T với cùng năm người đi bộ, lửa và đơn hàng. Mỗi chế độ có 20 ca phát lại. Bảng bên dưới đối chiếu thêm 5O và 5R trên cùng bộ ca.";
   $("sensor").insertAdjacentHTML("beforeend",`<div class="line" style="border-top:1px solid #d7e6e9;padding-top:10px;margin-top:10px"><span id="routeEvent"></span><button id="nextRoute">Đổi lối về</button></div>`);
-  $("sensor").insertAdjacentHTML("beforeend",'<a href="?stage=5t&amp;mode=mixed&amp;seed=270000&amp;tick=50#sensor">Xem R1 đổi lối về sau khi lấy ba kiện ↗</a>');
+  if(stage5u)setupLocal(section,info,guide);
+  else $("sensor").insertAdjacentHTML("beforeend",'<a href="?stage=5t&amp;mode=mixed&amp;seed=270000&amp;tick=50#sensor">Xem R1 đổi lối về sau khi lấy ba kiện ↗</a>');
   $("nextRoute").onclick=()=>{
     const events=run.diversions||[];
     const next=events.find(e=>e[0]>tick())||events[0];
@@ -19,7 +20,7 @@ function routePanel(t){
   const events=run.diversions||[];
   const here=events.filter(e=>e[0]===t);
   $("nextRoute").disabled=!events.length;
-  $("routeEvent").textContent=run.metrics.policy===fixed?"5S · Đối chứng tại cùng tick":here.length?
+  $("routeEvent").textContent=run.metrics.policy===fixed&&!stage5u?"5S · Đối chứng tại cùng tick":here.length?
     here.map(([,i,a,b])=>bot(i)+" đổi bước về từ ("+a+") sang ("+b+"). Đường xanh là dự kiến.").join(" · "):
     "Lần đổi lối về để tránh lửa · "+events.filter(e=>e[0]<t).length+" / "+events.length;
 }
@@ -41,11 +42,14 @@ function routeReport(panel,scope,rows){
   $("auditNote").textContent=scope==="holdout"?challenger.independentNote:scope==="stress"?
     "Bộ hồi quy gồm các ca rủi ro và toàn bộ 200 seed của hai đợt thử trước. Trước khi sửa lối về ở phía bắc, 5T có xe cháy tại seed 290075 ở cả hai chế độ.":
     "100 seed 270000–270099 từng dùng để đánh giá 5S. Bộ này dùng để điều chỉnh 5T.";
+  if(stage5u&&scope!=="holdout")$("auditNote").textContent=scope==="stress"?
+    "Bộ hồi quy gồm các ca có lối về bị lửa chặn. Đã dùng để sửa luật, không tính vào bộ độc lập.":
+    "100 seed 310000–310099 đã dùng để kiểm tra 5T và điều chỉnh 5U.";
   if(scope==="holdout")pairedOutcomes(panel);
   if(scope!=="holdout"||$("relayFire").value!=="near")return;
   const audit=document.createElement("div");
   audit.id="routeAudit";
-  audit.innerHTML="<h3>Từ dự kiến đến giao hàng · 5T</h3>";
+  audit.innerHTML="<h3>Từ dự kiến đến giao hàng · "+learned.slice(0,2)+"</h3>";
   for(const a of challenger.audit){
     const line=document.createElement("p");
     line.textContent=(a.mixed?"Lấy + fill":"Chỉ lấy")+" · "+a.planned+" kế hoạch. Xe làm đúng hai điểm đầu và giao hàng "+a.followed+" lần, hoàn tất cả chuỗi "+a.completed+" lần. Trùng ô "+a.conflicts+" · Đổi chỗ trực diện "+a.swaps+".";
@@ -65,7 +69,7 @@ function pairedOutcomes(panel){
   }
   const area=document.createElement("div");
   area.id="routeOutcomes";
-  area.innerHTML="<h3>So từng cặp ca · "+(chargeData.mixed?"Lấy + fill":"Chỉ lấy")+"</h3><p>Trên "+pairs.size+" seed cùng điều kiện, mỗi thanh chia theo số ca 5T tốt hơn, bằng hoặc kém 5S. Với mana và chuyến tay không, giảm là tốt hơn.</p>";
+  area.innerHTML="<h3>So từng cặp ca · "+(chargeData.mixed?"Lấy + fill":"Chỉ lấy")+"</h3><p>Trên "+pairs.size+" seed cùng điều kiện, mỗi thanh chia theo số ca "+learned.slice(0,2)+" tốt hơn, bằng hoặc kém "+fixed.slice(0,2)+". Với mana và chuyến tay không, giảm là tốt hơn.</p>";
   for(const [label,key,sign] of [["Giá trị giao","delivered",1],["Số kiện fill","fills",1],["Tay không","empty_returns",-1],["Mana","mana_used",-1],["Điểm tổng","total",1]]){
     if(!chargeData.mixed&&key==="fills")continue;
     const outcomes=[0,0,0];

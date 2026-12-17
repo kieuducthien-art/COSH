@@ -1,0 +1,21 @@
+{
+  "seed": 997,
+  "train_start": 320000,
+  "episodes": 192,
+  "validate_every": 64,
+  "block": 16,
+  "validation_start": 321000,
+  "validation_seeds": 20,
+  "workers": 5,
+  "lr": 0.00024,
+  "turn_enabled": true,
+  "rate_u": 1.6,
+  "risk_u": 1,
+  "pair_u": 1.2,
+  "finish_u": 11,
+  "cross_u": 5.4,
+  "selected_u": [
+    2,
+    1
+  ]
+}

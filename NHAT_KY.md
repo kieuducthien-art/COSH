@@ -233,3 +233,11 @@
 - Huấn luyện tiếp ba mạng Double-DQN từ 5S qua 192 ca. Chọn mốc 128. Mạng phân công nhận 118 đầu vào. Thêm kiểm tra lối bắc sau sự cố ở 290075 và giữ toàn bộ đợt thử đầu trong hồi quy.
 - **Trên 200 ca độc lập**, 5T dùng 97,345 mana/ca, giảm 3,00% so với 5S. Không ghi nhận xe 5T cháy, cạn pin, trùng ô hoặc đổi chỗ trực diện với người hay xe khác. Pin thấp nhất còn 78/200. Cả hai tầng cùng có 88 chuyến tay không. 5T fill 264 kiện so với 265 của 5S. Giá trị giao của 5T thấp hơn 5O 10,15 điểm/ca khi chỉ lấy và 11,45 điểm/ca khi lấy kèm fill. Điểm tổng bình quân giảm từ 70,22 ở 5S xuống 67,72 ở 5T.
 - [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives) · [Biểu đồ 5T](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5t) · [Cây thuật toán](https://kieuducthien-art.github.io/COSH/tree.html#5t) · [Thuật toán](GIAI_PHAU.md#tang-5t) · [Notebook](notebooks/05t_loi_ve.ipynb) · [Kiểm tra quỹ đạo](results/p5t_audit.csv).
+
+## 17-12-2026 · 5U · Ghép đơn và phí xoay
+
+- Kiểm thử toàn bộ 280 ca đạt. Bổ sung ca báo cháy trễ ở tick 12 và chạy lại đủ 14 kiểm thử riêng 5U. Kiểm tra phát, dừng, đổi công tắc cùng tick, bảng đối chứng và cây thuật toán trên Chrome ở 390 và 1.360 px.
+- Thêm A* với t(n) tại ô xoay trong bán kính Manhattan 3. Có lửa thì tắt t, vẫn trừ mana xoay thực. Bổ sung hai lượt phát lại có và không tính t trên cùng seed 322000.
+- Huấn luyện 192 ca, chọn mốc 64. Sửa nguy cơ cắt lối bắc và đông, né người sát lửa và cạn pin khi theo người đi bộ. Chạy lại 1.118 ca hồi quy và 40 lượt không lửa.
+- Trên **200 ca độc lập**, 5U giảm tiêu hao từ 81,92 xuống 77,97 mana/ca (−4,82%) và giảm số chuyến tay không từ 92 xuống 86 so với 5T. Không ghi nhận xe 5U cháy, cạn pin, trùng ô hoặc đổi chỗ trực diện. Pin thấp nhất còn 92/200. Giá trị giao chưa vượt 5O ở cả hai chế độ và Fill thiếu 4 kiện so với 5S. Điểm tổng của 5U giảm từ 54,948 xuống 52,708 điểm/ca so với 5T.
+- [Bật/tắt t(n)](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u&scene=clear&tick=11#turns) · [Đối chiếu 5O, 5S, 5T và 5U](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u#objectives) · [Biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5u) · [Cây thuật toán](https://kieuducthien-art.github.io/COSH/tree.html#5u) · [Notebook 05U](notebooks/05u_phi_xoay.ipynb)

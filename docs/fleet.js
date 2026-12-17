@@ -243,7 +243,7 @@ function dispatchPanel(t){
   }
   $("current").replaceChildren();
   for(const [title,value,warn] of [
-    ["Lửa cách cửa",distance+" ô",!run.control?.length&&distance<=warningAt],["Giới hạn làm việc",limit+" xe",limit<run.robots.length],
+    ["Lửa cách cửa",scenario.fire==="clear"?"Không cháy":distance+" ô",!run.control?.length&&distance<=warningAt],["Giới hạn làm việc",limit+" xe",limit<run.robots.length],
     ["Đang trên sàn",active+" / "+run.robots.length,false],
     [stage5e&&!stage5f?"Gọi về do lửa":"Lệnh gọi về",run.limits.slice(0,t+1).reduce((s,e)=>s+e[2].length,0),false]]){
     const d=document.createElement("div"),b=document.createElement("b");
@@ -271,7 +271,7 @@ function panel(){
       (last?" · Gần nhất tại tick "+last[0]+" với "+bot(last[1]):""):"";
   }
   if(stage5e)showStation(t);
-  if(stage5h)deliveryPanel(t);
+  if(stage5h&&!(stage5u&&isDry()))deliveryPanel(t);
   $("scrub").value=t;$("time").textContent="Tick "+t+" / "+end;
   $("vehicles").replaceChildren();
   if(stage5n)showSteering(t);
@@ -330,6 +330,7 @@ function panel(){
   $("conflict").textContent=yields.length?"Tới lượt nhường":"Không có lượt nhường";
 }
 function compare(){
+  if(stage5u&&isDry())return;
   if(stage5h)return deliveryComparison();
   if(stage5f)return jointComparison();
   const scope=$("scope").value,count=$("count").value;
@@ -431,7 +432,7 @@ replication();
 function paint(){
   draw();gantt();if(run.limits)controlChart();
   if(stage5e)energyPlot();
-  if(stage5h)deliveryPlot();
+  if(stage5h&&!(stage5u&&isDry()))deliveryPlot();
   if(tick()!==rendered){rendered=tick();panel();}
 }
 function pause(){
@@ -471,16 +472,24 @@ function countContacts(){
 function load(at){
   map=maps.find(m=>m.width===+$("size").value);
   scenario=map.cases.find(s=>s.seed===+$("seed").value&&s.fire===$("fire").value);
-  run=scenario.runs[$("count").value][$("policy").value];
+  if(stage5u)$("deliveryTrend").hidden=isDry();
+  if(stage5u&&isDry()){
+    scenario=turnDemo;
+    run=scenario.settings[$("turnToggle").checked?"on":"off"];
+  }else run=scenario.runs[$("count").value][$("policy").value];
   contacts=countContacts();
   const burned=new Set();
   waves=scenario.waves.map(wave=>{for(const p of wave)burned.add(key(p));return new Set(burned);});
   events=[{t:scenario.stock[0],i:-1,kind:"stock",text:"Báo hết hàng ("+scenario.stock[1].join(", ")+")"}];
   if(stage5e)loadStation();
-  if(stage5h)loadDelivery();
+  if(stage5u&&isDry()){
+    loadSteering();
+    $("planNote").textContent="Ca thử công tắc · Cùng ba xe, năm người và đơn hàng. Bảng lửa gần cửa được tính riêng.";
+  }
+  else if(stage5h)loadDelivery();
   $("dispatch").hidden=!run.limits;
   if(run.limits){
-    $("dispatchTitle").textContent=$("policy").value+" · Phân công và thu xe";
+    $("dispatchTitle").textContent=run.metrics.policy+" · Phân công và thu xe";
     $("network").hidden=$("nextCap").hidden=!run.control?.length;
     if(run.control?.length){
       const changes=run.control.filter((v,i,a)=>i&&v[1]!==a[i-1][1]).map(e=>e[0]);
@@ -515,7 +524,7 @@ function load(at){
   });
   events.sort((a,b)=>a.t-b.t);
   yields=events.filter(e=>e.kind==="yield").map(e=>e.t);
-  $("intro").textContent=end+" tick · "+scenario.items.length+" món hàng · Giỏ 3 món mỗi xe · Một cửa xuất dùng chung · "+(scenario.fire==="far"?"Lửa bắt đầu ở góc xa cửa.":"Lửa bắt đầu gần cửa xuất.");
+  $("intro").textContent=end+" tick · "+scenario.items.length+" món hàng · Giỏ 3 món mỗi xe · Một cửa xuất dùng chung · "+(scenario.fire==="clear"?"Thử t(n) khi không có lửa.":scenario.fire==="far"?"Lửa bắt đầu ở góc xa cửa.":"Lửa bắt đầu gần cửa xuất.");
   $("gantt").style.height=(36+30*run.robots.length)+"px";
   const dockKey=stage5e&&(stage5f||run.metrics.policy!==fixed)?["Cửa và trạm sạc","#6850b7"]:["Cửa xuất","#173c44"];
   legend("mapLegend",run.robots.map((_,i)=>[bot(i),colors[i]]).concat([["Người","#7044a2"],["Lửa","#d54222"],["Hàng","#51756a"],dockKey]));
@@ -547,6 +556,6 @@ for(const id of ["size","count","seed","policy","fire"])$(id).onchange=()=>load(
 $("scope").onchange=compare;
 $("base").onchange=compare;
 $("capacity").onclick=e=>seek(Math.round((e.offsetX-24)*end/($("capacity").clientWidth-45)));
-load(Math.max(0,Math.min(end,Number(query.get("tick")||(stage5f?jointStart():stage5e?84:stage5d?30:7))||0)));
+load(Math.max(0,Math.min(end,Number(query.get("tick")||(stage5u&&isDry()?0:stage5f?jointStart():stage5e?84:stage5d?30:7))||0)));
 if(window.ResizeObserver)new ResizeObserver(paint).observe($("floor"));
 else window.addEventListener("resize",paint);

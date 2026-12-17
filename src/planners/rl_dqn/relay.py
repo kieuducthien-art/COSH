@@ -11,7 +11,7 @@ POLICY = "5M Double-DQN"
 
 def crossing_limit(initial, frame):
     """Detect rapid spread in both directions across the upper approach."""
-    if len(frame) < 5:
+    if not initial or len(frame) < 5:
         return None
     y, x = next(iter(initial))
     ys, xs = zip(*frame)

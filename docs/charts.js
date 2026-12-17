@@ -30,7 +30,7 @@ const fleetNames={
   "5b":"Ba xe","5c":"Ghép việc","5d":"Giới hạn xe","5e":"Sạc","5f":"Phối hợp","5g":"Dự phòng",
   "5h":"Giao an toàn","5i":"Gom hàng","5j":"Cân bằng Fill","5k":"Hai lối về","5l":"Pin cả giỏ",
   "5m":"Tách ba xe","5n":"Phí xoay","5o":"Lửa gần cửa","5p":"Né người","5q":"Ghé thêm kệ",
-  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về"
+  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về","5u":"Phí xoay cục bộ"
 };
 const lowerIsBetter=new Set(["mana_used","burned","zero","close"]);
 const insights={
@@ -87,7 +87,7 @@ byId("metric").onchange=fleetChart;
 fleetChart();
 
 function matchedChart(mode,stage="5s"){
-  const latest=stage==="5t",target=latest?"matchedT":"matched";
+  const latest=stage==="5t",suffix=stage==="5u"?"U":latest?"T":"",target="matched"+suffix;
   const entries=Object.entries(comparisons[target][mode]);
   const series=fn=>entries.map(([key,r])=>[key,fn(r)]);
   const mixed=mode==="mixed";
@@ -99,18 +99,27 @@ function matchedChart(mode,stage="5s"){
   bars(target,"Tỷ lệ về tay không",series(r=>100*r.empty_returns/r.returns),{lower:true,unit:"%"});
   if(mixed)bars(target,"Tổng kiện Fill",series(r=>r.fills));
   else bars(target,"Tổng lượt sát người",series(r=>r.close),{lower:true});
-  if(latest)byId("conclusionT").textContent=mixed?
+  if(stage==="5u"){
+    const { "5O":o,"5S":s,"5T":t,"5U":u }=comparisons[target][mode];
+    const delta=n=>(n>0?"+":"")+fmt(n,3);
+    byId("conclusionU").textContent="So với 5O, giá trị giao của 5U thay đổi "+delta(u.delivered-o.delivered)+" điểm/ca. "+
+      (mixed?"So với 5S, số kiện Fill thay đổi "+delta(u.fills-s.fills)+". ":"")+
+      "Từ 5T sang 5U, số chuyến tay không đổi từ "+t.empty_returns+" sang "+u.empty_returns+" và mức dùng pin từ "+fmt(t.mana_used)+" xuống "+fmt(u.mana_used)+" mana/ca.";
+  }
+  else if(latest)byId("conclusionT").textContent=mixed?
     "Khi có Fill, 5T tiết kiệm 2,76 mana mỗi ca so với 5S. Giá trị giao giảm 4,05 điểm mỗi ca, số kiện Fill giảm từ 265 xuống 264 và số chuyến tay không tăng từ 60 lên 64.":
     "Khi chỉ lấy, 5T tiết kiệm 3,255 mana mỗi ca so với 5S và giảm từ 28 xuống 24 chuyến tay không. Giá trị giao còn 54,74 điểm mỗi ca, thấp hơn 5S 2,36 điểm và thấp hơn 5O 10,15 điểm.";
   else byId("conclusion").textContent=mixed?
     "Khi có Fill, 5S đặt thêm 3 kiện so với 5R, nhưng giao ít hơn 1,40 điểm mỗi ca. Sau khi cộng điểm Fill và trừ chi phí pin, 5S vẫn thấp hơn 5R 0,302 điểm/ca. 5P dùng ít mana nhất trên 100 điểm hàng, gồm cả 20 điểm mỗi kiện Fill.":
     "Khi chỉ lấy, 5S tiết kiệm 9,47 mana/ca so với 5R, tương đương 0,947 điểm. Khoản tiết kiệm này chưa bù được 3,14 điểm giao bị mất. Điểm tổng giảm 2,193 điểm/ca, dù 5S dùng ít mana nhất trên 100 điểm hàng.";
-  for(const button of byId(latest?"modeT":"mode").children)button.setAttribute("aria-pressed",button.dataset.mode===mode);
+  for(const button of byId("mode"+suffix).children)button.setAttribute("aria-pressed",button.dataset.mode===mode);
 }
 for(const button of byId("mode").children)button.onclick=()=>matchedChart(button.dataset.mode);
 matchedChart("pick");
 for(const button of byId("modeT").children)button.onclick=()=>matchedChart(button.dataset.mode,"5t");
 matchedChart("pick","5t");
+for(const button of byId("modeU").children)button.onclick=()=>matchedChart(button.dataset.mode,"5u");
+matchedChart("pick","5u");
 
 const tripRows=[["A*","dstar",0],["D* Lite","dstar"],["Utility","utility"],["Double-DQN","q"],
   ["4B · DQN + D*","4b"],["DQN 4C","4c"],["4C + Guard","guard"]];
