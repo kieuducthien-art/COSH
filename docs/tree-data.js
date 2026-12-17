@@ -14,6 +14,10 @@ const comparisons = {
         23.515,
         20.184
       ],
+      "delivered": [
+        48.27,
+        46.95
+      ],
       "success": [
         56,
         54
@@ -41,6 +45,10 @@ const comparisons = {
       "net": [
         23.515,
         43.303
+      ],
+      "delivered": [
+        48.27,
+        51.25
       ],
       "success": [
         56,
@@ -70,6 +78,10 @@ const comparisons = {
         23.515,
         26.871
       ],
+      "delivered": [
+        48.27,
+        45.09
+      ],
       "success": [
         56,
         66
@@ -97,6 +109,10 @@ const comparisons = {
       "net": [
         26.871,
         22.268
+      ],
+      "delivered": [
+        45.09,
+        44.4
       ],
       "success": [
         66,
@@ -126,6 +142,10 @@ const comparisons = {
         22.268,
         18.324
       ],
+      "delivered": [
+        44.4,
+        39.5
+      ],
       "success": [
         64,
         65
@@ -153,6 +173,10 @@ const comparisons = {
       "net": [
         18.324,
         33.303
+      ],
+      "delivered": [
+        39.5,
+        44.81
       ],
       "success": [
         65,
@@ -266,6 +290,10 @@ const comparisons = {
       "delivered": [
         219.6875,
         241.3625
+      ],
+      "burned": [
+        30,
+        29
       ],
       "depleted": [
         89,
@@ -975,6 +1003,94 @@ const comparisons = {
           0
         ]
       }
+    }
+  },
+  "static": {
+    "Baseline DFS": [
+      32,
+      35
+    ],
+    "Optimized DFS": [
+      24,
+      31
+    ],
+    "Baseline BFS": [
+      24,
+      46
+    ],
+    "Bidirectional BFS": [
+      24,
+      39
+    ],
+    "Baseline A*": [
+      24,
+      38
+    ],
+    "Weighted A* (2.0)": [
+      24,
+      34
+    ],
+    "IDA*": [
+      24,
+      1107
+    ]
+  },
+  "benchmarks": {
+    "A* Baseline": {
+      "Trap": [
+        22,
+        115
+      ],
+      "Corridor": [
+        30,
+        85
+      ],
+      "Open": [
+        22,
+        126
+      ]
+    },
+    "A* Pruning": {
+      "Trap": [
+        22,
+        115
+      ],
+      "Corridor": [
+        30,
+        85
+      ],
+      "Open": [
+        22,
+        126
+      ]
+    },
+    "A* Tie-breaking": {
+      "Trap": [
+        22,
+        33
+      ],
+      "Corridor": [
+        30,
+        99
+      ],
+      "Open": [
+        22,
+        23
+      ]
+    },
+    "A* Lookup + Tie-breaking": {
+      "Trap": [
+        22,
+        23
+      ],
+      "Corridor": [
+        30,
+        31
+      ],
+      "Open": [
+        22,
+        23
+      ]
     }
   }
 };

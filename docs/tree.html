@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COSH · Cây thuật toán từ lưới tĩnh đến 5P</title>
 <link rel="stylesheet" href="guide.css">
-<link rel="stylesheet" href="tree.css">
+<link rel="stylesheet" href="tree.css?v=2">
 </head>
 <body>
 <header>
@@ -14,7 +14,7 @@
 </header>
 <main>
   <div class="heading">
-    <h1>Cây thuật toán COSH</h1>
+    <div class="strip"><h1>Cây thuật toán COSH</h1><a class="jump" href="#tong-hop">Bảng hiệu quả từ gốc đến 5P ↓</a></div>
     <p>Chọn một mốc để xem vấn đề, cách giải và kết quả so với mốc đối chứng.</p>
   </div>
   <noscript>Cần bật JavaScript để xem bảng so sánh. <a href="https://github.com/kieuducthien-art/COSH/blob/main/CAY_THUAT_TOAN.md">Đọc cây thuật toán dạng văn bản</a></noscript>
@@ -39,6 +39,43 @@
       <div class="strip bottom"><a id="demo"></a><div id="sources"></div></div>
     </article>
   </div>
+  <section id="tong-hop" aria-labelledby="summaryTitle">
+    <div class="strip">
+      <h2 id="summaryTitle">Hiệu quả từ bài toán gốc đến 5P</h2>
+      <a href="#tree">↑ Cây thuật toán</a>
+    </div>
+    <p>Đọc theo từng hàng để so phiên bản mới với đối chứng trên cùng bộ ca. Số nhỏ bên dưới là mức thay đổi, tính trước khi làm tròn. Các hàng có thể dùng kho, seed hoặc thời hạn khác nhau.</p>
+    <nav class="contents" aria-label="Các phần của bảng tổng hợp">
+      <a href="#nen-tang">Gốc – 3</a><a href="#mot-chuyen">4 – 5</a><a href="#doi-xe">5B – 5P</a>
+    </nav>
+    <div id="nen-tang" class="block">
+      <h3>Gốc – 3 · Từ tìm đường đến lấy đúng hàng</h3>
+      <p>Lưới tĩnh đo số bước và số đỉnh mở. Tầng 2 và 3 thêm quy tắc vận hành, chưa có điểm cả chuyến để đối chiếu.</p>
+      <div id="foundation"></div>
+    </div>
+    <div id="mot-chuyen" class="block">
+      <h3>4 – 5 · Một chuyến trong kho cháy</h3>
+      <p>Tầng 5 chạy lại bảy cấu hình trên cùng 100 ca mỗi cấu hình, gồm hai kho × 50 seed. Điểm ròng trừ chi phí thời gian và phạt cháy. Số đỉnh mở gồm cả phần kiểm tra của Guard.</p>
+      <div id="tripSummary"></div>
+    </div>
+    <div id="doi-xe" class="block">
+      <div class="strip">
+        <h3>5B – 5P · Điều phối đội xe</h3>
+        <div id="filters" role="group" aria-label="Lọc chế độ từ 5F">
+          <button data-filter="all" aria-pressed="true">Cả hai</button>
+          <button data-filter="pick" aria-pressed="false">Chỉ lấy</button>
+          <button data-filter="mixed" aria-pressed="false">Lấy + Fill</button>
+        </div>
+      </div>
+      <p>5B so ba xe với một xe cùng dùng Utility. Từ 5C, mỗi đội có ba xe. Ca dài 120 tick đến hết 5D, sau đó là 360 tick. Từ 5F, điểm tổng cộng thêm 20 điểm mỗi kiện Fill. Bộ lọc chỉ áp dụng từ 5F.</p>
+      <p>Cột điểm, giá trị giao và mana là trung bình mỗi ca. Kiện Fill, xe cháy, xe cạn pin và lượt sát người là tổng trên toàn bộ nhóm ca.</p>
+      <p class="key"><b>+ / −</b> Mức tăng hoặc giảm so với đối chứng · <span class="good">Có lợi</span> · <span class="bad">Bất lợi</span> · Dấu gạch ngang chỉ số liệu không có hoặc không áp dụng.</p>
+      <div id="fleetSummary"></div>
+      <p id="flowNote" aria-live="polite">Đang tải số liệu 5P…</p>
+      <p>5G–5M dùng bộ seed mới. 5N–5P dùng bộ kiểm tra độc lập trên kho lớn. Từ 5N, cả hai bên cùng chịu phí xoay. 5O và 5P thử lửa gần cửa. Ở hàng 5P, cả hai phiên bản gặp cùng năm người.</p>
+    </div>
+    <div class="strip bottom"><a href="#tong-hop">↑ Đầu bảng</a><a href="#tree">↑ Cây thuật toán</a></div>
+  </section>
   <details>
     <summary>Cách đọc số liệu và giới hạn so sánh</summary>
     <p>Cây nhóm các thuật toán theo bài toán. Các nhánh cùng cấp có thể dùng chung một mốc đối chứng. Mỗi bảng ghi rõ hai cấu hình và số cặp đã chạy. Chênh lệch bằng kết quả bên phải trừ bên trái, tính trước khi làm tròn. Thanh ngang dùng cùng thang đo trong từng hàng.</p>
@@ -48,7 +85,8 @@
   </details>
 </main>
 <footer><a href="guide.html">← Mô tả bài toán</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/CAY_THUAT_TOAN.md">Tài liệu cây thuật toán ↗</a></footer>
-<script src="tree-data.js"></script>
-<script src="tree.js"></script>
+<script src="tree-data.js?v=2"></script>
+<script src="tree.js?v=2"></script>
+<script src="summary.js"></script>
 </body>
 </html>

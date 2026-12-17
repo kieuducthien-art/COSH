@@ -66,7 +66,7 @@ def build():
     ):
         suite = "p5_suite"
         data[key] = comparison(cases(suite, before), cases(suite, after),
-                               "net success burned expanded", [before, after], [suite])
+                               "net delivered success burned expanded", [before, after], [suite])
 
     fleet = "p5_fleet"
     data["5b"] = comparison(cases(fleet, "Utility", 1), cases(fleet, "Utility"),
@@ -77,7 +77,7 @@ def build():
         ("5d", "p5d_fleet", "5C Linh hoạt", "5D Double-DQN", ["5C", "5D"],
          "net delivered burned mana_used"),
         ("5e", "p5e_charge", "5D Ngưỡng 5C", "5E Double-DQN", ["5D ngưỡng", "5E"],
-         "net delivered depleted mana_used"),
+         "net delivered burned depleted mana_used"),
     ):
         data[key] = comparison(cases(file, before), cases(file, after), fields, labels, [file])
 
@@ -101,6 +101,14 @@ def build():
                 cases(file, before, mixed=mixed), cases(file, after, mixed=mixed),
                 fields, labels, [file])
         previous = current
+    data["static"] = {
+        r["Algorithm"]: [int(r["Path Length"]), int(r["Expanded Nodes"])]
+        for r in read("stage2_performance_results")
+    }
+    data["benchmarks"] = {}
+    for r in read("stage2_benchmark"):
+        group = data["benchmarks"].setdefault(r["algorithm"], {})
+        group[r["scenario"]] = [int(r["path_length"]), int(r["expanded_nodes"])]
     return data
 
 

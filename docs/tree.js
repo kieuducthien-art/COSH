@@ -225,37 +225,49 @@ function renderTable(key,data){
   }
 }
 
-// Both modes are in the 5P overview. Load the replay file only on this branch.
+// The tree and the summary share a single copy of the 5P holdout results.
 let flowLoaded=false,flowLoading=false;
-function renderFlow(){
-  const box=$("evidence");
-  if(!flowLoaded){
-    element(box,"p","Đang đọc kết quả 5P…");
-    if(flowLoading)return;
+function loadFlow(){
+    if(flowLoading||flowLoaded)return;
     flowLoading=true;
     const script=element(document.body,"script");
     script.onload=()=>{
       flowLoaded=true;
+      flowLoading=false;
+      window.dispatchEvent(new Event("flow-ready"));
       if(current==="5p")render("5p");
     };
     script.onerror=()=>{
       flowLoading=false;
-      if(current==="5p")box.textContent="Không tải được dữ liệu 5P. Hãy tải lại trang.";
+      window.dispatchEvent(new Event("flow-error"));
+      if(current==="5p")$("evidence").textContent="Không tải được dữ liệu 5P. Hãy tải lại trang.";
     };
     script.src="flow-mixed.js";
+}
+function flowComparison(work){
+  const rows=gateData.overview.filter(r=>r.scope==="holdout"&&r.fire==="near"&&r.mixed===(work==="mixed"));
+  const pair=[gateData.baseline,gateData].map(p=>rows.find(r=>r.policy===p.policy));
+  if(!pair.every(Boolean)||pair[0].count!==pair[1].count)return null;
+  const field=k=>pair.map(r=>r[k]);
+  const values={close:field("close"),total:field("total"),delivered:field("g")};
+  if(work==="mixed")values.fills=field("cartons");
+  Object.assign(values,{mana_used:field("mana"),burned:field("burned"),zero:field("zero")});
+  return {labels:["5O","5P"],count:pair[0].count,values,files:[]};
+}
+function renderFlow(){
+  const box=$("evidence");
+  if(!flowLoaded){
+    element(box,"p","Đang đọc kết quả 5P…");
+    loadFlow();
     return;
   }
-  const rows=gateData.overview.filter(r=>r.scope==="holdout"&&r.fire==="near"&&r.mixed===(mode==="mixed"));
-  const pair=[gateData.baseline,gateData].map(p=>rows.find(r=>r.policy===p.policy));
-  if(!pair.every(Boolean)||pair[0].count!==pair[1].count){
+  const data=flowComparison(mode);
+  if(!data){
     box.textContent="Chưa có đủ hai phiên bản trên cùng bộ kiểm tra.";
     return;
   }
-  const field=k=>pair.map(r=>r[k]);
-  const values={close:field("close"),total:field("total"),delivered:field("g")};
-  if(mode==="mixed")values.fills=field("cartons");
-  Object.assign(values,{mana_used:field("mana"),burned:field("burned"),zero:field("zero")});
-  renderTable("5p",{labels:["5O","5P"],count:pair[0].count,values,files:[]});
+  const {values}=data;
+  renderTable("5p",data);
   element(box,"p","¹ Tổng lượt xe–tick cách người tối đa 1 ô. "+gateData.independentNote,"sample");
   const change=([x,y])=>x===y?"giữ nguyên":(y<x?"giảm ":"tăng ")+fmt(Math.abs(y-x));
   element(box,"p","So với 5O, số lượt sát người "+change(values.close)+". Giá trị giao trung bình "+
@@ -295,7 +307,10 @@ function render(key){
 }
 function navigate(){
   const hash=location.hash.slice(1).toLowerCase();
-  if(hash==="tree")return;
+  if(["tree","tong-hop","nen-tang","mot-chuyen","doi-xe"].includes(hash)){
+    if(!current)render("5p");
+    return;
+  }
   const key=order.includes(hash)?hash:"5p";
   render(key);
   if(hash&&matchMedia("(max-width:850px)").matches){
@@ -309,5 +324,4 @@ $("tree").addEventListener("click",event=>{
   if(a&&a.hash===location.hash)navigate();
 });
 window.addEventListener("hashchange",navigate);
-if(location.hash==="#tree")render("5p");
-else navigate();
+navigate();
