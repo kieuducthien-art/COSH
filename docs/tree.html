@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSH · Cây thuật toán từ lưới tĩnh đến 5P</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="tree.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">COSH</a>
+  <nav aria-label="Dashboard"><a href="guide.html">Bài toán</a><a href="guide.html#bay">9 bẫy</a><a href="simulation.html?study=return">Một chuyến</a><a href="fleet.html?stage=5p">Đội xe 5P ↗</a></nav>
+</header>
+<main>
+  <div class="heading">
+    <h1>Cây thuật toán COSH</h1>
+    <p>Chọn một mốc để xem vấn đề, cách giải và kết quả so với mốc đối chứng.</p>
+  </div>
+  <noscript>Cần bật JavaScript để xem bảng so sánh. <a href="https://github.com/kieuducthien-art/COSH/blob/main/CAY_THUAT_TOAN.md">Đọc cây thuật toán dạng văn bản</a></noscript>
+  <div class="layout">
+    <nav id="tree" aria-label="Cây thuật toán từ gốc đến 5P"></nav>
+    <article id="panel" tabindex="-1" aria-labelledby="title">
+      <div class="strip">
+        <a class="up" href="#tree">↑ Chọn mốc</a>
+        <span id="branch"></span>
+        <div class="paging"><a id="prev" aria-label="Mốc trước">←</a><a id="next" aria-label="Mốc sau">→</a></div>
+      </div>
+      <h2 id="title"></h2>
+      <p id="problem"></p>
+      <p id="change"></p>
+      <div class="strip results">
+        <h3>Hiệu quả</h3>
+        <div id="modes" hidden>
+          <button data-mode="mixed">Lấy + Fill</button><button data-mode="pick">Chỉ lấy</button>
+        </div>
+      </div>
+      <div id="evidence" aria-live="polite"></div>
+      <div class="strip bottom"><a id="demo"></a><div id="sources"></div></div>
+    </article>
+  </div>
+  <details>
+    <summary>Cách đọc số liệu và giới hạn so sánh</summary>
+    <p>Cây nhóm các thuật toán theo bài toán. Các nhánh cùng cấp có thể dùng chung một mốc đối chứng. Mỗi bảng ghi rõ hai cấu hình và số cặp đã chạy. Chênh lệch bằng kết quả bên phải trừ bên trái, tính trước khi làm tròn. Thanh ngang dùng cùng thang đo trong từng hàng.</p>
+    <p>Mỗi cặp dùng cùng bản đồ, seed và điều kiện thử. 5B thay đổi số xe. Từ 5C, bảng chọn ba xe. Từ 5F, chọn riêng chế độ chỉ lấy hoặc lấy kèm bổ sung hàng (Fill). Từ 5G đến 5M dùng tệp thử trên seed mới. Từ 5N đến 5P dùng bộ kiểm tra độc lập. Các bộ seed có thể khác nhau giữa hai mốc liên tiếp.</p>
+    <p>Giá trị giao chỉ tính hàng đã về cửa. Điểm ròng trừ chi phí thời gian hoặc năng lượng và 100 điểm mỗi xe cháy. Điểm tổng cộng thêm 20 điểm mỗi kiện Fill. Số đỉnh mở tính cả kiểm tra đường về của Guard. Mở ít đỉnh hơn chưa chắc chạy nhanh hơn.</p>
+    <p>Các ca không xuất xe vẫn được tính. Các lượt phát lại giúp giải thích hành vi và có thể thuộc bộ khác với bảng kiểm tra. <a href="guide.html#toi-uu">Xem công thức và tiêu chí tối ưu →</a></p>
+  </details>
+</main>
+<footer><a href="guide.html">← Mô tả bài toán</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/CAY_THUAT_TOAN.md">Tài liệu cây thuật toán ↗</a></footer>
+<script src="tree-data.js"></script>
+<script src="tree.js"></script>
+</body>
+</html>
