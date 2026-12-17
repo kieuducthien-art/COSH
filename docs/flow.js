@@ -3,7 +3,9 @@ function setupFlow(section,info){
   document.title="COSH · 5P · Né người trong kho";
   document.querySelector("h1").textContent="5P · Ba xe và năm người đi bộ";
   section.querySelector("h2").textContent="Lửa gần cửa · 5O → 5P";
-  section.querySelector('a[href*="GIAI_PHAU"]').href="https://github.com/kieuducthien-art/COSH/blob/main/GIAI_PHAU.md#tang-5p";
+  const guide=section.querySelector('a[href*="GIAI_PHAU"]');
+  guide.href="guide.html#5p";
+  guide.textContent="Cách 5P chọn đường và cách đọc kết quả ↗";
   $("relayScope").replaceChildren(new Option(challenger.holdout+" seed độc lập","holdout"),new Option("100 seed phát triển","all"),new Option(challenger.stress+" seed hồi quy","stress"));
   $("learning").textContent="5P học tiếp ba mạng Double-DQN từ 5O trên "+challenger.episodes+" ca có năm người. Mạng phân công nhận 84 biến, trong đó có mật độ người và khoảng cách dự kiến trên đường tới kệ. Chọn mốc "+challenger.selected+" qua kiểm định.";
   info.textContent="5O được chạy lại với cùng năm người, lửa và đơn hàng. Thẻ trên cùng tính các ca phát lại. Bảng đối chiếu mở sẵn bộ độc lập.";
