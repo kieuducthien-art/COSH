@@ -1,0 +1,78 @@
+:root{--ink:#173339;--green:#006a5c;--muted:#476269;--line:#d4dfdb;--mint:#e2f2eb}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7f5;color:var(--ink);font:16px/1.58 Inter,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1150px,92%);margin:auto}
+header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px}
+header,footer{justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line);font-size:14px}
+footer{padding-bottom:40px}
+a{font-weight:650;color:var(--green);text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #ce8426;outline-offset:4px}
+.logo{font-size:21px;letter-spacing:-1px;display:flex;align-items:center;gap:10px;color:var(--ink)}
+.logo:before{content:"";width:25px;height:20px;background:repeating-linear-gradient(90deg,#08776d 0 7px,transparent 7px 10px);transform:skewY(-20deg)}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+h1,h2,h3,figcaption{margin:0;letter-spacing:-.035em;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(36px,4.8vw,62px);line-height:1.08;max-width:17ch}
+h2{font-size:clamp(27px,3vw,38px)}
+h3,figcaption{font-size:20px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px}
+p{margin:12px 0 0;color:var(--muted)}
+strong{color:var(--ink)}
+.tag{display:block;color:var(--green);font:700 13px/1.5 Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.intro{display:grid;grid-template-columns:1.2fr 1fr;gap:6%;align-items:center}
+.intro p,.lead{font-size:17px}
+figure,.traps>div,table{margin:0;background:white;border:1px solid var(--line);border-radius:14px}
+figure{padding:clamp(18px,2.5vw,32px)}
+figure p{font-size:15px!important;margin:8px 0 16px}
+.bar{display:grid;grid-template-columns:56px auto 46px;gap:10px;align-items:center;font-size:15px;margin:8px 0;text-align:right}
+.bar strong{text-align:left}
+.bar span,.bar i{display:block;border-radius:3px;background:#edf2f1;height:15px}
+.bar i{background:#3974a7}
+.bar+.bar i{background:var(--green)}
+.contents{padding:16px 0;border-bottom:1px solid var(--line);font-size:15px}
+.lead{max-width:88ch;margin:14px 0 26px}
+.steps,.traps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:0;padding:0;list-style:none}
+.steps{gap:26px 32px;color:var(--muted)}
+.steps li{border-top:3px solid #94c5b8;padding-top:14px}
+.steps h3{color:var(--ink)}
+.traps>div{overflow:hidden}
+.traps h3{background:var(--mint);padding:16px 20px;font-size:18px;margin:0}
+article{margin:0 20px;padding:16px 0}
+article+article{border-top:1px solid var(--line)}
+article p{font-size:15px;margin-top:5px}
+:target:is(article,tr,dt){background:#fff2d9;box-shadow:0 0 0 5px #fff2d9}
+:target{scroll-margin-top:18px}
+details,.score{border-radius:10px;background:#eaf0ef;margin-top:14px;padding:14px 20px}
+summary{cursor:pointer;color:var(--green);font-weight:650}
+table{border-spacing:0;text-align:left;font-size:15px;overflow:hidden;margin:16px 0;width:100%}
+td,th{padding:14px 18px;vertical-align:top}
+td{color:var(--muted)}
+thead{background:var(--mint)}
+th:first-child{width:16%}
+th:nth-child(2){width:39%}
+tbody tr+tr>*{border-top:1px solid var(--line)}
+dl{display:grid;grid-template-columns:30% 1fr;margin:18px 0 0}
+dt,dd{padding:13px 0;border-top:1px solid var(--line);margin:0}
+dt{font-weight:650;padding-right:20px}
+dd{color:var(--muted)}
+.score{border-left:4px solid var(--green);background:var(--mint);margin:20px 0}
+.score p{margin-top:6px}
+@media(max-width:900px){
+  .intro{grid-template-columns:1fr;gap:20px}
+  h1{max-width:none}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .traps{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  section{padding:28px 0}
+  nav,.contents{gap:8px 16px;font-size:14px}
+  .steps,dl{grid-template-columns:1fr}
+  dd{border:0;padding-top:0}
+  dt{padding-bottom:5px}
+  table,tbody,tr,th,td{display:block;width:auto!important}
+  thead{display:none}
+  tbody tr+tr td{border:0}
+  tbody th{background:var(--mint);padding:10px 16px}
+  td{padding:12px 16px}
+  td+td{padding-top:0}
+  .intro p,.lead{font-size:16px}
+}

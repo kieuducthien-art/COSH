@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSH · Bài toán, chín bẫy và tiêu chí tối ưu</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">COSH</a>
+  <nav aria-label="Dashboard"><a href="index.html">Kho 3D</a><a href="simulation.html?study=return">Một chuyến</a><a href="fleet.html?stage=5p">Đội xe 5P ↗</a></nav>
+</header>
+<main>
+  <section class="intro" id="bai-toan">
+    <div>
+      <span class="tag">Bài toán kho hàng</span>
+      <h1>Lấy món nào để kịp về cửa?</h1>
+      <p>Xe xuất phát ở cửa với giỏ trống. Biết sơ đồ kho, vị trí và giá trị hàng, xe phải chọn ngăn, tìm đường tới mặt kệ rồi quyết định lấy thêm hay quay về. Lửa có thể cắt lối về khi xe đang nâng hàng.</p>
+      <p><strong>Mục tiêu một chuyến</strong> là đạt điểm ròng cao nhất trước hạn. Chỉ hàng đã về cửa mới được tính. Mỗi tick tốn 0,1 điểm và xe cháy mất thêm 100 điểm.</p>
+    </div>
+    <figure>
+      <figcaption>Bẫy 1 · Cùng 65 tick, chênh 41 điểm</figcaption>
+      <p>Điểm ròng trên kho 60 × 30 × 3</p>
+      <div class="bar"><strong>A*</strong><span><i style="width:62.9%"></i></span><b>69,5</b></div>
+      <div class="bar"><strong>Utility</strong><span><i style="width:100%"></i></span><b>110,5</b></div>
+      <p>A* lấy món gần trị giá 8 điểm, khiến giỏ hết chỗ cho món 49 điểm. Utility chọn ba ngăn cùng cột, giao được 117 điểm và trả 6,5 điểm thời gian.</p>
+      <a href="simulation.html?trap=1&amp;policy=Utility">So sánh hai hành trình →</a>
+    </figure>
+  </section>
+  <nav class="contents" aria-label="Nội dung">
+    <a href="#mo-rong">Các phần bổ sung</a><a href="#bay">9 bẫy</a><a href="#toi-uu">Tối ưu từng thuật toán</a><a href="#doi-xe">Điều phối đội xe</a>
+  </nav>
+  <section id="mo-rong">
+    <span class="tag">01 · Mô hình</span>
+    <h2>Từ đường đi ngắn nhất đến một ca làm việc</h2>
+    <p class="lead">Bài toán gốc cho trước ô đầu và ô đích trên lưới tĩnh. Xe đi ngang hoặc dọc, mỗi bước có chi phí 1. Đáp án là một đường hợp lệ ít bước nhất, hoặc kết luận không có đường.</p>
+    <ol class="steps">
+      <li><h3>Kho có bộ nhớ</h3>Mỗi ngăn lưu mã hàng (SKU), số lượng, trạng thái và thời điểm cập nhật. Xe lấy hàng (Pick) từ ngăn vào giỏ, bổ sung hàng (Fill) theo chiều ngược lại và giao hàng (Drop) tại cửa.</li>
+      <li><h3>Kệ ba tầng</h3>Xe chạy trên sàn 60 × 30 hoặc 120 × 60, đứng cạnh kệ để nâng. Một món ở tầng z mất z tick thao tác. Ở lối xuyên, tầng dưới cho xe đi qua, hai tầng trên vẫn chứa hàng.</li>
+      <li><h3>Kho thay đổi theo thời gian</h3>Mỗi tick là một nhịp mô phỏng. Người đi bộ có thể chắn lối, ngăn có thể hết hàng và lửa lan có thể phá hàng. Xe cập nhật đường đi, đổi đích hoặc hủy thao tác khi có biến cố.</li>
+      <li><h3>Một chuyến có hạn</h3>Ca ngẫu nhiên có 20 món, giỏ tối đa 3 món và một người tuần tra. Hạn là 95 tick ở kho nhỏ, 155 tick ở kho lớn. Xe cần tính cả thời gian tới kệ, nâng và trở về.</li>
+      <li><h3>Nhiều chuyến, nhiều xe</h3>Một hoặc ba xe cùng dùng kho và cửa xuất. Xe giữ chỗ ở ngăn, nhường đường khi tranh ô và quay lại nhận chuyến mới. Ca dài thêm pin, trạm sạc một cổng và hàng nhập.</li>
+      <li><h3>Ba xe và năm người</h3>Ở <a href="fleet.html?stage=5p">5P</a>, ba xe làm việc 360 tick trên kho lớn khi lửa gần cửa. Xe nhận biết người trong phạm vi 3 bước Manhattan và cân nhắc đi vòng hoặc chờ.</li>
+    </ol>
+  </section>
+  <section id="bay">
+    <span class="tag">02 · Tình huống kiểm thử</span>
+    <h2>Chín bẫy trong một chuyến</h2>
+    <p class="lead">Mỗi bẫy đặt trước một tình huống để kiểm tra một quyết định. Chọn tên bẫy để mở đúng lượt trên kho nhỏ. Các lượt này được tách khỏi trung bình 50 seed của mỗi kho.</p>
+    <div class="traps">
+      <div>
+        <h3>Trước khi đi</h3>
+        <article id="bay-1"><a href="simulation.html?trap=1">1 · Tham kệ gần ↗</a>
+          <p>Chọn món gần nhất có thể chiếm chỗ của món giá trị cao. So cả cụm hàng và đường về trước khi dành chỗ trong giỏ.</p></article>
+        <article id="bay-2"><a href="simulation.html?trap=2">2 · Tồn kho lỗi thời ↗</a>
+          <p>Ngăn A đã hết ngay tick 0. Kiểm tra lại mã hàng, trạng thái và số lượng trước khi xuất phát để tránh đi tới kệ trống.</p></article>
+        <article id="bay-3"><a href="simulation.html?trap=3&amp;policy=D%2A%20Lite">3 · Đường thoát bị cắt ↗</a>
+          <p>Cửa còn nguyên nhưng lửa có thể chặn ô duy nhất dẫn vào cửa. Tính cả thời gian nâng và quay về. Ở đây D* Lite bị kẹt, cả bốn cấu hình gốc đều không giao được hàng.</p></article>
+      </div>
+      <div>
+        <h3>Trên đường</h3>
+        <article id="bay-4"><a href="simulation.html?trap=4">4 · Nhường người ↗</a>
+          <p>Xe và người đi ngược chiều trong hẻm một làn. Xe né vào hốc, chờ người qua rồi mới đi tiếp. Hai bên không được trùng ô hay đổi chỗ trực diện.</p></article>
+        <article id="bay-5"><a href="simulation.html?trap=5&amp;policy=D%2A%20Lite&amp;tick=1">5 · Cháy lối xuyên ↗</a>
+          <p>Tick 1, lửa chặn đường dưới kệ. Xe phải tìm lối khác. A* mở 1.711 đỉnh, D* Lite mở 355 đỉnh. Cả hai đạt 64,5 điểm.</p></article>
+        <article id="bay-6"><a href="simulation.html?trap=6&amp;tick=3">6 · Hết hàng giữa đường ↗</a>
+          <p>Tick 3, ngăn đã chọn báo hết. Xe cần hủy đích và xét lại hàng còn lấy được. A* bỏ món 48 điểm, chuyển sang món 26 điểm và giao ở tick 20.</p></article>
+      </div>
+      <div>
+        <h3>Khi nâng và sau khi lấy</h3>
+        <article id="bay-7"><a href="simulation.html?trap=7&amp;tick=7">7 · Nguy hiểm khi nâng ↗</a>
+          <p>Xe đứng yên nhiều tick nên lửa có thể áp sát. A* hủy nâng ở tick 7. Chỉ chuyển món vào giỏ khi thao tác hoàn tất.</p></article>
+        <article id="bay-8"><a href="simulation.html?trap=8&amp;policy=Utility">8 · Ghi tồn kho ↗</a>
+          <p>Ba tầng cùng cột chứa ba món khác nhau. Sau mỗi lần lấy, trừ tồn đúng tầng và cập nhật giỏ để xe không chọn lại món đã lấy.</p></article>
+        <article id="bay-9"><a href="simulation.html?trap=9">9 · Lấy thêm hay về ↗</a>
+          <p>Món tiếp theo có giá trị cao nhưng lối ra đang hẹp dần. So giá trị có thể giao nếu đi thêm với về ngay. A* lấy ba món, Utility lấy hai, cả hai đều kẹt.</p></article>
+      </div>
+    </div>
+    <details><summary>Ba bản đồ bẫy khi chỉ xét đường đi</summary>
+      <p><strong>Ngõ chữ U</strong> khiến xe đi sâu vào hốc nếu chỉ nhìn khoảng cách thẳng tới đích. <strong>Hành lang dài</strong> buộc xe theo lối vòng dù đích ở gần. <strong>Sàn mở</strong> có nhiều đường ngắn bằng nhau, thích hợp để đo ảnh hưởng của cách phá hòa đến số đỉnh mở.</p>
+    </details>
+    <details><summary>Tại sao cùng một bẫy lại có nhiều cách chấm?</summary>
+      <p>Trong bài thử lập kế hoạch trước khi đi, xe duyệt các thứ tự lấy và vị trí đứng cạnh kệ. Xe ưu tiên lấy đủ nhiều món nhất trong giới hạn giỏ, rồi chọn phương án ít tick nhất nếu số món bằng nhau. Trong mô phỏng kho cháy, mỗi món có giá trị riêng. Hai xe cùng giao ba món trong 65 tick vẫn có thể chênh điểm như ở bẫy 1.</p>
+      <p>Sau khi lấy hàng, bộ xử lý bẫy so giá trị trừ chi phí thời gian của hai lựa chọn. Xe chỉ lấy thêm khi còn lối thoát và được điểm cao hơn về ngay. Nếu chưa có đường về, xe chờ. Trong các lượt phát lại, mỗi cấu hình tự chọn đích theo tiêu chí ở bảng dưới.</p>
+    </details>
+  </section>
+  <section id="toi-uu">
+    <span class="tag">03 · Tiêu chí tối ưu</span>
+    <h2>Mỗi thuật toán tối ưu điều gì?</h2>
+    <p class="lead">Một đường tối ưu có ít bước nhất tới đích đã chọn trên bản đồ hiện tại. Một chuyến tối ưu đạt điểm ròng cao nhất trong các phương án hợp lệ. Tìm đúng đường ngắn nhất vẫn có thể đưa xe đến một món ít giá trị.</p>
+    <h3>Chọn một trong bảy cấu hình để xem mô phỏng</h3>
+    <p>Gọi d là khoảng cách Manhattan đến ô đứng cạnh kệ, z là số tick nâng, V là giá trị món hàng. Khoảng cách d bỏ qua vật cản nên đường thực tế có thể dài hơn.</p>
+    <table>
+      <thead><tr><th>Cấu hình</th><th>Cách chọn việc</th><th>Cách đi và giới hạn</th></tr></thead>
+      <tbody>
+        <tr id="astar"><th><a href="simulation.html?trap=1">A* ↗</a></th><td>Chọn ngăn có d + z nhỏ nhất. Khi hết lựa chọn lấy hàng, xe về cửa.</td><td>Mở ô có f = g + h nhỏ nhất. g là số bước đã đi, h là Manhattan tới đích. A* tìm lại đường ngắn nhất trên lưới hiện tại khi ô chặn thay đổi.</td></tr>
+        <tr id="dstar"><th><a href="simulation.html?trap=5&amp;policy=D%2A%20Lite">D* Lite ↗</a></th><td>Cũng chọn d + z nhỏ nhất. Mục tiêu của bộ dẫn đường vẫn là ít bước nhất tới đích hiện tại.</td><td>Cập nhật chi phí từ đích khi ô bị chặn hoặc mở lại. Tái sử dụng kết quả trong cùng chặng có thể giảm số đỉnh mở. Đổi đích thì tìm lại.</td></tr>
+        <tr id="utility"><th><a href="simulation.html?trap=1&amp;policy=Utility">Utility ↗</a></th><td>Chọn U = V × R / (1 + d + z) lớn nhất. R giảm khi gần lửa hoặc ít thời gian dư. Về cửa có U = 0 khi được phép.</td><td>A* tránh thêm ô sát lửa. U xếp hạng lựa chọn hiện tại, không bảo đảm tổng điểm cao nhất cho cả chuyến.</td></tr>
+        <tr id="ddqn"><th><a href="simulation.html?policy=Double-DQN">Double-DQN ↗</a></th><td>Chọn ngăn hoặc về cửa theo Q lớn nhất. Q ước lượng tổng phần thưởng kỳ vọng có chiết khấu từ hành động đó.</td><td>Học và chạy với A*. Mạng trực tuyến chọn hành động tiếp theo, mạng đích ước lượng giá trị khi học. Q có thể dự đoán sai.</td></tr>
+        <tr id="hybrid"><th><a href="simulation.html?study=hybrid&amp;seed=15">DQN + D* ↗</a></th><td>Giữ nguyên mạng Double-DQN đã học với A*, vẫn chọn Q lớn nhất.</td><td>Đổi sang D* Lite khi chạy. Hai đường cùng số bước có thể gặp lửa ở các thời điểm khác nhau.</td></tr>
+        <tr id="direct"><th><a href="simulation.html?study=return&amp;policy=DQN%204C">DQN 4C ↗</a></th><td>Học lại Q trên những chuyến do D* Lite dẫn đường để phản ánh kết quả của cách đi này.</td><td>D* Lite dẫn đường cả khi học và khi thử. Mạng vẫn chỉ ước lượng lợi ích dài hạn.</td></tr>
+        <tr id="guard"><th><a href="simulation.html?study=return&amp;width=120&amp;seed=46">4C + Guard ↗</a></th><td>Kiểm tra đề xuất Q qua ba đoạn đi, nâng và về. Nếu thiếu thời gian dự phòng, xe có hàng ưu tiên về ngay.</td><td>A* thử tuyến khứ hồi, D* Lite lái xe. Giỏ rỗng thì thử ngăn khác, nếu đều trượt vẫn giữ đề xuất đầu. Dự báo lửa có thể sai.</td></tr>
+      </tbody>
+    </table>
+    <details><summary>Cách tính hệ số an toàn, phần thưởng học và biên đường về</summary>
+      <p><strong>Utility.</strong> Gọi F là khoảng cách Manhattan từ mặt kệ tới lửa và S là số tick dư ước tính. Khi F ≤ 1 hoặc S ≤ 0, đặt U = −1. Các ngăn còn lại dùng R = min(1, (F − 1)/9) × min(1, S/20).</p>
+      <p><strong>Double-DQN một chuyến.</strong> Phần thưởng mỗi chặng bằng thay đổi điểm ròng chia 100. Mỗi chặng tương lai được nhân thêm hệ số 0,99. Lúc đánh giá, dashboard báo điểm ròng thực tế theo chuyến.</p>
+      <p><strong>Guard.</strong> Trừ thời lượng cả chuyến khỏi thời gian còn lại. Tại mỗi ô trên tuyến ngoài cửa, lấy khoảng cách tới lửa chia cho 2 lần xác suất lan rồi trừ thời điểm dự kiến rời ô. Lấy giá trị nhỏ nhất trong các biên trên, trừ thêm 2 tick dự phòng. Tuyến đạt khi biên còn dương.</p>
+    </details>
+    <details><summary>DFS, BFS, UCS, GBFS và các biến thể A* trên lưới tĩnh</summary>
+      <dl>
+        <dt>DFS và DFS có hướng</dt><dd>Tìm một đường khả thi theo chiều sâu. Ưu tiên ô gần đích có thể đổi đường tìm được. Cả hai không bảo đảm ít bước nhất.</dd>
+        <dt>BFS và BFS hai chiều</dt><dd>Mở từng lớp từ một hoặc hai đầu. Với giá bước bằng nhau, BFS tìm đường ít bước nhất. Bản hai chiều cần nối hai miền theo đúng lớp khoảng cách.</dd>
+        <dt>UCS / Dijkstra</dt><dd>Ưu tiên chi phí đã đi g nhỏ nhất, tối thiểu hóa tổng chi phí với cạnh không âm. Ở đây mỗi bước giá 1 nên kết quả tối ưu trùng độ dài BFS.</dd>
+        <dt>GBFS</dt><dd>Ưu tiên ước lượng h nhỏ nhất, bỏ qua chi phí đã đi. Có thể chọn đường vòng dài khi gặp hốc chữ U.</dd>
+        <dt>A* cắt nhánh, phá hòa và tra bảng</dt><dd>Cùng tìm đường ít bước nhất. Cắt nhánh dùng độ dài một đường đã có làm cận trên. Phá hòa ưu tiên h nhỏ khi cùng f. Tra bảng dùng khoảng cách sàn tĩnh làm cận dưới khi chỉ thêm vật cản.</dd>
+        <dt>Weighted A* và IDA*</dt><dd>Weighted A* ưu tiên g + w × h, với w &gt; 1 có thể mất đường ngắn nhất. IDA* tăng dần ngưỡng g + h, giữ được tối ưu với ước lượng không vượt chi phí thật nhưng có thể duyệt lại nhiều ô.</dd>
+        <dt>BFS theo thời gian</dt><dd>Với quỹ đạo người đã biết trong bài thử, duyệt cặp (ô, tick) và cho phép chờ để tìm thời điểm đến sớm nhất mà không trùng ô hoặc đổi chỗ với người.</dd>
+      </dl>
+    </details>
+    <p><a href="simulation.html?study=return#overall">Đối chiếu 700 lượt của 7 cấu hình →</a> Mỗi cấu hình gặp cùng 100 kịch bản. So điểm ròng cùng tỷ lệ giao, cháy và kẹt. Số đỉnh mở đo khối lượng tìm kiếm, thời gian chạy còn phụ thuộc máy.</p>
+  </section>
+  <section id="doi-xe">
+    <span class="tag">04 · Điều phối đội xe</span>
+    <h2>Khi nhiều xe dùng chung một cửa</h2>
+    <p class="lead">Ở ca lấy và bổ sung hàng, mỗi kiện đặt xong lên kệ được cộng 20 điểm. Hàng xuất chỉ ghi điểm tại cửa. Mana là đơn vị năng lượng của xe. Từ 5N, rẽ 90° tốn thêm 0,5 mana, quay đầu tốn thêm 1 mana.</p>
+    <div class="score">
+      <strong>Điểm đội 5P = giá trị giao + 20 × số kiện Fill − 100 × số xe cháy − 0,1 × tổng mana đã dùng</strong>
+      <p>Ví dụ ở <a href="fleet.html?stage=5o&amp;mode=mixed&amp;seed=0&amp;tick=44&amp;scope=case">5O, seed 0</a>, ba xe giao 48 điểm, đặt 3 kiện lên kệ, dùng 129 mana và không cháy. Điểm cuối ca bằng 48 + 60 − 12,9 = 95,1.</p>
+    </div>
+    <p>Ba mạng Double-DQN lần lượt chấm việc cho từng xe, số xe được nhận việc và thời điểm sạc. Luật phân công, kiểm tra pin và phân xử bước đi có thể thay đổi đề xuất của mạng. Từng phiên bản dưới đây cải tiến một phần của quyết định chung, chưa có bảo đảm tối ưu toàn ca.</p>
+    <dl>
+      <dt><a href="fleet.html?seed=4&amp;tick=7">5B · Nhường đường</a></dt>
+      <dd>Giữ riêng ngăn hàng cho mỗi xe. Chọn tổ hợp bước hợp lệ ở tick kế tiếp, tránh trùng ô và đổi chỗ trực diện. Xe có thể phải chờ dù đường riêng đang thông.</dd>
+      <dt><a href="fleet.html?stage=5c">5C · Phân công</a></dt>
+      <dd>Xếp việc theo Q. Bản ghép chọn tổ hợp có điểm phân công cao sau khi loại trùng ngăn và trừ điểm các đích quá gần nhau. Bản linh hoạt còn giảm số xe khi lửa đến gần cửa.</dd>
+      <dt><a href="fleet.html?stage=5d">5D · Số xe</a> / <a href="fleet.html?stage=5e">5E · Sạc</a></dt>
+      <dd>5D chọn giới hạn xe nhận việc theo Q mỗi 10 tick. 5E so Q của tiếp tục và về sạc, cân nhắc pin còn lại và thời gian chờ trạm một cổng.</dd>
+      <dt><a href="fleet.html?stage=5f">5F · Phối hợp</a> / <a href="fleet.html?stage=5g">5G · Dự phòng</a></dt>
+      <dd>5F ghép ba quyết định và thêm việc Fill. 5G xét cả đường đi lẫn về, lọc chuyến thiếu thời gian, thiếu pin hoặc quá gần lửa trước khi ghép việc.</dd>
+      <dt><a href="fleet.html?stage=5h">5H · Giao hàng</a> / <a href="fleet.html?stage=5i">5I · Ghép chuyến</a> / <a href="fleet.html?stage=5j">5J · Cân bằng</a></dt>
+      <dd>5H xét giá trị có thể giao và biên an toàn thấp nhất trên tuyến. 5I thử ghép một kiện nhập với tối đa ba món lấy. 5J trừ phần giá trị hàng xuất có thể mất khi đi vòng để Fill.</dd>
+      <dt><a href="fleet.html?stage=5k">5K · Lối về</a> / <a href="fleet.html?stage=5l">5L · Pin cả chuyến</a></dt>
+      <dd>5K so biên lửa của hai đường ngắn ứng viên. 5L dự tính cả thời gian chờ sạc, sạc đầy và năng lượng cần cho toàn bộ giỏ.</dd>
+      <dt><a href="fleet.html?stage=5m">5M · Ba xe</a> / <a href="fleet.html?stage=5n">5N · Phí xoay</a> / <a href="fleet.html?stage=5o">5O · Lửa gần cửa</a></dt>
+      <dd>5M phân tán đích giữa ba xe theo độ gấp và giá trị chuyến. 5N ưu tiên tuyến ít xoay khi các đường ngắn đều đủ an toàn. 5O xét tốc độ lửa lan gần cửa để quyết định đi sâu hay quay về.</dd>
+      <dt id="5p"><a href="fleet.html?stage=5p">5P · Né người</a></dt>
+      <dd>Trên sàn tĩnh, BFS tìm số bước tối thiểu rồi quy hoạch động chọn đường ít tốn phí xoay nhất trong các đường ngắn nhất. Khi phát hiện người, A* xét vị trí, hướng và thời gian trong tối đa 5 tick. Xe chọn phương án có tổng chi phí đi, xoay, chờ, đến gần người và quãng đường ước tính còn lại thấp nhất. Xe thực hiện một bước rồi quan sát lại.</dd>
+    </dl>
+    <p class="score"><strong>Đọc kết quả 5O và 5P.</strong> So các cặp ca có cùng kho, người, hàng và lửa. Xem riêng giá trị giao, số kiện Fill, số xe cháy, mức pin và số lượt xe ở sát người. Một xe đứng gần người trong ba tick đóng góp ba lượt xe–tick. <a href="fleet.html?stage=5p&amp;subset=holdout#objectives">Xem bộ kiểm tra độc lập →</a></p>
+  </section>
+</main>
+<footer><a href="#bai-toan">↑ Đầu trang</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/CAY_THUAT_TOAN.md">Cây thuật toán và mã nguồn ↗</a></footer>
+</body>
+</html>

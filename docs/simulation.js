@@ -320,6 +320,7 @@ function pause(){
 function seek(t){
   progress=clamp(t,0,finish());pause();paint();
 }
+const guideSections={"A*":"astar","D* Lite":"dstar","Utility":"utility",[learned]:"ddqn",[combined]:"hybrid",[direct]:"direct",[guarded]:"guard"};
 function loadRun(at=0){
   warehouse=maps[+el("size").value];
   const index=+el("scene").value;
@@ -334,6 +335,10 @@ function loadRun(at=0){
   el("nodes").textContent=num(totalNodes(run));
   el("story").textContent=index<traps.length?traps[index][1]:
     "Seed "+(index-traps.length)+" · Cùng 20 món hàng, một người tuần tra và một đám cháy cho "+policies.length+" cấu hình. Ô A2 là SKU A ở tầng 2.";
+  el("trapGuide").hidden=index>=traps.length;
+  el("trapGuide").href="guide.html#bay-"+(index+1);
+  el("goalGuide").href="guide.html#"+guideSections[policy];
+  el("goalGuide").textContent=policy+" tối ưu gì? ↗";
   if(hybrid||riskStudy)showPairs(index);
   dashboard();showDecisions();seek(at);
 }
@@ -566,7 +571,8 @@ function showOverall(){
   el("tradeoff").textContent="Utility có "+num(u.fire)+"% lượt cháy và "+num(u.stuck)+"% lượt kẹt. Mỗi lần cháy bị trừ 100 điểm, còn khi kẹt chỉ mất chi phí thời gian và hàng chưa giao. Double-DQN giao được hàng ở "+num(q.success)+"% lượt, với giá trị trung bình "+num(q.cargo*100/q.success)+" mỗi lần giao thành công, so với "+num(u.cargo*100/u.success)+" của Utility. D* Lite mở trung bình "+num(d.nodes)+" đỉnh mỗi chuyến so với "+num(a.nodes)+" của A*.";
 }
 showOverall();
-loadRun();
+const startTick=Number(params.get("tick"));
+loadRun(Number.isInteger(startTick)?startTick:0);
 if(window.ResizeObserver){
   new ResizeObserver(paint).observe(el("map"));
   new ResizeObserver(gantt).observe(el("timeline"));

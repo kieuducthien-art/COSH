@@ -9,7 +9,10 @@ body{margin:0;background:#f6f5ef;color:#142e32;font-family:Inter,"Segoe UI",sans
 main{height:500vh}
 section{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto}
 header,footer{display:flex;align-items:center;justify-content:space-between;margin:0 5vw;padding:23px 0;gap:16px}
-header{border-bottom:1px solid #c9cec7}
+header{border-bottom:1px solid #c9cec7;flex-wrap:wrap}
+header div{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:13px;font-weight:600}
+header a{color:#08665a}
+@media(max-width:440px){header div{font-size:12px;gap:8px}}
 header strong{font-size:21px;letter-spacing:-1px;display:flex;align-items:center;gap:11px}
 .logo{width:26px;height:23px;background:repeating-linear-gradient(90deg,#08776d 0 7px,transparent 7px 10px);transform:skewY(-20deg)}
 small,button,.label{font:600 12px/1.5 "Courier New",monospace;letter-spacing:1px;text-transform:uppercase}
@@ -42,7 +45,7 @@ button{padding:9px 6px}
 @media(max-height:540px){header,footer{padding:7px 0}h1{font-size:31px;margin:6px 0}p{font-size:12px}article{margin-top:6px}}
 </style>
 <main><section>
-<header><strong><span class="logo"></span>COSH</strong><div style="display:flex;gap:14px;font-size:13px;font-weight:600"><a style="color:#08665a" href="simulation.html?study=return&amp;width=120&amp;seed=46">Một chuyến</a><a style="color:#08665a" href="fleet.html?stage=5p">Né người 5P ↗</a></div></header>
+<header><strong><span class="logo"></span>COSH</strong><div><a href="guide.html">Bài toán</a><a href="simulation.html?study=return&amp;width=120&amp;seed=46">Một chuyến</a><a href="fleet.html?stage=5p">Né người 5P ↗</a></div></header>
 <div id="stage"><canvas aria-label="Mô hình kho ba tầng với xe nâng, nhân viên và băng chuyền nhập xuất"></canvas>
 <article aria-live="polite"><span class="label" id="label"></span><h1></h1><p></p></article></div>
 <footer><div class="meter"></div><nav aria-label="Các chặng"></nav><span id="status"></span>
