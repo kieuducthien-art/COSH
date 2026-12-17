@@ -220,3 +220,10 @@
 - [Giải phẫu 5R](GIAI_PHAU.md#tang-5r) · [Notebook](notebooks/05r_doi_mat_ke.ipynb) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r#objectives).
 - [400 ca độc lập](results/p5r_holdout.csv) dùng seed 240000–240199. So với 5Q, giảm 1,52% mana trung bình, giao giảm 1,270 điểm/ca chỉ lấy và 0,640 điểm/ca khi có fill, fill giảm 6 kiện. Chưa vượt 5O về giá trị giao hoặc 5P về fill. Không có xe 5R cháy hay cạn pin trong 400 ca độc lập và 1.292 ca hồi quy.
 - Đạt 237 kiểm thử hiện có và 8 kiểm thử mới. Đã chạy notebook 05R và kiểm tra 80 lượt phát lại trên Chrome, gồm hai liên kết đổi mặt kệ, bộ lọc, phát, dừng, đổi thuật toán và màn hình 390 px.
+
+## 17-12-2026 · 5S · Ghép đơn và chuyến về tay không
+
+- Huấn luyện tiếp ba mạng Double-DQN từ 5R qua 192 ca. Chọn mốc 192. Thêm mười biến phân công, ghép tối đa hai điểm lấy tiếp theo, phạt chuyến về tay không và kiểm tra lại đường thoát. Giữ cảm biến 3 ô, năm người đi bộ, pin 200 mana.
+- [Giải phẫu 5S](GIAI_PHAU.md#tang-5s) · [Notebook](notebooks/05s_ghep_don.ipynb) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives).
+- Giữ [đợt thử đầu](results/p5s_pilot.csv) có ba sự cố trong hồi quy sau khi sửa lối thoát. Bản cuối qua 718 ca hồi quy và 200 ca độc lập, không xe cháy hoặc cạn pin. Trên bộ độc lập, 5S giảm 16 chuyến tay không và 6,93% mana so với 5R, fill vượt 5P 8 kiện. Giao vẫn thấp hơn 5O ở cả hai chế độ.
+- 245 kiểm thử cũ và 11 kiểm thử 5S đạt. Kiểm tra 80 lượt phát lại trên Chrome, bộ lọc, nút ghép đơn, phát, tạm dừng và đặt lại.

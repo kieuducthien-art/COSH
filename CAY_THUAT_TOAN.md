@@ -2,7 +2,7 @@
 
 **Câu hỏi xuyên suốt** — Xe có thể lấy thêm một món và vẫn kịp mang hàng về cửa không? Để trả lời, COSH phải ghép ba quyết định. Bộ tìm đường chọn lối đi, bộ chọn việc quyết định có ghé kệ, còn bộ điều phối quyết định xe nào đi và khi nào phải quay về.
 
-[Đồ thị](#do-thi) · [Kho và chín bẫy](#kho) · [Một chuyến](#mot-chuyen) · [Đội xe](#doi-xe) · [5G đến 5R](#toi-uu) · [Theo dõi một ca mô phỏng](#vi-du) · [Đọc kết quả](#ket-qua)
+[Đồ thị](#do-thi) · [Kho và chín bẫy](#kho) · [Một chuyến](#mot-chuyen) · [Đội xe](#doi-xe) · [5G đến 5S](#toi-uu) · [Theo dõi một ca mô phỏng](#vi-du) · [Đọc kết quả](#ket-qua)
 
 ```text
 COSH
@@ -29,7 +29,8 @@ COSH
     ├── 5N → 5O        Phí xoay → giữ hành lang về khi lửa gần cửa
     ├── 5P             Năm người đi bộ → cảm biến 3 ô → đổi đường trong 5 tick
     ├── 5Q             Gom đơn gần nhau → kiểm tra lối hẹp → lấy thêm trên đường về
-    └── 5R             Ước lượng thời gian qua làn → thử mặt kệ khác → kiểm tra lại đường về
+    ├── 5R             Ước lượng thời gian qua làn → thử mặt kệ khác → kiểm tra lại đường về
+    └── 5S             Ghép tối đa hai điểm lấy tiếp theo → báo đồng đội → xét lại từng điểm
 ```
 
 Cây trên nhóm theo bài toán. Các nhánh sau có thể dùng lại nhiều nhánh trước. Ví dụ, 5O vừa dùng mạng Q để chấm việc, vừa tính đường trên lưới, vừa dùng luật tránh va chạm. Xem [kiến trúc thư mục](ARCHITECTURE.md) để tìm nơi đặt mã và [nhật ký](NHAT_KY.md) để tra lịch sử.
@@ -219,7 +220,7 @@ Xe còn phải tránh người và ô vừa bắt lửa. Phân xử từng bư�
 Ví dụ cho [ngưỡng 5C](configs/p5c_selected.json), đội ba xe có giới hạn bằng số mốc trong `[7, 13, 19]` mà khoảng cách lửa tới cửa vượt qua. Nếu lửa cách 14 ô, giới hạn là 2. Nếu lửa cách đúng 7 ô, giới hạn là 0. Các mốc này thuộc bản 5C, còn các tầng sau có hiệu chỉnh riêng.
 
 <a id="toi-uu"></a>
-## 5. Từ 5G đến 5R · Mỗi lần sửa giải quyết điểm yếu nào?
+## 5. Từ 5G đến 5S · Mỗi lần sửa giải quyết điểm yếu nào?
 
 Các số trong ngoặc là số biến **cho một ứng viên phân công**, đối chiếu từ lớp đầu tiên của các [tệp trọng số](data/checkpoints). Từ 5F tới 5P, mạng giới hạn số xe giữ 22 biến và mạng sạc giữ 20 biến. Số biến lớn hơn tự nó chưa chứng minh chính sách tốt hơn.
 
@@ -240,7 +241,8 @@ Các số trong ngoặc là số biến **cho một ứng viên phân công**, �
     ├── 5O (78)   sau lần lấy tiếp theo còn vượt được vùng lửa trước cửa?
     ├── 5P (84)   có người trong 3 ô, xe nên đi tiếp, chờ hay rẽ sang lối khác?
     ├── 5Q (92)   ghé thêm một kệ có đủ bù chi phí và còn đường về không?
-    └── 5R (100)  còn mặt kệ nào cùng đơn với đủ thời gian đi và về không?
+    ├── 5R (100)  còn mặt kệ nào cùng đơn với đủ thời gian đi và về không?
+    └── 5S (110)  có thể làm thêm việc nào trên đường về để bớt chuyến trống?
 ```
 
 ### 5G–5J · Chọn đúng chuyến
@@ -259,6 +261,21 @@ Các số trong ngoặc là số biến **cho một ứng viên phân công**, �
 - **[5M · Ba xe](src/planners/rl_dqn/relay.py)** — Đưa khoảng cách tới đích đồng đội, độ gấp của chuyến, số kiện chờ và khả năng ghép việc vào điểm chọn. Khi lửa xa cửa, xe có thể phục vụ hàng xa sớm rồi tăng ưu tiên fill. Khi lửa lan ngang gần cửa, hạn chế việc đi sâu qua phía có nguy cơ bị chặn.
 - **[5N · Phí xoay](src/planners/rl_dqn/eco.py)** — So hai đường ngắn theo hướng hiện tại và ưu tiên đường ít xoay khi đủ an toàn. [MeteredVehicle](src/simulation/steering.py) tính phí trên bước **thực hiện sau phân xử**, kể cả bước né. Bước đầu chưa có hướng. Rẽ 90° tốn thêm 0,5 mana, quay 180° thêm 1. Đứng yên giữ nguyên hướng. Chọn giữa hai đường ngắn chưa bảo đảm tìm được đường tiết kiệm pin nhất trên toàn bản đồ.
 - **[5O · Lửa gần cửa](src/planners/rl_dqn/gate.py)** — Tám biến mới mô tả mức tăng diện tích cháy trong tám tick, áp lực thời gian ở cửa, cơ hội ghép fill, phí xoay và giá trị so với năng lượng hoặc thời gian dư. Bộ điều phối còn kiểm tra lối về, giới hạn việc đi sâu sau khi có hàng và thử rẽ sớm sang phía cửa. Sau hai tick nhường liên tiếp, xe đang đi làm việc thử tránh vị trí đồng đội.
+
+### 5S · Ghép đơn theo đường về
+```text
+Double-DQN 5S
+├── Lọc nhiệm vụ đầu theo pin, sức chứa và đường thoát
+├── Xét thêm 0, 1 hoặc 2 điểm lấy gần kệ đầu
+│   ├── Tính đường qua lối đi bằng BFS và định giá phần đi vòng
+│   └── Chấm điểm bằng mạng 110 đầu vào kết hợp luật ưu tiên
+├── Đặt trước điểm đầu, báo các điểm dự kiến cho xe khác
+└── Mỗi lần hoàn tất một việc
+    ├── Kiểm tra lại hàng, người đi bộ, lửa, pin và chỗ trống
+    └── Quyết định đi tiếp, đổi đơn hoặc về cửa
+```
+
+[Mã nguồn](src/planners/rl_dqn/bundles.py) · [Công thức và kết quả](GIAI_PHAU.md#tang-5s) · [So sánh bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives)
 
 ### 5R · Khi lửa tiến gần kệ
 ```text

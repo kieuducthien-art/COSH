@@ -1,0 +1,21 @@
+{
+  "seed": 871,
+  "train_start": 250000,
+  "episodes": 192,
+  "validate_every": 64,
+  "block": 16,
+  "validation_start": 251000,
+  "validation_seeds": 20,
+  "lr": 0.00024,
+  "workers": 10,
+  "bundle": 1.4,
+  "follow": 2,
+  "pair_s": 1.2,
+  "radius": 16,
+  "max_extra": 30,
+  "q_weight": 0.65,
+  "selected_s": [
+    2,
+    0
+  ]
+}

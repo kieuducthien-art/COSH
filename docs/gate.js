@@ -19,7 +19,8 @@ function setupGate(section,info){
 
 function gateStatus(t){
   if(stage5p)flowPanel(t);
-  if(stage5r)crossingPanel(t);
+  if(stage5s)bundlesPanel(t);
+  else if(stage5r)crossingPanel(t);
   const distance=i=>run.limits[Math.min(i,run.limits.length-1)][0];
   const next=run.limits.findIndex((v,i)=>i>t&&v[0]<distance(t));
   $("gateRead").textContent="Lửa cách cửa "+distance(t)+" ô";
@@ -43,7 +44,7 @@ function gateBreakdown(rows,scope,region){
   if(stage5p)flowReport(rows,scope);
   const panel=$("relayNetwork");
   panel.closest("details").hidden=scope!=="all"||region!=="near";
-  panel.replaceChildren(stage5r?"Giữ luật 5R và thay riêng trọng số. Đối chiếu với mạng 5Q đóng băng trên 30 seed phát triển 220000–220029.":stage5q?"Giữ luật 5Q, so trọng số 5P đóng băng với trọng số 5Q trên 30 seed phát triển 188000–188029.":stage5p?"Giữ nguyên luật 5P và thay trọng số 5O bằng trọng số đã học trên 30 seed phát triển 172000–172029.":"Thử đổi riêng trọng số trên 30 seed 153000–153029, giữ bộ điều phối 5O.");
+  panel.replaceChildren(stage5s?"Giữ luật 5S, so sánh trọng số 5R đóng băng và 5S đã học trên 30 seed phát triển 240000–240029.":stage5r?"Giữ luật 5R và thay riêng trọng số. Đối chiếu với mạng 5Q đóng băng trên 30 seed phát triển 220000–220029.":stage5q?"Giữ luật 5Q, so trọng số 5P đóng băng với trọng số 5Q trên 30 seed phát triển 188000–188029.":stage5p?"Giữ nguyên luật 5P và thay trọng số 5O bằng trọng số đã học trên 30 seed phát triển 172000–172029.":"Thử đổi riêng trọng số trên 30 seed 153000–153029, giữ bộ điều phối 5O.");
   for(const m of [true,false]){
     const group=challenger.network.filter(r=>r.mixed===m);
     const a=group.find(r=>r.policy!==learned),b=group.find(r=>r.policy===learned);

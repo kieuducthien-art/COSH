@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Ghép đơn 5S](#tang-5s) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives)
+
 [Đổi mặt kệ 5R](#tang-5r) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r#objectives)
 
 [Giao và fill 5Q](#tang-5q) · [Đối chiếu ba tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5q#objectives)
@@ -857,6 +859,61 @@ Khi lửa cách cửa tối đa 12 ô, 5R giao trung bình 10,23 điểm/ca ch�
 Ở seed 240042 có fill, cả 5Q và 5R đều đặt được hai kiện và không giao được hàng. 5Q có một xe cháy, 5R không mất xe và dùng thêm 1 mana. Chênh lệch điểm tổng ở ca này là +99,9 nhờ tránh mất xe. Tổng lượt xe cách người tối đa một ô của 5R là 591, so với 582 của 5Q. Đây là số lượt tiếp cận gần, không phải số va chạm.
 
 Trong 20 lượt phát lại 5R có fill, hai lần đổi mặt kệ đã được ghi nhận. Xe 1 ở seed 220012 đổi từ (9,111) sang (10,112) để lấy hàng tại kệ (10,111,1) ở tick 24 rồi giao tại tick 47. Xe 3 ở seed 220015 đổi từ (3,104) sang (3,102) nhưng không lấy được hàng. Hai ví dụ mô tả cách xử lý, chưa đủ để kết luận đổi mặt kệ luôn có lợi.
+
+<a id="tang-5s"></a>
+## 24. Tầng 5S · Có thể ghép thêm đơn nào trên đường về?
+
+[Mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s) · [So sánh bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives) · [Notebook](notebooks/05s_ghep_don.ipynb)
+
+**Bài toán** · Ba xe dùng chung một cửa trong kho 120 × 60. Mỗi ca kéo dài 360 tick, với 20 món cần lấy, năm người đi bộ và lửa gần cửa. Chế độ hỗn hợp có thêm sáu kiện fill, mỗi kiện trị giá 20 điểm. Điểm giao chỉ ghi nhận khi xe về cửa. Mỗi xe xuất phát với 200 mana, mất 1 mana mỗi tick hoạt động kể cả khi chờ và 0,5 mana mỗi góc xoay 90°.
+
+### Từ quan sát đến quyết định
+
+1. **Quan sát.** Kế thừa cảm biến bán kính Manhattan 3 ô và A* dự báo 5 tick từ 5P. Mỗi bước xe biết ý định đi một ô tiếp theo của người trong vùng, sau đó dự đoán bằng chuyển động gần đây. Lớp đặt chỗ chung vẫn chặn trùng ô và đổi chỗ trực diện. Bộ tạo tình huống có lịch lửa để bố trí tuyến thoát cho người. Bộ điều phối xe chỉ đọc đám cháy hiện tại và lịch sử.
+2. **Lập kế hoạch ghép.** Với mỗi điểm đầu hợp lệ, xét tối đa hai điểm lấy khác trong bán kính Manhattan 16 ô quanh điểm đầu, có đủ chỗ trong giỏ và chưa được đồng đội dự kiến ghé. Mỗi chặng dùng khoảng cách BFS trên lối đi. Gọi `Δ` là thời gian tăng so với đi thẳng về sau điểm đầu, tính cả nâng. Chỉ giữ phương án có `Δ ≤ 30`, đủ thời gian, còn dự trữ 22 mana theo ước lượng và đủ biên lửa. Chọn chuỗi có `G = tổng giá trị lấy thêm − 0,65 × Δ` lớn nhất nếu G dương. Đây là tìm kiếm cục bộ. Ước lượng ban đầu chưa tính mọi lần chờ hay xoay phát sinh, xe vẫn phải kiểm tra lại từng điểm.
+3. **Phân công.** [Mạng phân công](src/planners/rl_dqn/bundles.py) mở rộng 100 đầu vào của 5R thành 110. Mười biến mới gồm độ dài chuỗi, G, quãng đường tiết kiệm ước tính, phần đi vòng, biên thời gian, ý định xe khác, điểm đã dự kiến tiếp theo, khả năng ghép fill với lấy, trạng thái chuyến chưa có hàng và số lần về tay không. Điểm ưu tiên kết hợp Q với luật thưởng khi tiết kiệm đường và trừ khi trùng ý định. Chỉ điểm đang làm được giữ chỗ chắc chắn. Kế hoạch đi tiếp có thể thay đổi sau từng nhiệm vụ.
+4. **Giảm chuyến trống.** Xe ở cửa tránh nhận lại đơn vừa bị hủy và hạn chế xuất phát cho một điểm đồng đội có thể tiện đường ghé. Khi xe chưa có hàng quay về, nó được xét một điểm lấy với tối đa 12 tick đi vòng và biên lửa ít nhất 5 tick. Xe đã yêu cầu sạc tiếp tục về trạm. Nếu lửa có thể cắt lối về ở mép trên, xe hủy chặng đi sâu hơn, kể cả sau khi fill thành công.
+5. **Học và chọn cấu hình.** [Ba mạng](experiments/train_p5s.py) chọn số xe, phân công và sạc được học tiếp từ 5R qua 192 ca. Double-DQN dùng mạng trực tuyến chọn hành động tiếp theo, mạng đích định giá hành động đó. Hàm điểm trạng thái dùng trong huấn luyện là `5 × điểm giao + 4 × giá trị fill − 1,04 × mana − 0,6 × lượt nhường − 45 × chuyến tay không − 1.000 × chỉ báo mất xe`. Điểm báo cáo chung vẫn là `giao + 20 × số kiện fill − 100 × số xe cháy − 0,1 × mana`.
+6. **Đếm chuyến.** Rời ô cửa bắt đầu một chuyến. Quay về mà không giao hàng và chưa fill được kiện nào tính là tay không. Fill thành công rồi quay về với giỏ trống vẫn là một chuyến hữu ích. Cột nhiều việc đếm chuyến về đã hoàn tất ít nhất hai việc, kể cả lấy nhiều kiện. Một chuyến bị gián đoạn trước khi về nằm ở cột chưa về. Kiểm tra [nhật ký từng ca](results/p5s_audit.csv) để biết số kế hoạch đề xuất, số kế hoạch làm được hai việc đầu và số hoàn tất cả chuỗi theo thứ tự. Một chuyến có thể có nhiều kế hoạch nối tiếp.
+
+### Các bộ ca
+
+- [Huấn luyện](results/p5s_training.csv) dùng seed 250000–250191. [Kiểm định](results/p5s_validation.csv) dùng 251000–251019 cho cả hai chế độ. Cả ba mốc 64, 128 và 192 đều gặp một ca cháy ở 251003 khi có fill. Chọn mốc 192 theo điểm kiểm định, sửa bộ lọc lối về và giữ ca đó trong hồi quy.
+- [Hiệu chỉnh](results/p5s_calibration.csv) dùng 100 seed phát triển 240000–240099 cùng 41 seed rủi ro. Chọn phương án số 2 khi chỉ lấy và số 0 khi có fill, đánh số từ 0. [Hồi quy](results/p5s_regression.csv) kiểm tra 359 seed gồm các ca rủi ro, 240100–240199, kiểm định và toàn bộ đợt thử đầu sau khi bỏ trùng. Các bộ này dùng để phát triển thuật toán.
+- [Đợt thử đầu](results/p5s_pilot.csv) dùng 260000–260199. Xe cháy trong ba ca tại hai seed 260130 và 260167. Ở 260130, xe vừa fill xong tiếp tục đi xa trong khi lửa có thể cắt làn bắc. Ở 260167, xe mắc kẹt khi quay về từ kệ phía nam. Bản cuối bổ sung kiểm tra thời gian qua làn bắc khi khe phía đông còn tối đa bốn ô và hạn chế chuyến dài xuống phía nam khi điểm cháy ban đầu ở gần mép trên. Để tránh đánh giá trên những ca đã xem, toàn bộ 200 seed này được chuyển vào hồi quy. Bộ đánh giá cuối dùng 100 seed mới, mỗi seed chạy hai chế độ.
+- [Phát lại](results/p5s_bundles.csv) hiển thị 20 seed đầu của bộ phát triển cho mỗi chế độ. Bấm **Tới lần ghép đơn** để xem thứ tự kệ dự kiến, sau đó xem sự kiện lấy, fill và giao. Bảng dưới dùng bộ độc lập riêng.
+
+### Đánh giá độc lập
+
+**[200 ca đối chiếu](results/p5s_holdout.csv)** · Seed 270000–270099, hai chế độ mỗi seed, bốn thuật toán mỗi ca.
+
+| Chế độ | Tầng | Giao/ca | Fill tổng | Mana/ca | Mana/100 điểm hàng | Xe cháy | Chạm 0 | Điểm tổng/ca |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Chỉ lấy | 5O | 64,310 | — | 92,4000 | 143,68 | 0 | 0 | 55,070 |
+| Chỉ lấy | 5P | 61,110 | — | 86,5600 | 141,65 | 0 | 0 | 52,454 |
+| Chỉ lấy | 5R | 59,070 | — | 80,1200 | 135,64 | 0 | 0 | 51,058 |
+| Chỉ lấy | 5S | 55,930 | — | 70,6500 | 126,32 | 0 | 0 | 48,865 |
+| Lấy + fill | 5O | 55,800 | 256 | 133,6500 | 124,91 | 0 | 0 | 93,635 |
+| Lấy + fill | 5P | 52,320 | 248 | 126,7100 | 124,32 | 0 | 0 | 89,249 |
+| Lấy + fill | 5R | 48,870 | 253 | 128,3000 | 128,98 | 0 | 0 | 86,640 |
+| Lấy + fill | 5S | 47,470 | 256 | 123,3200 | 124,98 | 0 | 0 | 86,338 |
+
+**Kết quả 5S so với 5R.** Số chuyến về tay không giảm từ 126 xuống 110 (−12,70%), mana trung bình giảm từ 104,21 xuống 96,985 (−6,93%). Có 256 kiện fill, hơn 5R 3 kiện và hơn 5P 8 kiện. Giá trị giao thấp hơn 5O 8,38 điểm/ca khi chỉ lấy và 8,33 điểm/ca khi có fill. Điểm tổng bình quân giảm từ 68,849 xuống 67,602. Trong 200 ca độc lập, 5S không có xe cháy, cạn pin, trùng ô hoặc đổi chỗ trực diện. Mức pin thấp nhất là 90/200.
+
+### Chuyến đã hoàn thành và giới hạn
+
+| Chế độ | Tầng | Đã về | Tay không | Tỷ lệ tay không | ≥ 2 việc | Fill kèm giao |
+|---|---|---:|---:|---:|---:|---:|
+| Chỉ lấy | 5R | 185 | 48 | 25,95% | 40 | 0 |
+| Chỉ lấy | 5S | 165 | 39 | 23,64% | 36 | 0 |
+| Lấy + fill | 5R | 332 | 78 | 23,49% | 117 | 116 |
+| Lấy + fill | 5S | 331 | 71 | 21,45% | 113 | 113 |
+
+- **Ghép đơn.** Trong 274 kế hoạch, xe làm đúng hai điểm đầu rồi giao hàng 102 lần và hoàn tất toàn bộ chuỗi 83 lần. Số chuyến thực hiện ít nhất hai việc giảm từ 157 xuống 149. Tổng số chuyến cũng giảm từ 517 xuống 496, vì vậy chưa thể quy toàn bộ mức tiết kiệm cho ghép đơn. Trên 718 ca hồi quy, hai tầng cùng có 424 chuyến tay không. Mức giảm trên bộ độc lập chưa lặp lại ở mọi tập.
+- **Giao và fill.** Khi chỉ lấy, 5S giao nhiều hơn 5R ở 10 ca, bằng ở 71 và thấp hơn ở 19. Khi có fill, số ca tương ứng là 12, 71 và 17. Về fill, 5S tốt hơn ở 10 ca, bằng 84 và kém 6. Ở seed 270096, 5S giao ít hơn 64 điểm trong cả hai chế độ. Bộ lọc đường thoát có thể hủy những chuyến xa có giá trị cao. Trong 25 seed lửa cách cửa tối đa 12 ô, chế độ hỗn hợp chỉ đạt 4,12 điểm giao/ca, so với 61,92 ở 75 seed còn lại.
+- **Năng lượng.** Tính gộp hai chế độ, mana cho 100 điểm hàng giảm từ 131,46 xuống 125,47 so với 5R. Tỷ lệ này tính cả 20 điểm mỗi kiện fill. Tiêu hao tuyệt đối và giá trị giao cùng giảm. Cần đọc cả hai chỉ số khi chọn chính sách.
+- **Riêng trọng số.** [Thử thay ba mạng](results/p5s_ablation.csv) trên 30 seed phát triển với cùng luật 5S. Khi chỉ lấy, mạng học tiếp giữ nguyên giá trị giao và giảm 0,87 mana/ca. Khi có fill, giá trị giao tăng 0,37 điểm/ca, mana tăng 0,47/ca. Số kiện fill và số chuyến tay không bằng nhau ở cả hai phép thử. Hiệu quả chung còn chịu ảnh hưởng của bộ lọc và cách phân công.
+- **An toàn.** Bộ độc lập ghi nhận 292 lượt đổi bước hoặc chờ khi gặp người. [Kiểm tra quỹ đạo](experiments/audit_p5s.py) so vị trí xe với người và xe khác từng tick. Kết quả không sự cố chỉ áp dụng cho các lượt đã kiểm tra với năm người và mô hình lửa này.
 
 <a id="hoc-lien-ket"></a>
 ## Mở rộng · Học liên kết trên từng xe

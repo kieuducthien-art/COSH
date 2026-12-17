@@ -15,7 +15,8 @@ function setupFlow(section,info){
     <div class="line"><span id="sensorAction"></span><button id="nextAvoid">Lần né tiếp theo</button></div>
     <small>N1–N5 là người đi bộ. Ô viền tím là bước cũ, đường xanh đứt là phương án mới. Chỉ bước đầu được thực hiện.</small>
   </div>`);
-  if(stage5r)setupCrossing(section,info,guide);
+  if(stage5s)setupBundles(section,info,guide);
+  else if(stage5r)setupCrossing(section,info,guide);
   else if(stage5q)setupYield(section,info,guide);
   $("sensorShow").onchange=draw;
   $("nextAvoid").onclick=()=>{
@@ -76,6 +77,7 @@ function drawFlow(c,t,s,rect,dot,text,interpolate){
     for(const [a,b] of plan)c.lineTo(b+.5,a+.5);
     c.stroke();c.restore();
   }
+  if(stage5s)drawBundles(c,t,dot,text);
   scenario.people[t].forEach((p,i)=>{
     const [y,x]=interpolate(p,scenario.people[t+1]?.[i]);
     const hit=seen.some(group=>group.some(v=>v.startsWith("N"+(i+1)+" ")));
@@ -96,7 +98,15 @@ function flowPairs(scope,region){
       <div class="flowTable" tabindex="0"><table><thead><tr><th>Seed</th><th>Lửa cách cửa</th>
       <th>Giao 5O → 5P</th><th>Δ giao</th><th>Fill 5O → 5P</th><th>Mana 5O → 5P</th>
       <th>Xe cháy 5O → 5P</th><th>Chạm 0 5O → 5P</th><th>Δ điểm tổng</th></tr></thead><tbody></tbody></table></div>`;
-    if(stage5q)for(const th of details.querySelectorAll("th"))th.textContent=th.textContent.replace("5O → 5P",stage5r?"5Q → 5R":"5P → 5Q");
+    if(stage5q)for(const th of details.querySelectorAll("th"))th.textContent=th.textContent.replace("5O → 5P",stage5s?"5R → 5S":stage5r?"5Q → 5R":"5P → 5Q");
+    if(stage5s){
+      details.querySelector("select").add(new Option("Giảm chuyến tay không","empty"));
+      for(const name of ["Tay không 5R → 5S","≥ 2 việc 5R → 5S"]){
+        const th=document.createElement("th");
+        th.textContent=name;
+        details.querySelector("thead tr").append(th);
+      }
+    }
     $("relayTiming").after(details);
     $("flowSort").onchange=()=>flowPairs($("relayScope").value,$("relayFire").value);
   }
@@ -119,13 +129,15 @@ function flowPairs(scope,region){
     const diffs=[...data.values()].map(d=>sign*(d[learned][k]-d[fixed][k]));
     return [1,0,-1].map(v=>diffs.filter(n=>Math.sign(n)===v).length).join(" / ");
   };
-  wins.textContent=(stage5r?"Số ca 5R tốt hơn / bằng / kém 5Q":stage5q?"Số ca 5Q tốt hơn / bằng / kém 5P":"Số ca 5P tốt hơn / bằng / kém 5O")+" · Giá trị giao "+tally("delivered")+
+  wins.textContent=(stage5s?"Số ca 5S tốt hơn / bằng / kém 5R":stage5r?"Số ca 5R tốt hơn / bằng / kém 5Q":stage5q?"Số ca 5Q tốt hơn / bằng / kém 5P":"Số ca 5P tốt hơn / bằng / kém 5O")+" · Giá trị giao "+tally("delivered")+
     (chargeData.mixed?" · Kiện fill "+tally("fills"):"")+" · Tiết kiệm mana "+tally("mana_used",-1);
+  if(stage5s)wins.textContent+=" · Giảm chuyến tay không "+tally("empty_returns",-1);
   const body=details.querySelector("tbody");
   body.replaceChildren();
   const order=$("flowSort").value;
   const score=d=>{
     const diff=k=>d[learned][k]-d[fixed][k];
+    if(order==="empty")return diff("empty_returns");
     return order==="seed"?d[fixed].seed:order==="saving"?diff("mana_used"):order==="fill"?-diff("fills"):order==="high"?-diff("delivered"):diff("delivered");
   };
   for(const item of [...data.values()].sort((a,b)=>score(a)-score(b))){
@@ -133,10 +145,12 @@ function flowPairs(scope,region){
     const pair=k=>format(a[k])+" → "+format(b[k]);
     for(const v of [a.seed,a.distance+" ô",pair("delivered"),signedJoint(b.delivered-a.delivered),
       pair("fills"),pair("mana_used"),pair("burned"),pair("zero"),signedJoint(b.total-a.total)])row.insertCell().textContent=v;
+    if(stage5s)for(const k of ["empty_returns","multi"])row.insertCell().textContent=pair(k);
   }
 }
 function flowReport(rows,scope){
   flowPairs(scope,$("relayFire").value);
+  if(stage5s)return bundlesReport(rows,scope);
   if(stage5r)return crossingReport(rows,scope);
   if(stage5q)return yieldReport(rows,scope);
   const total=(p,k)=>rows.filter(r=>r.policy===p).reduce((v,r)=>v+r[k],0);
