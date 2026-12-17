@@ -2,7 +2,7 @@
 
 **Câu hỏi xuyên suốt** — Xe có thể lấy thêm một món và vẫn kịp mang hàng về cửa không? Để trả lời, COSH phải ghép ba quyết định. Bộ tìm đường chọn lối đi, bộ chọn việc quyết định có ghé kệ, còn bộ điều phối quyết định xe nào đi và khi nào phải quay về.
 
-[Đồ thị](#do-thi) · [Kho và chín bẫy](#kho) · [Một chuyến](#mot-chuyen) · [Đội xe](#doi-xe) · [5G đến 5O](#toi-uu) · [Theo dõi một ca mô phỏng](#vi-du) · [Đọc kết quả](#ket-qua)
+[Đồ thị](#do-thi) · [Kho và chín bẫy](#kho) · [Một chuyến](#mot-chuyen) · [Đội xe](#doi-xe) · [5G đến 5P](#toi-uu) · [Theo dõi một ca mô phỏng](#vi-du) · [Đọc kết quả](#ket-qua)
 
 ```text
 COSH
@@ -26,7 +26,8 @@ COSH
     ├── 5C → 5F        Phân công → giới hạn xe → sạc → học phối hợp
     ├── 5G → 5J        Ngân sách chuyến → giao thực → gom hàng → cân bằng fill
     ├── 5K → 5M        Hai lối về → dự phòng pin → phối hợp ba xe
-    └── 5N → 5O        Phí xoay → giữ hành lang về khi lửa gần cửa
+    ├── 5N → 5O        Phí xoay → giữ hành lang về khi lửa gần cửa
+    └── 5P             Năm người đi bộ → cảm biến 3 ô → đổi đường trong 5 tick
 ```
 
 Cây trên nhóm theo bài toán. Các nhánh sau có thể dùng lại nhiều nhánh trước. Ví dụ, 5O vừa dùng mạng Q để chấm việc, vừa tính đường trên lưới, vừa dùng luật tránh va chạm. Xem [kiến trúc thư mục](ARCHITECTURE.md) để tìm nơi đặt mã và [nhật ký](NHAT_KY.md) để tra lịch sử.
@@ -216,9 +217,9 @@ Xe còn phải tránh người và ô vừa bắt lửa. Phân xử từng bư�
 Ví dụ cho [ngưỡng 5C](configs/p5c_selected.json), đội ba xe có giới hạn bằng số mốc trong `[7, 13, 19]` mà khoảng cách lửa tới cửa vượt qua. Nếu lửa cách 14 ô, giới hạn là 2. Nếu lửa cách đúng 7 ô, giới hạn là 0. Các mốc này thuộc bản 5C, còn các tầng sau có hiệu chỉnh riêng.
 
 <a id="toi-uu"></a>
-## 5. Từ 5G đến 5O · Mỗi lần sửa giải quyết điểm yếu nào?
+## 5. Từ 5G đến 5P · Mỗi lần sửa giải quyết điểm yếu nào?
 
-Các số trong ngoặc là số biến **cho một ứng viên phân công**, đối chiếu từ lớp đầu tiên của các [tệp trọng số](data/checkpoints). Từ 5F tới 5O, mạng giới hạn số xe giữ 22 biến và mạng sạc giữ 20 biến. Số biến lớn hơn tự nó chưa chứng minh chính sách tốt hơn.
+Các số trong ngoặc là số biến **cho một ứng viên phân công**, đối chiếu từ lớp đầu tiên của các [tệp trọng số](data/checkpoints). Từ 5F tới 5P, mạng giới hạn số xe giữ 22 biến và mạng sạc giữ 20 biến. Số biến lớn hơn tự nó chưa chứng minh chính sách tốt hơn.
 
 ```text
 5F · Học phối hợp (33)
@@ -234,7 +235,8 @@ Các số trong ngoặc là số biến **cho một ứng viên phân công**, �
 │   └── 5M (64)   khi nào nên tách ba xe ra các cụm kệ?
 └── Kho 120 × 60, ba xe
     ├── 5N (70)   hai đường dài bằng nhau có tốn pin bằng nhau?
-    └── 5O (78)   sau lần lấy tiếp theo còn vượt được vùng lửa trước cửa?
+    ├── 5O (78)   sau lần lấy tiếp theo còn vượt được vùng lửa trước cửa?
+    └── 5P (84)   có người trong 3 ô, xe nên đi tiếp, chờ hay rẽ sang lối khác?
 ```
 
 ### 5G–5J · Chọn đúng chuyến
@@ -253,6 +255,23 @@ Các số trong ngoặc là số biến **cho một ứng viên phân công**, �
 - **[5M · Ba xe](src/planners/rl_dqn/relay.py)** — Đưa khoảng cách tới đích đồng đội, độ gấp của chuyến, số kiện chờ và khả năng ghép việc vào điểm chọn. Khi lửa xa cửa, xe có thể phục vụ hàng xa sớm rồi tăng ưu tiên fill. Khi lửa lan ngang gần cửa, hạn chế việc đi sâu qua phía có nguy cơ bị chặn.
 - **[5N · Phí xoay](src/planners/rl_dqn/eco.py)** — So hai đường ngắn theo hướng hiện tại và ưu tiên đường ít xoay khi đủ an toàn. [MeteredVehicle](src/simulation/steering.py) tính phí trên bước **thực hiện sau phân xử**, kể cả bước né. Bước đầu chưa có hướng. Rẽ 90° tốn thêm 0,5 mana, quay 180° thêm 1. Đứng yên giữ nguyên hướng. Chọn giữa hai đường ngắn chưa bảo đảm tìm được đường tiết kiệm pin nhất trên toàn bản đồ.
 - **[5O · Lửa gần cửa](src/planners/rl_dqn/gate.py)** — Tám biến mới mô tả mức tăng diện tích cháy trong tám tick, áp lực thời gian ở cửa, cơ hội ghép fill, phí xoay và giá trị so với năng lượng hoặc thời gian dư. Bộ điều phối còn kiểm tra lối về, giới hạn việc đi sâu sau khi có hàng và thử rẽ sớm sang phía cửa. Sau hai tick nhường liên tiếp, xe đang đi làm việc thử tránh vị trí đồng đội.
+
+### 5P · Khi nào xe đổi bước?
+
+```text
+Năm người trên năm lối ngang
+├── Phân công · Double-DQN và luật bảo vệ lối về
+│   ├── Ước lượng điểm hàng trên mana và mật độ người
+│   └── Kiểm tra lối vào cửa và tốc độ lửa lan
+├── Dẫn đường
+│   ├── BFS và quy hoạch động chọn đường ngắn ít rẽ
+│   └── Người trong 3 ô → A* theo thời gian, có bước chờ
+└── Đặt chỗ đồng thời → thực hiện một bước → quan sát lại
+```
+
+[Quỹ đạo](src/simulation/pedestrians.py) · [Mạng và bộ tìm đường](src/planners/rl_dqn/flow.py) · [Giải phẫu 5P](GIAI_PHAU.md#tang-5p) · [Xem bước né](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p)
+
+Bảng 5N → 5O ở dưới dùng mô hình một người trước đây. [Thử nghiệm 5O → 5P](results/p5p_holdout.csv) chạy lại cả hai chính sách với năm người.
 
 ### Một việc được nhận ở 5O như thế nào?
 

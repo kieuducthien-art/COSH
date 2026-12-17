@@ -1,5 +1,6 @@
 """Synchronous warehouse shifts. Robots share a clock, stock, a single dock and traffic."""
 from src.core.heuristics import manhattan
+from .pedestrians import pedestrians
 from src.planners.return_guard import guarded_choice
 from src.planners.trip import GUARDED, PLANNERS
 from src.warehouse.dynamic_agents import report_stockout
@@ -91,7 +92,7 @@ class Vehicle(FireTrip):
             return self.position, "wait"
         if self.position == a.face:
             if a.slot and (self.distance_to_fire(self.position) <= 1 or
-                           manhattan(self.position, self.case.human(self.tick+1)) <= 1):
+                           any(manhattan(self.position, p) <= 1 for p in pedestrians(self.case, self.tick+1))):
                 self.excluded.add(a.slot)
                 self.release()
                 return self.position, "wait"
@@ -221,7 +222,9 @@ def simulate(case, policy, model, count, *, dispatcher=None, station=None, vehic
                     r.mode = "queue" if r.mana or (station and r in station.inbound) else "empty"
         if station:
             station.advance(t+1)
-        forbidden = {case.human(t), case.human(t+1)}
+        current_people = pedestrians(case, t)
+        next_people = pedestrians(case, t+1)
+        forbidden = set(current_people) | set(next_people)
         wanted = {r: r.propose(policy, forbidden) for r in live}
         burning = case.frame(t+1)
         memory.burn(burning-case.frame(t), t+1)
@@ -242,7 +245,7 @@ def simulate(case, policy, model, count, *, dispatcher=None, station=None, vehic
             # A stalled robot can yield into a side aisle. A moving person has priority.
             moves = [target, pos, *neighbors] if r.age < 2 else [target, *neighbors, pos]
             options[r] = list(dict.fromkeys(p for p in moves if p not in burning and
-                              p != case.human(t+1) and (p != case.human(t) or p == pos)))
+                              p not in next_people and (p not in current_people or p == pos)))
         positions = {r: r.position for r in live}
         assigned = reserve_moves(positions, options, priority)
         for r, dest in assigned.items():

@@ -6,6 +6,7 @@ import pandas as pd
 
 from experiments.run_p4_fire_benchmark import ROOT, settings
 from experiments.run_p5_suite import controllers
+from src.simulation.pedestrians import pedestrians
 from src.simulation.fleet import shift_case, simulate
 
 CONFIG = ROOT / "configs/p5_fleet.json"
@@ -48,7 +49,7 @@ def audit(case, fleet):
                 claims.add(slot)
             if p is None:
                 continue
-            assert p not in positions and p != case.human(t)
+            assert p not in positions and p not in pedestrians(case, t)
             assert mode == "burn" or p not in case.frame(t)
             positions.add(p)
             if prev is None:
@@ -56,7 +57,8 @@ def audit(case, fleet):
             else:
                 assert (p, prev) not in edges
                 assert p == prev or p in r.grid.get_neighbors(prev)
-                assert not (p == case.human(t-1) and prev == case.human(t))
+                assert not any(p == a and prev == b for a, b in zip(
+                    pedestrians(case, t-1), pedestrians(case, t)))
                 edges.add((prev, p))
 
 

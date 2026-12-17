@@ -93,7 +93,7 @@ function flowPairs(scope,region){
       <option value="fill">Tăng fill nhiều nhất</option></select></label></div>
       <div class="flowTable" tabindex="0"><table><thead><tr><th>Seed</th><th>Lửa cách cửa</th>
       <th>Giao 5O → 5P</th><th>Δ giao</th><th>Fill 5O → 5P</th><th>Mana 5O → 5P</th>
-      <th>Xe cháy 5O → 5P</th><th>Chạm 0 5O → 5P</th></tr></thead><tbody></tbody></table></div>`;
+      <th>Xe cháy 5O → 5P</th><th>Chạm 0 5O → 5P</th><th>Δ điểm tổng</th></tr></thead><tbody></tbody></table></div>`;
     $("relayTiming").after(details);
     $("flowSort").onchange=()=>flowPairs($("relayScope").value,$("relayFire").value);
   }
@@ -106,6 +106,18 @@ function flowPairs(scope,region){
     data.get(r.seed)[r.policy]=r;
   }
   details.querySelector("summary").textContent="Chi tiết "+data.size+" cặp độc lập · "+(chargeData.mixed?"Lấy + fill":"Chỉ lấy");
+  let wins=$("pairWins");
+  if(!wins){
+    wins=document.createElement("p");
+    wins.id="pairWins";
+    details.querySelector("summary").after(wins);
+  }
+  const tally=(k,sign=1)=>{
+    const diffs=[...data.values()].map(d=>sign*(d[learned][k]-d[fixed][k]));
+    return [1,0,-1].map(v=>diffs.filter(n=>Math.sign(n)===v).length).join(" / ");
+  };
+  wins.textContent="Số ca 5P tốt hơn / bằng / kém 5O · Giá trị giao "+tally("delivered")+
+    (chargeData.mixed?" · Kiện fill "+tally("fills"):"")+" · Tiết kiệm mana "+tally("mana_used",-1);
   const body=details.querySelector("tbody");
   body.replaceChildren();
   const order=$("flowSort").value;
@@ -117,7 +129,7 @@ function flowPairs(scope,region){
     const a=item[fixed],b=item[learned],row=body.insertRow();
     const pair=k=>format(a[k])+" → "+format(b[k]);
     for(const v of [a.seed,a.distance+" ô",pair("delivered"),signedJoint(b.delivered-a.delivered),
-      pair("fills"),pair("mana_used"),pair("burned"),pair("zero")])row.insertCell().textContent=v;
+      pair("fills"),pair("mana_used"),pair("burned"),pair("zero"),signedJoint(b.total-a.total)])row.insertCell().textContent=v;
   }
 }
 function flowReport(rows,scope){
@@ -126,6 +138,15 @@ function flowReport(rows,scope){
   const note=document.createElement("p");
   const pair=k=>policies.map(p=>format(total(p,k))).join(" → ");
   note.textContent="Xe cách người tối đa 1 ô · "+pair("close")+" lượt xe–tick. Trong 3 ô · "+pair("detections")+" lượt. 5P đã đổi bước hoặc chờ "+format(total(learned,"reroutes"))+" lần khi nhận biết người.";
+  const summary=document.createElement("p");
+  const change=(m,k)=>rows.find(r=>r.policy===learned&&r.mixed===m)[k]-rows.find(r=>r.policy===fixed&&r.mixed===m)[k];
+  const sign=x=>(x>0?"+":"")+format(x);
+  const both=change(true,"g")>0&&change(false,"g")>0&&change(true,"cartons")>0;
+  const safe=rows.filter(r=>r.policy===learned).every(r=>!r.zero&&!r.burned);
+  summary.textContent="So với 5O, điểm giao mỗi ca của 5P thay đổi "+sign(change(false,"g"))+" khi chỉ lấy và "+sign(change(true,"g"))+" khi lấy + fill. Tổng số kiện fill thay đổi "+sign(change(true,"cartons"))+". "+
+    (both?"Giá trị giao và số kiện fill đều tăng.":"Chưa tăng đồng thời cả ba chỉ số.")+
+    (safe?" Không ghi nhận xe 5P cháy hay chạm 0 mana trong nhóm này.":" Có sự cố ở nhóm này, xem bảng an toàn phía trên.");
+  $("relayTiming").append(summary);
   $("relayTiming").append(note);
   $("auditNote").textContent=scope==="holdout"?challenger.independentNote:scope==="stress"?"Nhóm hồi quy gồm cả các ca từng phát hiện lỗi mất đường về. Đã dùng nhóm này để điều chỉnh luật.":"Bộ phát triển đã dùng để điều chỉnh luật. Chuyển sang bộ độc lập để đánh giá trên ca mới.";
   $("relayScopeNote").textContent=rows[0].count+" cặp ca mỗi chế độ. 5O và 5P gặp cùng năm người. Các thẻ mở ví dụ trong 20 ca phát lại của bộ phát triển.";

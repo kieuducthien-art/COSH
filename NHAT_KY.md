@@ -199,3 +199,10 @@
 - Thêm [cây thuật toán](CAY_THUAT_TOAN.md) từ các thử nghiệm tìm đường trên lưới đến tầng 5O. Mỗi nhánh liên kết tới mã nguồn, notebook hoặc kết quả thực nghiệm liên quan.
 - Đối chiếu [ca 5N và 5O cùng seed 0](CAY_THUAT_TOAN.md#vi-du) để giải thích vì sao hai đội giao cùng giá trị hàng nhưng tiêu hao khác nhau. Tách kết quả bộ chính, hồi quy và độc lập trong [bảng so sánh](CAY_THUAT_TOAN.md#ket-qua).
 - Thêm mục tra cứu ở đầu [README](README.md) và cập nhật số notebook thực hành lên 21.
+
+## 17-12-2026 · 5P · Năm người đi bộ và lối về của ba xe
+
+- Thêm [vùng phát hiện người 3 ô](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p), năm người di chuyển, A* dự báo 5 tick và kiểm tra trùng ô, đổi chỗ. Giữ 5O làm đối chứng với cùng năm người.
+- Học tiếp ba mạng Double-DQN qua 160 ca, chọn mốc 80. Bổ sung kiểm tra lửa lan về lối vào cửa và làn phía đông. Xem [giải phẫu](GIAI_PHAU.md#tang-5p) và [notebook](notebooks/05p_ne_nguoi.ipynb).
+- [400 cặp độc lập](results/p5p_holdout.csv) theo thứ tự 5O → 5P. Chỉ lấy 54,365 → 49,755 điểm/ca. Lấy + fill 50,915 → 44,905 điểm/ca và 505 → 508 kiện. Xe cháy 1 → 0, xe cạn 0 → 0. Gộp hai chế độ, đội xe tiết kiệm 6,77 mana/ca (6,32%). Số lượt xe cách người tối đa 1 ô giảm từ 757 xuống 568. 5P đã đổi bước hoặc chờ 580 lần sau khi phát hiện người.
+- Đạt 227 kiểm thử Python. Đã chạy notebook, kiểm tra 80 lượt phát lại trên Chrome, bộ lọc khoảng cách, sắp xếp từng cặp, phát, dừng và đổi thuật toán cùng tick.

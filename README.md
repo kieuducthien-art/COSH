@@ -1,8 +1,10 @@
 # COSH · Robot tìm đường trong kho hàng
 
-[**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5O. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
+[**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5P. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
+
+**Tầng 5P** · [Xem xe né người](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p) · [Đối chiếu 5O và 5P](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p#objectives) · [Notebook 05P](notebooks/05p_ne_nguoi.ipynb) · [Giải phẫu 5P](GIAI_PHAU.md#tang-5p)
 
 **Tầng 5O** · [Ba xe khi lửa gần cửa](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5o#objectives) · [Notebook 05O](notebooks/05o_lua_gan_cua.ipynb) · [Giải phẫu 5O](GIAI_PHAU.md#tang-5o)
 
@@ -37,6 +39,23 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5P · Ba xe và năm người đi bộ
+
+[Chạy mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p) rồi bấm **Lần né tiếp theo**. N1–N5 là năm người đi bộ. Vùng hình thoi có bán kính 3 ô tính theo hàng và cột. Viền tím đánh dấu bước dự định, nét đứt xanh chỉ đường A* đề xuất cho tối đa 5 tick. Xe thực hiện bước đầu tiên đã được xác nhận rồi quan sát lại. Nút **Xem 5O cùng tick** cho phép đối chiếu tại cùng thời điểm.
+
+[Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p#objectives) mở sẵn bộ độc lập. Mở **Chi tiết** để sắp xếp từng cặp theo mức tăng, giảm giá trị giao, số kiện fill hoặc mana tiết kiệm. 20 ca phát lại mỗi chế độ thuộc bộ phát triển. Cả hai chính sách đều có cùng năm người và cùng luật cấm trùng ô, đổi chỗ. Các tầng trước giữ nguyên dữ liệu một người.
+
+**5O → 5P trên [400 cặp ca độc lập](results/p5p_holdout.csv)** · 200 seed 188000–188199, mỗi seed hai chế độ.
+
+| Chế độ | Điểm giao/ca | Tổng kiện fill | Mana đội/ca | Điểm tổng/ca | Xe cháy | Xe cạn | Pin thấp nhất |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Chỉ lấy | 54,365 → 49,755 | — | 84,21 → 74,715 | 45,444 → 42,284 | 1 → 0 | 0 → 0 | 91 → 93 |
+| Lấy + fill | 50,915 → 44,905 | 505 → 508 | 129,96 → 125,92 | 88,419 → 83,113 | 0 → 0 | 0 → 0 | 73 → 78 |
+
+Gộp hai chế độ, đội xe tiết kiệm 6,77 mana/ca (6,32%). Số lượt xe cách người tối đa 1 ô giảm từ 757 xuống 568. 5P đã đổi bước hoặc chờ 580 lần sau khi phát hiện người.
+
+**Giới hạn** · 5P chưa tăng đồng thời giá trị giao ở cả hai chế độ và số kiện fill. Kết quả an toàn chỉ áp dụng cho các ca mô phỏng. [Giải phẫu 5P](GIAI_PHAU.md#tang-5p) trình bày cách tính điểm, điều kiện thu xe và các ca lỗi.
 
 ## Tầng 5O · Ba xe khi lửa gần cửa
 
@@ -556,10 +575,11 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [05K · Hai lối về](notebooks/05k_hai_loi_ve.ipynb) | Chọn lối về và huấn luyện tiếp giúp gì cho từng đội? | 2.080 cặp 5J/5K và 480 ca đổi trọng số. |
 | [05L · Dự phòng năng lượng](notebooks/05l_du_phong_nang_luong.ipynb) | Tăng fill và giao mà vẫn còn bao nhiêu pin? | 2.560 cặp 5K/5L và 480 ca đổi trọng số. |
 | [05M · Ba xe giao và fill](notebooks/05m_ba_xe_giao_va_fill.ipynb) | Tăng giá trị giao khi gần chạm trần fill bằng cách nào? | 1.760 cặp 5L/5M và 80 ca kiểm tra an toàn. |
+| [05P · Né người](notebooks/05p_ne_nguoi.ipynb) | Khi gặp người trong 3 ô, xe đổi bước thế nào? | Chênh lệch theo cặp, khoảng tin cậy và bản đồ lúc né |
 | [05O · Lửa gần cửa](notebooks/05o_lua_gan_cua.ipynb) | Khi nào cần dừng lấy hàng để về cửa? | 500 cặp chính, kiểm tra độc lập và thử đổi trọng số. |
 | [05N · Chi phí xoay](notebooks/05n_chi_phi_xoay.ipynb) | Đội ba xe tiết kiệm bao nhiêu khi tính cả phí xoay? | 1.000 cặp 5M/5N và 120 cặp độc lập. |
 
-Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. 21 notebook thực hành lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
+Hai bản đồ có kích thước **rộng × cao** là **60 × 30** và **120 × 60**. Tọa độ ô trong mã là **(hàng, cột)**, bắt đầu từ 0. Trong mô hình phẳng, mỗi kệ chứa tối đa một nhãn. Ở mô hình 3D, mỗi ngăn có một nhãn và địa chỉ riêng theo z. Sức chứa của kệ được đặt trong cấu hình P3. Robot tiếp cận kệ từ lối đi liền kề. 22 notebook thực hành lần lượt triển khai Core, Warehouse State, bộ xử lý bẫy và các thuật toán lập kế hoạch trong [sơ đồ phụ thuộc và cây thư mục](ARCHITECTURE.md).
 
 ### Chạy lại
 

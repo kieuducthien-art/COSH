@@ -271,3 +271,18 @@ Xem [giải phẫu 5J](GIAI_PHAU.md#tang-5j) và [notebook 05J](notebooks/05j_ca
 | [train_p5o](experiments/train_p5o.py) → [tune_p5o](experiments/tune_p5o.py) | Huấn luyện từ ba mạng 5N, chọn mốc và hiệu chỉnh trên ca riêng. Cấu hình triển khai trong [p5o_gate.json](configs/p5o_gate.json) trỏ đến hồ sơ cho từng chế độ. |
 | [run_p5o](experiments/run_p5o.py) | Ghép lại đối chứng 5N từ p5n_eco.csv trên bộ chính, chạy cả hai chính sách trên bộ hồi quy và độc lập, thử thay trọng số và xuất gate-mixed.js, gate-pick.js. |
 | [gate.js](docs/gate.js) · [test_gate.py](tests/test_gate.py) | Bộ lọc, thời điểm lửa tiến gần và kiểm tra dữ liệu từng lượt phát lại. |
+
+## Tầng 5P · Tránh người và kiểm tra lối về
+
+- `src/simulation/pedestrians.py` tạo quỹ đạo cố định theo seed. Các tầng cũ tiếp tục dùng một người qua `pedestrians(case, t)`.
+- `src/planners/rl_dqn/flow.py` mở rộng GateVehicle và GateDispatch. Đường ít rẽ làm mốc cho A* theo thời gian. Mỗi xe quan sát lại sau một bước. Bộ đặt chỗ ở `fleet.py` kiểm tra phương án của toàn đội.
+- `experiments/baseline_p5p.py` chạy lại 5O trong môi trường năm người. `train_p5p.py` học tiếp ba mạng. `tune_p5p.py` so sánh ba cấu hình. `run_p5p.py` ghép cặp theo seed và chế độ, ghi CSV và hai gói dữ liệu web.
+- `docs/flow.js` vẽ vùng nhận biết và đường chỉnh hướng trên `fleet.html?stage=5p`. `flow-mixed.js` và `flow-pick.js` dùng chung cấu trúc dữ liệu của 5O, bổ sung năm vị trí tại mỗi tick và các bước né đã thực hiện. [Cách đọc kết quả](GIAI_PHAU.md#tang-5p).
+
+```powershell
+python -m experiments.baseline_p5p
+python -m experiments.train_p5p
+python -m experiments.tune_p5p
+python -m experiments.run_p5p
+python -m pytest -q
+```

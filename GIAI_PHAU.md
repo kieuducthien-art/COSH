@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Né người 5P](#tang-5p) · [Mô phỏng 5P](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p)
+
 [Lửa gần cửa 5O](#tang-5o) · [Mở dashboard 5O](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5o#objectives)
 
 [Chi phí xoay 5N](#tang-5n) · [Mở dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5n#objectives)
@@ -646,6 +648,74 @@ Trên [500 cặp chính](results/p5o_gate.csv), giá trị giao bình quân tăn
 ### Khi nào 5O còn yếu?
 
 Ở nhóm chính có lửa ban đầu cách cửa tối đa 12 ô, số kiện fill giảm 73 → 65. Ở nhóm trên 12 ô, fill tăng 575 → 591. Mức tăng gộp tám kiện vì thế che đi phần giảm sát cửa. Trong bộ hồi quy, điểm giao trung bình giảm 56,513 → 55,659. Trên cả ba bộ, 5O tăng 2.258 → 2.290 kiện fill, giảm tiêu hao 107,803 → 107,206 mana/ca, điểm tổng tăng 71,829 → 72,075 nhưng giao giảm 56,456 → 55,855 điểm/ca. Cần xem riêng điểm giao và số kiện khi cân nhắc việc đổi chính sách.
+
+<a id="tang-5p"></a>
+## 21. Tầng 5P · Ba xe tránh năm người đi bộ
+
+[Mô phỏng 5P](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p) · [Dashboard đối chiếu](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p#objectives) · [Notebook 05P](notebooks/05p_ne_nguoi.ipynb)
+
+### Từ quan sát đến bước đi
+
+1. [Bộ tạo kịch bản](src/simulation/pedestrians.py) đặt năm người trên các lối ngang ở hàng 0, 1, 7, 9 và 15. Vị trí đầu và hướng đi thay đổi theo seed. Bình thường mỗi người đi một ô sau hai tick. Khi lửa đến gần, họ có thể rút về phía tây mỗi tick. Bộ tạo kịch bản dùng lịch lửa để đặt thời hạn rút lui. Mô hình này chưa mô phỏng người đi tự do hoặc chen lấn.
+2. Tại tick $t$, robot ở $(r,c)$ thấy người ở $(u,v)$ nếu $|r-u|+|c-v|≤3$. Vùng hình thoi trên bản đồ gồm cả biên và không xét che khuất bởi kệ. Xe dùng vị trí hiện tại, ý định bước kế tiếp và chuyển động trước đó để ước lượng đường đi. Xe không dùng lịch lửa tương lai hay quỹ đạo thật sau $t+1$ để chấm phương án.
+3. [Bộ lập đường](src/planners/rl_dqn/flow.py) dùng khoảng cách BFS từ đích. Trong các đường ngắn nhất, quy hoạch động chọn đường ít tốn phí xoay. Khi có người, A* cục bộ xét trạng thái gồm ô, hướng xe và số bước đã đi. Mỗi phương án có tối đa 5 bước, bao gồm cả chờ. Loại ô bị cấm, ô dự kiến có người ở đầu hoặc cuối bước và vùng lửa cần tránh. Nếu đường cục bộ không dùng được, xe còn có cơ chế tìm đường và thu hồi của 5O.
+4. Bản triển khai chấm đường bằng tổng chi phí các bước cộng khoảng cách BFS còn lại. Một bước có chi phí $1 + 0{,}5q + 0{,}65w + 0{,}55p$. Trong đó $q$ là số góc vuông đã xoay, $w$ bằng 1 khi chờ và $p$ lần lượt bằng 1, 0,08 hoặc 0 khi cách người 1, 2 hoặc ít nhất 3 ô. Hai khoản phạt sau chỉ dùng để chọn đường. **Mana bị trừ theo thời gian hoạt động và góc xoay thực tế**. Tối ưu trong cửa sổ dự báo không bảo đảm đường ngắn nhất cho cả ca.
+5. [Bộ đặt chỗ](src/simulation/fleet.py) kiểm tra chung ba xe và cả năm người trước khi di chuyển. Nó cấm trùng ô và đổi chỗ trực diện, kể cả khi xe dùng phương án dự phòng. Xe phải nhường người đi bộ khi nâng hàng. Khi gặp xe ngược chiều, xe đã phải nhường có thể thử sang làn ngang. [Bộ kiểm tra phát lại](experiments/run_p5_fleet.py) đối chiếu độc lập các vị trí và cạnh đã đi.
+
+### Học phân công và bảo vệ đường về
+
+[Huấn luyện](experiments/train_p5p.py) khởi tạo ba mạng từ 5O. Mạng phân công nhận 84 biến cho mỗi lựa chọn. Sáu biến mới diễn tả tỷ lệ người ở gần, mức áp sát trong bốn bước đầu, tương tác với việc fill, phí rẽ theo chiều dài đoạn đầu, giá trị giỏ theo thời gian và điểm trên chi phí có tính đến người. Các hàng trọng số mới khởi tạo bằng 0.
+
+Biến tương tác giữa fill và mức áp sát không phát sinh tín hiệu trong lần học này. Xe chỉ nhận kiện fill ở cửa, nơi người gần nhất vẫn cách ít nhất 4 ô. Năm biến mới còn lại đều có trọng số đã cập nhật. Hai mạng khác chấm số xe hoạt động và thời điểm sạc. Luật giới hạn số xe và thu hồi có thể thay đổi lựa chọn của mạng.
+
+Trong Double-DQN, mạng online chọn hành động kế tiếp, mạng đích định giá lựa chọn ấy. Phần thưởng bổ sung so với 5O tăng theo hàng đã giao và giá trị kiện đã đặt, giảm theo thời gian hoạt động, phí rẽ và số lần nhường. Mạng học qua [160 ca](results/p5p_training.csv) từ seed 170000. Mốc 80 và 160 được [kiểm định](results/p5p_validation.csv) ở 16 seed khác từ 171000, mỗi seed hai chế độ. Sau khi xét sự cố và mức pin thấp, điểm kiểm định tương ứng là 25,904 và 25,880. Chọn mốc 80.
+
+Khi triển khai, [cấu hình điều phối](experiments/tune_p5p.py) còn xét hiệu suất đơn, mức độ bận của lối đi và thời gian trở về. Ô (0, 118) là lối duy nhất vào cửa (0, 119). Xe có thể mất đường về ngay khi cửa chưa cháy. Xe kiểm tra hành lang phía trên, lối tiếp cận phía nam và khoảng trống giữa mặt lửa với mép phải. Nếu lửa lan nhanh trong tám tick gần nhất, xe có thể bỏ việc đang làm. Các điều kiện này chỉ ước lượng khả năng quay về.
+
+### Cách đọc phép so sánh
+
+- Chạy lại **5O với cùng năm người** và cùng cơ chế chặn va chạm. Kho 120 × 60, 360 tick, ba xe, mỗi xe tối đa 200 mana. Cùng seed có chung lửa, biến cố hết hàng và nhu cầu. Mỗi chế độ tính cả ca không xuất xe.
+- 100 seed [phát triển](results/p5p_flow.csv) từ 172000, trong đó 20 seed có phát lại. Nhóm [hồi quy](results/p5p_regression.csv) bao gồm cả những bộ từng phát hiện lỗi trong quá trình sửa luật. Các nhóm đó không dùng để kết luận khả năng khái quát.
+- Điểm tổng bằng giá trị giao cộng 20 điểm mỗi kiện fill, trừ 100 điểm mỗi xe cháy và 0,1 điểm mỗi mana tiêu hao. Lượt áp sát đếm mỗi xe mỗi tick nếu có ít nhất một người trong 1 ô. Lần đổi bước đếm khi bước đầu của A* khác đường ít rẽ ban đầu và thực sự được thực hiện. Hai đại lượng này khác số va chạm.
+- Trong [phép thử thay trọng số](results/p5p_ablation.csv), giữ luật 5P rồi thay mạng học tiếp bằng trọng số 5O trên 30 seed phát triển. Vì vậy cần phân biệt tác động của huấn luyện với tác động của cả hệ thống.
+
+### Từ ca lỗi tới kiểm tra độc lập
+
+Các nhóm seed trong khoảng 180000–187199 được thử theo từng đợt trong quá trình phát triển. Sau khi dùng một đợt để sửa luật, dự án đưa toàn bộ đợt đó vào hồi quy, bao gồm cả ca thành công và ca lỗi. Một số ví dụ giúp giải thích quyết định của xe.
+
+| Seed | Điều đã xảy ra ở phiên bản thử | Cách xử lý trong 5P |
+|---|---|---|
+| 173078 | Xe nhường đường bằng cách lùi dọc lối đi trong khi làn bên cạnh còn trống. | Thử bước ngang hợp lệ trước khi tiếp tục lùi. |
+| 180087 | Sau khi fill, xe nhận thêm việc phía nam đám cháy. Lửa chặn lối vào cửa trước khi xe quay lại. | Kiểm tra cả ô tiếp cận phía nam và quãng đường về. |
+| 181267 | Hai xe ở sâu trong kho khi đám cháy lan tới rìa phải. | Kiểm tra số ô mới cháy trong tám tick và thời gian cần để vượt lại hành lang. |
+| 185053 | Xe có hàng đi từ phía cửa sang phía tây, rồi mất đường về ở lối trên cùng. | So thời gian vượt lại vùng cháy với khoảng trống còn lại phía trên. |
+| 185188 | Xe tới kệ phía dưới đám cháy và hướng về vùng lửa đang tiến ngang. | Xét lại việc nâng khi lửa đã tới hàng trên cùng và còn ít ô cách ly. |
+| 186199 | Xe còn ở kệ gần cửa khi lửa chạm lối vào. | Tính cả thời gian nâng còn lại khi đánh giá một chuyến ngắn. |
+| 187005 | Lửa vươn lên lối ngang khi xe đang lấy hàng phía tây. | Ước lượng thời gian quay lại trước khi vượt phía trên đám cháy. |
+
+Các mốc lỗi này mô tả các phiên bản trong quá trình điều chỉnh. [CSV hồi quy](results/p5p_regression.csv) lưu kết quả khi chạy lại cùng phiên bản cuối.
+
+**Hồi quy · 1.707 seed, 3.414 cặp ca, 5O → 5P**
+
+| Chế độ | Điểm giao/ca | Tổng kiện fill | Mana đội/ca | Điểm tổng/ca | Xe cháy | Xe cạn | Pin thấp nhất |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Chỉ lấy | 57,252 → 52,888 | — | 82,669 → 78,885 | 48,634 → 44,999 | 6 → 0 | 0 → 0 | 71 → 68 |
+| Lấy + fill | 52,639 → 46,081 | 4.341 → 4.342 | 130,929 → 125,985 | 89,822 → 84,355 | 10 → 0 | 0 → 0 | 53 → 61 |
+
+**5O → 5P trên [400 cặp ca độc lập](results/p5p_holdout.csv)** · 200 seed 188000–188199, mỗi seed hai chế độ.
+
+| Chế độ | Điểm giao/ca | Tổng kiện fill | Mana đội/ca | Điểm tổng/ca | Xe cháy | Xe cạn | Pin thấp nhất |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Chỉ lấy | 54,365 → 49,755 | — | 84,21 → 74,715 | 45,444 → 42,284 | 1 → 0 | 0 → 0 | 91 → 93 |
+| Lấy + fill | 50,915 → 44,905 | 505 → 508 | 129,96 → 125,92 | 88,419 → 83,113 | 0 → 0 | 0 → 0 | 73 → 78 |
+
+Gộp hai chế độ, đội xe tiết kiệm 6,77 mana/ca (6,32%). Số lượt xe cách người tối đa 1 ô giảm từ 757 xuống 568. 5P đã đổi bước hoặc chờ 580 lần sau khi phát hiện người.
+
+Trên từng cặp, số ca 5P giao nhiều điểm hơn / bằng / ít hơn 5O là **21 / 126 / 53** khi chỉ lấy và **23 / 120 / 57** khi lấy + fill. Số ca có nhiều kiện fill hơn / bằng / ít hơn là **28 / 145 / 27**.
+
+Trong thử nghiệm chỉ thay trọng số, tính chung 60 cặp phát triển, giá trị giao tăng 0,45 điểm/ca, số kiện fill giữ nguyên ở 74 và mức tiêu hao giảm 0,9 mana/ca. Khi chỉ thay trọng số, 58/60 cặp giữ nguyên giá trị giao. Khi thay cả luật và bộ lập đường, 5P giao ít điểm hơn ở 110/400 cặp độc lập, bằng ở 246 cặp và nhiều hơn ở 44 cặp. Vì mỗi xe có thể quay về sớm, cần xem đồng thời số đơn hoàn tất và lượng mana đã dùng. Tiết kiệm mana tuyệt đối chưa chứng minh hiệu quả trên mỗi điểm giao được cải thiện.
+
+**Giới hạn** · 5P chưa tăng đồng thời giá trị giao ở cả hai chế độ và số kiện fill. Kết quả an toàn chỉ áp dụng cho các ca mô phỏng.
 
 <a id="hoc-lien-ket"></a>
 ## Mở rộng · Học liên kết trên từng xe
