@@ -241,3 +241,15 @@
 - Huấn luyện 192 ca, chọn mốc 64. Sửa nguy cơ cắt lối bắc và đông, né người sát lửa và cạn pin khi theo người đi bộ. Chạy lại 1.118 ca hồi quy và 40 lượt không lửa.
 - Trên **200 ca độc lập**, 5U giảm tiêu hao từ 81,92 xuống 77,97 mana/ca (−4,82%) và giảm số chuyến tay không từ 92 xuống 86 so với 5T. Không ghi nhận xe 5U cháy, cạn pin, trùng ô hoặc đổi chỗ trực diện. Pin thấp nhất còn 92/200. Giá trị giao chưa vượt 5O ở cả hai chế độ và Fill thiếu 4 kiện so với 5S. Điểm tổng của 5U giảm từ 54,948 xuống 52,708 điểm/ca so với 5T.
 - [Bật/tắt t(n)](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u&scene=clear&tick=11#turns) · [Đối chiếu 5O, 5S, 5T và 5U](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u#objectives) · [Biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5u) · [Cây thuật toán](https://kieuducthien-art.github.io/COSH/tree.html#5u) · [Notebook 05U](notebooks/05u_phi_xoay.ipynb)
+
+## 17-12-2026 · 5V · Dự báo lửa và ghép đơn
+
+- Học tiếp ba mạng từ 5U qua 192 ca, tăng đầu vào phân công từ 124 lên 132. Chọn mốc 64 khi ba mốc đồng điểm. Thử tám cấu hình trên bộ phát triển sau khi điều chỉnh quy tắc cho hai hành lang.
+- Lưu kết quả thăm dò và lần hồi quy gặp xe cháy tại seed 181130. Chọn cấu hình 6 cho cả hai chế độ. Chạy lại 559 seed hồi quy, 100 seed phát triển và 100 seed độc lập ở mỗi chế độ. Các đối chứng độc lập 5O, 5S, 5U được tính riêng trên cùng 100 seed.
+- Bổ sung lựa chọn từng xe, lối về dự kiến, ô nguy hiểm, mốc lửa thực tế và phép kiểm tra sau ca. Cập nhật dashboard, biểu đồ, cây thuật toán và notebook. 281 kiểm thử trước 5V và 15 kiểm thử 5V đều đạt.
+
+Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so với 85,2675 của 5U. Số chuyến tay không giảm từ 93 xuống 83. Cả 10 chuyến giảm đều ở chế độ lấy kèm fill. Không ghi nhận xe 5V cháy, cạn pin, trùng ô hay đổi chỗ trực diện. Mức pin thấp nhất là 112/200 mana.
+
+**Chưa đạt mục tiêu sản lượng.** Giá trị giao của 5V thấp hơn 5O lần lượt 17,79 và 14,69 điểm/ca. 5V hoàn thành 230 kiện fill, ít hơn 5S 17 kiện. So với 5U, điểm tổng bình quân giảm từ 51,688 xuống 49,525. Đội dùng ít pin hơn nhưng cũng thực hiện ít chuyến có nhiều việc hơn.
+
+[Theo dõi R3 ở tick 15](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5v&mode=mixed&seed=330009&robot=2&tick=15#passage) · [Phân tích 5V](GIAI_PHAU.md#tang-5v) · [Tái lập](ARCHITECTURE.md#tai-lap-5v) · [CSV độc lập](results/p5v_holdout.csv)

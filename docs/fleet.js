@@ -82,6 +82,10 @@ function draw(){
   const [c,w,h]=canvas("floor"),t=tick();
   const active=run.robots.flatMap(r=>r.frames.slice(t,t+2).map(f=>f[0]).filter(Boolean));
   if(stage5p)active.push(...scenario.people[t]);
+  if(stage5v){
+    const forecast=criticalPassage((run.deadlines||[]).filter(e=>e[0]===t));
+    if(forecast)active.push(forecast[2],...forecast[7]);
+  }
   const width=full?map.width:Math.min(map.width,Math.max(19,...active.map(p=>map.width-p[1]+3)));
   const height=full?map.height:Math.min(map.height,Math.max(10,...active.map(p=>p[0]+3)));
   const s=Math.min((w-16)/width,(h-16)/height);

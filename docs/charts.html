@@ -3,29 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>COSH · Biểu đồ hiệu quả từ bài toán gốc đến 5U</title>
+<title>COSH · Biểu đồ hiệu quả từ bài toán gốc đến 5V</title>
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="charts.css">
 </head>
 <body>
 <header>
   <a class="logo" href="index.html">COSH</a>
-  <nav aria-label="Dashboard"><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a><a href="tree.html#tong-hop">Bảng hiệu quả</a><a href="fleet.html?stage=5u">Đội xe 5U ↗</a></nav>
+  <nav aria-label="Dashboard"><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a><a href="tree.html#tong-hop">Bảng hiệu quả</a><a href="fleet.html?stage=5v">Đội xe 5V ↗</a></nav>
 </header>
 <main>
   <div class="hero" id="dau">
     <span class="tag">COSH · Từ lưới 10 × 10 đến đội ba xe</span>
     <h1>Cải tiến nào hiệu quả nhất?</h1>
-    <p>5G tăng điểm ở cả hai chế độ. 5N tiết kiệm pin mà vẫn giao thêm hàng. 5S giảm chuyến về tay không, nhưng giao ít giá trị hơn 5R. Trên bộ thử mới, 5T tiết kiệm 3% mana so với 5S và giữ nguyên số chuyến tay không. 5U giảm 6 chuyến tay không so với 5T trên 200 ca độc lập.</p>
+    <p>5G tăng điểm ở cả hai chế độ. 5N tiết kiệm pin mà vẫn giao thêm hàng. 5S giảm chuyến về tay không, nhưng giao ít giá trị hơn 5R. Trên bộ thử mới, 5T tiết kiệm 3% mana so với 5S và giữ nguyên số chuyến tay không. 5V giảm 10 chuyến tay không và 9,22% mana so với 5U trên 200 ca độc lập. Giá trị giao giảm ở cả hai chế độ.</p>
   </div>
   <nav class="jump" aria-label="Đến biểu đồ">
     <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
-    <a href="#doi">5B – 5U · Đội xe</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
+    <a href="#doi">5B – 5V · Đội xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
   </nav>
   <noscript>Bật JavaScript để xem biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc kết quả thí nghiệm</a>.</noscript>
   <section id="doi">
     <div class="heading">
-      <div><span class="tag">5B – 5U · Đội xe</span><h2>Mỗi cải tiến thay đổi bao nhiêu?</h2></div>
+      <div><span class="tag">5B – 5V · Đội xe</span><h2>Mỗi cải tiến thay đổi bao nhiêu?</h2></div>
       <label>Chỉ số
         <select id="metric">
           <option value="total">Điểm mỗi ca</option>
@@ -52,10 +52,24 @@
     </div>
     <details><summary>Đọc đúng các mốc đối chứng và số ca</summary>
       <p>5B so ba xe với một xe cùng dùng Utility. Từ 5C là ba xe. 5D học cách giới hạn xe, giảm 16 xe cháy nhưng giao ít hơn 23,98 điểm/ca. 5E so với 5D dùng ngưỡng 5C, cùng chạy 360 tick. Trạm sạc giúp giảm từ 89 xe cạn pin xuống 2 trong 80 ca.</p>
-      <p>5F so với 5E đã thêm cùng loại việc. 5G–5M dùng các bộ seed mới trên hai kho. 5N–5U dùng các bộ kiểm tra độc lập trên kho lớn, từ 5O thử lửa gần cửa và từ 5P có năm người. Mỗi cặp dùng cùng ngoại cảnh. Không cộng các chênh lệch giữa những bộ thử khác nhau.</p>
+      <p>5F so với 5E đã thêm cùng loại việc. 5G–5M dùng các bộ seed mới trên hai kho. 5N–5V dùng các bộ kiểm tra độc lập trên kho lớn, từ 5O thử lửa gần cửa và từ 5P có năm người. Mỗi cặp dùng cùng ngoại cảnh. Không cộng các chênh lệch giữa những bộ thử khác nhau.</p>
       <p>Điểm ròng tính hàng đã giao trừ phạt cháy và thời gian hoặc năng lượng. Từ 5F, mỗi kiện bổ sung lên kệ (Fill) cộng 20 điểm. Mỗi lượt sát người là một xe trong một tick cách người tối đa một ô. Số lượt còn phụ thuộc vào thời gian hoạt động của xe.</p>
     </details>
     <a class="more" href="tree.html#doi-xe">Xem số liệu từng phiên bản và số cặp ca →</a>
+  </section>
+  <section id="kiem-tra-5v">
+    <div class="heading">
+      <div><span class="tag">5V · Kiểm tra độc lập</span><h2>Dự báo lửa chặn đường về có giúp ghép đơn hiệu quả hơn?</h2></div>
+      <div class="switch" id="modeV" role="group" aria-label="Chế độ đối chiếu 5V"><button data-mode="pick" aria-pressed="true">Chỉ lấy</button><button data-mode="mixed" aria-pressed="false">Lấy + Fill</button></div>
+    </div>
+    <p>5O, 5S, 5U và 5V chạy cùng 100 seed từ 350000 đến 350099 cho mỗi chế độ. Ba xe dùng chung một cửa. Năm người đi bộ và lửa lan theo cùng lịch trong từng cặp ca.</p>
+    <div class="grid" id="matchedV"></div>
+    <p id="conclusionV" class="callout" aria-live="polite"></p>
+    <div class="notes two">
+      <div><h3>Khi nào nên bỏ một điểm dừng?</h3><p>Xe ước tính thời gian lửa tới từng ô, rồi trừ thời gian cần để đến kệ, nâng hàng và quay về ô đó. Nếu đoạn hẹp không còn đủ thời gian, xe bỏ điểm dừng hoặc đổi mặt kệ. <a href="fleet.html?stage=5v&amp;mode=mixed&amp;seed=330009&amp;robot=2&amp;tick=15#passage">Xem R3 bỏ điểm thứ ba và giao hai kiện</a>.</p></div>
+      <div><h3>Đọc mức tiêu hao cùng sản lượng</h3><p>Một xe về sớm có thể tiết kiệm pin nhưng giao được ít hơn. Biểu đồ mana trên 100 điểm hàng tính cả 20 điểm cho mỗi kiện Fill hoàn tất. Tỷ lệ tay không tính trên số chuyến đã về.</p></div>
+    </div>
+    <a class="more" href="fleet.html?stage=5v&amp;subset=holdout#objectives">Xem số chuyến và đối chiếu từng ca →</a>
   </section>
   <section id="kiem-tra-5u">
     <div class="heading">
@@ -126,8 +140,8 @@
   </section>
   <p class="source">Số liệu lấy từ <a href="https://github.com/kieuducthien-art/COSH/tree/main/results">các tệp kết quả COSH</a>. Điểm và chênh lệch tính trước khi làm tròn. Các kết luận mô tả những ca mô phỏng đã chạy.</p>
 </main>
-<footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5U →</a></footer>
-<script src="tree-data.js?v=5u"></script>
-<script src="charts.js?v=5u"></script>
+<footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5V →</a></footer>
+<script src="tree-data.js?v=5v"></script>
+<script src="charts.js?v=5v"></script>
 </body>
 </html>

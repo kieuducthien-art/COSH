@@ -1,7 +1,15 @@
 """Synchronous spread. Each new wave spreads only from cells burning at the start of the tick."""
 from collections import deque
+from functools import lru_cache
 from math import inf
 from random import Random
+
+
+@lru_cache(maxsize=16384)
+def _spread_neighbors(layout, p):
+    """Cache immutable geometry only. Preserve the order of all random draws."""
+    return tuple(q for q in layout.grid.adjacent(p)
+                 if q != layout.exit and (layout.grid.is_walkable(q) or q in layout.shelves))
 
 
 class FireDynamics:
@@ -43,8 +51,8 @@ class FireDynamics:
         # Retire surrounded cells. They can never draw a random number again.
         for p in sorted(self._front):
             active = False
-            for q in self.layout.grid.adjacent(p):
-                if q not in self._burned and self._flammable(q):
+            for q in _spread_neighbors(self.layout, p):
+                if q not in self._burned:
                     active = True
                     if self._random.random() < self.probability:
                         new.add(q)

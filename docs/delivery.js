@@ -39,7 +39,9 @@ function setupDelivery(info){
     " × khoảng cách ô tới lửa hiện tại − số tick dự kiến tới ô. Xe loại chuyến hoặc về sớm nếu biên dưới "+d.fireBuffer+
     " tick. D* Lite tránh khu vực sát lửa. Cả hai chính sách dùng trạm một cổng và dự phòng "+d.buffer+
     " mana. Kết quả mô phỏng không bảo đảm cho mọi diễn biến cháy.";
-  if(stage5u){
+  if(stage5v){
+    $("training").textContent="Xe quan sát năm người trong bán kính 3 ô, dự báo chuyển động 5 tick và kiểm tra lối về sau từng bước. Trong đám cháy, t(n) bằng 0. Mỗi lần xoay 90° vẫn trừ 0,5 mana. Dự báo lửa có thể sai khi tốc độ lan thay đổi.";
+  }else if(stage5u){
     $("training").textContent="5U quan sát người trong 3 ô và dự báo 5 tick để chọn bước đi hoặc chờ. Khi có lửa, 5U đặt t(n) bằng 0 và vẫn trừ mana sau mỗi lần xoay. Kết quả chỉ mô tả các ca đã chạy.";
   }else if(stage5p){
     $("training").textContent="Xe phát hiện người trong 3 ô theo hàng và cột. A* xét bước đi hoặc chờ trong 5 tick, cộng phí rẽ, phí đến gần người và quãng đường còn lại. Xe chỉ thực hiện bước đầu rồi quan sát lại. Cả hai bản đều chặn trùng ô và đổi chỗ với người.";

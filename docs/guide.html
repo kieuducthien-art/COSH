@@ -9,7 +9,7 @@
 <body>
 <header>
   <a class="logo" href="index.html">COSH</a>
-  <nav aria-label="Dashboard"><a href="tree.html">Cây thuật toán</a><a href="charts.html">Biểu đồ</a><a href="tree.html#tong-hop">Bảng hiệu quả</a><a href="index.html">Kho 3D</a><a href="simulation.html?study=return">Một chuyến</a><a href="fleet.html?stage=5u">Đội xe 5U ↗</a></nav>
+  <nav aria-label="Dashboard"><a href="tree.html">Cây thuật toán</a><a href="charts.html">Biểu đồ</a><a href="tree.html#tong-hop">Bảng hiệu quả</a><a href="index.html">Kho 3D</a><a href="simulation.html?study=return">Một chuyến</a><a href="fleet.html?stage=5v">Đội xe 5V ↗</a></nav>
 </header>
 <main>
   <section class="intro" id="bai-toan">
@@ -145,6 +145,8 @@
       <dd>5K so biên lửa của hai đường ngắn ứng viên. 5L dự tính cả thời gian chờ sạc, sạc đầy và năng lượng cần cho toàn bộ giỏ.</dd>
       <dt><a href="fleet.html?stage=5m">5M · Ba xe</a> / <a href="fleet.html?stage=5n">5N · Phí xoay</a> / <a href="fleet.html?stage=5o">5O · Lửa gần cửa</a></dt>
       <dd>5M phân tán đích giữa ba xe theo độ gấp và giá trị chuyến. 5N ưu tiên tuyến ít xoay khi các đường ngắn đều đủ an toàn. 5O xét tốc độ lửa lan gần cửa để quyết định đi sâu hay quay về.</dd>
+      <dt id="5v"><a href="fleet.html?stage=5v">5V · Lửa có chặn lối về?</a></dt>
+      <dd>Xe cộng thời gian đến kệ, nâng hàng và quay lại từng ô. Trên lối về dự kiến, ô có ít thời gian nhất trước khi lửa tới được khoanh trên bản đồ. <a href="charts.html#kiem-tra-5v">Đối chiếu 5O, 5S, 5U và 5V</a>.</dd>
       <dt id="5u"><a href="fleet.html?stage=5u">5U · Phí xoay cục bộ</a></dt>
       <dd>Trong f(n) = g(n) + h(n) + t(n), t chỉ cộng phí ở điểm xoay cách xe tối đa ba ô theo hàng và cột. Phát hiện lửa sẽ tắt t cho cả đội. Mỗi lần xoay 90° vẫn tốn 0,5 mana. <a href="fleet.html?stage=5u&amp;scene=clear#turns">Thử bật và tắt ở cùng tick</a>.</dd>
       <dt id="5t"><a href="fleet.html?stage=5t">5T · Ghép đơn và chọn lối về</a></dt>

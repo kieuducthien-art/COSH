@@ -19,7 +19,8 @@ def escape(r, cell, heading, pace):
     Each edge reduces BFS distance by one. Reuse suffixes for this observation only.
     """
     cache = r.escape_cache
-    key = cell, heading, pace
+    # In emergency mode every incoming heading has the same zero turn cost.
+    key = cell, heading if getattr(r, "turn_enabled", True) else None, pace
     if key in cache:
         return cache[key]
     if cell == r.exit:

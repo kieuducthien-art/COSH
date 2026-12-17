@@ -1,0 +1,26 @@
+{
+  "seed": 1013,
+  "train_start": 340000,
+  "episodes": 192,
+  "validate_every": 64,
+  "block": 16,
+  "validation_start": 341000,
+  "validation_seeds": 20,
+  "workers": 4,
+  "lr": 0.00027,
+  "pace_v": 6.7,
+  "reach_v": 34,
+  "depart_v": 34,
+  "launch_v": 4,
+  "price_v": 0.52,
+  "extra_v": 0.48,
+  "hold": 8,
+  "join_v": 1.4,
+  "rate_v": 2.6,
+  "value_v": 3,
+  "fill_v": 7,
+  "selected_v": [
+    6,
+    6
+  ]
+}

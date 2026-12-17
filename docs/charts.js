@@ -30,7 +30,7 @@ const fleetNames={
   "5b":"Ba xe","5c":"Ghép việc","5d":"Giới hạn xe","5e":"Sạc","5f":"Phối hợp","5g":"Dự phòng",
   "5h":"Giao an toàn","5i":"Gom hàng","5j":"Cân bằng Fill","5k":"Hai lối về","5l":"Pin cả giỏ",
   "5m":"Tách ba xe","5n":"Phí xoay","5o":"Lửa gần cửa","5p":"Né người","5q":"Ghé thêm kệ",
-  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về","5u":"Phí xoay cục bộ"
+  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về","5u":"Phí xoay cục bộ","5v":"Dự báo lối về"
 };
 const lowerIsBetter=new Set(["mana_used","burned","zero","close"]);
 const insights={
@@ -87,7 +87,7 @@ byId("metric").onchange=fleetChart;
 fleetChart();
 
 function matchedChart(mode,stage="5s"){
-  const latest=stage==="5t",suffix=stage==="5u"?"U":latest?"T":"",target="matched"+suffix;
+  const latest=stage==="5t",suffix=stage==="5v"?"V":stage==="5u"?"U":latest?"T":"",target="matched"+suffix;
   const entries=Object.entries(comparisons[target][mode]);
   const series=fn=>entries.map(([key,r])=>[key,fn(r)]);
   const mixed=mode==="mixed";
@@ -99,7 +99,15 @@ function matchedChart(mode,stage="5s"){
   bars(target,"Tỷ lệ về tay không",series(r=>100*r.empty_returns/r.returns),{lower:true,unit:"%"});
   if(mixed)bars(target,"Tổng kiện Fill",series(r=>r.fills));
   else bars(target,"Tổng lượt sát người",series(r=>r.close),{lower:true});
-  if(stage==="5u"){
+  if(stage==="5v"){
+    const { "5O":o,"5S":s,"5U":u,"5V":v }=comparisons[target][mode];
+    const delta=n=>(n>0?"+":"")+fmt(n,3);
+    byId("conclusionV").textContent="Giá trị giao của 5V so với 5O là "+delta(v.delivered-o.delivered)+" điểm/ca. "+
+      (mixed?"Số kiện Fill so với 5S là "+delta(v.fills-s.fills)+". ":"")+
+      "So với 5U, giá trị giao thay đổi "+delta(v.delivered-u.delivered)+" điểm/ca, số chuyến tay không "+delta(v.empty_returns-u.empty_returns)+
+      ", tiêu hao "+delta(v.mana_used-u.mana_used)+" mana/ca. 5V có "+v.burned+" xe cháy và "+v.zero+" xe chạm 0.";
+  }
+  else if(stage==="5u"){
     const { "5O":o,"5S":s,"5T":t,"5U":u }=comparisons[target][mode];
     const delta=n=>(n>0?"+":"")+fmt(n,3);
     byId("conclusionU").textContent="So với 5O, giá trị giao của 5U thay đổi "+delta(u.delivered-o.delivered)+" điểm/ca. "+
@@ -120,6 +128,8 @@ for(const button of byId("modeT").children)button.onclick=()=>matchedChart(butto
 matchedChart("pick","5t");
 for(const button of byId("modeU").children)button.onclick=()=>matchedChart(button.dataset.mode,"5u");
 matchedChart("pick","5u");
+for(const button of byId("modeV").children)button.onclick=()=>matchedChart(button.dataset.mode,"5v");
+matchedChart("pick","5v");
 
 const tripRows=[["A*","dstar",0],["D* Lite","dstar"],["Utility","utility"],["Double-DQN","q"],
   ["4B · DQN + D*","4b"],["DQN 4C","4c"],["4C + Guard","guard"]];

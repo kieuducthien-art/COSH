@@ -2,7 +2,7 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
-[Lối về 5T](#tang-5t) · [Phí xoay 5U](#tang-5u) · [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5u#objectives)
+[Lối về 5T](#tang-5t) · [Phí xoay 5U](#tang-5u) · [Dự báo lửa 5V](#tang-5v) · [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5v#objectives)
 
 [Ghép đơn 5S](#tang-5s) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives)
 
@@ -1033,3 +1033,69 @@ Trên **200 ca độc lập**, 5U giảm tiêu hao từ 81,92 xuống 77,97 mana
 - **Năng lượng.** So với 5T, 5U giảm 4,88 tick hoạt động/ca, phí xoay lại tăng từ 6,97 lên 7,90 mana/ca. Mức giảm tiêu hao chung chủ yếu đến từ việc xe hoạt động ít hơn.
 - **An toàn.** [Kiểm tra từng tick](results/p5u_audit.csv) cho thấy 276 lượt đổi bước hoặc chờ khi thấy người, không có xe trùng ô hay đổi chỗ trực diện với người hoặc xe khác. Số lượt xe cách người tối đa một ô giảm từ 217 xuống 167. Kết quả mô phỏng chưa bảo đảm cho kịch bản khác.
 - **Tác động riêng của trọng số.** [Giữ luật 5U, đổi mạng](results/p5u_ablation.csv) trên 30 seed phát triển. Chỉ lấy cho cùng kết quả trung bình. Khi có Fill, mạng mới giao thêm 0,30 điểm/ca và dùng thêm 1,63 mana/ca, cả hai cùng đặt 81 kiện. Chưa có bằng chứng việc học thêm giúp giảm tiêu hao riêng rẽ.
+
+<a id="tang-5v"></a>
+## 27. Tầng 5V · Dự báo lửa chặn lối về
+
+[Theo dõi xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5v#passage) · [So bốn thuật toán](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5v) · [Notebook](notebooks/05v_du_bao_lua.ipynb) · [Tái lập](ARCHITECTURE.md#tai-lap-5v)
+
+### Xe còn đủ thời gian ghé kệ không?
+
+Giả sử xe cần 6 tick để tới kệ và đặt hàng. Trên lối về, xe phải đi thêm 4 bước để qua một ô hẹp. Nếu lửa có thể tới ô này sau 13 tick, xe còn 3 tick dự phòng. Chỉ cần chờ người đi bộ thêm 4 tick thì kế hoạch cũ đã trễ. Vì vậy xe tính lại sau mỗi bước.
+
+1. **Quan sát.** [ForecastVehicle](src/planners/rl_dqn/passage.py) so đám cháy hiện tại với tối đa tám tick trước. Gọi ΔA là số ô mới cháy, N và E là số ô mặt lửa đã tiến về phía bắc và đông. Tốc độ lan được biểu diễn bằng số tick cần để lan một ô. Với cấu hình 6, thời gian danh định là 7,15 tick/ô khi có lửa.
+2. **Ước tính.** Hệ số giảm nếu lửa lan nhanh. Đây là quy tắc ước tính, không phải xác suất cháy. Dùng khoảng cách Manhattan đến ô cháy gần nhất theo [FireField](src/planners/rl_dqn/delivery.py). Lửa lan ngẫu nhiên nên có thể tới sớm hơn.
+3. **Tìm lối về.** [escape](src/planners/rl_dqn/routes.py) xét các bước giảm khoảng cách BFS tới cửa. Mỗi đường nhận điểm bằng số tick còn dư tại ô bất lợi nhất. Chọn đường có điểm lớn nhất trong các đường ngắn nhất. Cửa được bảo vệ. Tổng thời gian tính cả đi tới mặt kệ và nâng hàng. Hai hướng tiếp cận kệ cũng phải được xem xét. Chỉ cần một hướng đi hợp lệ.
+4. **Chặn chuyến rủi ro.** Từ chối nếu không giữ được biên tối thiểu 2 tick hoặc nếu mặt kệ cách lửa dưới 3 ô. Khi điểm phát lửa ban đầu cách cửa dưới 16 ô, kiểm tra riêng thời gian đi qua lối bắc và đông, thêm dự phòng cho xe mới xuất phát. Từ 16 ô trở lên, dùng thêm luật hành lang 5U. Xe có thể đổi mặt kệ hoặc quay về khi điều kiện xấu đi.
+5. **Ghép đơn.** [bundle_plans](src/planners/rl_dqn/bundles.py) xét tối đa hai điểm lấy sau điểm đầu. Những điểm này chỉ là dự kiến. Sau mỗi điểm, xe xét lại công việc và nguy cơ, tránh để nhiều xe cùng nhận một ngăn. Chuyến đã hoàn thành fill được tính có ích kể cả khi không mang hàng về.
+6. **Di chuyển.** Xe nhận biết người trong bán kính Manhattan 3 ô. Dùng ý định bước kế tiếp và vận tốc vừa quan sát để dự báo tối đa 5 tick. Hệ thống chặn trùng ô và đổi chỗ trực diện. Trong tình huống có lửa, t(n) tự tắt nhưng xoay thật vẫn trừ 0,5 mana mỗi góc 90°. Mỗi xe khởi đầu với 200 mana và dành 22 mana dự phòng khi xét nhiệm vụ.
+
+```text
+τ = max(3.8, 7.15 − 0.17 × max(0, ΔA − 4) − 0.45 × max(0, max(N,E) − 1))
+ETA_lửa(p) = τ × khoảng_cách_đến_lửa(p)
+ETA_xe(p)  = bước_đến_kệ + tick_nâng_còn_lại + bước_từ_kệ_đến_p
+biên(P)    = min trên các ô p của P [ETA_lửa(p) − ETA_xe(p)]
+```
+
+**Đọc bản phát lại.** Chọn 5V rồi bấm **Tới lúc ít dư nhất**. Đường đứt là lối về dự kiến của xe có biên nhỏ nhất ở tick đang xem. Vòng cam đánh dấu ô quyết định trên lối về. Thanh ngang so dự báo với lúc lửa thực sự tới ô này. Mọi thông tin tương lai về lửa chỉ dùng ở bước kiểm tra sau ca và hiển thị. Biên cuối cùng để nhận việc có thể nhỏ hơn số trên màn hình vì còn kiểm tra đường đi và lối hẹp.
+
+### Mạng đã học gì?
+
+[Ba mạng Double-DQN](experiments/train_p5v.py) khởi tạo từ 5U và học tiếp trên 192 ca, seed 340000–340191. Mạng phân công giữ 124 đầu vào cũ và thêm 8 đầu vào, gồm tốc độ lan, thời gian lửa tới, thời gian xe tới, phía của ô nguy hiểm, biên an toàn, dự phòng của chuỗi, hiệu suất và giá trị ghép có xét dự phòng. Mạng trực tuyến chọn hành động tiếp theo. Mạng đích đánh giá hành động đó. Điểm Q được kết hợp với quy tắc chấm đơn, chi phí và giới hạn an toàn.
+
+- Hàm thưởng dùng thay đổi của biểu thức `11 × giá trị giao + 12 × số kiện fill − 2,1 × (tick hoạt động + phí xoay) − số lần chờ − 135 × chuyến tay không − 3000 × chỉ báo sự cố`.
+- [Kiểm định](results/p5v_validation.csv) dùng 20 seed 341000–341019 ở hai chế độ. Ưu tiên ít xe gặp sự cố, ít thiếu hụt so với dự phòng 22 mana, sau đó mới xét `giao + 28 × fill − 0,32 × mana − 0,3 × lượt sát người − 18 × chuyến tay không`. Ba mốc 64, 128 và 192 bằng điểm 38,6365, chọn mốc sớm nhất.
+- [Thử ban đầu](results/p5v_preliminary.csv) có xe cháy ở 330069, 330073 và 330077. Sau khi thêm kiểm tra qua lối hẹp, [tám cấu hình](results/p5v_calibration.csv) được so trên bộ phát triển 330000–330099. [Thử hồi quy](results/p5v_stress_trial.csv) với cấu hình 4 chỉ lấy và 1 lấy kèm fill có xe cháy ở 181130. Cấu hình 6 có điểm tổng bình quân tốt nhất ở cả hai chế độ trên bộ phát triển.
+- **Điểm báo cáo** vẫn dùng cùng công thức cho bốn phiên bản, bằng `giao + 20 × fill − 100 × số xe cháy − 0,1 × mana`. Điểm huấn luyện và kiểm định không thay thế điểm báo cáo.
+
+### Bốn thuật toán trên cùng dữ liệu
+
+[800 lượt chạy](results/p5v_holdout.csv) gồm 100 seed 350000–350099, hai chế độ và bốn chính sách. Mỗi ca dài 360 tick trong kho 120 × 60 có ba xe, năm người, lửa gần cửa và cùng lịch hết hàng. Bộ độc lập tách khỏi huấn luyện, kiểm định, phát triển và hồi quy. Các ca không xuất xe vẫn có mặt trong mẫu.
+
+| Chế độ | Bản | Giao/ca | Fill tổng | Tay không | Mana/ca | Tổng điểm/ca | Cháy | Chạm 0 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Chỉ lấy | 5O | 53,69 | — | 43 | 84,290 | 45,261 | 0 | 0 |
+| Chỉ lấy | 5S | 41,11 | — | 46 | 62,995 | 33,810 | 1 | 0 |
+| Chỉ lấy | 5U | 38,59 | — | 37 | 55,665 | 32,024 | 1 | 0 |
+| Chỉ lấy | 5V | 35,90 | — | 37 | 50,760 | 30,824 | 0 | 0 |
+| Lấy + fill | 5O | 47,32 | 238 | 81 | 129,300 | 81,990 | 0 | 0 |
+| Lấy + fill | 5S | 37,00 | 247 | 62 | 119,490 | 74,451 | 0 | 0 |
+| Lấy + fill | 5U | 36,24 | 233 | 56 | 114,870 | 71,353 | 0 | 0 |
+| Lấy + fill | 5V | 32,63 | 230 | 46 | 104,050 | 68,225 | 0 | 0 |
+
+Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so với 85,2675 của 5U. Số chuyến tay không giảm từ 93 xuống 83. Cả 10 chuyến giảm đều ở chế độ lấy kèm fill. Không ghi nhận xe 5V cháy, cạn pin, trùng ô hay đổi chỗ trực diện. Mức pin thấp nhất là 112/200 mana.
+
+**Chưa đạt mục tiêu sản lượng.** Giá trị giao của 5V thấp hơn 5O lần lượt 17,79 và 14,69 điểm/ca. 5V hoàn thành 230 kiện fill, ít hơn 5S 17 kiện. So với 5U, điểm tổng bình quân giảm từ 51,688 xuống 49,525. Đội dùng ít pin hơn nhưng cũng thực hiện ít chuyến có nhiều việc hơn.
+
+- **Chỉ lấy.** Cả hai bản 5U và 5V có 37 chuyến tay không, nhưng tỷ lệ tăng từ 37/131 lên 37/128. So với 5U, 5V giảm 4,905 mana và mất 2,69 điểm giao mỗi ca. Ở seed 350011, 5U và 5S đều mất một xe vì cháy. 5V không mất xe.
+- **Lấy kèm fill.** So với 5U, 5V tiết kiệm 10,82 mana/ca, giảm tỷ lệ tay không từ 56/294 xuống 46/280. Đổi lại, 5V giao ít hơn 3,61 điểm/ca và đặt ít hơn ba kiện. Số chuyến có cả fill và giao giảm từ 101 xuống 91.
+- **Điểm tổng và năng lượng.** 5V tốt hơn 5U ở 53 ca, bằng ở 96 ca và kém ở 51 ca về điểm tổng. Trung bình 5V giảm 7,295 tick hoạt động và 0,5675 mana xoay mỗi ca. Tính cả hai chế độ, đội chỉ có 112 chuyến hoàn thành ít nhất hai việc so với 127 của 5U.
+- **Ghép đơn.** [Kiểm tra sau ca](results/p5v_audit.csv) ghi 210 kế hoạch, 43 lần xe giao hàng sau khi làm đúng hai điểm đầu và 33 lần hoàn tất toàn chuỗi. Mỗi lần lập lại được tính riêng nên số kế hoạch khác số chuyến.
+- **Dự báo.** Trong 7.838 dự báo xe–tick, lửa tới ô đánh dấu sớm hơn dự kiến 1.515 lần (19,33%). Có 109 lộ trình (1,39%) sẽ gặp ô cháy nếu xe đi đúng đường và thời điểm đã dự báo. Đây là kiểm tra giả định trên lịch lửa sau ca. Xe có thể thu ngắn chuyến hoặc đổi đường ngay ở tick tiếp theo.
+- **Né người.** Có 233 lần đổi bước hoặc chờ khi thấy người. Ghi nhận 162 lượt xe–tick cách người không quá một ô, so với 169 của 5U. Số lần gặp thấp hơn có thể do thời gian hoạt động giảm. Không ghi nhận va chạm theo tiêu chí trùng ô hoặc đổi chỗ với người và xe khác.
+- **Tách tác động của học.** [30 seed phát triển](results/p5v_ablation.csv) cho mỗi chế độ giữ nguyên luật 5V và thay riêng trọng số. Mạng mới tăng 1,40 điểm giao/ca khi có fill nhưng giảm 0,73 khi chỉ lấy. Số kiện fill và chuyến tay không không đổi. Không thể quy toàn bộ thay đổi giữa 5U và 5V cho mạng.
+- **Giới hạn.** Ngoài bộ độc lập, [200 ca phát triển](results/p5v_passage.csv) và [1.118 ca hồi quy](results/p5v_regression.csv) của cấu hình cuối không có xe cháy hay cạn pin. Biên pin thấp nhất trên cả ba bộ là 98 mana. Các kết quả này không bảo đảm với lịch lửa hay kho khác.
+
+### Vì sao R3 bỏ điểm thứ ba?
+
+Trong [ca phát triển 330009](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5v&mode=mixed&seed=330009&robot=2&tick=15#passage), R3 lấy hai kiện trị giá 10 và 38 điểm ở tick 12 và 15. Tại tick 15, xe dự kiến qua ô (2, 112) ở tick 28 và ước tính lửa tới sau đó 12,2 tick. Đến tick 20, kiểm tra an toàn yêu cầu quay về. R3 giao đủ 48 điểm ở tick 25. Ô (2, 112) thực tế cháy ở tick 28. Nếu giữ nguyên lịch cũ, xe và lửa sẽ tới ô đó cùng lúc.

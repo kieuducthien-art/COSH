@@ -1,4 +1,4 @@
-"""Validate and export matched replay pairs and audited metrics for 5T and 5U."""
+"""Validate and export matched replay pairs and audited metrics from 5T onward."""
 
 import json
 import pandas as pd
@@ -109,6 +109,10 @@ def publish(d, check, ab, web, stress, *, stage, audit_path, prefix, selected):
             ].to_dict("records"),
             unseen=check.loc[(check.mixed == m) & check.policy.isin(PAIR), cols].to_dict("records"),
         )
+        if "predictions" in inspected:
+            data["forecastAudit"] = inspected.groupby("mixed", as_index=False)[
+                ["predictions", "early_fire", "blocked_path"]
+            ].sum().to_dict("records")
         js = json.dumps(data, allow_nan=False, separators=(",", ":"))
         outfile = ROOT / f"docs/{prefix}-{mode}.js"
         temp = outfile.with_suffix(".js.tmp")

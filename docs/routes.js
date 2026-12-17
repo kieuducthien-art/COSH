@@ -8,7 +8,8 @@ function setupRoutes(section,info,guide){
   $("learning").textContent="5T học tiếp ba mạng từ 5S qua "+challenger.episodes+" ca. Mốc "+challenger.selected+" có điểm kiểm định cao nhất. Mạng phân công nhận 118 biến. Xe xem xét giá trị của các điểm lấy thêm, chi phí xoay và thời gian còn lại trước khi lửa có thể chặn lối về. Xe nhận biết người trong bán kính 3 ô.";
   info.textContent="So sánh 5S và 5T với cùng năm người đi bộ, lửa và đơn hàng. Mỗi chế độ có 20 ca phát lại. Bảng bên dưới đối chiếu thêm 5O và 5R trên cùng bộ ca.";
   $("sensor").insertAdjacentHTML("beforeend",`<div class="line" style="border-top:1px solid #d7e6e9;padding-top:10px;margin-top:10px"><span id="routeEvent"></span><button id="nextRoute">Đổi lối về</button></div>`);
-  if(stage5u)setupLocal(section,info,guide);
+  if(stage5v)setupPassage(section,info,guide);
+  else if(stage5u)setupLocal(section,info,guide);
   else $("sensor").insertAdjacentHTML("beforeend",'<a href="?stage=5t&amp;mode=mixed&amp;seed=270000&amp;tick=50#sensor">Xem R1 đổi lối về sau khi lấy ba kiện ↗</a>');
   $("nextRoute").onclick=()=>{
     const events=run.diversions||[];
@@ -17,6 +18,7 @@ function setupRoutes(section,info,guide){
   };
 }
 function routePanel(t){
+  if(stage5v)showPassage(t);
   const events=run.diversions||[];
   const here=events.filter(e=>e[0]===t);
   $("nextRoute").disabled=!events.length;
@@ -44,6 +46,7 @@ function routeReport(panel,scope,rows){
     "100 seed 270000–270099 từng dùng để đánh giá 5S. Bộ này dùng để điều chỉnh 5T.";
   if(stage5u&&scope!=="holdout")$("auditNote").textContent=scope==="stress"?
     "Bộ hồi quy gồm các ca có lối về bị lửa chặn. Đã dùng để sửa luật, không tính vào bộ độc lập.":
+    stage5v?"100 seed 330000–330099 dùng để kiểm tra 5U và điều chỉnh 5V.":
     "100 seed 310000–310099 đã dùng để kiểm tra 5T và điều chỉnh 5U.";
   if(scope==="holdout")pairedOutcomes(panel);
   if(scope!=="holdout"||$("relayFire").value!=="near")return;
@@ -56,6 +59,7 @@ function routeReport(panel,scope,rows){
     audit.append(line);
   }
   audit.insertAdjacentHTML("beforeend","<small>Mỗi lần lập lại kế hoạch tính riêng. Một chuyến có thể có nhiều kế hoạch. Kiểm tra va chạm xét cả người và xe khác.</small>");
+  if(stage5v)forecastReport(audit);
   panel.append(audit);
 }
 

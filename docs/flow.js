@@ -79,6 +79,7 @@ function drawFlow(c,t,s,rect,dot,text,interpolate){
   }
   if(stage5s)drawBundles(c,t,dot,text);
   if(stage5t)drawEscape(c,t);
+  if(stage5v)drawPassage(c,t);
   scenario.people[t].forEach((p,i)=>{
     const [y,x]=interpolate(p,scenario.people[t+1]?.[i]);
     const hit=seen.some(group=>group.some(v=>v.startsWith("N"+(i+1)+" ")));
@@ -99,10 +100,10 @@ function flowPairs(scope,region){
       <div class="flowTable" tabindex="0"><table><thead><tr><th>Seed</th><th>Lửa cách cửa</th>
       <th>Giao 5O → 5P</th><th>Δ giao</th><th>Fill 5O → 5P</th><th>Mana 5O → 5P</th>
       <th>Xe cháy 5O → 5P</th><th>Chạm 0 5O → 5P</th><th>Δ điểm tổng</th></tr></thead><tbody></tbody></table></div>`;
-    if(stage5q)for(const th of details.querySelectorAll("th"))th.textContent=th.textContent.replace("5O → 5P",stage5u?"5T → 5U":stage5t?"5S → 5T":stage5s?"5R → 5S":stage5r?"5Q → 5R":"5P → 5Q");
+    if(stage5q)for(const th of details.querySelectorAll("th"))th.textContent=th.textContent.replace("5O → 5P",stage5v?"5U → 5V":stage5u?"5T → 5U":stage5t?"5S → 5T":stage5s?"5R → 5S":stage5r?"5Q → 5R":"5P → 5Q");
     if(stage5s){
       details.querySelector("select").add(new Option("Giảm chuyến tay không","empty"));
-      for(const name of [stage5u?"Tay không 5T → 5U":stage5t?"Tay không 5S → 5T":"Tay không 5R → 5S",stage5u?"≥ 2 việc 5T → 5U":stage5t?"≥ 2 việc 5S → 5T":"≥ 2 việc 5R → 5S"]){
+      for(const name of [stage5v?"Tay không 5U → 5V":stage5u?"Tay không 5T → 5U":stage5t?"Tay không 5S → 5T":"Tay không 5R → 5S",stage5v?"≥ 2 việc 5U → 5V":stage5u?"≥ 2 việc 5T → 5U":stage5t?"≥ 2 việc 5S → 5T":"≥ 2 việc 5R → 5S"]){
         const th=document.createElement("th");
         th.textContent=name;
         details.querySelector("thead tr").append(th);
@@ -130,7 +131,7 @@ function flowPairs(scope,region){
     const diffs=[...data.values()].map(d=>sign*(d[learned][k]-d[fixed][k]));
     return [1,0,-1].map(v=>diffs.filter(n=>Math.sign(n)===v).length).join(" / ");
   };
-  wins.textContent=(stage5u?"Số ca 5U tốt hơn / bằng / kém 5T":stage5t?"Số ca 5T tốt hơn / bằng / kém 5S":stage5s?"Số ca 5S tốt hơn / bằng / kém 5R":stage5r?"Số ca 5R tốt hơn / bằng / kém 5Q":stage5q?"Số ca 5Q tốt hơn / bằng / kém 5P":"Số ca 5P tốt hơn / bằng / kém 5O")+" · Giá trị giao "+tally("delivered")+
+  wins.textContent=(stage5v?"Số ca 5V tốt hơn / bằng / kém 5U":stage5u?"Số ca 5U tốt hơn / bằng / kém 5T":stage5t?"Số ca 5T tốt hơn / bằng / kém 5S":stage5s?"Số ca 5S tốt hơn / bằng / kém 5R":stage5r?"Số ca 5R tốt hơn / bằng / kém 5Q":stage5q?"Số ca 5Q tốt hơn / bằng / kém 5P":"Số ca 5P tốt hơn / bằng / kém 5O")+" · Giá trị giao "+tally("delivered")+
     (chargeData.mixed?" · Kiện fill "+tally("fills"):"")+" · Tiết kiệm mana "+tally("mana_used",-1);
   if(stage5s)wins.textContent+=" · Giảm chuyến tay không "+tally("empty_returns",-1);
   const body=details.querySelector("tbody");

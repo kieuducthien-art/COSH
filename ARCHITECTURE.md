@@ -356,3 +356,23 @@ python -m pytest -q
 ```
 
 Với trọng số đã lưu, có thể bỏ bước huấn luyện. Tham số `--reuse-controls` dùng lại các dòng 5O, 5S, 5T từ bộ cũ trên ca phát triển và hồi quy. Bộ độc lập chạy lại bốn phiên bản và kiểm tra xung đột ở từng tick. Chạy `python -m experiments.audit_p5u` để phát lại và kiểm tra riêng. [Trang 5U](docs/local.js) đọc `local-{mixed,pick}.js` cho ca cháy và `turns-{mixed,pick}.js` cho hai nhánh thử không lửa. Mỗi nhánh đã mô phỏng từ tick 0.
+
+<a id="tai-lap-5v"></a>
+## Tầng 5V · Dự báo lửa trên đường về
+
+[ForecastVehicle và ForecastDispatch](src/planners/rl_dqn/passage.py) kế thừa điều phối 5U. Mỗi lần quan sát có bộ nhớ đệm riêng cho dự báo theo mặt kệ và thời gian nâng còn lại. Đồ thị các ô có thể bắt lửa được dùng lại theo bản đồ tĩnh. Thứ tự duyệt láng giềng và thứ tự rút số ngẫu nhiên không thay đổi. Khi tắt t(n), hướng vào không ảnh hưởng chi phí trong quy hoạch động tìm lối thoát.
+
+```powershell
+python -m experiments.train_p5v
+python -m experiments.tune_p5v
+python -m experiments.run_p5v --reuse-controls
+python -m experiments.audit_p5v
+python -m experiments.build_tree
+python -m pytest -q
+```
+
+Có thể bỏ bước học khi đã có ba tệp `data/checkpoints/passage_*.npz`. Chỉ số cấu hình được lưu trong [p5v_passage.json](configs/p5v_passage.json), theo thứ tự chỉ lấy rồi lấy kèm fill. Tùy chọn `--reuse-controls` đọc kết quả 5O, 5S và 5U từ bảng cũ cho các seed phát triển và hồi quy. Lệnh mặc định chạy lại cả bốn thuật toán. Chạy `python -m experiments.run_p5v --publish --reuse-dev` để xuất lại hai tệp phát lại từ kết quả đã lưu và chạy lại 20 seed minh họa. Nếu thay luật hay trọng số, phải chạy lại bộ thử.
+
+Chạy `python -m experiments.tune_p5v --preliminary` để tái lập bốn cấu hình thăm dò trước khi siết giới hạn hành lang. `results/p5v_stress_trial.csv` lưu kết quả riêng của 5V trong lần hồi quy với cấu hình 4 và 1, trước khi chọn cấu hình 6.
+
+[Kiểm tra](experiments/audit_p5v.py) phát lại toàn bộ ca độc lập và đối chiếu theo khóa seed, chế độ, chính sách. Trong `deadlines`, mỗi bản ghi có tick, chỉ số xe từ 0, mặt kệ, ô nguy hiểm, thời gian lửa và xe tới tính từ tick hiện tại, biên hai chiều, đường dự kiến từ kệ tới cửa. [Trình xuất](experiments/publish_bundles.py) kiểm tra các ca ghép cặp, số liệu phát lại và sự cố trước khi ghi `docs/passage-{pick,mixed}.js`. [Giao diện](docs/passage.js) đọc diễn biến đã ghi, không gọi mô hình khi người xem tua.
