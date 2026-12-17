@@ -299,3 +299,16 @@ python -m experiments.tune_p5q
 python -m experiments.run_p5q
 python -m pytest -q
 ```
+
+## Tầng 5R · Thay đổi ô tiếp cận kệ
+
+[CrossingVehicle và CrossingDispatch](src/planners/rl_dqn/crossing.py) kế thừa bộ điều phối 5Q. [Cấu hình](configs/p5r_crossing.json) lưu chỉ số phương án cho từng chế độ theo thứ tự chỉ lấy và lấy kèm fill. [Trình thực nghiệm](experiments/run_p5r.py) ghép theo seed và chế độ, chạy cả bốn chính sách trên bộ độc lập và kiểm tra sự cố trước khi xuất dữ liệu. [Dashboard](docs/crossing.js) dùng hai tệp `docs/crossing-{mixed,pick}.js`.
+
+Chạy từ thư mục gốc với các tệp trọng số và bảng kết quả 5Q trong repo. Lệnh đầu tạo lại trọng số, lệnh thứ hai xuất bảng so sánh các phương án hiệu chỉnh. Để tái hiện kết quả với trọng số lưu sẵn, bắt đầu từ lệnh thứ ba.
+
+```powershell
+python -m experiments.train_p5r
+python -m experiments.tune_p5r
+python -m experiments.run_p5r
+python -m pytest -q
+```

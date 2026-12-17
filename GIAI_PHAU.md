@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Đổi mặt kệ 5R](#tang-5r) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r#objectives)
+
 [Giao và fill 5Q](#tang-5q) · [Đối chiếu ba tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5q#objectives)
 
 [Né người 5P](#tang-5p) · [Mô phỏng 5P](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5p)
@@ -780,6 +782,81 @@ Gộp cả hai chế độ, 5Q tiêu thụ **92,618 mana/ca**, giảm **3,76%** 
 **Chênh lệch theo từng ca** · Khi chỉ lấy, 5Q giao nhiều hơn / bằng / ít hơn 5P trong 14 / 155 / 31 ca. Khi lấy + fill, các con số là 22 / 161 / 17 cho giá trị giao và 18 / 161 / 21 cho số kiện fill. Trong chế độ hỗn hợp, phần tăng giao còn nhỏ và khoảng bootstrap 95% trong notebook chứa 0. Chưa thể kết luận 5Q giao tốt hơn ở chế độ này. Số lượt xe cách người tối đa một ô giảm từ 577 xuống 568 khi gộp hai chế độ. Đây là số lượt tiếp cận gần, tách biệt với số va chạm.
 
 **Hai tình huống đối chứng** · Ở seed 220102 khi lấy + fill và seed 220128 khi chỉ lấy, 5O mất một xe mỗi ca. Cả 5P lẫn 5Q không mất xe. Mọi ca không xuất xe vẫn nằm trong mẫu số, nên việc hạn chế chuyến có thể hạ mức tiêu hao đồng thời làm hụt giá trị giao.
+
+<a id="tang-5r"></a>
+## 23. Tầng 5R · Khi nào nên đổi mặt kệ?
+
+[Mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r) · [So sánh bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r#objectives) · [Notebook](notebooks/05r_doi_mat_ke.ipynb)
+
+**Bài toán** · Ba xe dùng chung một cửa trong kho 120 × 60. Mỗi ca kéo dài 360 tick, với 20 món cần lấy, năm người đi bộ và lửa gần cửa. Chế độ hỗn hợp có thêm sáu kiện fill, mỗi kiện trị giá 20 điểm. Điểm giao chỉ ghi nhận khi xe về cửa. Mỗi xe xuất phát với 200 mana, mất 1 mana mỗi tick hoạt động kể cả khi chờ và 0,5 mana mỗi góc xoay 90°.
+
+### Từ quan sát đến quyết định
+
+1. **Quan sát.** Kế thừa cảm biến bán kính Manhattan 3 ô và A* dự báo 5 tick từ 5P. Mỗi bước xe biết ý định đi một ô tiếp theo của người trong vùng, sau đó dự đoán bằng chuyển động gần đây. Lớp đặt chỗ chung vẫn chặn trùng ô và đổi chỗ trực diện. Bộ tạo tình huống có lịch lửa để bố trí tuyến thoát cho người. Bộ điều phối xe chỉ đọc đám cháy hiện tại và lịch sử.
+2. **Ước lượng thời gian qua vùng lửa.** Gọi `s` là thời gian đến mặt kệ cộng thời gian nâng còn lại, `(r,c)` là ô tiếp cận và `(y,x)` là từng ô đang cháy. Ở làn bắc, tính `min(k × y − s − r − (x − c) − 2)` cho các ô có `x ≥ c`. Ở làn đông, tính `min(k × max(0,118 − x) − s − (118 − c) − (r − y) − 2)` cho các ô có `y ≤ r`. Hai tick cuối dành cho xoay hoặc nhường đường. Lấy k bằng 4 khi lửa lan nhanh và 5 khi chậm hơn. Mạng nhận cả hai ước lượng chuẩn hóa ở k bằng 5. Đây là dự báo theo hai lối biên, không phải cam kết thời điểm lửa đến.
+3. **Chọn đơn.** [Mạng phân công](src/planners/rl_dqn/crossing.py) mở rộng từ 92 lên 100 biến. Ngoài hai biến dự phòng, sáu đầu vào mới đo khoảng cách tới mục tiêu gần nhất của xe khác, giá trị dự kiến khi lấy thêm hàng trên đường về, tương tác của giá trị đó với fill, phần chi phí xoay, giá trị trên chi phí và biên thời gian so với năng lượng cần thiết. Ước lượng ghép đơn dùng khoảng cách Manhattan để xếp hạng. Khi đi thật, bộ lập đường vẫn phải kiểm tra kệ và vật cản.
+4. **Đổi mặt kệ.** Khi phát hiện biên thời gian không đủ và chưa nâng hàng, xe thử lối khác quanh cùng kệ. Ô mới phải cách lửa ít nhất 4 ô, xa thêm tối đa 2 bước so với mặt cũ, còn dự phòng ít nhất 6 tick và đủ pin sau khi trừ 22 mana dự trữ. Xe chỉ đổi đích di chuyển, giữ đơn và kiện đã nhận. Nếu không tìm được, luật thu xe vẫn có hiệu lực. Trên dashboard, nút **Tới lần đổi mặt kệ** chỉ bật khi lượt phát lại có sự kiện.
+5. **Kiểm tra lại đơn fill.** Khi còn ở cửa trong 30 tick đầu, xe thử thêm các mặt kệ gần cho đơn fill đã bị bộ lọc thời gian sơ bộ bỏ qua. Xe vẫn kiểm tra quãng đường đi và về, thời gian phục vụ, pin, lửa và tình trạng kệ. Chỉ được tính một kiện khi đặt hàng thành công.
+
+### Học và kiểm định
+
+[Huấn luyện](experiments/train_p5r.py) khởi tạo từ ba mạng 5Q và thêm tám hàng trọng số ban đầu bằng 0 vào lớp đầu của mạng phân công. Hai mạng còn lại xử lý số xe và sạc. Double-DQN chọn hành động tiếp theo bằng mạng đang học và định giá bằng mạng đích. Luật an toàn và giới hạn đội xe có thể thay đổi lựa chọn cuối.
+
+Hàm đánh giá trạng thái là `4 × giao + 3,4 × giá trị fill − 1,08 × (tick hoạt động + phí xoay) − 0,5 × số lần nhường − 900 × chỉ báo mất xe`. Bảng đối chiếu của cả bốn tầng vẫn tính `giao + 20 × kiện fill − 100 × xe cháy − 0,1 × mana`. Mana trên 100 điểm hàng tính bằng `100 × tổng mana / (tổng giao + 20 × tổng kiện fill)`, kể cả ca không xuất xe.
+
+- [192 ca học](results/p5r_training.csv) dùng seed 230000–230191. [Kiểm định](results/p5r_validation.csv) dùng 20 seed 231000–231019 ở cả hai chế độ. Cả ba mốc đều không mất xe. Điểm chọn mô hình lần lượt là 37,067 ở mốc 64, 36,647 ở mốc 128 và 36,776 ở mốc 192. Giữ mốc 64.
+- [Hiệu chỉnh](results/p5r_calibration.csv) dùng 100 seed 220000–220099 từ bộ kiểm tra cũ của 5Q và các tình huống từng gặp rủi ro. Những seed này không tính vào bộ độc lập mới. Phần mô phỏng phát lại 20 seed đầu ở hai chế độ cho 5Q và 5R.
+- [Thực nghiệm](experiments/run_p5r.py) dùng lại kết quả lịch sử của 5O, 5P và 5Q trên các ca phát triển và hồi quy có cùng seed và chế độ. Bộ độc lập chạy mới cả bốn tầng, cùng lịch người, đơn, hết hàng và đám cháy trên từng ca.
+
+Cấu hình 0 được giữ lại cho cả hai chế độ. Cấu hình 1 thử bán kính xét đơn fill 16 bước và biên lửa nhỏ hơn, gặp một lượt xe cháy khi có fill ở seed 210022. Cấu hình 0 dùng 14 bước và yêu cầu biên ít nhất 3 tick. Kiểm tra riêng lượt xuất xe thứ hai vì lửa có thể tiến sát lối đông dù khoảng cách tới cửa còn lớn.
+
+### Kết quả trên bộ đã biết
+
+| Nhóm | Giao chỉ lấy 5Q → 5R | Giao kèm fill 5Q → 5R | Kiện fill 5Q → 5R | Mana chỉ lấy 5Q → 5R | Mana kèm fill 5Q → 5R |
+|---|---:|---:|---:|---:|---:|
+| [100 seed phát triển](results/p5r_crossing.csv) | 41,07 → 41,19 | 35,29 → 35,85 | 236 → 232 | 66,31 → 66,79 | 116,90 → 117,47 |
+| [646 seed hồi quy](results/p5r_regression.csv) | 53,313 → 53,624 | 46,351 → 46,576 | 1.676 → 1.657 | 73,212 → 74,310 | 129,043 → 129,136 |
+
+Trên 1.292 ca hồi quy, cả 5Q và 5R đều không có xe cháy hoặc cạn pin. Mức pin thấp nhất của 5R là 68/200, thấp hơn 83/200 của 5Q. Trong cùng nhóm, 5O mất 21 xe do lửa và 5P mất 5 xe. Đây là bộ có chủ đích giữ các tình huống khó, không đại diện cho tần suất sự cố khi vận hành thực tế. Dù giá trị giao nhích lên ở cả hai chế độ so với 5Q, điểm tổng khi lấy + fill giảm từ 85,336 còn 84,963 vì có ít kiện fill hơn.
+
+**Ảnh hưởng của trọng số** · [60 cặp phát triển](results/p5r_ablation.csv) giữ nguyên luật 5R, chỉ thay trọng số. Ba mạng đều thay đổi sau khi học. Giới hạn số xe hoạt động trung bình khác nhau trong 17/60 ca nhưng không có cặp nào khác về điểm giao, số kiện fill, mana và điểm tổng. Ở mỗi ca, số xe thực sự xuất phát còn phụ thuộc lối ra, nhiệm vụ khả thi và lớp kiểm tra an toàn. Phép thử này chưa cho thấy lợi ích riêng của trọng số mới.
+
+### Đối chiếu độc lập
+
+**[400 ca đối chiếu](results/p5r_holdout.csv)** · Seed 240000–240199, hai chế độ mỗi seed, bốn thuật toán mỗi ca.
+
+| Chế độ | Tầng | Giao/ca | Fill tổng | Mana/ca | Mana/100 điểm hàng | Xe cháy | Chạm 0 | Điểm tổng/ca |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Chỉ lấy | 5O | 54,510 | — | 83,8000 | 153,73 | 2 | 0 | 45,130 |
+| Chỉ lấy | 5P | 49,875 | — | 79,7350 | 159,87 | 0 | 0 | 41,901 |
+| Chỉ lấy | 5Q | 47,305 | — | 72,1550 | 152,53 | 0 | 0 | 40,090 |
+| Chỉ lấy | 5R | 46,035 | — | 70,2950 | 152,70 | 0 | 0 | 39,006 |
+| Lấy + fill | 5O | 48,570 | 531 | 132,7350 | 130,55 | 1 | 0 | 87,897 |
+| Lấy + fill | 5P | 42,270 | 526 | 127,5900 | 134,49 | 0 | 0 | 82,111 |
+| Lấy + fill | 5Q | 43,240 | 520 | 130,9500 | 137,49 | 1 | 0 | 81,645 |
+| Lấy + fill | 5R | 42,600 | 514 | 129,7250 | 138,01 | 0 | 0 | 81,028 |
+
+5R dùng **100,01 mana/ca**, giảm **1,52%** so với 5Q khi gộp hai chế độ. Trong 400 ca độc lập, 5R có **0 xe cháy, 0 xe cạn pin**, mức thấp nhất 81/200. Xe đổi bước hoặc chờ 564 lần khi nhận biết người trong bán kính 3 ô.
+
+**5R chưa đạt mục tiêu về hàng.** Giá trị giao thấp hơn 5O 8,475 điểm/ca chỉ lấy và 5,970 điểm/ca kèm fill. Tổng fill kém 5P 12 kiện. So với 5Q, giao giảm lần lượt 1,270 và 0,640 điểm/ca, fill giảm 6 kiện. Năng lượng trên 100 điểm hàng tăng nhẹ ở cả hai chế độ. Điểm tổng bình quân giảm từ 60,867 xuống 60,017. Các kết quả an toàn chỉ áp dụng cho mô phỏng đã chạy.
+
+[Xem dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r#objectives) hoặc mở hai ca phát triển ở đúng tick đổi mặt kệ. [Xe 1 ở tick 14](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r&mode=mixed&seed=220012&tick=14#sensor) lấy được hàng rồi giao 39 điểm. [Xe 3 ở tick 15](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r&mode=mixed&seed=220015&tick=15#sensor) không hoàn thành đơn.
+
+### Đọc từng trường hợp
+
+| Chỉ tiêu | Số ca 5R tốt hơn / bằng / kém 5Q | Nhận xét |
+|---|---:|---|
+| Giao khi chỉ lấy | 4 / 185 / 11 | Ở seed 240178, 5R giao hơn 48 điểm. Ở seed 240014, 5R hụt 67 điểm. |
+| Giao kèm fill | 13 / 173 / 14 | Seed 240007 tăng 47 điểm, seed 240013 giảm 94 điểm. Các ca giảm nhiều kéo trung bình xuống. |
+| Kiện fill | 5 / 185 / 10 | Ở seed 240014, 5R ít hơn hai kiện dù dùng ít hơn 79 mana. |
+| Mana khi chỉ lấy | 18 / 166 / 16 | Tiết kiệm 1,860 mana/ca. |
+| Mana kèm fill | 42 / 122 / 36 | Tiết kiệm 1,225 mana/ca. |
+
+Khi lửa cách cửa tối đa 12 ô, 5R giao trung bình 10,23 điểm/ca chỉ lấy và 8,87 khi có fill. Với khoảng cách trên 12 ô, hai giá trị tăng lên 54,71 và 50,77. Khoảng cách được tính từ điểm cháy ban đầu theo hàng và cột. Đây là hai nhóm kịch bản khác nhau, không thể suy trực tiếp tác động nhân quả của khoảng cách.
+
+Ở seed 240042 có fill, cả 5Q và 5R đều đặt được hai kiện và không giao được hàng. 5Q có một xe cháy, 5R không mất xe và dùng thêm 1 mana. Chênh lệch điểm tổng ở ca này là +99,9 nhờ tránh mất xe. Tổng lượt xe cách người tối đa một ô của 5R là 591, so với 582 của 5Q. Đây là số lượt tiếp cận gần, không phải số va chạm.
+
+Trong 20 lượt phát lại 5R có fill, hai lần đổi mặt kệ đã được ghi nhận. Xe 1 ở seed 220012 đổi từ (9,111) sang (10,112) để lấy hàng tại kệ (10,111,1) ở tick 24 rồi giao tại tick 47. Xe 3 ở seed 220015 đổi từ (3,104) sang (3,102) nhưng không lấy được hàng. Hai ví dụ mô tả cách xử lý, chưa đủ để kết luận đổi mặt kệ luôn có lợi.
 
 <a id="hoc-lien-ket"></a>
 ## Mở rộng · Học liên kết trên từng xe

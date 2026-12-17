@@ -15,7 +15,8 @@ function setupFlow(section,info){
     <div class="line"><span id="sensorAction"></span><button id="nextAvoid">Lần né tiếp theo</button></div>
     <small>N1–N5 là người đi bộ. Ô viền tím là bước cũ, đường xanh đứt là phương án mới. Chỉ bước đầu được thực hiện.</small>
   </div>`);
-  if(stage5q)setupYield(section,info,guide);
+  if(stage5r)setupCrossing(section,info,guide);
+  else if(stage5q)setupYield(section,info,guide);
   $("sensorShow").onchange=draw;
   $("nextAvoid").onclick=()=>{
     const choices=run.avoidance||[];
@@ -95,7 +96,7 @@ function flowPairs(scope,region){
       <div class="flowTable" tabindex="0"><table><thead><tr><th>Seed</th><th>Lửa cách cửa</th>
       <th>Giao 5O → 5P</th><th>Δ giao</th><th>Fill 5O → 5P</th><th>Mana 5O → 5P</th>
       <th>Xe cháy 5O → 5P</th><th>Chạm 0 5O → 5P</th><th>Δ điểm tổng</th></tr></thead><tbody></tbody></table></div>`;
-    if(stage5q)for(const th of details.querySelectorAll("th"))th.textContent=th.textContent.replace("5O → 5P","5P → 5Q");
+    if(stage5q)for(const th of details.querySelectorAll("th"))th.textContent=th.textContent.replace("5O → 5P",stage5r?"5Q → 5R":"5P → 5Q");
     $("relayTiming").after(details);
     $("flowSort").onchange=()=>flowPairs($("relayScope").value,$("relayFire").value);
   }
@@ -118,7 +119,7 @@ function flowPairs(scope,region){
     const diffs=[...data.values()].map(d=>sign*(d[learned][k]-d[fixed][k]));
     return [1,0,-1].map(v=>diffs.filter(n=>Math.sign(n)===v).length).join(" / ");
   };
-  wins.textContent=(stage5q?"Số ca 5Q tốt hơn / bằng / kém 5P":"Số ca 5P tốt hơn / bằng / kém 5O")+" · Giá trị giao "+tally("delivered")+
+  wins.textContent=(stage5r?"Số ca 5R tốt hơn / bằng / kém 5Q":stage5q?"Số ca 5Q tốt hơn / bằng / kém 5P":"Số ca 5P tốt hơn / bằng / kém 5O")+" · Giá trị giao "+tally("delivered")+
     (chargeData.mixed?" · Kiện fill "+tally("fills"):"")+" · Tiết kiệm mana "+tally("mana_used",-1);
   const body=details.querySelector("tbody");
   body.replaceChildren();
@@ -136,6 +137,7 @@ function flowPairs(scope,region){
 }
 function flowReport(rows,scope){
   flowPairs(scope,$("relayFire").value);
+  if(stage5r)return crossingReport(rows,scope);
   if(stage5q)return yieldReport(rows,scope);
   const total=(p,k)=>rows.filter(r=>r.policy===p).reduce((v,r)=>v+r[k],0);
   const note=document.createElement("p");

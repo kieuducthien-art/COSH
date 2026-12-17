@@ -213,3 +213,10 @@
 - Chuyển hai nhóm đã dùng để sửa luật vào hồi quy. Xem [phân tích và sự cố trước khi sửa](GIAI_PHAU.md#tang-5q), [notebook](notebooks/05q_giao_va_fill.ipynb) và [dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5q#objectives).
 - [400 ca độc lập](results/p5q_holdout.csv), mỗi ca chạy lại cả 5O, 5P và 5Q. So với 5P, 5Q giảm 3,76% mana bình quân, giá trị giao khi chỉ lấy giảm 3,495 điểm/ca, khi có fill tăng 0,455 điểm/ca. Fill 493 → 490 kiện. Giao vẫn dưới 5O. Không ghi nhận xe 5Q cháy hay cạn pin trong 400 ca độc lập và 1.086 ca hồi quy.
 - Đạt 237 kiểm thử Python, chạy thành công notebook 05Q và kiểm tra 80 lượt phát lại trên Chrome. Đã thử phát, dừng, đổi thuật toán tại cùng tick, lọc khoảng cách, sắp xếp theo ca và giao diện rộng 390 px.
+
+## 17-12-2026 · 5R · Đổi mặt kệ khi lửa lan
+
+- Huấn luyện tiếp ba mạng Double-DQN từ 5Q qua 192 ca. Chọn mốc 64. Bổ sung dự báo thời gian qua từng làn và kiểm tra mặt khác của cùng kệ. Giữ cảm biến 3 ô, năm người đi bộ, pin 200 mana.
+- [Giải phẫu 5R](GIAI_PHAU.md#tang-5r) · [Notebook](notebooks/05r_doi_mat_ke.ipynb) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r#objectives).
+- [400 ca độc lập](results/p5r_holdout.csv) dùng seed 240000–240199. So với 5Q, giảm 1,52% mana trung bình, giao giảm 1,270 điểm/ca chỉ lấy và 0,640 điểm/ca khi có fill, fill giảm 6 kiện. Chưa vượt 5O về giá trị giao hoặc 5P về fill. Không có xe 5R cháy hay cạn pin trong 400 ca độc lập và 1.292 ca hồi quy.
+- Đạt 237 kiểm thử hiện có và 8 kiểm thử mới. Đã chạy notebook 05R và kiểm tra 80 lượt phát lại trên Chrome, gồm hai liên kết đổi mặt kệ, bộ lọc, phát, dừng, đổi thuật toán và màn hình 390 px.

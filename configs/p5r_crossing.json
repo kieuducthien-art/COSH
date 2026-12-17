@@ -1,0 +1,28 @@
+{
+  "seed": 781,
+  "train_start": 230000,
+  "episodes": 192,
+  "validate_every": 64,
+  "block": 16,
+  "validation_start": 231000,
+  "validation_seeds": 20,
+  "lr": 0.00022,
+  "workers": 10,
+  "cross_pace": 7,
+  "backhaul": 0.9,
+  "dispatch_rate": 0.5,
+  "space": 0.25,
+  "fill_first": 1.6,
+  "depart": 0,
+  "launch_cost": 0.36,
+  "slack": 4,
+  "minimum_slack": 5,
+  "fire_buffer": 3,
+  "q_weight": 0.52,
+  "efficiency": 0.44,
+  "personal_space": 0.55,
+  "selected_r": [
+    0,
+    0
+  ]
+}
