@@ -12,10 +12,12 @@ function setupBundles(section,info,guide){
     const evt=events.find(e=>e[0]>tick())||events[0];
     if(evt)seek(evt[0]);
   };
-  $("sensor").insertAdjacentHTML("beforeend",'<a href="?stage=5s&amp;mode=mixed&amp;seed=240000&amp;tick=10#sensor">Xem R1 fill rồi lấy ba kiện trong một chuyến ↗</a>');
-  info.textContent="Phát lại 5R và 5S với cùng đơn hàng, năm người và đám cháy. Thẻ đầu trang tính các ca phát lại. Bảng đối chiếu bên dưới có thêm 5O, 5P và mở sẵn bộ độc lập.";
+  if(stage5t)setupRoutes(section,info,guide);
+  else $("sensor").insertAdjacentHTML("beforeend",'<a href="?stage=5s&amp;mode=mixed&amp;seed=240000&amp;tick=10#sensor">Xem R1 fill rồi lấy ba kiện trong một chuyến ↗</a>');
+  if(!stage5t)info.textContent="Phát lại 5R và 5S với cùng đơn hàng, năm người và đám cháy. Thẻ đầu trang tính các ca phát lại. Bảng đối chiếu bên dưới có thêm 5O, 5P và mở sẵn bộ độc lập.";
 }
 function bundlesReport(rows,scope){
+  const current=learned.slice(0,2),previous=fixed.slice(0,2),fillRef=stage5t?"5S":"5P";
   const historical=challenger.history.filter(r=>r.scope===scope&&r.fire===$("relayFire").value);
   const panel=$("relayTiming");
   panel.insertAdjacentHTML("beforeend",`<h3>Đối chiếu bốn thuật toán</h3>
@@ -33,11 +35,11 @@ function bundlesReport(rows,scope){
   goals.id="bundleTargets";
   goals.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:9px;margin-bottom:15px";
   for(const [title,diff,unit,sign] of [
-    ["Chỉ lấy so với 5O",get("5S",false).g-get("5O",false).g," điểm/ca",1],
-    ["Giao kèm fill so với 5O",get("5S",true).g-get("5O",true).g," điểm/ca",1],
-    ["Fill so với 5P",get("5S",true).cartons-get("5P",true).cartons," kiện",1],
-    ["Về tay không so với 5R",2*(mean("5S","empty_returns")-mean("5R","empty_returns"))," chuyến",-1],
-    ["Mana so với 5R",mean("5S","mana")-mean("5R","mana"),"/ca",-1]
+    ["Chỉ lấy so với 5O",get(current,false).g-get("5O",false).g," điểm/ca",1],
+    ["Giao kèm fill so với 5O",get(current,true).g-get("5O",true).g," điểm/ca",1],
+    ["Fill so với "+fillRef,get(current,true).cartons-get(fillRef,true).cartons," kiện",1],
+    ["Về tay không so với "+previous,2*(mean(current,"empty_returns")-mean(previous,"empty_returns"))," chuyến",-1],
+    ["Mana so với "+previous,mean(current,"mana")-mean(previous,"mana"),"/ca",-1]
   ]){
     const card=document.createElement("div"),win=diff*sign>0;
     card.style.cssText="padding:12px;border-radius:9px;background:"+(win?"#e1f5ed":"#fff3e5");
@@ -54,7 +56,7 @@ function bundlesReport(rows,scope){
     <small>Một chuyến bắt đầu khi xe rời cửa. Xe quay về mà chưa fill hay giao được kiện nào được tính là về tay không. Tỷ lệ tính trên số chuyến đã về. Chuyến fill kèm giao cũng được tính trong cột ≥ 2 việc. Xe gặp sự cố ngoài khoang sạc được tính vào chuyến chưa về.</small>`);
   for(const m of [false,true]){
     const label=m?"Lấy + fill":"Chỉ lấy";
-    const [o,flow]=["5O","5P"].map(k=>historical.find(r=>r.mixed===m&&r.policy.startsWith(k)));
+    const [o,flow]=["5O",stage5t?"5R":"5P"].map(k=>historical.find(r=>r.mixed===m&&r.policy.startsWith(k)));
     const [p,q]=[fixed,learned].map(k=>rows.find(r=>r.mixed===m&&r.policy===k));
     for(const r of [o,flow,p,q]){
       const counts=$("bundleTrips").tBodies[0].insertRow();
@@ -68,19 +70,20 @@ function bundlesReport(rows,scope){
         value?fmt(100*r.mana/value):"—",r===o?"—":r.reroutes,r.burned,r.zero,fmt(r.total)])tr.insertCell().textContent=v;
     }
     const note=document.createElement("p");
-    note.textContent=label+" · Giao so với 5O "+delta(q.g-o.g)+" điểm/ca, so với 5R "+delta(q.g-p.g)+
-      " điểm/ca. So với 5R, mana/ca "+delta(q.mana-p.mana)+(m?", tổng kiện fill "+delta(q.cartons-p.cartons):"")+
-      ". Trong phạm vi 1 ô với người, 5R → 5S ghi nhận "+p.close+" → "+q.close+" lượt xe–tick.";
+    note.textContent=label+" · Giao so với 5O "+delta(q.g-o.g)+" điểm/ca, so với "+previous+" "+delta(q.g-p.g)+
+      " điểm/ca. So với "+previous+", mana/ca "+delta(q.mana-p.mana)+(m?", tổng kiện fill "+delta(q.cartons-p.cartons):"")+
+      ". Trong phạm vi 1 ô với người, "+previous+" → "+current+" ghi nhận "+p.close+" → "+q.close+" lượt xe–tick.";
     panel.append(note);
   }
   $("auditNote").textContent=scope==="holdout"?challenger.independentNote:scope==="stress"?"Bộ hồi quy gồm cả 200 seed của lần thử đầu. Trước khi sửa lối về, 5S gặp ba lượt xe cháy ở seed 260130 và 260167.":"Bộ phát triển gồm 100 seed đầu của bộ độc lập 5R. Đã dùng để điều chỉnh 5S.";
   if(scope==="holdout"){
     const audit=document.createElement("a");
-    audit.href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5s_audit.csv";
+    audit.href=stage5t?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5t_audit.csv":"https://github.com/kieuducthien-art/COSH/blob/main/results/p5s_audit.csv";
     audit.textContent="Xem số kế hoạch đã hoàn tất và kiểm tra va chạm theo từng seed ↗";
     panel.append(audit);
   }
-  $("relayScopeNote").textContent=rows[0].count+" seed mỗi chế độ. Các thẻ so sánh với 5R. Chọn thẻ để mở ví dụ phát lại, xem bảng bốn tầng bên dưới để so từng mục tiêu.";
+  if(stage5t)routeReport(panel,scope,rows);
+  $("relayScopeNote").textContent=rows[0].count+" seed mỗi chế độ. Các thẻ so sánh với "+previous+". Chọn thẻ để mở ví dụ phát lại, xem bảng bốn tầng bên dưới để so từng mục tiêu.";
 }
 
 function bundlesPanel(t){
@@ -98,7 +101,7 @@ function bundlesPanel(t){
     return bot(id)+" · Đến tick "+until+", đã ghé đúng thứ tự "+n+"/"+plan.length+" điểm. Cả chuyến giao "+
       (delivered?delivered[3]:0)+" điểm, fill "+r.events.filter(([at,kind])=>kind==="fill"&&at<=until&&at>r.frames.slice(0,t+1).findLastIndex(f=>!f[0]||key(f[0])===key(map.exit))).length+" kiện.";
   }).join(" ");
-  $("bundleEvent").textContent=run.metrics.policy===fixed?"5R · Đối chứng tại cùng tick":here.length?
+  $("bundleEvent").textContent=run.metrics.policy===fixed&&!stage5t?"5R · Đối chứng tại cùng tick":here.length?
     here.map(([,id,first,tail])=>bot(id)+" dự kiến "+[first,...tail].map(point).join(" → ")).join(" · "):
     "Kế hoạch ghép đơn · "+events.filter(e=>e[0]<t).length+" / "+events.length;
 }

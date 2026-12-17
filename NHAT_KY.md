@@ -227,3 +227,9 @@
 - [Giải phẫu 5S](GIAI_PHAU.md#tang-5s) · [Notebook](notebooks/05s_ghep_don.ipynb) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives).
 - Giữ [đợt thử đầu](results/p5s_pilot.csv) có ba sự cố trong hồi quy sau khi sửa lối thoát. Bản cuối qua 718 ca hồi quy và 200 ca độc lập, không xe cháy hoặc cạn pin. Trên bộ độc lập, 5S giảm 16 chuyến tay không và 6,93% mana so với 5R, fill vượt 5P 8 kiện. Giao vẫn thấp hơn 5O ở cả hai chế độ.
 - 245 kiểm thử cũ và 11 kiểm thử 5S đạt. Kiểm tra 80 lượt phát lại trên Chrome, bộ lọc, nút ghép đơn, phát, tạm dừng và đặt lại.
+
+## 17-12-2026 · 5T · Định giá ghép đơn và chọn lối về
+
+- Huấn luyện tiếp ba mạng Double-DQN từ 5S qua 192 ca. Chọn mốc 128. Mạng phân công nhận 118 đầu vào. Thêm kiểm tra lối bắc sau sự cố ở 290075 và giữ toàn bộ đợt thử đầu trong hồi quy.
+- **Trên 200 ca độc lập**, 5T dùng 97,345 mana/ca, giảm 3,00% so với 5S. Không ghi nhận xe 5T cháy, cạn pin, trùng ô hoặc đổi chỗ trực diện với người hay xe khác. Pin thấp nhất còn 78/200. Cả hai tầng cùng có 88 chuyến tay không. 5T fill 264 kiện so với 265 của 5S. Giá trị giao của 5T thấp hơn 5O 10,15 điểm/ca khi chỉ lấy và 11,45 điểm/ca khi lấy kèm fill. Điểm tổng bình quân giảm từ 70,22 ở 5S xuống 67,72 ở 5T.
+- [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives) · [Thuật toán](GIAI_PHAU.md#tang-5t) · [Notebook](notebooks/05t_loi_ve.ipynb) · [Kiểm tra quỹ đạo](results/p5t_audit.csv).

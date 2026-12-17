@@ -1,0 +1,28 @@
+{
+  "seed": 971,
+  "train_start": 280000,
+  "episodes": 192,
+  "validate_every": 64,
+  "block": 16,
+  "validation_start": 281000,
+  "validation_seeds": 20,
+  "lr": 0.00024,
+  "workers": 10,
+  "pace_t": 6.5,
+  "fast_t": 5,
+  "late_t": 8,
+  "launch_t": 0.46,
+  "extra_t": 0.42,
+  "hold": 7,
+  "fire_buffer": 3,
+  "guard_exit": true,
+  "gain_t": 1.2,
+  "safe_t": 0.6,
+  "value_t": 3,
+  "fill_first": 4.5,
+  "q_weight": 0.75,
+  "selected_t": [
+    0,
+    2
+  ]
+}

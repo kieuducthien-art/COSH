@@ -2,6 +2,8 @@
 
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) · [Một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) · [Đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5d) · [Sơ đồ mã nguồn](ARCHITECTURE.md) · [Nhật ký](NHAT_KY.md)
 
+[Lối về 5T](#tang-5t) · [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives)
+
 [Ghép đơn 5S](#tang-5s) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives)
 
 [Đổi mặt kệ 5R](#tang-5r) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5r#objectives)
@@ -914,6 +916,56 @@ Trong 20 lượt phát lại 5R có fill, hai lần đổi mặt kệ đã đư�
 - **Năng lượng.** Tính gộp hai chế độ, mana cho 100 điểm hàng giảm từ 131,46 xuống 125,47 so với 5R. Tỷ lệ này tính cả 20 điểm mỗi kiện fill. Tiêu hao tuyệt đối và giá trị giao cùng giảm. Cần đọc cả hai chỉ số khi chọn chính sách.
 - **Riêng trọng số.** [Thử thay ba mạng](results/p5s_ablation.csv) trên 30 seed phát triển với cùng luật 5S. Khi chỉ lấy, mạng học tiếp giữ nguyên giá trị giao và giảm 0,87 mana/ca. Khi có fill, giá trị giao tăng 0,37 điểm/ca, mana tăng 0,47/ca. Số kiện fill và số chuyến tay không bằng nhau ở cả hai phép thử. Hiệu quả chung còn chịu ảnh hưởng của bộ lọc và cách phân công.
 - **An toàn.** Bộ độc lập ghi nhận 292 lượt đổi bước hoặc chờ khi gặp người. [Kiểm tra quỹ đạo](experiments/audit_p5s.py) so vị trí xe với người và xe khác từng tick. Kết quả không sự cố chỉ áp dụng cho các lượt đã kiểm tra với năm người và mô hình lửa này.
+
+<a id="tang-5t"></a>
+## 25. Tầng 5T · Ghép đơn khi còn nhiều lối về
+
+[Mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t) · [Đối chiếu bốn tầng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives) · [Notebook](notebooks/05t_loi_ve.ipynb)
+
+**Một quyết định cụ thể.** Sau khi đặt xong một kiện fill, xe có thể quay về, nhận đơn khác hoặc tiếp tục kế hoạch lấy hàng. Một kệ gần xe có thể nằm phía bên kia hành lang sắp bị lửa cắt. Khi hai lối về dài bằng nhau, xe 5T tính lối nào còn nhiều thời gian hơn để đi qua điểm nguy hiểm nhất. Mỗi bước xe kiểm tra lại đám cháy, người đi bộ và các xe khác.
+
+### Tính biên thời gian và phí xoay
+
+1. Dùng BFS để có số bước ngắn nhất `H(p)` từ mỗi ô đi được về cửa. Chỉ xét cạnh `p → q` có `H(q) = H(p) − 1`. Đồ thị này không có chu trình.
+2. Gọi `d(p)` là khoảng cách Manhattan từ ô p đến lửa đã quan sát, `k` là số tick giả định để lửa lan một ô. Từ cửa đi ngược lại, tính biên cho từng nhánh bằng `min(k × d(p), B(q) − 1)`. Cửa được bảo vệ nên khởi tạo `B(cửa) = 10.000`. Mỗi nhánh cũng cộng 0,5 mana cho mỗi 90° đổi hướng. [Hàm escape](src/planners/rl_dqn/routes.py) ưu tiên biên thời gian, coi mọi biên từ 65 tick trở lên cùng mức rồi chọn ít xoay hơn. Nếu vẫn bằng nhau, chọn biên gốc lớn hơn. Kết quả được lưu theo ô, hướng và k trong một tick.
+3. Trừ thời gian tới kệ và nâng hàng để ước lượng phần thời gian còn lại. Khi đi về, dùng `k = 5` và chỉ đổi bước nếu tăng biên so với đường ngắn ít xoay, ô tiếp theo trống và nằm ngoài vùng sát lửa. Chỉ ghi lại bước đã thực hiện. Nếu phát hiện người trong 3 ô, ưu tiên bộ tránh người 5P và cơ chế đặt chỗ chung. Một lối có biên lớn vẫn có thể bị cắt khi tốc độ cháy thay đổi.
+4. Trong triển khai, xe dùng bộ lọc 5S trước và kiểm tra lại các khả năng còn thời gian bằng ước lượng trên. Xe không nhận thêm đơn đi sâu về phía nam khi đang chở hàng mà lối phía đông thu hẹp nhanh. Khi đám cháy dồn tới lối bắc, xe tính thời gian đến kệ, nâng, đi lên và băng qua cột lửa ngoài cùng, cộng hai tick dự phòng. Nếu thời gian này vượt ba lần khoảng cách từ lửa tới mép bắc trong tình huống lối hẹp, xe rút về.
+
+### Double-DQN và ghép đơn
+
+- Ba mạng chọn số xe hoạt động, phân công đơn và sạc học tiếp từ 5S. Mạng phân công mở rộng từ 110 lên 118 đầu vào. Bốn biến đầu đo số ô vừa cháy trong tám tick, khoảng trống phía đông và phía bắc, cùng biên thời gian. Bốn biến cuối mô tả giá trị của chuỗi trên chi phí tăng thêm, tổng giá trị lấy thêm, hiệu suất khi tính thêm phí xoay và khả năng lấy sau khi fill.
+- [Kế hoạch ghép](src/planners/rl_dqn/bundles.py) vẫn xét tối đa hai điểm lấy sau điểm đầu, giữ chỗ cho việc đang thực hiện và báo ý định cho đồng đội. Mỗi lần phân công lại có thể đổi chuỗi. Xếp hạng kết hợp dự đoán Q với giá trị hàng, chi phí, phần dự phòng và mức trùng nhiệm vụ.
+- Mạng trực tuyến chọn hành động kế tiếp, mạng đích ước lượng giá trị của hành động đó. Hàm điểm trạng thái dùng khi học là `7 × giao + 5 × giá trị fill − 1,1 × mana − 0,7 × lượt nhường − 65 × chuyến tay không − 1.800 × chỉ báo mất xe`. Để so sánh công bằng, báo cáo vẫn dùng `giao + 20 × số kiện fill − 100 × số xe cháy − 0,1 × mana`. Chuyến tay không là chuyến đã rời cửa rồi về mà chưa giao hoặc fill được kiện nào.
+- [Huấn luyện](results/p5t_training.csv) dùng 192 ca từ seed 280000. [Kiểm định](results/p5t_validation.csv) trên 281000–281019 ở hai chế độ chọn mốc 128. Điểm lần lượt là 40,54325 ở mốc 64, 40,94375 ở mốc 128 và 40,93625 ở mốc 192. Bộ lọc hành động khi học cho phép thử nhiều cách chọn mặt kệ hơn bộ lọc triển khai. [Hiệu chỉnh](results/p5t_calibration.csv) dùng các seed 270000–270099 và ca rủi ro đã biết. Bản cuối chọn phương án 0 cho chỉ lấy và 2 cho lấy kèm fill. Khi có fill, xe có thể hoàn tất việc đặt hàng còn tối đa 6 tick nếu có đủ biên lửa và lối thoát. Xe đang mang hàng chỉ xét đi tiếp sau khi kiểm tra hành lang.
+- [Đợt thử đầu](results/p5t_pilot.csv) ghi nhận hai lượt cháy tại seed 290075. Đợt này được giữ nguyên trong [hồi quy](results/p5t_regression.csv) sau khi bổ sung kiểm tra làn bắc. [Đợt thứ hai](results/p5t_interim.csv) không ghi nhận xe 5T cháy nhưng tăng từ 116 lên 129 chuyến tay không so với 5S. Đưa cả đợt này vào hồi quy và siết điều kiện xuất xe lấy hàng xa khi có khả năng bị gọi về sớm. Bộ độc lập dưới đây tách riêng khỏi các ca đã dùng để chỉnh luật. Phát lại dùng 20 seed đầu của bộ phát triển mỗi chế độ.
+
+### Kết quả độc lập
+
+Ba xe dùng chung một cửa trong kho 120 × 60, năm người đi bộ, 360 tick, 200 mana mỗi xe. Các tầng dùng cùng lịch người, lửa, đơn hàng và báo hết hàng. Mana tính theo tick hoạt động và xoay, kể cả khi xe không giao được hàng.
+
+**[200 ca đối chiếu](results/p5t_holdout.csv)** · Seed 310000–310099, mỗi seed hai chế độ, bốn tầng trong cùng điều kiện.
+
+| Chế độ | Tầng | Giao/ca | Fill tổng | Tay không | Mana/ca | Điểm tổng/ca | Cháy | Chạm 0 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Chỉ lấy | 5O | 64,890 | — | 47 | 98,470 | 55,043 | 0 | 0 |
+| Chỉ lấy | 5R | 59,460 | — | 36 | 77,215 | 50,739 | 1 | 0 |
+| Chỉ lấy | 5S | 57,100 | — | 28 | 70,225 | 49,078 | 1 | 0 |
+| Chỉ lấy | 5T | 54,740 | — | 24 | 66,970 | 48,043 | 0 | 0 |
+| Lấy + fill | 5O | 58,810 | 259 | 77 | 140,450 | 95,565 | 1 | 0 |
+| Lấy + fill | 5R | 54,460 | 256 | 72 | 139,420 | 91,718 | 0 | 0 |
+| Lấy + fill | 5S | 51,410 | 265 | 60 | 130,480 | 91,362 | 0 | 0 |
+| Lấy + fill | 5T | 47,360 | 264 | 64 | 127,720 | 87,388 | 0 | 0 |
+
+**Trên 200 ca độc lập**, 5T dùng 97,345 mana/ca, giảm 3,00% so với 5S. Không ghi nhận xe 5T cháy, cạn pin, trùng ô hoặc đổi chỗ trực diện với người hay xe khác. Pin thấp nhất còn 78/200. Cả hai tầng cùng có 88 chuyến tay không. 5T fill 264 kiện so với 265 của 5S. Giá trị giao của 5T thấp hơn 5O 10,15 điểm/ca khi chỉ lấy và 11,45 điểm/ca khi lấy kèm fill. Điểm tổng bình quân giảm từ 70,22 ở 5S xuống 67,72 ở 5T.
+
+### Đọc kết quả theo từng mục tiêu
+
+- **Số chuyến trống.** Khi chỉ lấy, số chuyến trống giảm từ 28/153 chuyến về ở 5S xuống 24/147 ở 5T. Khi có fill, số chuyến trống tăng từ 60/329 lên 64/332. Nếu gộp hai chế độ, 5T có cùng số chuyến trống và ít hơn ba chuyến về. Tỷ lệ tay không tăng nhẹ từ 18,26% lên 18,37%.
+- **Giá trị và fill.** Khi chỉ lấy, so với 5S, 5T giao nhiều hơn ở 5 ca, bằng ở 84 và ít hơn ở 11. Khi có fill, các con số là 4, 83 và 13. Số kiện fill tăng ở 8 ca, bằng ở 82 và giảm ở 10. Seed 310012 giảm 102 điểm giao trong cả hai chế độ. Mở bảng chi tiết và sắp theo mức giảm để kiểm tra những ca này. Khi chỉ lấy ở seed 310025, 5S có một xe cháy còn 5T đưa hàng về và tăng 41 điểm giao.
+- **Hiệu suất năng lượng.** Tiêu hao giảm 3,255 mana/ca khi chỉ lấy và 2,76 khi có fill. Số điểm giao cũng giảm, lần lượt 2,36 và 4,05 so với 5S. Nếu tính 20 điểm cho mỗi kiện fill, 5T tiêu hao khoảng 125,69 mana trên 100 điểm hàng, so với 124,27 ở 5S. Vì vậy lợi ích về tổng mana chưa chuyển thành lợi ích trên mỗi đơn vị hàng.
+- **Khả năng thực hiện kế hoạch.** Trong [272 kế hoạch](results/p5t_audit.csv), xe xử lý đúng hai điểm đầu rồi giao hàng 87 lần và hoàn tất cả chuỗi đúng thứ tự 63 lần. Số chuyến hoàn tất từ hai việc trở lên giảm từ 179 xuống 163. Một chuyến có thể cập nhật kế hoạch nhiều lần. [Ví dụ R1 tại tick 50](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t&mode=mixed&seed=270000&tick=50#sensor) cho thấy xe đổi bước từ (11,113) sang (12,114) sau khi fill và lấy ba kiện. R1 giao 104 điểm tại tick 68.
+- **Riêng phần học.** [Thay trọng số](results/p5t_ablation.csv) trên 30 seed phát triển, giữ nguyên luật 5T. So với trọng số 5S nối thêm tám hàng bằng 0, khi chỉ lấy, mạng mới tăng 0,27 điểm giao và giảm 0,9 mana/ca. Khi có fill, mạng mới giảm 0,17 điểm giao và 0,17 mana/ca, cùng 83 kiện fill. Số chuyến trống giảm một chuyến ở mỗi chế độ. Không thể quy toàn bộ khác biệt giữa hai tầng cho trọng số.
+- **An toàn và giới hạn.** [Kiểm toán](experiments/audit_p5t.py) xét từng tick, bao gồm cả đổi chỗ trực diện. Có 322 lượt đổi bước hoặc chờ khi nhận diện người, không ghi nhận xung đột. Trên 1.118 ca hồi quy, 5T không có xe cháy hoặc cạn pin và giảm chuyến trống từ 645 xuống 632, song fill ít hơn 5S 13 kiện. Kết quả an toàn giới hạn trong các mô phỏng đã chạy.
 
 <a id="hoc-lien-ket"></a>
 ## Mở rộng · Học liên kết trên từng xe

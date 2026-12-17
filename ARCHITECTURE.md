@@ -326,3 +326,17 @@ python -m experiments.run_p5s
 python -m experiments.audit_p5s
 python -m pytest -q
 ```
+
+## Tầng 5T · Định giá chuỗi và chọn lối về
+
+[RouteVehicle và RouteDispatch](src/planners/rl_dqn/routes.py) kế thừa 5S, bổ sung 8 biến phân công và so sánh đường về bằng quy hoạch động trên các mức khoảng cách BFS. [Cấu hình](configs/p5t_routes.json) chọn phương án theo thứ tự chỉ lấy, lấy kèm fill. Mạng học trên các lựa chọn mặt kệ mở rộng. Khi triển khai, xe dùng thêm bộ lọc an toàn 5S và kiểm tra lối hẹp. [Tệp thử đầu](results/p5t_pilot.csv) lưu nguyên kết quả trước khi sửa sự cố ở seed 290075.
+
+[Dashboard](docs/routes.js) dùng chung phần ghép đơn với 5S, tải riêng hai tệp `docs/routes-{mixed,pick}.js`. Để chạy từ trọng số lưu sẵn, bắt đầu ở lệnh thứ ba. Tham số `--reuse-controls` của bước so sánh dùng các dòng 5O, 5R và 5S có cùng seed từ kết quả lịch sử khi chạy phát triển và hồi quy. [Đợt thử thứ hai](results/p5t_interim.csv) dùng seed 300000–300099. [Bảng hiệu chỉnh cũ](results/p5t_interim_calibration.csv) lưu số liệu các phương án trước lần đổi bộ lọc xuất xe. Cả hai đợt thử nằm trong hồi quy. Bộ độc lập chạy lại toàn bộ bốn tầng. Lệnh kiểm toán phát lại riêng 5T và đối chiếu từng dòng với bảng độc lập.
+
+```powershell
+python -m experiments.train_p5t
+python -m experiments.tune_p5t
+python -m experiments.run_p5t --reuse-controls
+python -m experiments.audit_p5t
+python -m pytest -q
+```
