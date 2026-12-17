@@ -53,7 +53,7 @@ else{
 }
 const warningAt=(stage5e?chargeData:teamData).thresholds[1];
 choices("seed",[...new Set(maps[0].cases.map(s=>s.seed))].map(i=>["Seed "+i,i]));
-for(const [id,def] of Object.entries({size:stage5n?120:stage5g?60:stage5e?120:60,fire:stage5o||stage5c||stage5d?"near":"far",count:stage5m||(stage5k&&!chargeData.mixed)?3:stage5i?1:3,seed:stage5o?0:stage5m?2:stage5l?(chargeData.mixed?62001:7):stage5k?(chargeData.mixed?4:2):stage5j&&chargeData.mixed?2:stage5i&&chargeData.mixed?9:stage5g&&!chargeData.mixed?62006:stage5e?2:stage5d?3:stage5c?7:4,policy:stage5d||stage5e?learned:stage5c?"5C Linh hoạt":"D* Lite"})){
+for(const [id,def] of Object.entries({size:stage5n?120:stage5g?60:stage5e?120:60,fire:stage5o||stage5c||stage5d?"near":"far",count:stage5m||(stage5k&&!chargeData.mixed)?3:stage5i?1:3,seed:stage5p?challenger.example:stage5o?0:stage5m?2:stage5l?(chargeData.mixed?62001:7):stage5k?(chargeData.mixed?4:2):stage5j&&chargeData.mixed?2:stage5i&&chargeData.mixed?9:stage5g&&!chargeData.mixed?62006:stage5e?2:stage5d?3:stage5c?7:4,policy:stage5d||stage5e?learned:stage5c?"5C Linh hoạt":"D* Lite"})){
   $(id).value=query.get(id)??def;
   if($(id).selectedIndex<0)$(id).value=def;
 }
@@ -81,6 +81,7 @@ function canvas(id){
 function draw(){
   const [c,w,h]=canvas("floor"),t=tick();
   const active=run.robots.flatMap(r=>r.frames.slice(t,t+2).map(f=>f[0]).filter(Boolean));
+  if(stage5p)active.push(...scenario.people[t]);
   const width=full?map.width:Math.min(map.width,Math.max(19,...active.map(p=>map.width-p[1]+3)));
   const height=full?map.height:Math.min(map.height,Math.max(10,...active.map(p=>p[0]+3)));
   const s=Math.min((w-16)/width,(h-16)/height);
@@ -155,9 +156,12 @@ function draw(){
   function interpolate(p,next){
     return p.map((n,i)=>n+.5+((next||p)[i]-n)*(progress-t));
   }
+  if(stage5p)drawFlow(c,t,s,rect,dot,text,interpolate);
+  else{
   const [hy,hx]=interpolate(scenario.human[t],scenario.human[t+1]);
   dot(hx,hy,.75,"#8f5ab133");dot(hx,hy,.4,"#7044a2");dot(hx,hy,.24,"#ffe0ae");
   rect(hx-.24,hy-.24,.48,.16,"#f3ae35");
+  }
   run.robots.forEach((r,i)=>{
     const [pos,phase]=r.frames[t];
     if(!pos)return;
@@ -309,7 +313,7 @@ function panel(){
   const total=drops.reduce((s,e)=>s+e.value,0);
   const units=drops.reduce((s,e)=>s+e.slot,0);
   const lost=done.filter(e=>e.kind==="burn").length;
-  $("live").textContent="Đã giao "+units+" món · "+waves[t].size+" ô cháy · "+lost+" xe cháy · Người ("+scenario.human[t].join(", ")+")";
+  $("live").textContent="Đã giao "+units+" món · "+waves[t].size+" ô cháy · "+lost+" xe cháy · "+(stage5p?"5 người đi bộ":"Người ("+scenario.human[t].join(", ")+")");
   $("stats").replaceChildren();
   for(const [title,value] of [["Chuyến đã giao",drops.length],["Giá trị đã giao",total+" điểm"],stage5f&&chargeData.mixed?["Đã fill",done.filter(e=>e.kind==="fill").length+" / "+scenario.incoming.length]:["Tick xe nhường",done.filter(e=>e.kind==="yield").length],["Va chạm xe / người",contacts[t].join(" / ")]]){
     const block=document.createElement("div"),b=document.createElement("strong");
@@ -447,12 +451,16 @@ function animate(now){
 }
 function countContacts(){
   let vehicles=0,people=0;
-  return scenario.human.map((person,t)=>{
+  return (scenario.people||scenario.human).map((person,t)=>{
     const points=run.robots.map(r=>key(r.frames[t][0]));
     const before=run.robots.map(r=>key(r.frames[t-1]?.[0]));
     points.forEach((p,i)=>{
       if(!p)return;
-      if(p===key(person)||(t&&p===key(scenario.human[t-1])&&before[i]===key(person)))people++;
+      if(stage5p){
+        person.forEach((q,j)=>{
+          if(p===key(q)||(t&&p===key(scenario.people[t-1][j])&&before[i]===key(q)))people++;
+        });
+      }else if(p===key(person)||(t&&p===key(scenario.human[t-1])&&before[i]===key(person)))people++;
       for(let j=0;j<i;j++){
         if(p===points[j]||(before[i]&&p===before[j]&&before[i]===points[j]))vehicles++;
       }

@@ -13,7 +13,7 @@ function setupJoint(){
   $("work").hidden=false;
   $("work").value=d.mixed?"mixed":"pick";
   $("work").onchange=()=>{
-    const params=new URLSearchParams({stage:stage5o?"5o":stage5n?"5n":stage5m?"5m":stage5l?"5l":stage5k?"5k":stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
+    const params=new URLSearchParams({stage:stage5p?"5p":stage5o?"5o":stage5n?"5n":stage5m?"5m":stage5l?"5l":stage5k?"5k":stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
     for(const id of ["size","seed","fire","count","scope"])params.set(id,$(id).value);
     params.set("policy",$("policy").value);
     if(!stage5h&&$("policy").value===fixed)params.set("policy",d.mixed?"5E Double-DQN":"5E + Fill");
@@ -59,6 +59,10 @@ function jobLabel(slot){
 function jointStart(){
   const s=maps.find(m=>m.width===+$("size").value).cases.find(c=>c.seed===+$("seed").value&&c.fire===$("fire").value);
   const r=s.runs[$("count").value][$("policy").value];
+  if(stage5p&&r.avoidance?.length){
+    const move=r.avoidance.find(([t,i,,,p])=>key(p)!==key(r.robots[i].frames[t][0]));
+    return (move||r.avoidance[0])[0];
+  }
   return Math.min(...r.robots.flatMap(b=>b.events.filter(e=>e[1]==="fill").map(e=>e[0])),84);
 }
 function loadJoint(){

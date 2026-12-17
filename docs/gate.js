@@ -14,9 +14,11 @@ function setupGate(section,info){
   $("learning").textContent="Ba mạng Double-DQN học tiếp từ 5N qua "+challenger.episodes+" ca lửa gần. Mốc "+challenger.selected+" được chọn theo sự cố, mức pin và hiệu quả. Mạng phân công dùng 78 đầu vào, gồm tốc độ lửa lan trong 8 tick gần nhất, phí xoay và thời gian còn lại để quay về.";
   info.textContent="Kho 120 × 60, ba xe và một cổng sạc. Mỗi chế độ có 20 ca phát lại. Bảng 5N → 5O bên dưới còn có các ca đối chiếu và kiểm tra độc lập.";
   $("steerTools").insertAdjacentHTML("afterend",'<div id="gateLive"><strong id="gateRead"></strong><span id="gateTrend"></span><button id="gateJump">Tới lúc lửa tiến gần</button></div>');
+  if(stage5p)setupFlow(section,info);
 }
 
 function gateStatus(t){
+  if(stage5p)flowPanel(t);
   const distance=i=>run.limits[Math.min(i,run.limits.length-1)][0];
   const next=run.limits.findIndex((v,i)=>i>t&&v[0]<distance(t));
   $("gateRead").textContent="Lửa cách cửa "+distance(t)+" ô";
@@ -37,9 +39,10 @@ function gateBreakdown(rows,scope,region){
   const summary=document.createElement("p");
   summary.textContent="Gộp hai chế độ · "+delta("g")+" điểm giao/ca · "+delta("mana")+" mana/ca · "+delta("total")+" điểm tổng/ca. Điểm tổng = giao + 20 × fill − 100 × xe cháy − 0,1 × mana.";
   $("relayTiming").prepend(summary);
+  if(stage5p)flowReport(rows,scope);
   const panel=$("relayNetwork");
   panel.closest("details").hidden=scope!=="all"||region!=="near";
-  panel.replaceChildren("Thử đổi riêng trọng số trên 30 seed 153000–153029, giữ bộ điều phối 5O.");
+  panel.replaceChildren(stage5p?"Giữ nguyên luật 5P và thay trọng số 5O bằng trọng số đã học trên 30 seed phát triển 172000–172029.":"Thử đổi riêng trọng số trên 30 seed 153000–153029, giữ bộ điều phối 5O.");
   for(const m of [true,false]){
     const group=challenger.network.filter(r=>r.mixed===m);
     const a=group.find(r=>r.policy!==learned),b=group.find(r=>r.policy===learned);
@@ -51,12 +54,12 @@ function gateBreakdown(rows,scope,region){
 
 function gateHeadings(){
   document.querySelector("#repeat h2").textContent="Kết quả theo từng bộ ca · Lửa gần cửa";
-  document.querySelector("#repeat > p").textContent="Bộ chính gồm 20 ca phát lại và 230 ca khác cho mỗi chế độ. Bộ độc lập có 100 ca riêng. Cả hai bảng tính cả ca không xuất xe.";
+  document.querySelector("#repeat > p").textContent=stage5p?"Mỗi chế độ có 20 ca phát lại và 80 ca phát triển khác, cùng "+challenger.holdout+" ca độc lập. Tính cả các ca không xuất xe.":"Bộ chính gồm 20 ca phát lại và 230 ca khác cho mỗi chế độ. Bộ độc lập có 100 ca riêng. Cả hai bảng tính cả ca không xuất xe.";
   headers("repeatRows",["Bộ ca","Chính sách","Giao/ca","Điểm tổng/ca","Fill/ca","Mana/ca","Xe cháy","Xe chạm 0","Pin thấp nhất","Ca không xuất xe"]);
 }
 function gateRepeat(replay){
   const notes=[];
-  for(const [label,d] of [["Bộ chính",replay.concat(challenger.archive)],["Kiểm tra độc lập",challenger.unseen]]){
+  for(const [label,d] of [[stage5p?"Phát triển":"Bộ chính",replay.concat(challenger.archive)],["Kiểm tra độc lập",challenger.unseen]]){
     const [a,b]=policies.map(p=>{
       const rows=d.filter(r=>r.policy===p),tr=$("repeatRows").insertRow();
       if(p===learned)tr.className="chosen";
