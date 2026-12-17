@@ -105,7 +105,7 @@
   result.append(" — Utility dẫn đầu về điểm ròng. 4C + Guard giao thành công nhiều nhất. DQN + D* mở ít đỉnh nhất.");
 
   const fleet=table("fleetSummary","So sánh các phiên bản đội xe",
-    ["Phiên bản","Điểm/ca","Chế độ","Đối chứng","Cặp ca","Giá trị giao/ca","Kiện Fill","Mana/ca","Xe cháy","Cạn pin","Sát người"],"numeric fleet");
+    ["Phiên bản","Điểm/ca","Chế độ","Đối chứng","Cặp ca","Giá trị giao/ca","Kiện Fill","Mana/ca","Xe cháy","Cạn pin","Sát người","Tay không"],"numeric fleet");
   function fleetRow(key,work,data){
     const row=start(fleet,key,key.toUpperCase(),key==="5b"?"Utility · 3 xe":nodes[key][0],work);
     const v=data.values;
@@ -113,13 +113,13 @@
     element(row,"td",work==="mixed"?"Lấy + Fill":"Chỉ lấy");
     element(row,"td",data.labels[0]);
     element(row,"td",fmt(data.count));
-    for(const k of ["delivered","fills","mana_used","burned","zero","close"]){
+    for(const k of ["delivered","fills","mana_used","burned","zero","close","empty_returns"]){
       const pair=k==="zero"?v.zero||v.depleted:v[k];
       value(row,pair,lower.has(k));
     }
   }
   const works=["pick","mixed"];
-  for(const key of order.slice(order.indexOf("5b"),-1)){
+  for(const key of order.slice(order.indexOf("5b"))){
     const data=comparisons[key];
     if(data.values)fleetRow(key,null,data);
     else for(const work of works)fleetRow(key,work,data[work]);
@@ -129,23 +129,4 @@
     for(const row of fleet.rows)row.hidden=!!row.dataset.work&&selected!=="all"&&row.dataset.work!==selected;
   }
   for(const b of $("filters").children)b.onclick=()=>filter(b.dataset.filter);
-
-  function complete(){
-    const data=works.map(flowComparison);
-    if(!data.every(Boolean)){
-      $("flowNote").textContent="Chưa đủ cặp 5O và 5P để so sánh.";
-      return;
-    }
-    works.forEach((work,i)=>fleetRow("5p",work,data[i]));
-    filter($("filters").querySelector('[aria-pressed="true"]').dataset.filter);
-    $("flowNote").textContent="5P · Sát người là tổng lượt xe–tick cách người tối đa một ô. "+gateData.independentNote;
-  }
-  if(flowLoaded)complete();
-  else{
-    window.addEventListener("flow-ready",complete,{once:true});
-    window.addEventListener("flow-error",()=>{
-      $("flowNote").textContent="Chưa tải được 5P. Hãy tải lại trang để xem hai dòng cuối.";
-    });
-    loadFlow();
-  }
 })();

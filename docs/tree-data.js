@@ -340,7 +340,11 @@ const comparisons = {
           4,
           0
         ]
-      }
+      },
+      "seeds": [
+        0,
+        62009
+      ]
     },
     "pick": {
       "labels": [
@@ -372,7 +376,11 @@ const comparisons = {
           2,
           0
         ]
-      }
+      },
+      "seeds": [
+        0,
+        62009
+      ]
     }
   },
   "5g": {
@@ -410,7 +418,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        83000,
+        83009
+      ]
     },
     "pick": {
       "labels": [
@@ -442,7 +454,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        83000,
+        83009
+      ]
     }
   },
   "5h": {
@@ -480,7 +496,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        94000,
+        94009
+      ]
     },
     "pick": {
       "labels": [
@@ -512,7 +532,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        94000,
+        94009
+      ]
     }
   },
   "5i": {
@@ -550,7 +574,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        104000,
+        104009
+      ]
     },
     "pick": {
       "labels": [
@@ -582,7 +610,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        104000,
+        104009
+      ]
     }
   },
   "5j": {
@@ -620,7 +652,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        114000,
+        114029
+      ]
     },
     "pick": {
       "labels": [
@@ -652,7 +688,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        114000,
+        114029
+      ]
     }
   },
   "5k": {
@@ -690,7 +730,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        124000,
+        124029
+      ]
     },
     "pick": {
       "labels": [
@@ -722,7 +766,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        124000,
+        124029
+      ]
     }
   },
   "5l": {
@@ -760,7 +808,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        135000,
+        135029
+      ]
     },
     "pick": {
       "labels": [
@@ -792,7 +844,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        135000,
+        135029
+      ]
     }
   },
   "5m": {
@@ -830,7 +886,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        145000,
+        145029
+      ]
     },
     "pick": {
       "labels": [
@@ -862,7 +922,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        145000,
+        145029
+      ]
     }
   },
   "5n": {
@@ -900,7 +964,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        154000,
+        154029
+      ]
     },
     "pick": {
       "labels": [
@@ -932,7 +1000,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        154000,
+        154029
+      ]
     }
   },
   "5o": {
@@ -970,7 +1042,11 @@ const comparisons = {
           0,
           0
         ]
-      }
+      },
+      "seeds": [
+        169000,
+        169099
+      ]
     },
     "pick": {
       "labels": [
@@ -1002,6 +1078,452 @@ const comparisons = {
           0,
           0
         ]
+      },
+      "seeds": [
+        169000,
+        169099
+      ]
+    }
+  },
+  "5p": {
+    "mixed": {
+      "labels": [
+        "5O",
+        "5P"
+      ],
+      "count": 200,
+      "files": [
+        "p5p_holdout"
+      ],
+      "values": {
+        "total": [
+          88.419,
+          83.113
+        ],
+        "delivered": [
+          50.915,
+          44.905
+        ],
+        "fills": [
+          505,
+          508
+        ],
+        "mana_used": [
+          129.96,
+          125.92
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          382,
+          330
+        ]
+      },
+      "seeds": [
+        188000,
+        188199
+      ]
+    },
+    "pick": {
+      "labels": [
+        "5O",
+        "5P"
+      ],
+      "count": 200,
+      "files": [
+        "p5p_holdout"
+      ],
+      "values": {
+        "total": [
+          45.444,
+          42.2835
+        ],
+        "delivered": [
+          54.365,
+          49.755
+        ],
+        "mana_used": [
+          84.21,
+          74.715
+        ],
+        "burned": [
+          1,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          375,
+          238
+        ]
+      },
+      "seeds": [
+        188000,
+        188199
+      ]
+    }
+  },
+  "5q": {
+    "mixed": {
+      "labels": [
+        "5P",
+        "5Q"
+      ],
+      "count": 200,
+      "files": [
+        "p5q_holdout"
+      ],
+      "values": {
+        "total": [
+          75.8815,
+          75.773
+        ],
+        "delivered": [
+          38.28,
+          38.735
+        ],
+        "fills": [
+          493,
+          490
+        ],
+        "mana_used": [
+          116.985,
+          119.62
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          350,
+          352
+        ]
+      },
+      "seeds": [
+        220000,
+        220199
+      ]
+    },
+    "pick": {
+      "labels": [
+        "5P",
+        "5Q"
+      ],
+      "count": 200,
+      "files": [
+        "p5q_holdout"
+      ],
+      "values": {
+        "total": [
+          39.566,
+          37.0585
+        ],
+        "delivered": [
+          47.115,
+          43.62
+        ],
+        "mana_used": [
+          75.49,
+          65.615
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          227,
+          216
+        ]
+      },
+      "seeds": [
+        220000,
+        220199
+      ]
+    }
+  },
+  "5r": {
+    "mixed": {
+      "labels": [
+        "5Q",
+        "5R"
+      ],
+      "count": 200,
+      "files": [
+        "p5r_holdout"
+      ],
+      "values": {
+        "total": [
+          81.645,
+          81.0275
+        ],
+        "delivered": [
+          43.24,
+          42.6
+        ],
+        "fills": [
+          520,
+          514
+        ],
+        "mana_used": [
+          130.95,
+          129.725
+        ],
+        "burned": [
+          1,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          345,
+          352
+        ]
+      },
+      "seeds": [
+        240000,
+        240199
+      ]
+    },
+    "pick": {
+      "labels": [
+        "5Q",
+        "5R"
+      ],
+      "count": 200,
+      "files": [
+        "p5r_holdout"
+      ],
+      "values": {
+        "total": [
+          40.0895,
+          39.0055
+        ],
+        "delivered": [
+          47.305,
+          46.035
+        ],
+        "mana_used": [
+          72.155,
+          70.295
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          237,
+          239
+        ]
+      },
+      "seeds": [
+        240000,
+        240199
+      ]
+    }
+  },
+  "5s": {
+    "mixed": {
+      "labels": [
+        "5R",
+        "5S"
+      ],
+      "count": 100,
+      "files": [
+        "p5s_holdout"
+      ],
+      "values": {
+        "total": [
+          86.64,
+          86.338
+        ],
+        "delivered": [
+          48.87,
+          47.47
+        ],
+        "fills": [
+          253,
+          256
+        ],
+        "mana_used": [
+          128.3,
+          123.32
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          183,
+          183
+        ],
+        "empty_returns": [
+          78,
+          71
+        ]
+      },
+      "seeds": [
+        270000,
+        270099
+      ]
+    },
+    "pick": {
+      "labels": [
+        "5R",
+        "5S"
+      ],
+      "count": 100,
+      "files": [
+        "p5s_holdout"
+      ],
+      "values": {
+        "total": [
+          51.058,
+          48.865
+        ],
+        "delivered": [
+          59.07,
+          55.93
+        ],
+        "mana_used": [
+          80.12,
+          70.65
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          139,
+          126
+        ],
+        "empty_returns": [
+          48,
+          39
+        ]
+      },
+      "seeds": [
+        270000,
+        270099
+      ]
+    }
+  },
+  "matched": {
+    "mixed": {
+      "5O": {
+        "total": 93.635,
+        "delivered": 55.8,
+        "fills": 256,
+        "mana_used": 133.65,
+        "burned": 0,
+        "zero": 0,
+        "close": 265,
+        "empty_returns": 75,
+        "returns": 334
+      },
+      "5P": {
+        "total": 89.249,
+        "delivered": 52.32,
+        "fills": 248,
+        "mana_used": 126.71,
+        "burned": 0,
+        "zero": 0,
+        "close": 182,
+        "empty_returns": 91,
+        "returns": 352
+      },
+      "5R": {
+        "total": 86.64,
+        "delivered": 48.87,
+        "fills": 253,
+        "mana_used": 128.3,
+        "burned": 0,
+        "zero": 0,
+        "close": 183,
+        "empty_returns": 78,
+        "returns": 332
+      },
+      "5S": {
+        "total": 86.338,
+        "delivered": 47.47,
+        "fills": 256,
+        "mana_used": 123.32,
+        "burned": 0,
+        "zero": 0,
+        "close": 183,
+        "empty_returns": 71,
+        "returns": 331
+      }
+    },
+    "pick": {
+      "5O": {
+        "total": 55.07,
+        "delivered": 64.31,
+        "mana_used": 92.4,
+        "burned": 0,
+        "zero": 0,
+        "close": 208,
+        "empty_returns": 50,
+        "returns": 212
+      },
+      "5P": {
+        "total": 52.454,
+        "delivered": 61.11,
+        "mana_used": 86.56,
+        "burned": 0,
+        "zero": 0,
+        "close": 151,
+        "empty_returns": 57,
+        "returns": 211
+      },
+      "5R": {
+        "total": 51.058,
+        "delivered": 59.07,
+        "mana_used": 80.12,
+        "burned": 0,
+        "zero": 0,
+        "close": 139,
+        "empty_returns": 48,
+        "returns": 185
+      },
+      "5S": {
+        "total": 48.865,
+        "delivered": 55.93,
+        "mana_used": 70.65,
+        "burned": 0,
+        "zero": 0,
+        "close": 126,
+        "empty_returns": 39,
+        "returns": 165
       }
     }
   },

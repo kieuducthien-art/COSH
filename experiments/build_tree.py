@@ -1,7 +1,6 @@
 """Build the small, offline comparison tables for docs/tree.html from paired results.
 
-Run python -m experiments.build_tree after regenerating the CSVs. Stage 5P uses
-the fleet dashboard's own holdout overview directly, including its seed range.
+Run python -m experiments.build_tree after regenerating the CSVs.
 """
 import csv
 import json
@@ -42,7 +41,8 @@ def metric(rows, field):
         return Decimal(r[field])
 
     total = sum(map(value, rows.values()))
-    if field in ("burned", "depleted", "zero", "fills", "success"):
+    if field in ("burned", "depleted", "zero", "fills", "success", "close",
+                 "empty_returns", "returns"):
         return int(total)
     return float(total / len(rows))
 
@@ -82,7 +82,7 @@ def build():
         data[key] = comparison(cases(file, before), cases(file, after), fields, labels, [file])
 
     previous = "5E"
-    for letter in "fghijklmno":
+    for letter in "fghijklmnopqrs":
         stage = "5" + letter
         current = stage.upper()
         suffix = "joint" if letter == "f" else "unseen" if letter < "n" else "holdout"
@@ -96,10 +96,25 @@ def build():
             if letter == "g":
                 before = "5F DDQN + dự phòng"
             fields = "total delivered " + ("fills " if mixed else "") + "mana_used burned zero"
+            if letter >= "p":
+                fields += " close"
+            if letter == "s":
+                fields += " empty_returns"
             labels = ["5E + Fill" if before == "5E + Fill" else previous, current]
-            data[stage]["mixed" if mixed else "pick"] = comparison(
-                cases(file, before, mixed=mixed), cases(file, after, mixed=mixed),
-                fields, labels, [file])
+            mode = "mixed" if mixed else "pick"
+            old, new = cases(file, before, mixed=mixed), cases(file, after, mixed=mixed)
+            result = comparison(old, new, fields, labels, [file])
+            seeds = [int(row["seed"]) for row in new.values()]
+            result["seeds"] = [min(seeds), max(seeds)]
+            data[stage][mode] = result
+            if letter == "s":
+                # These four policies share the exact same holdout. 5Q was not run here.
+                shared = data.setdefault("matched", {}).setdefault(mode, {})
+                for version in ("5O", "5P", "5R", "5S"):
+                    group = cases(file, version + " Double-DQN", mixed=mixed)
+                    if group.keys() != new.keys():
+                        raise ValueError(f"Unpaired 5S holdout for {version}")
+                    shared[version] = {k: metric(group, k) for k in (fields + " returns").split()}
         previous = current
     data["static"] = {
         r["Algorithm"]: [int(r["Path Length"]), int(r["Expanded Nodes"])]

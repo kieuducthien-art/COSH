@@ -1,0 +1,124 @@
+"use strict";
+const byId=id=>document.getElementById(id);
+const fmt=(x,digits=2)=>x.toLocaleString("vi-VN",{maximumFractionDigits:digits});
+function add(parent,tag,cls,text){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(text!==undefined)el.textContent=text;
+  parent.append(el);
+  return el;
+}
+
+// Each bar starts at zero. Use a common maximum only within one unit and cohort.
+function bars(parent,title,entries,{lower=false,scale,digits=2,unit=""}={}){
+  const fig=add(byId(parent),"figure","card");
+  add(fig,"figcaption","",title);
+  const values=entries.map(([,n])=>n);
+  const max=scale||Math.max(...values);
+  const best=(lower?Math.min:Math.max)(...values);
+  for(const [label,n] of entries){
+    const row=add(fig,"div",n===best?"barRow best":"barRow");
+    add(row,"span","",label);
+    const track=add(row,"span","track");
+    add(track,"i").style.width=(max?100*n/max:0)+"%";
+    add(row,"b","",fmt(n,digits)+unit);
+  }
+  add(fig,"small","",lower?"Thanh xanh lá đánh dấu mức thấp nhất.":"Thanh xanh lá đánh dấu mức cao nhất.");
+}
+
+const fleetNames={
+  "5b":"Ba xe","5c":"Ghép việc","5d":"Giới hạn xe","5e":"Sạc","5f":"Phối hợp","5g":"Dự phòng",
+  "5h":"Giao an toàn","5i":"Gom hàng","5j":"Cân bằng Fill","5k":"Hai lối về","5l":"Pin cả giỏ",
+  "5m":"Tách ba xe","5n":"Phí xoay","5o":"Lửa gần cửa","5p":"Né người","5q":"Ghé thêm kệ",
+  "5r":"Đổi mặt kệ","5s":"Ghép đơn"
+};
+const lowerIsBetter=new Set(["mana_used","burned","zero","close"]);
+const insights={
+  total:"5C có mức tăng lớn nhất khi chỉ lấy. 5G dẫn đầu về mức tăng khi có Fill.",
+  delivered:"5B tăng mạnh khi chuyển từ một lên ba xe. Trong nhóm ba xe, 5E giao thêm 21,68 điểm/ca khi chỉ lấy, nhưng cũng tiêu hao thêm 51,56 mana/ca.",
+  mana_used:"5G tiết kiệm nhiều nhất khi chỉ lấy, còn 5N tiết kiệm nhiều nhất khi có Fill. 5Q dùng ít pin hơn 5P khi chỉ lấy nhưng tốn thêm khi có Fill.",
+  fills:"5G đặt thêm 15 kiện trên 40 ca, tương đương 0,375 kiện/ca. 5L đặt thêm 16 kiện trên 120 ca, chỉ tương đương 0,133 kiện/ca.",
+  burned:"5C giảm 16 xe cháy trên 40 ca so với DQN 4C của 5B. 5R giảm một xe cháy trong 200 ca có Fill so với 5Q. Đây là số xe, một ca có thể mất nhiều xe.",
+  zero:"5E giảm từ 89 xuống 2 xe cạn pin trong 80 ca nhờ sạc. 5F thêm dự phòng, đưa số xe chạm 0 về 0 ở cả hai chế độ.",
+  close:"5P giảm 189 lượt sát người trên 400 ca so với 5O. Đội cũng giao ít hàng hơn ở cả hai chế độ. Thời gian hoạt động ngắn hơn có thể làm giảm số lần gặp người."
+};
+function comparison(data,key){
+  if(!data)return null;
+  const values=data.values;
+  const pair=values[key]||(key==="total"?values.net:key==="zero"?values.depleted:null);
+  if(!pair)return null;
+  const factor=["burned","zero"].includes(key)?100/data.count:
+    ["fills","close"].includes(key)?1/data.count:1;
+  const [before,after]=pair.map(x=>x*factor);
+  return {before,after,delta:Number((after-before).toFixed(8)),count:data.count};
+}
+function fleetChart(){
+  const metric=byId("metric").value;
+  const rows=Object.entries(fleetNames).map(([id,label])=>{
+    const data=comparisons[id],pick=data.pick||data;
+    return {id,label,ref:pick.labels[0],cols:[comparison(pick,metric),comparison(data.mixed,metric)]};
+  });
+  const changes=rows.flatMap(r=>r.cols).filter(Boolean);
+  const max=Math.max(...changes.map(v=>Math.abs(v.delta)))||1;
+  const low=lowerIsBetter.has(metric);
+  const box=byId("changes");
+  box.replaceChildren();
+  for(const {id,label,ref,cols} of rows){
+    const row=add(box,"div","delta");
+    const a=add(row,"a","",id.toUpperCase()+" · "+label);
+    a.href="tree.html#"+id;
+    add(a,"small","","so với "+ref+(id==="5f"?" cùng chế độ":""));
+    for(const v of cols){
+      if(!v){add(row,"span","na","—");continue;}
+      const {delta,before,after,count}=v;
+      const status=!delta?"same":(delta<0)===low?"gain":"loss";
+      const cell=add(row,"div","cell "+status);
+      const track=add(cell,"div","axis");
+      const mark=add(track,"i",delta<0?"left":"right");
+      mark.style.width=50*Math.abs(delta)/max+"%";
+      add(cell,"b","",(delta>0?"+":"")+fmt(delta,3));
+      const detail=fmt(before,3)+" → "+fmt(after,3)+" · "+count+" cặp";
+      add(cell,"small","",detail);
+    }
+  }
+  byId("reading").textContent=insights[metric];
+}
+byId("metric").onchange=fleetChart;
+fleetChart();
+
+function matchedChart(mode){
+  const entries=Object.entries(comparisons.matched[mode]);
+  const series=fn=>entries.map(([key,r])=>[key,fn(r)]);
+  const mixed=mode==="mixed";
+  byId("matched").replaceChildren();
+  bars("matched","Điểm tổng mỗi ca",series(r=>r.total),{digits:3});
+  bars("matched","Mana dùng mỗi ca",series(r=>r.mana_used),{lower:true});
+  bars("matched","Giá trị giao mỗi ca",series(r=>r.delivered));
+  bars("matched","Mana trên 100 điểm hàng",series(r=>100*r.mana_used/(r.delivered+20*(r.fills||0)/comparisons["5s"][mode].count)),{lower:true});
+  bars("matched","Tỷ lệ về tay không",series(r=>100*r.empty_returns/r.returns),{lower:true,unit:"%"});
+  if(mixed)bars("matched","Tổng kiện Fill",series(r=>r.fills));
+  else bars("matched","Tổng lượt sát người",series(r=>r.close),{lower:true});
+  byId("conclusion").textContent=mixed?
+    "Khi có Fill, 5S đặt thêm 3 kiện so với 5R, nhưng giao ít hơn 1,40 điểm mỗi ca. Sau khi cộng điểm Fill và trừ chi phí pin, 5S vẫn thấp hơn 5R 0,302 điểm/ca. 5P dùng ít mana nhất trên 100 điểm hàng, gồm cả 20 điểm mỗi kiện Fill.":
+    "Khi chỉ lấy, 5S tiết kiệm 9,47 mana/ca so với 5R, tương đương 0,947 điểm. Khoản tiết kiệm này chưa bù được 3,14 điểm giao bị mất. Điểm tổng giảm 2,193 điểm/ca, dù 5S dùng ít mana nhất trên 100 điểm hàng.";
+  for(const button of byId("mode").children)button.setAttribute("aria-pressed",button.dataset.mode===mode);
+}
+for(const button of byId("mode").children)button.onclick=()=>matchedChart(button.dataset.mode);
+matchedChart("pick");
+
+const tripRows=[["A*","dstar",0],["D* Lite","dstar"],["Utility","utility"],["Double-DQN","q"],
+  ["4B · DQN + D*","4b"],["DQN 4C","4c"],["4C + Guard","guard"]];
+const tripSeries=field=>tripRows.map(([label,key,i=1])=>[label,comparisons[key].values[field][i]]);
+bars("trips","Điểm ròng mỗi ca",tripSeries("net"));
+bars("trips","Tỷ lệ giao thành công",tripSeries("success"),{scale:100,unit:"%"});
+bars("trips","Xe cháy trong 100 ca",tripSeries("burned"),{lower:true});
+bars("trips","Đỉnh mở mỗi ca",tripSeries("expanded"),{lower:true});
+
+const names=["DFS","DFS có hướng","BFS","BFS hai chiều","A*","Weighted A*","IDA*"];
+const searchSeries=i=>Object.values(comparisons.static).map((v,j)=>[names[j],v[i]]);
+bars("static","Độ dài đường đi · bước",searchSeries(0),{lower:true});
+bars("static","Số đỉnh mở",searchSeries(1),{lower:true});
+const variants=["A* gốc","Cắt nhánh","Phá hòa","Tra + phá hòa"];
+for(const [key,title] of [["Trap","Chữ U"],["Corridor","Hành lang"],["Open","Sàn mở"]]){
+  bars("astar",title+" · đỉnh mở",Object.values(comparisons.benchmarks).map((v,i)=>[variants[i],v[key][1]]),{lower:true,scale:126});
+}

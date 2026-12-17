@@ -8,7 +8,7 @@ const groups = [
   ["Một chuyến qua kho cháy", ["4","dstar","utility","q","4b","4c","guard","5"]],
   ["Đội xe · Phân công và sạc", ["5b","5c","5d","5e","5f","5g"]],
   ["Đội xe · Giao và bổ sung hàng", ["5h","5i","5j","5k","5l","5m"]],
-  ["Kho lớn · Ba xe cùng về cửa", ["5n","5o","5p"]]
+  ["Kho lớn · Ba xe cùng về cửa", ["5n","5o","5p","5q","5r","5s"]]
 ];
 
 // Short label, question, change, finding, optional link and evidence file.
@@ -147,15 +147,27 @@ const nodes = {
   "5p":["Né người",
     "Xe có thể tránh trùng ô nhưng vẫn đi sát người trong nhiều tick liên tiếp.",
     "Trong bán kính Manhattan 3 ô, xe dự đoán chuyển động của người. A* xét bước đi, rẽ và chờ trong 5 tick. Xe chỉ thực hiện bước đầu rồi quan sát lại. Cả 5O và 5P đều chạy với năm người.",
-    ""]
+    "Trên 400 cặp ca, số lượt sát người giảm từ 757 xuống 568. Cả hai chế độ đều dùng ít mana hơn và giao ít giá trị hơn."],
+  "5q":["Ghé thêm kệ",
+    "Một lần ghé thêm trên đường về có thể đẩy xe vào lối hẹp khi lửa tới gần.",
+    "Xét cụm đơn gần nhau, chi phí ghé thêm và khả năng đi qua lối hẹp trước khi nhận việc.",
+    "Khi chỉ lấy, xe tiết kiệm 9,875 mana/ca nhưng giao ít hơn 3,495 điểm/ca. Khi có Fill, giá trị giao tăng nhẹ nhưng đội đặt ít hơn ba kiện."],
+  "5r":["Đổi mặt kệ",
+    "Mặt kệ dự định có thể bị lửa chặn trong khi vẫn còn lối tiếp cận khác.",
+    "Ước lượng thời gian qua làn có người và thử mặt kệ khác của cùng đơn. Kiểm tra lại thời gian đi, nâng và về trước khi bỏ đơn.",
+    "So với 5Q, mức tiêu hao giảm ở cả hai chế độ nhưng giá trị giao cũng giảm. Trong ca hỗn hợp, số xe cháy giảm từ một xuống không trên 200 cặp ca."],
+  "5s":["Ghép đơn",
+    "Có thể bớt chuyến về tay không bằng cách kết hợp các việc trên lối về?",
+    "Xét tối đa hai điểm lấy tiếp, thông báo ý định cho xe khác và kiểm tra lại sau mỗi điểm. Xe không giữ toàn bộ chuỗi kệ.",
+    "Trên 200 cặp ca, 5S giảm 16 chuyến tay không và tiết kiệm 6,93% mana so với 5R. Đội đặt thêm ba kiện Fill, nhưng giá trị giao và điểm tổng đều giảm ở cả hai chế độ."]
 };
 const codes = {root:"Gốc",search:"",astar:"",traps:"",dstar:"",utility:"",q:"",guard:"4C+"};
 const metrics = {
   net:"Điểm ròng/ca",total:"Điểm tổng/ca",delivered:"Giá trị giao/ca",trips:"Chuyến/ca",
   success:"Ca giao được",expanded:"Đỉnh mở/ca",burned:"Tổng xe cháy",zero:"Xe chạm 0",
-  depleted:"Xe cạn pin",mana_used:"Mana/ca",fills:"Tổng kiện Fill",close:"Sát người¹"
+  depleted:"Xe cạn pin",mana_used:"Mana/ca",fills:"Tổng kiện Fill",close:"Sát người¹",empty_returns:"Chuyến tay không"
 };
-const lower = new Set(["burned","zero","depleted","expanded","mana_used","close"]);
+const lower = new Set(["burned","zero","depleted","expanded","mana_used","close","empty_returns"]);
 const fmt = n => n.toLocaleString("vi-VN",{maximumFractionDigits:2});
 const order = ["root",...groups.flatMap(([,keys])=>keys)];
 let current, mode="mixed";
@@ -197,7 +209,7 @@ function scope(key){
   if(key==="5e"||key==="5f")return "3 xe · 360 tick · hai kho";
   if(key>="5g"&&key<="5m")return "3 xe · hai kho · bộ seed mới";
   if(key==="5n")return "3 xe · kho lớn · kiểm tra độc lập";
-  if(key==="5o"||key==="5p")return "3 xe · lửa gần cửa · kiểm tra độc lập";
+  if(/^5[o-s]$/.test(key))return "3 xe · lửa gần cửa · kiểm tra độc lập";
   return "2 kho × 50 seed · một chuyến";
 }
 function renderTable(key,data){
@@ -225,60 +237,11 @@ function renderTable(key,data){
   }
 }
 
-// The tree and the summary share a single copy of the 5P holdout results.
-let flowLoaded=false,flowLoading=false;
-function loadFlow(){
-    if(flowLoading||flowLoaded)return;
-    flowLoading=true;
-    const script=element(document.body,"script");
-    script.onload=()=>{
-      flowLoaded=true;
-      flowLoading=false;
-      window.dispatchEvent(new Event("flow-ready"));
-      if(current==="5p")render("5p");
-    };
-    script.onerror=()=>{
-      flowLoading=false;
-      window.dispatchEvent(new Event("flow-error"));
-      if(current==="5p")$("evidence").textContent="Không tải được dữ liệu 5P. Hãy tải lại trang.";
-    };
-    script.src="flow-mixed.js";
-}
-function flowComparison(work){
-  const rows=gateData.overview.filter(r=>r.scope==="holdout"&&r.fire==="near"&&r.mixed===(work==="mixed"));
-  const pair=[gateData.baseline,gateData].map(p=>rows.find(r=>r.policy===p.policy));
-  if(!pair.every(Boolean)||pair[0].count!==pair[1].count)return null;
-  const field=k=>pair.map(r=>r[k]);
-  const values={close:field("close"),total:field("total"),delivered:field("g")};
-  if(work==="mixed")values.fills=field("cartons");
-  Object.assign(values,{mana_used:field("mana"),burned:field("burned"),zero:field("zero")});
-  return {labels:["5O","5P"],count:pair[0].count,values,files:[]};
-}
-function renderFlow(){
-  const box=$("evidence");
-  if(!flowLoaded){
-    element(box,"p","Đang đọc kết quả 5P…");
-    loadFlow();
-    return;
-  }
-  const data=flowComparison(mode);
-  if(!data){
-    box.textContent="Chưa có đủ hai phiên bản trên cùng bộ kiểm tra.";
-    return;
-  }
-  const {values}=data;
-  renderTable("5p",data);
-  element(box,"p","¹ Tổng lượt xe–tick cách người tối đa 1 ô. "+gateData.independentNote,"sample");
-  const change=([x,y])=>x===y?"giữ nguyên":(y<x?"giảm ":"tăng ")+fmt(Math.abs(y-x));
-  element(box,"p","So với 5O, số lượt sát người "+change(values.close)+". Giá trị giao trung bình "+
-    change(values.delivered)+" điểm/ca. Số lượt ở gần người còn phụ thuộc thời gian xe hoạt động.","finding");
-  element($("sources"),"a","Bảng 5O và 5P ↗").href=fleetLink("5p")+"#objectives";
-}
 function render(key){
   current=key;
   const [title,problem,change,finding,link,file]=nodes[key];
   const index=order.indexOf(key);
-  const twoModes=key==="5p"||!!comparisons[key]?.mixed;
+  const twoModes=!!comparisons[key]?.mixed;
   for(const a of $("tree").querySelectorAll("a")){
     if(a.dataset.key===key)a.setAttribute("aria-current","step");
     else a.removeAttribute("aria-current");
@@ -300,18 +263,20 @@ function render(key){
   $("sources").replaceChildren();
   const box=$("evidence");
   box.replaceChildren();
-  if(key==="5p")return renderFlow();
-  if(comparisons[key])renderTable(key,twoModes?comparisons[key][mode]:comparisons[key]);
+
+  const data=twoModes?comparisons[key][mode]:comparisons[key];
+  if(data)renderTable(key,data);
+  if(data?.values.close)element(box,"p","¹ Lượt xe–tick cách người tối đa một ô. Seed "+data.seeds.join("–")+".","sample");
   if(file)element($("sources"),"a",file+".csv ↗").href=source+"results/"+file+".csv";
   element(box,"p",finding,"finding");
 }
 function navigate(){
   const hash=location.hash.slice(1).toLowerCase();
   if(["tree","tong-hop","nen-tang","mot-chuyen","doi-xe"].includes(hash)){
-    if(!current)render("5p");
+    if(!current)render("5s");
     return;
   }
-  const key=order.includes(hash)?hash:"5p";
+  const key=order.includes(hash)?hash:"5s";
   render(key);
   if(hash&&matchMedia("(max-width:850px)").matches){
     $("panel").focus({preventScroll:true});
