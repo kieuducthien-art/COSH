@@ -7,6 +7,17 @@ from experiments.run_p5s import HOLDOUT, ROOT, POLICY, KEY, CHECK, make_case, ev
 AUDIT = ROOT / "results/p5s_audit.csv"
 
 
+def trip_end(frames, t, dock=None):
+    """A vehicle may return and receive a new order in the same recorded tick."""
+    for k in range(t + 1, len(frames)):
+        p, mode = frames[k][:2]
+        if mode in ("queue", "drop", "charge", "plug_wait", "off", "empty", "burn"):
+            return k
+        if dock is not None and p == dock and frames[k - 1][0] != dock:
+            return k
+    return len(frames) - 1
+
+
 def audit(case, data):
     robots = data["robots"]
     conflicts = swaps = 0
@@ -28,15 +39,7 @@ def audit(case, data):
     for t, i, first, tail in data["bundlesS"]:
         robot = robots[i]
         # End at the next arrival, never credit a pick on a later trip.
-        end = next(
-            (
-                k
-                for k in range(t + 1, len(robot["frames"]))
-                if robot["frames"][k][1]
-                in ("queue", "drop", "charge", "plug_wait", "off", "empty", "burn")
-            ),
-            case.limit,
-        )
+        end = trip_end(robot["frames"], t, data.get("dock"))
         done = [
             slot
             for when, kind, slot, _ in robot["events"]

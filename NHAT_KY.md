@@ -263,3 +263,14 @@ Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so vớ
 **Kết quả độc lập.** So với 5V, mana giảm 2,03% nhưng số chuyến tay không giữ nguyên ở 87. Chỉ một trong bốn việc được giữ lại dẫn tới giao hàng. Giá trị giao thấp hơn 5O ở cả hai chế độ và fill ít hơn 5S 13 kiện. Điểm tổng giảm 1,628/ca so với 5V.
 
 [Dashboard 5W](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5w#objectives) · [Ca 370078](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5w&subset=holdout#finishCase) · [Phân tích](GIAI_PHAU.md#tang-5w) · [Tái lập](ARCHITECTURE.md#tai-lap-5w) · [CSV độc lập](results/p5w_holdout.csv)
+
+## 17-12-2026 · 5X · Dự báo khả năng hoàn tất trước khi nhận đơn
+
+- Học tiếp ba mạng Double-DQN qua 128 ca. Mạng phân công có 148 biến, chọn mốc 64 theo kiểm định. Thử 15 cấu hình và chọn riêng hai chế độ trên seed phát triển.
+- Lưu các ca cháy lúc thử, bổ sung kiểm tra thời gian qua hành lang và điểm khả thi tối thiểu cho chuyến muộn qua lối đông hẹp. Bản cuối qua 1.118 ca hồi quy và 200 ca độc lập mà không có xe cháy hay cạn pin.
+- Tách hai chuyến khi xe về cửa rồi xuất phát ngay trong cùng tick. Chạy lại bộ độc lập và kiểm tra bảng kết quả không đổi. Số việc đầu hoàn tất trong cùng chuyến được sửa từ 327 xuống 326 trên 420 lượt nhận việc tại cửa.
+- Bổ sung bảng điểm đầu và phần ghép, theo dõi từng lần xuất xe, so sánh 5W và 5X cùng tick, biểu đồ và notebook. Kiểm tra phát, dừng, chuyển phiên bản và các liên kết tới ví dụ trên Chrome ở hai kích thước. 314 kiểm thử cũ và 13 kiểm thử 5X đều đạt.
+
+**Kết quả độc lập.** Mức tiêu hao giảm 6,22% so với 5W, còn 72,48 mana/ca. Chuyến tay không giữ nguyên 85. 5X giao ít hơn 5O ở cả hai chế độ và fill ít hơn 5S sáu kiện. Không ghi nhận trùng ô hoặc đổi chỗ trực diện, nhưng lượt sát người tăng từ 143 lên 160.
+
+[Dashboard 5X](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5x#objectives) · [Phân tích](GIAI_PHAU.md#tang-5x) · [Tái lập](ARCHITECTURE.md#tai-lap-5x) · [CSV độc lập](results/p5x_holdout.csv)

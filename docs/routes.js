@@ -10,7 +10,8 @@ function setupRoutes(section,info,guide){
   $("sensor").insertAdjacentHTML("beforeend",`<div class="line" style="border-top:1px solid #d7e6e9;padding-top:10px;margin-top:10px"><span id="routeEvent"></span><button id="nextRoute">Đổi lối về</button></div>`);
   if(stage5v){
     setupPassage(section,info,guide);
-    if(stage5w)setupFinish(section,info,guide);
+    if(stage5x)setupAccept(section,info,guide);
+    else if(stage5w)setupFinish(section,info,guide);
   }
   else if(stage5u)setupLocal(section,info,guide);
   else $("sensor").insertAdjacentHTML("beforeend",'<a href="?stage=5t&amp;mode=mixed&amp;seed=270000&amp;tick=50#sensor">Xem R1 đổi lối về sau khi lấy ba kiện ↗</a>');
@@ -22,7 +23,8 @@ function setupRoutes(section,info,guide){
 }
 function routePanel(t){
   if(stage5v)showPassage(t);
-  if(stage5w)showFinish(t);
+  if(stage5x)showAccept(t);
+  else if(stage5w)showFinish(t);
   const events=run.diversions||[];
   const here=events.filter(e=>e[0]===t);
   $("nextRoute").disabled=!events.length;
@@ -50,6 +52,7 @@ function routeReport(panel,scope,rows){
     "100 seed 270000–270099 từng dùng để đánh giá 5S. Bộ này dùng để điều chỉnh 5T.";
   if(stage5u&&scope!=="holdout")$("auditNote").textContent=scope==="stress"?
     "Bộ hồi quy gồm các ca có lối về bị lửa chặn. Đã dùng để sửa luật, không tính vào bộ độc lập.":
+    stage5x?"100 seed 370000–370099 dùng để kiểm tra 5W và điều chỉnh 5X.":
     stage5w?"100 seed 350000–350099 dùng để kiểm tra 5V và điều chỉnh 5W.":
     stage5v?"100 seed 330000–330099 dùng để kiểm tra 5U và điều chỉnh 5V.":
     "100 seed 310000–310099 đã dùng để kiểm tra 5T và điều chỉnh 5U.";
@@ -64,7 +67,8 @@ function routeReport(panel,scope,rows){
     audit.append(line);
   }
   audit.insertAdjacentHTML("beforeend","<small>Mỗi lần lập lại kế hoạch tính riêng. Một chuyến có thể có nhiều kế hoạch. Kiểm tra va chạm xét cả người và xe khác.</small>");
-  if(stage5w)finishReport(audit);
+  if(stage5x)acceptReport(audit);
+  else if(stage5w)finishReport(audit);
   if(stage5v)forecastReport(audit);
   panel.append(audit);
 }
@@ -104,4 +108,22 @@ function pairedOutcomes(panel){
     line.append(name,strip,value);area.append(line);
   }
   panel.append(area);
+}
+
+function pairedTable(panel,stats,current,ref){
+  const sample=document.createElement("div");
+  sample.innerHTML=`<h3>Chênh lệch trung bình mỗi ca · ${current} so với ${ref}</h3>
+    <div class="flowTable" tabindex="0"><table><thead><tr><th>Chỉ số</th><th>Chỉ lấy</th><th>Lấy + fill</th><th>Hai chế độ</th></tr></thead><tbody></tbody></table></div>
+    <small>Mỗi ô ghi mức thay đổi và khoảng bootstrap 95% trong ngoặc. Lấy mẫu lại 10.000 lần theo seed, giữ hai chế độ cùng nhau. Với mana và tay không, giảm là tốt hơn. Khoảng chứa 0 cho thấy chiều thay đổi chưa rõ trên bộ mẫu này. Các khoảng được tính riêng cho từng chỉ số.</small>
+    <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p${current.toLowerCase()}_paired.csv">Xem bảng ghép cặp với 5O, 5S và ${ref} ↗</a>`;
+  const fmt=n=>(n>0?"+":"")+n.toLocaleString("vi-VN",{maximumFractionDigits:3});
+  for(const [k,name] of Object.entries({delivered:"Giao",fills:"Kiện fill",empty_returns:"Tay không",mana_used:"Mana",total:"Điểm tổng"})){
+    const tr=sample.querySelector("tbody").insertRow();
+    tr.insertCell().textContent=name;
+    for(const mode of ["pick","mixed","both"]){
+      const entry=stats.find(r=>r.mode===mode&&r.metric===k&&r.reference===ref);
+      tr.insertCell().textContent=entry?fmt(entry.delta)+" ("+fmt(entry.lo)+" đến "+fmt(entry.hi)+")":"—";
+    }
+  }
+  panel.append(sample);
 }

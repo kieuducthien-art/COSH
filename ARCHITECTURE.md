@@ -396,3 +396,25 @@ python -m pytest -q
 Có thể bỏ hai bước đầu khi đã có ba tệp `data/checkpoints/finish_*.npz` và bảng thăm dò. [Cấu hình](configs/p5w_finish.json) chọn chỉ số cho hai chế độ theo thứ tự chỉ lấy rồi lấy kèm fill. [Thăm dò](experiments/tune_p5w.py) tái lập các ứng viên trước khi thêm kiểm tra lối phía tây. Khi chạy bình thường, `variants` bật kiểm tra này. [Bộ thử](experiments/run_p5w.py) dùng lại hàng đối chứng 5O, 5S, 5V ở bộ phát triển và hồi quy nếu có `--reuse-controls`. Bộ độc lập chạy mới cả bốn chính sách. [Kiểm tra](experiments/audit_p5w.py) chạy lại 5W và 5V cho mỗi seed độc lập để đếm lệnh thu và kiểm tra nhật ký.
 
 [Trình xuất](experiments/publish_bundles.py) ghi hai tệp `docs/finish-{mixed,pick}.js`. Mỗi bản ghi `extensions` gồm tick, chỉ số xe từ 0, ngăn kệ, số tick còn lại, biên đã trừ thời gian chờ và ô dự báo của 5V. [Ca minh họa độc lập](experiments/example_p5w.py) ghi hai dòng thời gian riêng vào `docs/finish-example.js` sau khi kiểm tra với bảng độc lập. [Phân tích ghép cặp](experiments/compare_p5w.py) ghi `docs/finish-stats.js`, `results/p5w_paired.csv` và `results/p5w_calibration.csv`. Chạy lần lượt `python -m experiments.run_p5w --publish --reuse-dev`, `python -m experiments.compare_p5w`, `python -m experiments.example_p5w` và `python -m experiments.build_tree` nếu chỉ xuất lại giao diện từ dữ liệu hiện có. Khi thay đổi luật hoặc trọng số cần chạy lại mô phỏng.
+
+<a id="tai-lap-5x"></a>
+## Tầng 5X · Nhận đơn theo khả năng hoàn tất
+
+Chạy tại thư mục gốc. Với bộ trọng số và CSV có sẵn, hai lệnh cuối trước kiểm thử sẽ xuất lại giao diện và tính lại khoảng tin cậy.
+
+```powershell
+python -m experiments.controls_p5x
+python -m experiments.train_p5x
+python -m experiments.tune_p5x
+python -m experiments.run_p5x stress
+python -m experiments.run_p5x dev
+python -m experiments.run_p5x test
+python -m experiments.run_p5x publish
+python -m experiments.build_tree
+python -m pytest -q
+```
+
+- [Đối chứng](experiments/controls_p5x.py) chạy mới 5O, 5S và 5W trên từng seed độc lập. [Bộ thử](experiments/run_p5x.py) ghép theo seed, chế độ và chính sách. Bộ phát triển và hồi quy dùng lại các hàng đã đo từ 5W cho ba phiên bản cũ. Có thể thay bốn lệnh chạy từng phần bằng một lệnh `python -m experiments.run_p5x all`.
+- [Huấn luyện](experiments/train_p5x.py) khởi tạo ba mạng từ 5W. Các hàng mới ở lớp vào mạng phân công ban đầu bằng 0. [Cấu hình](configs/p5x_accept.json) chứa chỉ số phương án trong [danh sách thử](experiments/tune_p5x.py), theo thứ tự chỉ lấy rồi lấy kèm fill. Lệnh tùy chọn `python -m experiments.run_p5x trials` tái lập các bảng `_trial.csv` và `_crossing.csv` của cấu hình 5 và 11 trước và sau khi sửa luật qua lối hẹp, cùng `_witness.csv` của cấu hình 5 và 12 trước khi chặn chuyến muộn có điểm thấp.
+- Trong [phát lại](docs/accept.js), một dòng `admissions` có tick, chỉ số xe từ 0, ngăn đầu, các ngăn dự kiến ghép, điểm đầu, điểm ghép, số tick chờ dự kiến, chi phí ước tính, giá trị sau điều chỉnh và cờ nhận ở cửa. Dòng `outcomes` cùng chỉ số có tick kết thúc, kết quả việc đầu và kết quả cả chuỗi. Chỉ tính hai kết quả này sau khi mô phỏng kết thúc.
+- [Kiểm tra độc lập](tests/test_accept.py) đối chiếu tập seed, trọng số, kết quả từng chuyến, tính toàn vẹn của dữ liệu ghép cặp, bảo toàn năng lượng và các ca từng gây cháy. Bảng `p5x_audit.csv` kiểm tra cả trùng ô và đổi chỗ giữa hai xe hoặc giữa xe và người.

@@ -13,25 +13,29 @@ METRICS = ("delivered", "fills", "empty_returns", "mana_used", "total")
 
 
 def compare(data):
+    return paired_effects(data, HOLDOUT, POLICIES, POLICY)
+
+
+def paired_effects(data, seeds, policies, policy):
     if (
         data.duplicated(KEY).any()
-        or set(data.seed) != set(HOLDOUT)
-        or set(data.policy) != POLICIES
-        or len(data) != 8 * len(HOLDOUT)
+        or set(data.seed) != set(seeds)
+        or set(data.policy) != policies
+        or len(data) != 8 * len(seeds)
         or set(data.mixed) != {True, False}
         or not data.groupby(KEY[:-1]).distance.nunique().eq(1).all()
     ):
         raise ValueError("Expected a complete matched holdout")
     # Resample entire seed pairs so both work modes stay together.
-    n = len(HOLDOUT)
+    n = len(seeds)
     sample = np.random.default_rng(507).integers(0, n, size=(10000, n))
     rows = []
     for metric in METRICS:
         wide = data.pivot(index=["seed", "mixed"], columns="policy", values=metric)
         if not np.isfinite(wide.to_numpy()).all():
             raise ValueError(metric)
-        for baseline in sorted(POLICIES - {POLICY}):
-            diff = (wide[POLICY] - wide[baseline]).unstack().sort_index()
+        for baseline in sorted(policies - {policy}):
+            diff = (wide[policy] - wide[baseline]).unstack().sort_index()
             for mode, values in [
                 ("pick", diff[False]),
                 ("mixed", diff[True]),

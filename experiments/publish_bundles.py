@@ -109,6 +109,10 @@ def publish(d, check, ab, web, stress, *, stage, audit_path, prefix, selected):
             ].to_dict("records"),
             unseen=check.loc[(check.mixed == m) & check.policy.isin(PAIR), cols].to_dict("records"),
         )
+        if "accepted" in inspected:
+            data["admissionAudit"] = inspected.groupby("mixed",as_index=False)[
+                ["accepted","fulfilled","high","high_done","low","low_done"]
+            ].sum().to_dict("records")
         if "extensions" in inspected:
             data["finishAudit"] = inspected.groupby("mixed", as_index=False)[
                 ["extensions","retained","served","productive","recalls","recalls_5v"]

@@ -82,7 +82,7 @@ def build():
         data[key] = comparison(cases(file, before), cases(file, after), fields, labels, [file])
 
     previous = "5E"
-    for letter in "fghijklmnopqrstuvw":
+    for letter in "fghijklmnopqrstuvwx":
         stage = "5" + letter
         current = stage.upper()
         suffix = "joint" if letter == "f" else "unseen" if letter < "n" else "holdout"
@@ -98,7 +98,7 @@ def build():
             fields = "total delivered " + ("fills " if mixed else "") + "mana_used burned zero"
             if letter >= "p":
                 fields += " close"
-            if letter in ("s", "t", "u", "v", "w"):
+            if letter in ("s", "t", "u", "v", "w", "x"):
                 fields += " empty_returns"
             labels = ["5E + Fill" if before == "5E + Fill" else previous, current]
             mode = "mixed" if mixed else "pick"
@@ -107,7 +107,7 @@ def build():
             seeds = [int(row["seed"]) for row in new.values()]
             result["seeds"] = [min(seeds), max(seeds)]
             data[stage][mode] = result
-            if letter in ("s", "t", "u", "v", "w"):
+            if letter in ("s", "t", "u", "v", "w", "x"):
                 # These four policies share the exact same holdout. 5Q was not run here.
                 key = "matched" if letter == "s" else "matched"+letter.upper()
                 shared = data.setdefault(key, {}).setdefault(mode, {})
@@ -115,7 +115,8 @@ def build():
                             "t": ("5O", "5R", "5S", "5T"),
                             "u": ("5O", "5S", "5T", "5U"),
                             "v": ("5O", "5S", "5U", "5V"),
-                            "w": ("5O", "5S", "5V", "5W")}[letter]
+                            "w": ("5O", "5S", "5V", "5W"),
+                            "x": ("5O", "5S", "5W", "5X")}[letter]
                 for version in versions:
                     group = cases(file, version + " Double-DQN", mixed=mixed)
                     if group.keys() != new.keys():

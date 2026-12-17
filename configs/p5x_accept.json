@@ -1,0 +1,26 @@
+{
+  "seed": 1028,
+  "train_start": 380000,
+  "episodes": 128,
+  "validation_start": 381000,
+  "validation_seeds": 16,
+  "block": 16,
+  "validate_every": 64,
+  "workers": 8,
+  "lr": 0.00035,
+  "rapid_x": 9,
+  "depart_x": 38,
+  "reach_x": 35,
+  "extra_x": 0.29,
+  "enter_x": 4,
+  "floor_x": 0.43,
+  "benefit_x": 2.3,
+  "waste_x": 4,
+  "pace_v": 7.4,
+  "radius": 20,
+  "max_extra": 38,
+  "selected_x": [
+    5,
+    12
+  ]
+}

@@ -87,21 +87,7 @@ function finishReport(panel){
   const note=document.createElement("small");
   note.textContent="Đếm một lần cho mỗi cặp xe và ngăn kệ. Chỉ tính hàng giao trong chính chuyến đó. Số lệnh thu có thể thay đổi do hai bản chọn đơn khác nhau.";
   panel.append(note);
-  const sample=document.createElement("div");
-  sample.innerHTML=`<h3>Chênh lệch trung bình mỗi ca · 5W so với 5V</h3>
-    <div class="flowTable" tabindex="0"><table><thead><tr><th>Chỉ số</th><th>Chỉ lấy</th><th>Lấy + fill</th><th>Hai chế độ</th></tr></thead><tbody></tbody></table></div>
-    <small>Mỗi ô ghi mức thay đổi và khoảng bootstrap 95% trong ngoặc. Lấy mẫu lại 10.000 lần theo seed, giữ hai chế độ cùng nhau. Với mana và tay không, giảm là tốt hơn. Khoảng chứa 0 cho thấy chiều thay đổi chưa rõ trên bộ mẫu này. Các khoảng được tính riêng cho từng chỉ số.</small>
-    <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5w_paired.csv">Xem bảng ghép cặp với 5O, 5S và 5V ↗</a>`;
-  const fmt=n=>(n>0?"+":"")+n.toLocaleString("vi-VN",{maximumFractionDigits:3});
-  for(const [k,name] of Object.entries({delivered:"Giao",fills:"Kiện fill",empty_returns:"Tay không",mana_used:"Mana",total:"Điểm tổng"})){
-    const tr=sample.querySelector("tbody").insertRow();
-    tr.insertCell().textContent=name;
-    for(const mode of ["pick","mixed","both"]){
-      const entry=finishStats.find(r=>r.mode===mode&&r.metric===k&&r.reference==="5V");
-      tr.insertCell().textContent=entry?fmt(entry.delta)+" ("+fmt(entry.lo)+" đến "+fmt(entry.hi)+")":"—";
-    }
-  }
-  panel.append(sample);
+  pairedTable(panel,finishStats,"5W","5V");
   finishTimeline(panel);
 }
 
