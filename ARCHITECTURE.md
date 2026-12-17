@@ -286,3 +286,16 @@ python -m experiments.tune_p5p
 python -m experiments.run_p5p
 python -m pytest -q
 ```
+
+## Tầng 5Q · Giao và fill trên đường về
+
+[YieldVehicle và YieldDispatch](src/planners/rl_dqn/yielding.py) kế thừa bộ né người 5P. [Cấu hình](configs/p5q_yield.json) ghi rõ thứ tự chỉ lấy, lấy + fill cho `selected_q`. [Thí nghiệm](experiments/run_p5q.py) chạy ba chính sách trên cùng kịch bản. Hai tệp `docs/yield-{mixed,pick}.js` chứa bản phát lại 5P và 5Q cùng bảng tổng hợp 5O. [Giao diện](docs/yield.js) dùng lại bộ lọc và cảm biến trong `flow.js`.
+
+Chạy từ thư mục gốc, với ba tệp trọng số 5P và dữ liệu đối chứng 5P sẵn có. Hai lệnh đầu tạo lại trọng số và kết quả hiệu chỉnh. Lệnh thứ ba tự chạy lại toàn bộ ba nhánh đối chứng và xuất dữ liệu web.
+
+```powershell
+python -m experiments.train_p5q
+python -m experiments.tune_p5q
+python -m experiments.run_p5q
+python -m pytest -q
+```

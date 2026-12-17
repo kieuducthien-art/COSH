@@ -1,0 +1,40 @@
+{
+  "seed": 691,
+  "train_start": 190000,
+  "episodes": 192,
+  "validate_every": 64,
+  "block": 16,
+  "validation_start": 191000,
+  "validation_seeds": 20,
+  "lr": 0.00018,
+  "workers": 10,
+  "training_layouts": [
+    1
+  ],
+  "training_counts": [
+    3
+  ],
+  "training_fires": [
+    "near"
+  ],
+  "window_pace": 8,
+  "cluster": 1.2,
+  "premium": 1.8,
+  "dock_side": 0.7,
+  "launch_cost": 0.27,
+  "efficiency": 0.46,
+  "min_rate": 0.1,
+  "resupply": 42,
+  "minimum_slack": 5,
+  "fire_buffer": 3,
+  "q_weight": 0.48,
+  "effort": 0.36,
+  "traffic": 0.15,
+  "personal_space": 0.55,
+  "yield_weight": 1.4,
+  "short": 0.75,
+  "selected_q": [
+    0,
+    2
+  ]
+}

@@ -206,3 +206,10 @@
 - Học tiếp ba mạng Double-DQN qua 160 ca, chọn mốc 80. Bổ sung kiểm tra lửa lan về lối vào cửa và làn phía đông. Xem [giải phẫu](GIAI_PHAU.md#tang-5p) và [notebook](notebooks/05p_ne_nguoi.ipynb).
 - [400 cặp độc lập](results/p5p_holdout.csv) theo thứ tự 5O → 5P. Chỉ lấy 54,365 → 49,755 điểm/ca. Lấy + fill 50,915 → 44,905 điểm/ca và 505 → 508 kiện. Xe cháy 1 → 0, xe cạn 0 → 0. Gộp hai chế độ, đội xe tiết kiệm 6,77 mana/ca (6,32%). Số lượt xe cách người tối đa 1 ô giảm từ 757 xuống 568. 5P đã đổi bước hoặc chờ 580 lần sau khi phát hiện người.
 - Đạt 227 kiểm thử Python. Đã chạy notebook, kiểm tra 80 lượt phát lại trên Chrome, bộ lọc khoảng cách, sắp xếp từng cặp, phát, dừng và đổi thuật toán cùng tick.
+
+## 17-12-2026 · 5Q · Giao hàng và giữ đường về
+
+- Học tiếp ba mạng Double-DQN từ 5P trên 192 ca, chọn mốc 64. Thêm tám biến phân công, sàng lọc trước khi xuất xe, kiểm tra lối về khi đổi kệ và nhận thêm đơn. Giữ năm người và vùng cảm biến 3 ô.
+- Chuyển hai nhóm đã dùng để sửa luật vào hồi quy. Xem [phân tích và sự cố trước khi sửa](GIAI_PHAU.md#tang-5q), [notebook](notebooks/05q_giao_va_fill.ipynb) và [dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5q#objectives).
+- [400 ca độc lập](results/p5q_holdout.csv), mỗi ca chạy lại cả 5O, 5P và 5Q. So với 5P, 5Q giảm 3,76% mana bình quân, giá trị giao khi chỉ lấy giảm 3,495 điểm/ca, khi có fill tăng 0,455 điểm/ca. Fill 493 → 490 kiện. Giao vẫn dưới 5O. Không ghi nhận xe 5Q cháy hay cạn pin trong 400 ca độc lập và 1.086 ca hồi quy.
+- Đạt 237 kiểm thử Python, chạy thành công notebook 05Q và kiểm tra 80 lượt phát lại trên Chrome. Đã thử phát, dừng, đổi thuật toán tại cùng tick, lọc khoảng cách, sắp xếp theo ca và giao diện rộng 390 px.
