@@ -4,7 +4,7 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**Tầng 5T** · [Mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t) · [Đối chiếu 5O, 5R, 5S và 5T](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives) · [Notebook 05T](notebooks/05t_loi_ve.ipynb) · [Giải phẫu 5T](GIAI_PHAU.md#tang-5t)
+**Tầng 5T** · [Mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t) · [Đối chiếu 5O, 5R, 5S và 5T](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives) · [Biểu đồ 5T](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5t) · [Cây thuật toán](https://kieuducthien-art.github.io/COSH/tree.html#5t) · [Notebook 05T](notebooks/05t_loi_ve.ipynb) · [Giải phẫu 5T](GIAI_PHAU.md#tang-5t)
 
 **Tầng 5S** · [Mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s) · [Đối chiếu 5O, 5P, 5R và 5S](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5s#objectives) · [Notebook 05S](notebooks/05s_ghep_don.ipynb) · [Giải phẫu 5S](GIAI_PHAU.md#tang-5s)
 

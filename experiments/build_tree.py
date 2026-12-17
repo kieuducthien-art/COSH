@@ -82,7 +82,7 @@ def build():
         data[key] = comparison(cases(file, before), cases(file, after), fields, labels, [file])
 
     previous = "5E"
-    for letter in "fghijklmnopqrs":
+    for letter in "fghijklmnopqrst":
         stage = "5" + letter
         current = stage.upper()
         suffix = "joint" if letter == "f" else "unseen" if letter < "n" else "holdout"
@@ -98,7 +98,7 @@ def build():
             fields = "total delivered " + ("fills " if mixed else "") + "mana_used burned zero"
             if letter >= "p":
                 fields += " close"
-            if letter == "s":
+            if letter in ("s", "t"):
                 fields += " empty_returns"
             labels = ["5E + Fill" if before == "5E + Fill" else previous, current]
             mode = "mixed" if mixed else "pick"
@@ -107,13 +107,15 @@ def build():
             seeds = [int(row["seed"]) for row in new.values()]
             result["seeds"] = [min(seeds), max(seeds)]
             data[stage][mode] = result
-            if letter == "s":
+            if letter in ("s", "t"):
                 # These four policies share the exact same holdout. 5Q was not run here.
-                shared = data.setdefault("matched", {}).setdefault(mode, {})
-                for version in ("5O", "5P", "5R", "5S"):
+                key = "matched" if letter == "s" else "matchedT"
+                shared = data.setdefault(key, {}).setdefault(mode, {})
+                versions = ("5O", "5P", "5R", "5S") if letter == "s" else ("5O", "5R", "5S", "5T")
+                for version in versions:
                     group = cases(file, version + " Double-DQN", mixed=mixed)
                     if group.keys() != new.keys():
-                        raise ValueError(f"Unpaired 5S holdout for {version}")
+                        raise ValueError(f"Unpaired {current} holdout for {version}")
                     shared[version] = {k: metric(group, k) for k in (fields + " returns").split()}
         previous = current
     data["static"] = {

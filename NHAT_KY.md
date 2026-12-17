@@ -232,4 +232,4 @@
 
 - Huấn luyện tiếp ba mạng Double-DQN từ 5S qua 192 ca. Chọn mốc 128. Mạng phân công nhận 118 đầu vào. Thêm kiểm tra lối bắc sau sự cố ở 290075 và giữ toàn bộ đợt thử đầu trong hồi quy.
 - **Trên 200 ca độc lập**, 5T dùng 97,345 mana/ca, giảm 3,00% so với 5S. Không ghi nhận xe 5T cháy, cạn pin, trùng ô hoặc đổi chỗ trực diện với người hay xe khác. Pin thấp nhất còn 78/200. Cả hai tầng cùng có 88 chuyến tay không. 5T fill 264 kiện so với 265 của 5S. Giá trị giao của 5T thấp hơn 5O 10,15 điểm/ca khi chỉ lấy và 11,45 điểm/ca khi lấy kèm fill. Điểm tổng bình quân giảm từ 70,22 ở 5S xuống 67,72 ở 5T.
-- [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives) · [Thuật toán](GIAI_PHAU.md#tang-5t) · [Notebook](notebooks/05t_loi_ve.ipynb) · [Kiểm tra quỹ đạo](results/p5t_audit.csv).
+- [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5t#objectives) · [Biểu đồ 5T](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5t) · [Cây thuật toán](https://kieuducthien-art.github.io/COSH/tree.html#5t) · [Thuật toán](GIAI_PHAU.md#tang-5t) · [Notebook](notebooks/05t_loi_ve.ipynb) · [Kiểm tra quỹ đạo](results/p5t_audit.csv).
