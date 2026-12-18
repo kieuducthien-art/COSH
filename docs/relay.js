@@ -49,7 +49,7 @@ function showRelay(){
   for(const [m,k,label,unit] of [[true,"g","Giao khi có fill"," điểm/ca"],[true,"cartons","Tổng kiện fill"," kiện"],[false,"g","Giao khi chỉ lấy"," điểm/ca"],[true,"total","Điểm tổng khi có fill"," điểm/ca"]]){
     const [x,y]=pair(m),d=y[k]-x[k];
     const link=document.createElement("a"),delta=document.createElement("b"),detail=document.createElement("small");
-    link.href="?"+new URLSearchParams({stage:stage5z?"5z":stage5y?"5y":stage5x?"5x":stage5w?"5w":stage5v?"5v":stage5u?"5u":stage5t?"5t":stage5s?"5s":stage5r?"5r":stage5q?"5q":stage5p?"5p":stage5o?"5o":stage5n?"5n":"5m",mode:m?"mixed":"pick",fire:stage5o?"near":fire==="all"?"far":fire,scope:stage5o||fire==="all"?"all":"zone",region:fire,subset:scope});
+    link.href="?"+new URLSearchParams({stage:stage5aa?"5aa":stage5z?"5z":stage5y?"5y":stage5x?"5x":stage5w?"5w":stage5v?"5v":stage5u?"5u":stage5t?"5t":stage5s?"5s":stage5r?"5r":stage5q?"5q":stage5p?"5p":stage5o?"5o":stage5n?"5n":"5m",mode:m?"mixed":"pick",fire:stage5o?"near":fire==="all"?"far":fire,scope:stage5o||fire==="all"?"all":"zone",region:fire,subset:scope});
     delta.className=d<0?"minus":d>0?"plus":"";
     delta.textContent=signedJoint(d)+unit;
     detail.textContent=format(x[k])+" → "+format(y[k]);
@@ -90,7 +90,7 @@ function showRelay(){
       line.className="finishRow";track.className="track";
       bar.style.width=100*r.end/360+"%";bar.style.background=trendColors[i];
       value.textContent=format(r.end)+" tick";track.append(bar);
-      line.append(r.policy.slice(0,2),track,value);timing.append(line);
+      line.append(r.policy.split(" ")[0],track,value);timing.append(line);
     }
     const note=document.createElement("p");
     note.textContent="Ca đủ 6 kiện · "+a.complete+" → "+b.complete+" trên "+b.count+
@@ -162,7 +162,7 @@ function driveCosts(pair){
         track.append(part);
       }
       number.textContent=format(r.mana);
-      line.append(r.policy.slice(0,2),track,number);article.append(line);
+      line.append(r.policy.split(" ")[0],track,number);article.append(line);
     }
     const note=document.createElement("p");
     note.textContent="Phần cam là phí xoay · "+format(a.turn)+" → "+format(b.turn)+" mana/ca. Ca dưới "+(stage5o?19:18)+" mana · "+a.low+" → "+b.low+".";

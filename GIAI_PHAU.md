@@ -1355,3 +1355,78 @@ Hai ca phát triển để xem lại từng tick
 
 - [430016 · R1 ở tick 0](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5z&mode=mixed&seed=430016&tick=0&robot=0#chain) dự báo 98,02% cho việc đầu, 67,77% cho cả chuỗi. Xe hoàn thành hai việc ở tick 18. Đội giao thêm 22 điểm và tiết kiệm năm mana so với 5Y.
 - [430004 · R1 ở tick 0](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5z&mode=mixed&seed=430004&tick=0&robot=0#chain) dự báo 98,01% cho việc đầu nhưng chỉ 45,83% cho chuỗi ba việc. Khi chuyến khép lại ở tick 30, việc đầu thành công nhưng kế hoạch không hoàn tất. Cả hai phiên bản giao 50 điểm và fill ba kiện.
+
+<a id="tang-5aa"></a>
+
+## Tầng 5AA · Hoàn thành từng phần và chuyển giao giữa ba xe
+
+[Phát lại](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa#handoff) · [Bảng chuyển giao](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa&subset=holdout#partial) · [Biểu đồ bốn chính sách](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5aa) · [Tái lập](ARCHITECTURE.md#tai-lap-5aa)
+
+### Nếu xe phải bỏ kệ cuối thì còn thu được gì?
+
+Giả sử R1 định fill ở A, lấy hàng ở B và C, với giá trị lần lượt 20, 30 và 40. Xác suất hoàn thành việc đầu là 0,8 và xác suất xong cả chuỗi là 0,2. 5Z định giá phần ghép theo xác suất hoàn thành toàn bộ nên kỳ vọng là 30 điểm. Nếu xe làm xong A và B rồi giao về cửa, thực tế vẫn thu được 50 điểm.
+
+[5AA](src/planners/rl_dqn/handoff.py) dùng lại hai mạng xác suất của 5Y và 5Z. Gọi p₁ là xác suất xong việc đầu, p₃ là xác suất xong cả ba. Với chuỗi ba việc, giả sử hai bước ghép có cùng xác suất thành công có điều kiện. Suy ra p₂ = √(p₁ × p₃). Đây là phép nội suy, chưa có mạng độc lập dự báo bước hai. Ở ví dụ trên, p₂ = 0,4 và giá trị ước lượng tăng lên 36 điểm.
+
+- Một việc có kỳ vọng p₁v₁.
+- Hai việc có kỳ vọng p₁v₁ + p₂v₂. Khi đó p₂ là xác suất cả chuỗi của 5Z.
+- Ba việc có kỳ vọng p₁v₁ + p₂v₂ + p₃v₃. Khi một kế hoạch bị đổi, [bộ kiểm tra](experiments/audit_p5aa.py) đếm các việc đã hoàn tất liên tiếp từ đầu, dừng ở điểm đầu tiên sai thứ tự. Mỗi lần lập lại kế hoạch được xem là một quyết định mới. Một kiện có thể xuất hiện trong nhiều dự báo nên không cộng điểm của các dự báo để tính tổng hàng giao.
+
+### Một việc được chuyển như thế nào?
+
+1. Xe công bố các điểm lấy dự định ghé sau việc đầu. Nếu xe hủy một việc lấy do phải đổi đường hoặc về cửa, việc đó cũng có thể được đưa lên bảng chung. Mỗi mục lưu xe đề xuất, ngăn hàng, thời điểm và lý do. Loại mục khi kệ hết hàng hoặc quá 28 tick.
+2. Khi đến lượt phân công, xe khác đánh giá công việc cùng với các ứng viên hợp lệ của mình. Điểm thưởng nhận việc phụ thuộc vào xác suất thành công, chi phí đi thêm và thời gian chờ. Các giới hạn về pin, lửa, giỏ hàng và kệ đang có xe nhận vẫn áp dụng. Lệnh lấy đang thực hiện được bảo lưu cho tới khi xe đó hủy việc.
+3. Sau khi phân công, hệ thống xóa điểm lấy khỏi kế hoạch dự kiến của xe cũ và ghi xe nhận. Đây là chuyển nhiệm vụ lấy hàng chưa thực hiện. Hàng trên xe và kiện đang mang đi fill không được chuyển vật lý giữa các xe.
+4. [Kiểm tra sau chuyến](results/p5aa_transfers.csv) xác nhận đúng xe, đúng ngăn và mục tiêu liên tục tới khi lấy. Hàng phải được giao ngay trong chuyến nhận việc. Cột delivered là phần giá trị đã nằm trong tổng giao của đội. Nếu xe khác giao sau đó hoặc xe nhận phải thử lại ở chuyến sau, lượt chuyển ban đầu không được cộng điểm.
+
+### Double-DQN học điều gì?
+
+[Ba mạng](experiments/train_p5aa.py) khởi tạo từ 5Z, lần lượt chọn số xe, phân công và sạc. Mạng phân công mở rộng từ 164 lên 172 biến. Tám biến mới là xác suất làm tới việc thứ hai, giá trị kỳ vọng, phần giá trị tăng so với 5Z, hiệu quả theo chi phí tăng thêm, cờ nhận việc, tuổi của đề nghị, lợi ích nhận việc và khả năng tránh một chuyến tay không. Khởi tạo trọng số của các biến mới bằng 0. Mạng trực tuyến chọn hành động kế tiếp, mạng đích định giá hành động đó.
+
+Hàm thưởng dùng biến thiên của `29 × điểm giao + 41 × điểm fill + 65 × số kiện lấy thêm đã giao + 45 × số kiện nhận chuyển đã giao − 3,1 × mana − 3 × số lần nhường − 385 × chuyến tay không − 9.500 × chỉ báo sự cố`. Nếu xe đã fill trong chuyến, mọi kiện lấy kèm thực giao đều là kiện lấy thêm. Khi chỉ lấy, bỏ qua kiện đầu trong khoản thưởng này. Điểm so sánh công khai giữ nguyên công thức `giao + 20 × kiện fill − 100 × xe cháy − 0,1 × mana`.
+
+[128 ca học](results/p5aa_training.csv) dùng seed 490000–490127. Trên [16 seed kiểm định](results/p5aa_validation.csv) 491000–491015 ở hai chế độ, mốc 64 đạt 56,098438 điểm, mốc 128 đạt 54,554688. Giữ mốc 64. [Mười cấu hình](results/p5aa_exploration.csv) chạy trên 100 seed phát triển 470000–470099 của 5Z. Quyết định cấu hình dựa vào khoảng cách Manhattan từ lửa tới cửa tại tick 0.
+
+| Khoảng cách lúc bắt đầu | Chỉ lấy | Lấy kèm fill |
+|---|---:|---:|
+| Tối đa 12 ô | 2 | 8 |
+| 13–18 ô | 3 | 3 |
+| Trên 18 ô | 3 | 5 |
+
+Đây là lựa chọn cân bằng giữa sản lượng, chuyến tay không và mana. Trong thử nghiệm chỉ lấy, cấu hình 6 giao 3.390 điểm nhưng tốn 4.177 mana. Với fill, cấu hình 7 đạt 246 kiện và dùng 9.981 mana. Các cấu hình này được lưu để đối chiếu. [Cấu hình cuối](configs/p5aa_handoff.json) được chốt trước khi chạy 5AA trên các seed độc lập 510000–510099.
+
+Điều kiện thử gồm kho 120 × 60, ba xe, 360 tick, năm người, lửa gần cửa và 200 mana mỗi xe. Xe phát hiện người trong bán kính ba ô. Khi có lửa, t(n) tắt trong tìm đường nhưng xe vẫn chịu phí 0,5 mana cho mỗi lần xoay 90°. Cùng một seed dùng chung lịch lửa, người, tồn kho và đơn hàng ở từng chế độ.
+
+### Hiệu quả trên 200 ca độc lập
+
+[Toàn bộ 800 lượt chạy](results/p5aa_holdout.csv) so sánh bốn chính sách trên cùng 100 seed ở hai chế độ. Có cả những ca không xuất xe. So với 5Z, 5AA tăng 80 điểm giao và một kiện fill, tiết kiệm chín chuyến về tay không, đồng thời tốn thêm 515 mana. Mức tăng điểm tổng là **80 + 20 − 51,5 = 48,5 điểm**.
+
+| Chỉ tiêu | 5Z | 5AA | Thay đổi |
+|---|---:|---:|---:|
+| Chỉ lấy · Giá trị giao | 3.866 | 4.037 | +171 |
+| Chỉ lấy · Chuyến tay không | 13 | 7 | −6 |
+| Chỉ lấy · Mana | 4.193 | 4.719 | +526 |
+| Lấy kèm fill · Giá trị giao | 3.568 | 3.477 | −91 |
+| Lấy kèm fill · Kiện fill | 232 | 233 | +1 |
+| Lấy kèm fill · Chuyến tay không | 45 | 42 | −3 |
+| Lấy kèm fill · Mana | 9.814 | 9.803 | −11 |
+
+Khi chỉ lấy, đội giao nhiều hơn nhưng phải bỏ thêm 526 mana. Khi có fill, mức tiết kiệm 11 mana và một kiện bổ sung chưa bù được 91 điểm giao bị mất. So với 5O, 5AA thiếu 18,91 điểm giao/ca khi chỉ lấy và 21,43 điểm/ca khi có fill. So với 5S, tổng số kiện fill thấp hơn 13.
+
+[Bảng chênh lệch](results/p5aa_paired.csv) dùng 10.000 lần lấy mẫu lại theo seed, giữ hai chế độ cùng nhau. Chuyến tay không giảm trung bình 0,045 chuyến/ca, khoảng 95% từ −0,090 đến −0,005. Mana tăng trung bình 2,575/ca, khoảng 95% từ +0,27 đến +4,99. Điểm tổng tăng 0,2425/ca, khoảng 95% từ −1,26 đến +1,94. Dữ liệu chưa xác nhận điểm tổng tăng ổn định.
+
+### Việc đã chuyển và phần chuỗi thực hiện được
+
+- [91 lượt chuyển](results/p5aa_transfers.csv) có 72 lượt giao đúng trong chuyến nhận. Trong 83 lượt nhận điểm dự kiến ghép, 67 lượt giao thành công. Tám lượt còn lại là mục tiêu đã hủy, năm lượt được xe khác giao. Giá trị 2.110 điểm của các kiện này **đã nằm trong** 7.514 điểm giao. Đây không phải mức tăng do chuyển việc đem lại.
+- [Đối chiếu chuỗi](results/p5aa_chains.csv) cho thấy 5AA nhận 251 chuỗi, gồm 49 chuỗi xong hết, 165 chuỗi xong một phần, 37 chuỗi chưa xong việc đầu. 5Z nhận 174 chuỗi, tương ứng 54, 92 và 28. Các chuỗi có thể được lập lại trong cùng chuyến. Số chuỗi nhiều hơn không đồng nghĩa với số chuyến hay số kiện giao nhiều hơn.
+- [Kiểm tra vị trí](results/p5aa_audit.csv) ghi nhận 305 lần đổi đường và 241 lượt xe cách người tối đa một ô, so với 238 lượt sát người ở 5Z. Không có trùng ô hoặc đổi chỗ trực diện với xe khác hay người. Cả 384 chuyến đều khép lại. Mức pin thấp nhất trên bộ độc lập là 94/200 mana. Không có xe cháy hay cạn pin trong 200 ca độc lập và [1.118 lượt hồi quy](results/p5aa_regression.csv). Các kết quả chỉ áp dụng cho mô phỏng đã chạy.
+
+### Hai phép thử tách tác động
+
+1. [Tắt bảng chuyển việc](results/p5aa_no_handoff.csv) trên cùng 200 ca phát triển, giữ nguyên trọng số, cấu hình và cách tính phần chuỗi. Khi bật, đội giảm một chuyến tay không và 41 mana nhưng cũng giảm 33 điểm giao, số kiện fill giữ nguyên. Các xe vẫn có thể tự chọn việc trống khi bảng tắt. Bảng chủ yếu thay đổi ưu tiên nhận lại việc.
+2. [Thay riêng trọng số](results/p5aa_ablation.csv) trên 30 seed phát triển mỗi chế độ. So với trọng số 5Z giữ cố định, học tiếp tăng 10 điểm giao, giảm một kiện fill, tăng một chuyến tay không và tiết kiệm 45 mana. Không thể quy toàn bộ thay đổi so với 5Z cho việc học tiếp.
+
+### Xem lại hai quyết định
+
+- [Ca 470000 · Tick 11](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa&mode=mixed&seed=470000&tick=11&robot=1#handoff) cho thấy R2 nhận điểm ghép (4, 115, 3) của R1 và giao 13 điểm ở tick 29. Cả 5Z và 5AA giao 13 điểm, fill ba kiện và dùng 106 mana. Một lượt chuyển thành công không nhất thiết làm tăng sản lượng.
+- [Ca 470015 · Tick 25](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa&mode=mixed&seed=470015&tick=25&robot=0#handoff) có hai lượt chuyển cùng ngăn (19, 111, 2). R1 nhận từ R2 rồi bỏ việc ở tick 28. Tới tick 36, R2 nhận lại và giao 43 điểm khi về cửa ở tick 67. Chỉ lượt thứ hai được ghi nhận. Đội giữ nguyên 98 điểm giao, tăng từ ba lên bốn kiện fill và dùng thêm 19 mana.

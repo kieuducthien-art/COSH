@@ -462,3 +462,25 @@ python -m pytest -q
 - [Kịch bản thực nghiệm](experiments/run_p5z.py) hỗ trợ `stress`, `dev`, `test` và `publish`. Các bộ hồi quy và phát triển lấy đối chứng từ bảng 5Y tương ứng. Bộ độc lập ghép với 600 dòng mới của [ba đối chứng](results/p5z_controls.csv) theo seed, chế độ và chính sách. Kiểm tra khoảng cách lửa lúc bắt đầu và khóa trùng trước khi công bố.
 - [CSV quyết định](results/p5z_predictions.csv) lưu cả đơn lẻ. Lọc `paired=True` để chấm xác suất chuỗi. `first_p` là p, `conditional` là q và `probability` là p × q. `first_done` chấm việc đầu, `done` chấm toàn bộ chuỗi. Trong `docs/chain-{mixed,pick}.js`, mỗi dòng `probabilities` của 5Z thêm hai cột p × q và q sau sáu cột 5Y.
 - [Kiểm thử 5Z](tests/test_chain.py) kiểm tra thứ tự và ranh giới chuyến, tái lập trọng số, tách seed, giới hạn quan sát, an toàn, sai số, đối chứng và phát lại. [Notebook](notebooks/05z_chuoi_don.ipynb) đọc các bảng CSV, không chạy lại huấn luyện.
+
+<a id="tai-lap-5aa"></a>
+
+## Tái lập 5AA · Hoàn thành từng phần và chuyển giao
+
+Chạy từ thư mục gốc với trọng số 5Z và hai mạng xác suất đã lưu.
+
+```powershell
+python -m experiments.controls_p5aa
+python -m experiments.audit_p5aa
+python -m experiments.train_p5aa
+python -m experiments.tune_p5aa
+python -m experiments.ablate_p5aa
+python -m experiments.run_p5aa all
+python -m experiments.build_tree
+python -m pytest -q
+```
+
+- [Bộ đối chứng](experiments/controls_p5aa.py) chạy ba phiên bản trên cùng 100 seed mỗi chế độ. [Bộ kiểm tra](experiments/audit_p5aa.py) phát lại 5Z, kiểm tra kết quả và lưu mức hoàn thành từng phần của các kế hoạch. Mỗi dòng trong [bảng đối chiếu](results/p5aa_chains.csv) có độ dài 2, 3 hoặc 0 để gộp cả hai độ dài. Đơn lẻ được loại khỏi bảng này.
+- [Điều phối](src/planners/rl_dqn/handoff.py) dùng trọng số `handoff_*.npz` trong `data/checkpoints`. [Cấu hình](configs/p5aa_handoff.json) liệt kê chỉ số trong [danh sách phương án](experiments/tune_p5aa.py) theo thứ tự chỉ lấy rồi lấy kèm fill. [Thử tắt chuyển giao](experiments/ablate_p5aa.py) giữ nguyên trọng số và cấu hình.
+- [Thực nghiệm](experiments/run_p5aa.py) hỗ trợ `stress`, `dev`, `test`, `publish` và `all`. Lệnh publish tái tạo dữ liệu web cục bộ từ các bảng đã có và chạy lại 20 seed phát triển mỗi chế độ để phát lại. Lệnh này không tự đẩy lên GitHub.
+- [Dữ liệu quyết định](results/p5aa_orders.csv) ghi prefix là số việc đầu liên tiếp đã hoàn thành, points là tổng điểm của phần đó. Trong `docs/handoff-{mixed,pick}.js`, phần tử của handoffs gồm tick, xe đề xuất, xe nhận, ngăn, tick đưa lên bảng, lý do, tick cuối chuyến và điểm thực giao. Chỉ số xe bắt đầu từ 0. [Kiểm thử](tests/test_handoff.py) và [notebook](notebooks/05aa_chuyen_giao.ipynb) đối chiếu các chỉ số này.

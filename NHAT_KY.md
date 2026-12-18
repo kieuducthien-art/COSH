@@ -292,3 +292,12 @@ Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so vớ
 - Bổ sung xác suất chuỗi, đối chiếu độ dài hai và ba việc, biểu đồ, notebook, giải phẫu và cây thuật toán. Kiểm tra thao tác phát, dừng, chọn chuỗi và đổi 5Y/5Z ở cùng tick trên Chrome.
 
 [Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5z#objectives) · [Tái lập](ARCHITECTURE.md#tai-lap-5z) · [Dữ liệu](results/p5z_holdout.csv) · [Đối chiếu chuỗi](results/p5z_chains.csv)
+
+## 18-12-2026 · 5AA · Hoàn thành từng phần và chuyển giao
+
+- Học tiếp ba mạng Double-DQN qua 128 ca, chọn mốc 64. Bổ sung tám biến cho mạng phân công, ước lượng phần chuỗi có thể hoàn thành và mở bảng chuyển công việc lấy chưa thực hiện.
+- Đối chiếu 10 cấu hình, giữ riêng 100 seed 510000–510099 cho mỗi chế độ. So với 5Z, 5AA tăng 80 điểm giao, thêm một kiện fill và giảm chín chuyến tay không nhưng tiêu hao thêm 515 mana. Chưa vượt 5O về giao hàng hay 5S về fill.
+- Xe nhận giao đúng 72/91 lượt chuyển. Kiểm tra riêng khi tắt bảng chuyển việc và khi giữ trọng số 5Z. Không ghi nhận xe cháy hoặc cạn pin trong 1.118 lượt hồi quy và 200 ca độc lập.
+- Bổ sung dòng thời gian chuyển việc, bảng hoàn thành từng phần, biểu đồ bốn chính sách, notebook và cây thuật toán. 353 kiểm thử cũ và 12 kiểm thử 5AA đều đạt.
+
+[Dashboard 5AA](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa#handoff) · [Giải phẫu](GIAI_PHAU.md#tang-5aa) · [Tái lập](ARCHITECTURE.md#tai-lap-5aa) · [Dữ liệu độc lập](results/p5aa_holdout.csv)

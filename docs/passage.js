@@ -44,7 +44,7 @@ function setupPassage(section,info,guide){
 
 function forecastReport(panel){
   const title=document.createElement("h3");
-  title.textContent="Kiểm tra dự báo sau khi chạy · "+learned.slice(0,2);
+  title.textContent="Kiểm tra dự báo sau khi chạy · "+learned.split(" ")[0];
   panel.append(title);
   for(const row of challenger.forecastAudit){
     const line=document.createElement("p");

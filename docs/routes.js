@@ -10,7 +10,8 @@ function setupRoutes(section,info,guide){
   $("sensor").insertAdjacentHTML("beforeend",`<div class="line" style="border-top:1px solid #d7e6e9;padding-top:10px;margin-top:10px"><span id="routeEvent"></span><button id="nextRoute">Đổi lối về</button></div>`);
   if(stage5v){
     setupPassage(section,info,guide);
-    if(stage5z)setupChain(section,info,guide);
+    if(stage5aa)setupHandoff(section,info,guide);
+    else if(stage5z)setupChain(section,info,guide);
     else if(stage5y)setupProbability(section,info,guide);
     else if(stage5x)setupAccept(section,info,guide);
     else if(stage5w)setupFinish(section,info,guide);
@@ -25,7 +26,8 @@ function setupRoutes(section,info,guide){
 }
 function routePanel(t){
   if(stage5v)showPassage(t);
-  if(stage5y)showProbability(t);
+  if(stage5aa)showHandoff(t);
+  else if(stage5y)showProbability(t);
   else if(stage5x)showAccept(t);
   else if(stage5w)showFinish(t);
   const events=run.diversions||[];
@@ -55,7 +57,7 @@ function routeReport(panel,scope,rows){
     "100 seed 270000–270099 từng dùng để đánh giá 5S. Bộ này dùng để điều chỉnh 5T.";
   if(stage5u&&scope!=="holdout")$("auditNote").textContent=scope==="stress"?
     "Bộ hồi quy gồm các ca có lối về bị lửa chặn. Đã dùng để sửa luật, không tính vào bộ độc lập.":
-    stage5z?"100 seed 430000–430099 dùng để kiểm tra 5Y và điều chỉnh 5Z.":stage5y?"100 seed 390000–390099 dùng để kiểm tra 5X và điều chỉnh 5Y.":
+    stage5aa?"100 seed 470000–470099 dùng để kiểm tra 5Z và điều chỉnh 5AA.":stage5z?"100 seed 430000–430099 dùng để kiểm tra 5Y và điều chỉnh 5Z.":stage5y?"100 seed 390000–390099 dùng để kiểm tra 5X và điều chỉnh 5Y.":
     stage5x?"100 seed 370000–370099 dùng để kiểm tra 5W và điều chỉnh 5X.":
     stage5w?"100 seed 350000–350099 dùng để kiểm tra 5V và điều chỉnh 5W.":
     stage5v?"100 seed 330000–330099 dùng để kiểm tra 5U và điều chỉnh 5V.":
@@ -64,14 +66,15 @@ function routeReport(panel,scope,rows){
   if(scope!=="holdout"||$("relayFire").value!=="near")return;
   const audit=document.createElement("div");
   audit.id="routeAudit";
-  audit.innerHTML="<h3>Từ dự kiến đến giao hàng · "+learned.slice(0,2)+"</h3>";
+  audit.innerHTML="<h3>Từ dự kiến đến giao hàng · "+learned.split(" ")[0]+"</h3>";
   for(const a of challenger.audit){
     const line=document.createElement("p");
     line.textContent=(a.mixed?"Lấy + fill":"Chỉ lấy")+" · "+a.planned+" kế hoạch. Xe làm đúng hai điểm đầu và giao hàng "+a.followed+" lần, hoàn tất cả chuỗi "+a.completed+" lần. Trùng ô "+a.conflicts+" · Đổi chỗ trực diện "+a.swaps+".";
     audit.append(line);
   }
   audit.insertAdjacentHTML("beforeend","<small>Mỗi lần lập lại kế hoạch tính riêng. Một chuyến có thể có nhiều kế hoạch. Kiểm tra va chạm xét cả người và xe khác.</small>");
-  if(stage5z)chainReport(audit);
+  if(stage5aa)handoffReport(audit);
+  else if(stage5z)chainReport(audit);
   else if(stage5y)probabilityReport(audit);
   else if(stage5x)acceptReport(audit);
   else if(stage5w)finishReport(audit);
@@ -89,7 +92,7 @@ function pairedOutcomes(panel){
   }
   const area=document.createElement("div");
   area.id="routeOutcomes";
-  area.innerHTML="<h3>So từng cặp ca · "+(chargeData.mixed?"Lấy + fill":"Chỉ lấy")+"</h3><p>Trên "+pairs.size+" seed cùng điều kiện, mỗi thanh chia theo số ca "+learned.slice(0,2)+" tốt hơn, bằng hoặc kém "+fixed.slice(0,2)+". Với mana và chuyến tay không, giảm là tốt hơn.</p>";
+  area.innerHTML="<h3>So từng cặp ca · "+(chargeData.mixed?"Lấy + fill":"Chỉ lấy")+"</h3><p>Trên "+pairs.size+" seed cùng điều kiện, mỗi thanh chia theo số ca "+learned.split(" ")[0]+" tốt hơn, bằng hoặc kém "+fixed.split(" ")[0]+". Với mana và chuyến tay không, giảm là tốt hơn.</p>";
   for(const [label,key,sign] of [["Giá trị giao","delivered",1],["Số kiện fill","fills",1],["Tay không","empty_returns",-1],["Mana","mana_used",-1],["Điểm tổng","total",1]]){
     if(!chargeData.mixed&&key==="fills")continue;
     const outcomes=[0,0,0];

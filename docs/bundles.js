@@ -17,7 +17,7 @@ function setupBundles(section,info,guide){
   if(!stage5t)info.textContent="Phát lại 5R và 5S với cùng đơn hàng, năm người và đám cháy. Thẻ đầu trang tính các ca phát lại. Bảng đối chiếu bên dưới có thêm 5O, 5P và mở sẵn bộ độc lập.";
 }
 function bundlesReport(rows,scope){
-  const current=learned.slice(0,2),previous=fixed.slice(0,2),fillRef=stage5t?"5S":"5P";
+  const current=learned.split(" ")[0],previous=fixed.split(" ")[0],fillRef=stage5t?"5S":"5P";
   const historical=challenger.history.filter(r=>r.scope===scope&&r.fire===$("relayFire").value);
   const panel=$("relayTiming");
   panel.insertAdjacentHTML("beforeend",`<h3>Đối chiếu bốn thuật toán</h3>
@@ -63,10 +63,10 @@ function bundlesReport(rows,scope){
       const tr=table.insertRow();
       if(r===q)tr.style.cssText="background:#dcf4ec;color:#075b52;font-weight:700";
       counts.style.cssText=tr.style.cssText;
-      for(const v of [label,r.policy.slice(0,2),r.departures,r.returns,r.empty_returns,
+      for(const v of [label,r.policy.split(" ")[0],r.departures,r.returns,r.empty_returns,
         r.returns?fmt(100*r.empty_returns/r.returns)+"%":"—",r.multi,r.paired,r.unfinished])counts.insertCell().textContent=v;
       const value=r.g+20*r.f;
-      for(const v of [label,r.policy.slice(0,2),fmt(r.g),m?r.cartons:"—",fmt(r.mana),
+      for(const v of [label,r.policy.split(" ")[0],fmt(r.g),m?r.cartons:"—",fmt(r.mana),
         value?fmt(100*r.mana/value):"—",r===o?"—":r.reroutes,r.burned,r.zero,fmt(r.total)])tr.insertCell().textContent=v;
     }
     const note=document.createElement("p");
@@ -78,7 +78,7 @@ function bundlesReport(rows,scope){
   $("auditNote").textContent=scope==="holdout"?challenger.independentNote:scope==="stress"?"Bộ hồi quy gồm cả 200 seed của lần thử đầu. Trước khi sửa lối về, 5S gặp ba lượt xe cháy ở seed 260130 và 260167.":"Bộ phát triển gồm 100 seed đầu của bộ độc lập 5R. Đã dùng để điều chỉnh 5S.";
   if(scope==="holdout"){
     const audit=document.createElement("a");
-    audit.href=stage5z?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5z_audit.csv":stage5y?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5y_audit.csv":stage5x?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5x_audit.csv":stage5w?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5w_audit.csv":stage5v?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5v_audit.csv":stage5u?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5u_audit.csv":stage5t?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5t_audit.csv":"https://github.com/kieuducthien-art/COSH/blob/main/results/p5s_audit.csv";
+    audit.href=stage5aa?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5aa_audit.csv":stage5z?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5z_audit.csv":stage5y?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5y_audit.csv":stage5x?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5x_audit.csv":stage5w?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5w_audit.csv":stage5v?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5v_audit.csv":stage5u?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5u_audit.csv":stage5t?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5t_audit.csv":"https://github.com/kieuducthien-art/COSH/blob/main/results/p5s_audit.csv";
     audit.textContent="Xem số kế hoạch đã hoàn tất và kiểm tra va chạm theo từng seed ↗";
     panel.append(audit);
   }

@@ -82,10 +82,10 @@ def build():
         data[key] = comparison(cases(file, before), cases(file, after), fields, labels, [file])
 
     previous = "5E"
-    for letter in "fghijklmnopqrstuvwxyz":
+    for letter in (*"fghijklmnopqrstuvwxyz", "aa"):
         stage = "5" + letter
         current = stage.upper()
-        suffix = "joint" if letter == "f" else "unseen" if letter < "n" else "holdout"
+        suffix = "joint" if letter == "f" else "unseen" if letter != "aa" and letter < "n" else "holdout"
         file = "p" + stage + "_" + suffix
         data[stage] = {}
         for mixed in (True, False):
@@ -96,9 +96,9 @@ def build():
             if letter == "g":
                 before = "5F DDQN + dự phòng"
             fields = "total delivered " + ("fills " if mixed else "") + "mana_used burned zero"
-            if letter >= "p":
+            if letter >= "p" or letter=="aa":
                 fields += " close"
-            if letter in ("s", "t", "u", "v", "w", "x", "y", "z"):
+            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa"):
                 fields += " empty_returns"
             labels = ["5E + Fill" if before == "5E + Fill" else previous, current]
             mode = "mixed" if mixed else "pick"
@@ -107,7 +107,7 @@ def build():
             seeds = [int(row["seed"]) for row in new.values()]
             result["seeds"] = [min(seeds), max(seeds)]
             data[stage][mode] = result
-            if letter in ("s", "t", "u", "v", "w", "x", "y", "z"):
+            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa"):
                 # These four policies share the exact same holdout. 5Q was not run here.
                 key = "matched" if letter == "s" else "matched"+letter.upper()
                 shared = data.setdefault(key, {}).setdefault(mode, {})
@@ -118,7 +118,8 @@ def build():
                             "w": ("5O", "5S", "5V", "5W"),
                             "x": ("5O", "5S", "5W", "5X"),
                             "y": ("5O", "5S", "5X", "5Y"),
-                            "z": ("5O", "5S", "5Y", "5Z")}[letter]
+                            "z": ("5O", "5S", "5Y", "5Z"),
+                            "aa": ("5O", "5S", "5Z", "5AA")}[letter]
                 for version in versions:
                     group = cases(file, version + " Double-DQN", mixed=mixed)
                     if group.keys() != new.keys():

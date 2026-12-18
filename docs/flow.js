@@ -100,10 +100,10 @@ function flowPairs(scope,region){
       <div class="flowTable" tabindex="0"><table><thead><tr><th>Seed</th><th>Lửa cách cửa</th>
       <th>Giao 5O → 5P</th><th>Δ giao</th><th>Fill 5O → 5P</th><th>Mana 5O → 5P</th>
       <th>Xe cháy 5O → 5P</th><th>Chạm 0 5O → 5P</th><th>Δ điểm tổng</th></tr></thead><tbody></tbody></table></div>`;
-    if(stage5q)for(const th of details.querySelectorAll("th"))th.textContent=th.textContent.replace("5O → 5P",stage5z?"5Y → 5Z":stage5y?"5X → 5Y":stage5x?"5W → 5X":stage5w?"5V → 5W":stage5v?"5U → 5V":stage5u?"5T → 5U":stage5t?"5S → 5T":stage5s?"5R → 5S":stage5r?"5Q → 5R":"5P → 5Q");
+    if(stage5q)for(const th of details.querySelectorAll("th"))th.textContent=th.textContent.replace("5O → 5P",stage5aa?"5Z → 5AA":stage5z?"5Y → 5Z":stage5y?"5X → 5Y":stage5x?"5W → 5X":stage5w?"5V → 5W":stage5v?"5U → 5V":stage5u?"5T → 5U":stage5t?"5S → 5T":stage5s?"5R → 5S":stage5r?"5Q → 5R":"5P → 5Q");
     if(stage5s){
       details.querySelector("select").add(new Option("Giảm chuyến tay không","empty"));
-      for(const name of [stage5z?"Tay không 5Y → 5Z":stage5y?"Tay không 5X → 5Y":stage5x?"Tay không 5W → 5X":stage5w?"Tay không 5V → 5W":stage5v?"Tay không 5U → 5V":stage5u?"Tay không 5T → 5U":stage5t?"Tay không 5S → 5T":"Tay không 5R → 5S",stage5z?"≥ 2 việc 5Y → 5Z":stage5y?"≥ 2 việc 5X → 5Y":stage5x?"≥ 2 việc 5W → 5X":stage5w?"≥ 2 việc 5V → 5W":stage5v?"≥ 2 việc 5U → 5V":stage5u?"≥ 2 việc 5T → 5U":stage5t?"≥ 2 việc 5S → 5T":"≥ 2 việc 5R → 5S"]){
+      for(const name of [stage5aa?"Tay không 5Z → 5AA":stage5z?"Tay không 5Y → 5Z":stage5y?"Tay không 5X → 5Y":stage5x?"Tay không 5W → 5X":stage5w?"Tay không 5V → 5W":stage5v?"Tay không 5U → 5V":stage5u?"Tay không 5T → 5U":stage5t?"Tay không 5S → 5T":"Tay không 5R → 5S",stage5aa?"≥ 2 việc 5Z → 5AA":stage5z?"≥ 2 việc 5Y → 5Z":stage5y?"≥ 2 việc 5X → 5Y":stage5x?"≥ 2 việc 5W → 5X":stage5w?"≥ 2 việc 5V → 5W":stage5v?"≥ 2 việc 5U → 5V":stage5u?"≥ 2 việc 5T → 5U":stage5t?"≥ 2 việc 5S → 5T":"≥ 2 việc 5R → 5S"]){
         const th=document.createElement("th");
         th.textContent=name;
         details.querySelector("thead tr").append(th);
@@ -131,7 +131,7 @@ function flowPairs(scope,region){
     const diffs=[...data.values()].map(d=>sign*(d[learned][k]-d[fixed][k]));
     return [1,0,-1].map(v=>diffs.filter(n=>Math.sign(n)===v).length).join(" / ");
   };
-  wins.textContent=(stage5z?"Số ca 5Z tốt hơn / bằng / kém 5Y":stage5y?"Số ca 5Y tốt hơn / bằng / kém 5X":stage5x?"Số ca 5X tốt hơn / bằng / kém 5W":stage5w?"Số ca 5W tốt hơn / bằng / kém 5V":stage5v?"Số ca 5V tốt hơn / bằng / kém 5U":stage5u?"Số ca 5U tốt hơn / bằng / kém 5T":stage5t?"Số ca 5T tốt hơn / bằng / kém 5S":stage5s?"Số ca 5S tốt hơn / bằng / kém 5R":stage5r?"Số ca 5R tốt hơn / bằng / kém 5Q":stage5q?"Số ca 5Q tốt hơn / bằng / kém 5P":"Số ca 5P tốt hơn / bằng / kém 5O")+" · Giá trị giao "+tally("delivered")+
+  wins.textContent=(stage5aa?"Số ca 5AA tốt hơn / bằng / kém 5Z":stage5z?"Số ca 5Z tốt hơn / bằng / kém 5Y":stage5y?"Số ca 5Y tốt hơn / bằng / kém 5X":stage5x?"Số ca 5X tốt hơn / bằng / kém 5W":stage5w?"Số ca 5W tốt hơn / bằng / kém 5V":stage5v?"Số ca 5V tốt hơn / bằng / kém 5U":stage5u?"Số ca 5U tốt hơn / bằng / kém 5T":stage5t?"Số ca 5T tốt hơn / bằng / kém 5S":stage5s?"Số ca 5S tốt hơn / bằng / kém 5R":stage5r?"Số ca 5R tốt hơn / bằng / kém 5Q":stage5q?"Số ca 5Q tốt hơn / bằng / kém 5P":"Số ca 5P tốt hơn / bằng / kém 5O")+" · Giá trị giao "+tally("delivered")+
     (chargeData.mixed?" · Kiện fill "+tally("fills"):"")+" · Tiết kiệm mana "+tally("mana_used",-1);
   if(stage5s)wins.textContent+=" · Giảm chuyến tay không "+tally("empty_returns",-1);
   const body=details.querySelector("tbody");
