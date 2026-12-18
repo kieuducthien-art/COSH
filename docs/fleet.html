@@ -265,6 +265,11 @@ if(treeStage==="5o"){
   const chartLink=document.querySelector('header a[href="charts.html"]');
   chartLink.href="charts-5o.html#5o";
   chartLink.textContent="Phân tích 5O";
+}else if(/^5[p-y]$/.test(treeStage)){
+  const analysisLink=document.createElement("a");
+  analysisLink.href="charts-5y.html#"+treeStage;
+  analysisLink.textContent="Phân tích "+treeStage.toUpperCase();
+  document.querySelector('header a[href="charts.html"]').after(analysisLink);
 }
 if(/^5[c-y]$/.test(treeStage))document.querySelector('header a[href^="tree.html"]').setAttribute("href","tree.html#"+treeStage);
 const stage5y=treeStage==="5y";

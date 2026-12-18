@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSH · Hiệu quả đội xe từ 5P đến 5Y</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="charts-5y.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">COSH</a>
+  <nav aria-label="Dashboard"><a href="charts-5o.html">Gốc → 5O</a><a href="charts.html">Tất cả biểu đồ</a><a href="tree.html#tong-hop">Bảng tổng hợp</a><a href="guide.html">Bài toán</a></nav>
+</header>
+<main>
+  <div class="hero" id="top">
+    <span class="tag">COSH · 5P → 5Y · Đội ba xe</span>
+    <h1>Tiết kiệm pin có đáng khi giao ít hàng hơn?</h1>
+    <p id="lead"></p>
+  </div>
+  <div class="tools">
+    <div role="group" aria-label="Chế độ làm việc" id="modes">
+      <button data-mode="both" aria-pressed="true">Cả hai</button>
+      <button data-mode="pick" aria-pressed="false">Chỉ lấy</button>
+      <button data-mode="mixed" aria-pressed="false">Lấy + Fill</button>
+    </div>
+    <nav aria-label="Trong trang"><a href="#xu-huong">Xu hướng</a><a href="#so-sanh">So từng bước</a><a href="#phan-tich">Phân tích 10 bản</a></nav>
+  </div>
+  <noscript>Bật JavaScript để vẽ biểu đồ từ <a href="https://github.com/kieuducthien-art/COSH/tree/main/results">dữ liệu thí nghiệm</a>.</noscript>
+  <section id="xu-huong">
+    <span class="tag" id="sample"></span>
+    <h2>Cùng một nhóm ca, đội xe thay đổi thế nào?</h2>
+    <p>Mỗi điểm là trung bình của một phiên bản trên cùng các ca kiểm thử hồi quy. Đường nối biểu thị thứ tự phiên bản. Mỗi biểu đồ có thang đo riêng và trục đứng bắt đầu gần giá trị thấp nhất.</p>
+    <div id="trends"></div>
+    <p class="note" id="trendNote"></p>
+    <details><summary>Cách chọn ca chung và tính điểm</summary>
+      <p>Chỉ giữ những ca có đủ 10 bản trong các tệp hồi quy, cùng kho rộng 120 ô, ba xe, năm người, lửa gần cửa, mã kịch bản (seed) và chế độ. Bản 5O cho cùng kết quả trên các ca này ở cả 10 tệp. Đây là nhóm nhỏ dùng để kiểm tra lại các tình huống cũ, có thể khác với kết quả trên ca mới.</p>
+      <p>Điểm ròng = giá trị hàng đã giao về cửa + 20 × số kiện đặt lên kệ (Fill) − 0,1 × mana tiêu thụ − 100 × số xe cháy. Chi phí trên 100 điểm hàng = 100 × tổng mana / (tổng giá trị giao + điểm Fill). Các phép tính dùng số liệu trước khi làm tròn, kể cả ca không xuất xe.</p>
+      <p id="seeds"></p>
+    </details>
+  </section>
+  <section id="so-sanh">
+    <span class="tag">Ca mới · Đối chiếu từng cặp</span>
+    <h2>Mỗi bước cải tiến được gì, mất gì?</h2>
+    <p id="pairNote"></p>
+    <div id="insights" aria-live="polite"></div>
+    <div class="legend"><span class="good">Có lợi</span><span class="bad">Bất lợi</span><span>← Giảm &nbsp;│&nbsp; Tăng →</span><span>— Chưa đo hoặc không áp dụng</span></div>
+    <div class="matrix" id="matrix"></div>
+    <p class="caption">Mỗi cột dùng một thang đo chung cho 10 hàng. Tỷ lệ tay không bằng số chuyến không giao hàng và không Fill chia cho tổng số chuyến đã về. Cột cuối ghi chênh lệch theo điểm phần trăm. Lượt sát người đếm mỗi xe cách người tối đa một ô trong một tick, còn phụ thuộc vào thời gian hoạt động.</p>
+    <h3>Điểm ròng cao hơn trong bao nhiêu ca?</h3>
+    <p>Mỗi thanh gồm tất cả cặp ca của một lần nâng cấp. Một vài ca mất nhiều điểm có thể kéo trung bình xuống ngay cả khi số ca thắng lớn hơn số ca thua.</p>
+    <div class="legend"><span class="good">Cao hơn</span><span class="same">Bằng nhau</span><span class="bad">Thấp hơn</span></div>
+    <div id="outcomes"></div>
+  </section>
+  <section id="phan-tich">
+    <span class="tag">Từ né người đến dự báo hoàn thành đơn</span>
+    <h2>Đánh đổi của từng phiên bản</h2>
+    <p>Mỗi mục giải thích thay đổi thuật toán và kết quả quan sát trên bộ ca mới của phiên bản đó. Nhiều yếu tố thay đổi cùng lúc nên chưa thể tách riêng tác dụng của từng quy tắc.</p>
+    <details><summary>Độ chắc chắn của chênh lệch điểm</summary>
+      <p>Khoảng tin cậy 95% dùng 10.000 lần lấy mẫu lại có hoàn lại theo seed (bootstrap). Hai chế độ của một seed luôn đi cùng nhau khi gộp. Khoảng chứa 0 nghĩa là dữ liệu chưa cho thấy rõ chiều thay đổi. Mỗi khoảng áp dụng cho một phép so riêng.</p>
+    </details>
+    <div id="versions"></div>
+  </section>
+</main>
+<footer><a href="#top">↑ Đầu trang</a><a href="charts-5o.html">Xem giai đoạn từ bài toán gốc đến 5O →</a></footer>
+<script src="progress-data.js"></script>
+<script src="charts-5y.js"></script>
+</body>
+</html>
