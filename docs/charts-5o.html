@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSH · Hiệu quả từ bài toán gốc đến 5O</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="charts.css">
+<link rel="stylesheet" href="charts-5o.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">COSH</a>
+  <nav aria-label="Dashboard"><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a><a href="charts.html">Tất cả phiên bản</a><a href="fleet.html?stage=5o">Mô phỏng 5O ↗</a></nav>
+</header>
+<main>
+  <div class="hero" id="top">
+    <span class="tag">COSH · Bài toán gốc → 5O</span>
+    <h1>Được gì khi đổi thuật toán?</h1>
+    <p>5G tăng điểm nhiều nhất trong các ca có bổ sung hàng. 5N giảm tiêu hao mà vẫn giao thêm hàng. Ở 5O, lợi ích từ việc giữ lối về gần bù đủ phần giá trị giao bị mất.</p>
+    <div class="highlights">
+      <a href="#chuyen"><span>4C + Guard · Giao thành công</span><b>65 → 87 ca</b><small>Trong 100 ca, so với 4C</small></a>
+      <a href="#doi"><span>5G · Điểm khi lấy + Fill</span><b>+32,09 điểm/ca</b><small>40 cặp ca, so với 5F dự phòng</small></a>
+      <a href="#doi"><span>5N · Năng lượng tiết kiệm</span><b>66,05 mana/ca</b><small>120 cặp ca, so với 5M có phí xoay</small></a>
+    </div>
+  </div>
+  <nav class="jump" aria-label="Các biểu đồ">
+    <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
+    <a href="#doi">5B – 5O · Đội xe</a><a href="#5o">5N → 5O · Phân tích điểm</a>
+  </nav>
+  <noscript>Hãy bật JavaScript để xem các biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc bảng kết quả</a>.</noscript>
+
+  <section id="doi">
+    <div class="heading">
+      <div><span class="tag">5B – 5O · Đội xe</span><h2>Mức thay đổi so với đối chứng</h2></div>
+      <div class="switch" id="work" role="group" aria-label="Chế độ từ 5F">
+        <button data-work="pick" aria-pressed="false">Chỉ lấy</button>
+        <button data-work="mixed" aria-pressed="true">Lấy + Fill</button>
+      </div>
+    </div>
+    <p>Từ 5F, đổi chế độ để xem tác động của việc bổ sung hàng lên kệ (Fill). Các hàng 5B–5E chỉ có việc lấy hàng. Mỗi cột dùng thang đo riêng. Chọn một hàng để xem số liệu trước và sau.</p>
+    <div class="legend"><span class="gain">Có lợi</span><span class="loss">Bất lợi</span><span>Trái là giảm, phải là tăng</span><span>— Không áp dụng hoặc thiếu dữ liệu</span></div>
+    <div class="card">
+      <div class="matrix">
+        <div class="line headings"><span>Phiên bản</span><span>Điểm/ca</span><span>Giao/ca</span><span>Fill/ca</span><span>Mana/ca</span><span>Xe cháy<br>/100 ca</span></div>
+        <div id="versions"></div>
+      </div>
+      <div class="readout" id="detail" aria-live="polite"></div>
+    </div>
+    <p class="hint">Điểm và giá trị giao tính bằng điểm mỗi ca. Fill tính bằng kiện mỗi ca. Mana là năng lượng tiêu hao. Xe cháy tính trên 100 ca, mỗi ca có thể mất nhiều xe. Các hàng dùng các bộ thử khác nhau nên không cộng dồn mức thay đổi.</p>
+    <div class="notes">
+      <div><h3>5C · Giảm thiệt hại do cháy</h3><p>Trong 40 cặp ca, 5C linh hoạt giảm từ 32 xuống 16 xe cháy so với DQN 4C của 5B. Điểm tăng 52,71 mỗi ca, cao nhất khi chỉ lấy. Nếu lấy Utility của 5B làm mốc, 5C lại thấp hơn 1,66 điểm/ca.</p></div>
+      <div><h3>5G · Cải thiện cả hai chế độ</h3><p>Kiểm tra pin và thời gian cho cả lượt đi lẫn về giúp 5G tăng 29,48 điểm/ca khi chỉ lấy và 32,09 khi có Fill. Trong 40 ca hỗn hợp, đội đặt thêm 15 kiện, tiết kiệm 35,35 mana/ca và giảm từ 4 xe cháy xuống 0.</p></div>
+      <div><h3>5N · Ít xoay, ít hao pin</h3><p>5M tăng giao nhưng cũng dùng thêm pin. Trên bộ 120 cặp độc lập của 5N, cả hai phiên bản cùng chịu phí xoay. 5N giảm 66,05 mana/ca, tăng 1,05 điểm giao/ca và giữ nguyên 251 kiện Fill.</p></div>
+    </div>
+    <details><summary>Vì sao các phiên bản cần mốc đối chứng khác nhau?</summary>
+      <p>5B so ba xe với một xe, cùng dùng Utility. Từ 5C, mỗi đội có ba xe. Từ 5E, ca kéo dài từ 120 lên 360 tick nên 5D dùng ngưỡng 5C được chạy lại với cùng thời hạn. 5F có thêm Fill và được so với 5E cùng nhiệm vụ.</p>
+      <p>5G–5M dùng các bộ seed mới, trên cả hai kích thước kho. 5N và 5O dùng các bộ kiểm tra độc lập trên kho 120 × 60. 5O chỉ thử lửa gần cửa. Số ca tính cả những ca không xuất xe. Mức thay đổi mô tả từng bộ thử, chưa đủ để xếp hạng mọi thuật toán trên cùng một kho.</p>
+    </details>
+  </section>
+
+  <section id="5o">
+    <span class="tag">5N → 5O · Lửa gần cửa</span>
+    <h2>Giữ lối về có bù được phần hàng giao ít đi?</h2>
+    <p>5O theo dõi tốc độ lửa lan và kiểm tra lại đường về mỗi tick. Xe có thể quay về sớm để giảm rủi ro. Biểu đồ quy đổi từng thay đổi thành điểm trên một ca.</p>
+    <div class="heading controls">
+      <label>Bộ thử
+        <select id="sample">
+          <option value="holdout">Kiểm tra độc lập</option>
+          <option value="main">Bộ chính</option>
+          <option value="regression">Hồi quy</option>
+        </select>
+      </label>
+      <div class="switch" id="gateMode" role="group" aria-label="Chế độ của 5O">
+        <button data-work="both" aria-pressed="true">Cả hai</button><button data-work="pick" aria-pressed="false">Chỉ lấy</button><button data-work="mixed" aria-pressed="false">Lấy + Fill</button>
+      </div>
+    </div>
+    <div class="grid" id="gateView" aria-live="polite"></div>
+    <p id="gateNote" class="callout"></p>
+    <div class="notes two">
+      <div><h3>Chỉ lấy · Một lần tránh cháy tạo khác biệt</h3><p>Trong 100 cặp độc lập, 5O giao ít hơn 0,87 điểm/ca. Giảm một xe cháy bù lại 1 điểm/ca, tiết kiệm pin bù thêm 0,2945 điểm/ca. Điểm tổng tăng 0,4245 mỗi ca.</p></div>
+      <div><h3>Lấy + Fill · Năm kiện thêm vẫn chưa đủ</h3><p>Trong 100 cặp còn lại, cả hai phiên bản đều không cháy xe. 5O đặt thêm 5 kiện và dùng ít hơn 1,55 mana/ca. Hai khoản này cộng lại được 1,155 điểm/ca, thấp hơn 1,74 điểm giao bị mất.</p></div>
+    </div>
+    <p><strong>Giới hạn của kết luận.</strong> Điểm tổng tăng 0,5502 mỗi ca trên bộ chính từng dùng để điều chỉnh chính sách. Trên 200 cặp độc lập, điểm lại giảm 0,08025 mỗi ca. Chưa có bằng chứng rằng 5O tăng điểm ổn định trên ca mới.</p>
+    <a class="more" id="gateLink" href="fleet.html?stage=5o&amp;subset=holdout#objectives">Mở đối chiếu 5N và 5O →</a>
+  </section>
+
+  <section id="chuyen">
+    <span class="tag">4 – 5 · Một chuyến</span>
+    <h2>Giao thành công nhiều nhất hay đạt điểm cao nhất?</h2>
+    <p>Tầng 5 chạy lại bảy cấu hình trên hai kho, 50 seed mỗi kho. Hàng chỉ tính điểm khi về cửa. Mỗi tick tốn 0,1 điểm và mỗi xe cháy mất thêm 100 điểm.</p>
+    <div class="grid" id="trips"></div>
+    <div class="notes two">
+      <div><h3>Utility dẫn đầu về điểm ròng</h3><p>Utility đạt 43,30 điểm/ca và chỉ mất hai xe, dù giao được 48/100 ca. Nếu mục tiêu là đưa hàng về cửa thường xuyên nhất, 4C + Guard dẫn đầu với 87/100 ca. So với 4C, Guard tăng 22 chuyến giao, giảm 9 xe cháy nhưng mở thêm 54,65 đỉnh/ca.</p></div>
+      <div><h3>4B giảm công tìm kiếm</h3><p>Đổi A* sang D* Lite dưới cùng mạng Double-DQN giảm gần 90% số đỉnh mở. Nhưng có thêm bốn xe cháy và điểm trung bình giảm 4,60. Học lại ở 4C vẫn chưa tăng điểm cho đến khi thêm kiểm tra đường về.</p></div>
+    </div>
+    <a class="more" href="simulation.html?study=return#overall">Xem 700 lượt chạy và từng quyết định →</a>
+  </section>
+
+  <section id="goc">
+    <span class="tag">Gốc – 3 · Lưới tĩnh và kho động</span>
+    <h2>Từ tìm đường ngắn đến chọn đúng ngăn</h2>
+    <p>Xe bắt đầu trên lưới 10 × 10, mỗi bước ngang hoặc dọc có giá 1. Hai biểu đồ đầu dùng cùng bản đồ thử của nhóm tìm kiếm tĩnh. UCS và GBFS chưa có số đo trên cùng bài thử.</p>
+    <div id="static" class="grid"></div>
+    <p>DFS có hướng giảm đường đi từ 32 xuống 24 bước. BFS hai chiều giữ đường dài 24 bước và giảm từ 46 xuống 39 đỉnh mở. IDA* cũng đạt 24 bước nhưng cần duyệt lại nhiều ô.</p>
+    <div class="grid thirds" id="astar"></div>
+    <p>Ở bẫy chữ U, tra bảng kèm phá hòa giảm 80% số đỉnh mở so với A* gốc, giữ nguyên 22 bước. Tính trước bảng mất 59,59 ms. Nếu chỉ phá hòa, số đỉnh mở ở hành lang lại tăng từ 85 lên 99. Mở ít đỉnh hơn chưa chắc chạy nhanh hơn.</p>
+    <div class="grid" id="warehouse"></div>
+    <p>Tầng 2 thêm kiểm tra tồn kho để không lấy trùng hàng. Ở bẫy 2, xe loại ngăn A đã hết ngay tick 0. Tầng 3 tính thời gian nâng theo độ cao. Khi chọn theo cụm trong bài lập kế hoạch của bẫy 1, xe lấy đủ ba món và về sớm hơn hai tick. Đây là ví dụ kiểm thử, chưa phải điểm trung bình của kho cháy.</p>
+    <a class="more" href="guide.html#bay">Mở chín bẫy và lượt phát lại →</a>
+  </section>
+  <p class="source">Nguồn số liệu từ <a href="https://github.com/kieuducthien-art/COSH/tree/main/results">kết quả thực nghiệm COSH</a>. Mức thay đổi được tính trước khi làm tròn. Chọn từng phiên bản trong biểu đồ đội xe để mở tệp đối chứng.</p>
+</main>
+<footer><a href="#top">↑ Đầu trang</a><a href="charts.html">Xem đầy đủ các phiên bản →</a></footer>
+<script src="tree-data.js?v=5o-report"></script>
+<script src="gate-comparison.js"></script>
+<script src="charts-5o.js"></script>
+</body>
+</html>

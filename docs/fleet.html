@@ -261,6 +261,11 @@ details p{margin-top:8px}
 <script>
 const params=new URLSearchParams(location.search);
 const treeStage=params.get("stage");
+if(treeStage==="5o"){
+  const chartLink=document.querySelector('header a[href="charts.html"]');
+  chartLink.href="charts-5o.html#5o";
+  chartLink.textContent="Phân tích 5O";
+}
 if(/^5[c-x]$/.test(treeStage))document.querySelector('header a[href^="tree.html"]').setAttribute("href","tree.html#"+treeStage);
 const stage5x=treeStage==="5x";
 const stage5w=stage5x||treeStage==="5w";
