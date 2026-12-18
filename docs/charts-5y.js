@@ -5,7 +5,7 @@ const format = (x, digits = 2) => Number(x.toFixed(8)).toLocaleString("vi-VN", {
 const signed = (x, digits = 2) => (x > 0 ? "+" : "") + format(x, digits);
 const pct = (a, b) => 100 * (b / a - 1);
 const emptyRate = d => 100 * d.empty / d.returns;
-const previous = r => "5" + String.fromCharCode(r.label.charCodeAt(1) - 1);
+const previous = r => r.previous;
 const source = "https://github.com/kieuducthien-art/COSH/blob/main/results/";
 
 const versions = {
@@ -30,7 +30,9 @@ const versions = {
   "5Y": ["Xác suất hoàn tất", "Mạng học từ các việc 5X đã nhận. Xe dùng xác suất làm xong để định giá đơn và cân nhắc công việc còn lại cho hai xe khác.",
     "Khi chỉ lấy, 5Y giảm 26 chuyến tay không nhưng giao ít hơn 4,1 điểm/ca. Khi có Fill, đội giao thêm 1,5 điểm/ca, giữ đủ 236 kiện và dùng thêm 0,57 mana/ca."],
   "5Z": ["Hoàn tất chuỗi", "Xe cân nhắc cả khả năng hoàn tất chuỗi lẫn việc dành kệ cho đồng đội. Giá trị các điểm ghé thêm được tính theo xác suất làm xong cả chuỗi.",
-    "Khi có Fill, 5Z tiết kiệm 6,9 mana/ca nhưng giảm 11 chuyến nhiều việc và đặt ít hơn 8 kiện. Khi chỉ lấy, đội có thêm 2 chuyến nhiều việc và 3 chuyến tay không."]
+    "Khi có Fill, 5Z tiết kiệm 6,9 mana/ca nhưng giảm 11 chuyến nhiều việc và đặt ít hơn 8 kiện. Khi chỉ lấy, đội có thêm 2 chuyến nhiều việc và 3 chuyến tay không."],
+  "5AA": ["Chuyển việc", "Xe tính giá trị từng phần của chuỗi. Khi một xe bỏ việc lấy hàng, xe khác có thể tiếp nhận nếu còn đủ thời gian và pin.",
+    "Chỉ lấy hàng giúp thấy rõ đánh đổi nhất. Đội giảm 6 chuyến tay không nhưng tốn thêm 5,26 mana/ca. Khi có Fill, đội giảm 3 chuyến tay không và thêm một kiện Fill, song giá trị giao giảm 0,91 điểm/ca."]
 };
 
 function trend(rows, field, name, high) {
@@ -65,8 +67,8 @@ function trends(rows, mode) {
   const top = key => rows.reduce((a,b) => a.common[key] > b.common[key] ? a : b);
   const efficient = rows.reduce((a,b) => a.common.cost < b.common.cost ? a : b);
   get("trendNote").innerHTML = `<strong>${top("score").label} có điểm ròng cao nhất, ${efficient.label} tốn ít mana nhất trên 100 điểm hàng.</strong>
-    Từ 5P đến 5Z trên ${count} ca này, mana mỗi ca giảm ${format(-pct(first.energy,last.energy))}%, giá trị giao giảm ${format(-pct(first.delivery,last.delivery))}% và điểm ròng giảm ${format(first.score-last.score)} điểm/ca. Nền xanh đánh dấu kết quả tốt nhất của từng chỉ số.
-    <br><strong>Riêng 5Y → 5Z</strong> đạt ${signed(comparison,3)} điểm/ca trên nhóm hồi quy này và ${signed(fresh,4)} điểm/ca trên ${rows.at(-1).n} ca mới. Hai bộ dùng các seed khác nhau.`;
+    Từ 5P đến 5AA trên ${count} ca này, mana mỗi ca giảm ${format(-pct(first.energy,last.energy))}%, giá trị giao giảm ${format(-pct(first.delivery,last.delivery))}% và điểm ròng giảm ${format(first.score-last.score)} điểm/ca. Nền xanh đánh dấu kết quả tốt nhất của từng chỉ số.
+    <br><strong>Riêng 5Z → 5AA</strong> đạt ${signed(comparison,3)} điểm/ca trên nhóm hồi quy này và ${signed(fresh,4)} điểm/ca trên ${rows.at(-1).n} ca mới. Hai bộ dùng các seed khác nhau.`;
 }
 
 const columns = [
@@ -135,14 +137,15 @@ function breakdowns(rows) {
   get("returns").innerHTML = paired.map(r => `<div class="tripPair">${trips(previous(r),r.before)}${trips(r.label,r.after)}</div>`).join("");
   const {before:a,after:b} = rows.at(-1);
   const [delivery,fill,power,fire] = parts.at(-1);
-  get("scoreNote").innerHTML = `<strong>5Y → 5Z · ${signed(b.score-a.score,4)} điểm/ca.</strong>
+  get("scoreNote").innerHTML = `<strong>5Z → 5AA · ${signed(b.score-a.score,4)} điểm/ca.</strong>
     Hàng giao đóng góp ${signed(delivery,3)} điểm, Fill ${signed(fill,3)}, phần pin ${signed(power,4)} và phần phạt cháy ${signed(fire,3)}.
-    Số chuyến có ích thay đổi từ ${a.returns-a.empty} thành ${b.returns-b.empty}. Tỷ lệ tay không tăng từ ${format(emptyRate(a))}% lên ${format(emptyRate(b))}%.`;
+    Số chuyến có ích thay đổi từ ${a.returns-a.empty} thành ${b.returns-b.empty}. Tỷ lệ tay không giảm từ ${format(emptyRate(a))}% xuống ${format(emptyRate(b))}%.`;
 }
 
-function compareLatest(r, mode) {
-  const {before:a, after:b, n, interval, limits} = r;
-  get("zSample").textContent = `5Y → 5Z · ${n} cặp ca mới · Seed ${r.seeds.join("–")}`;
+function comparePair(r, mode) {
+  const {before:a, after:b, n, interval, limits, label} = r;
+  const id = label.slice(1).toLowerCase();
+  get(id+"Sample").textContent = `${previous(r)} → ${label} · ${n} cặp ca mới · Seed ${r.seeds.join("–")}`;
   const metrics = [
     ["Điểm ròng/ca","score",1], ["Giá trị giao/ca","delivery",1],
     ["Mana/ca","energy",-1], ["Mana/100 điểm hàng","cost",-1],
@@ -150,7 +153,7 @@ function compareLatest(r, mode) {
     ["Số kiện Fill","fills",1], ["Lượt sát người","close",-1],
     ["Chuỗi đã nhận","plans",0], ["Chuỗi làm xong","complete",1]
   ];
-  get("zCompare").innerHTML = metrics.map(([name,key,sign]) => {
+  get(id+"Compare").innerHTML = metrics.map(([name,key,sign]) => {
     const max = Math.max(a[key],b[key]) || 1;
     const change = b[key]-a[key];
     const tone = change*sign===0 ? "" : change*sign>0 ? "good" : "bad";
@@ -158,8 +161,17 @@ function compareLatest(r, mode) {
       return `<div class="zRow">${label}<span><i style="width:${100*value/max}%"></i></span><b>${format(value,4)}</b></div>`;
     }
     return `<div class="zMetric"><div class="rowhead"><b>${name}</b><strong class="${tone}">${signed(change,4)}</strong></div>
-      ${bar("5Y",a[key])}${bar("5Z",b[key])}</div>`;
+      ${bar(previous(r),a[key])}${bar(label,b[key])}</div>`;
   }).join("");
+  const range = values => values.map(v=>signed(v,3)).join(" đến ");
+  get(id+"Limits").textContent = `Chênh lệch trung bình mỗi ca có khoảng tin cậy từ ${range(interval)} điểm ròng, từ ${range(limits.delivery)} điểm giao và từ ${range(limits.energy)} mana. Số chuyến nhiều việc thay đổi từ ${range(limits.multi)} chuyến/ca, số chuyến tay không từ ${range(limits.empty)} chuyến/ca.`;
+  get(id+"Reading").innerHTML = `<strong>${label} cao điểm hơn ở ${r.wins} ca, hòa ${r.ties} và thấp hơn ở ${n-r.wins-r.ties} ca.</strong>
+    Khoảng tin cậy 95% của chênh lệch điểm ròng từ ${range(interval)} điểm/ca.
+    ${interval[0]<=0 && interval[1]>=0 ? "Chưa đủ bằng chứng để kết luận điểm ròng thay đổi." : `Khoảng này cho thấy ${interval[1]<0 ? previous(r) : label} có lợi thế về điểm ròng.`}`;
+}
+
+function compareChains(r,mode) {
+  const {before:a,after:b} = r;
   const rate = d => format(100*d.complete/d.plans)+"%";
   const calibration = mode === "both" ? "" : "&amp;mode="+mode;
   get("chainResult").innerHTML = `<strong>Tỷ lệ hoàn tất chuỗi tăng từ ${rate(a)} ở 5Y lên ${rate(b)} ở 5Z.</strong>
@@ -167,11 +179,28 @@ function compareLatest(r, mode) {
     Hai bản tự chọn chuỗi để nhận nên tỷ lệ này còn phụ thuộc độ khó của những việc được chọn.
     Xác suất hoàn tất trung bình mà 5Z dự báo là ${format(100*r.expected)}%. Một chuyến có thể có nhiều quyết định nhận việc.
     <a href="${source}p5z_chains.csv">Số liệu chuỗi ↗</a> · <a href="fleet.html?stage=5z&amp;subset=holdout${calibration}#calibration">Xem dự báo theo nhóm →</a>`;
-  const range = values => values.map(v=>signed(v,3)).join(" đến ");
-  get("zLimits").textContent = `Chênh lệch trung bình mỗi ca có khoảng tin cậy từ ${range(interval)} điểm ròng, từ ${range(limits.delivery)} điểm giao và từ ${range(limits.energy)} mana. Số chuyến nhiều việc thay đổi từ ${range(limits.multi)} chuyến/ca, số chuyến tay không từ ${range(limits.empty)} chuyến/ca.`;
-  get("zReading").innerHTML = `<strong>5Z cao điểm hơn ở ${r.wins} ca, hòa ${r.ties} và thấp hơn ở ${n-r.wins-r.ties} ca.</strong>
-    Khoảng tin cậy 95% của chênh lệch điểm ròng từ ${range(interval)} điểm/ca.
-    ${interval[0]<=0 && interval[1]>=0 ? "Chưa đủ bằng chứng để kết luận điểm ròng thay đổi." : "Cả khoảng nằm dưới 0, cho thấy 5Y có lợi thế về điểm ròng."}`;
+}
+
+function handoffs(r,mode) {
+  const {before:a, after:b, handoff:h, ablation:dev} = r;
+  const rate = d => format(100*d.complete/d.plans)+"%";
+  get("aaChains").innerHTML = [a,b].map((d,i) => {
+    const counts = [d.complete,d.partial,d.plans-d.complete-d.partial];
+    const bars = counts.map((v,j)=>`<i class="${["good","goods","same"][j]}" style="width:${100*v/d.plans}%"></i>`).join("");
+    return `<div class="rowhead"><b>${i?r.label:previous(r)} · ${d.plans} chuỗi</b><span>${counts.join(" / ")}</span></div>
+      <div class="stack" aria-hidden="true">${bars}</div>`;
+  }).join("");
+  get("aaChainResult").innerHTML = `<strong>Tỷ lệ hoàn tất giảm từ ${rate(a)} xuống ${rate(b)}.</strong>
+    Đội nhận thêm ${b.plans-a.plans} chuỗi. Số chuỗi làm xong một phần tăng từ ${a.partial} lên ${b.partial}, số chuỗi làm xong hết thay đổi từ ${a.complete} thành ${b.complete}.`;
+  const query = mode==="both" ? "" : "&amp;mode="+mode;
+  get("aaTransfers").innerHTML = `<strong>${h.fulfilled}/${h.transfers} lượt chuyển việc (${format(100*h.fulfilled/h.transfers)}%)</strong> kết thúc bằng việc xe nhận giao đúng hàng ở cửa.
+    ${format(h.recovered,0)} điểm từ các kiện này đã nằm trong giá trị giao. Một kiện có thể được chuyển nhiều lần.
+    <a href="fleet.html?stage=5aa${query}#handoff">Xem xe nhận việc →</a>`;
+  const {off,on} = dev;
+  get("aaControl").innerHTML = `<strong>Thử riêng trên ${dev.n} ca phát triển</strong>
+    <p>Giữ nguyên mô hình 5AA và bật chuyển việc, số chuyến tay không thay đổi từ ${off.empty} thành ${on.empty}, điểm ròng thay đổi ${signed(on.score-off.score,4)} điểm/ca. Bộ này dùng seed 470000–470099. So sánh 5Z với 5AA ở trên đo cả thay đổi cách định giá chuỗi.</p>`;
+  const links = [["holdout","Ca mới"],["chains","Chuỗi"],["transfers","Chuyển việc"],["handoff","Bật chuyển việc"],["no_handoff","Tắt chuyển việc"]];
+  get("aaSources").innerHTML = links.map(([file,title])=>`<a href="${source}p5aa_${file}.csv">${title} ↗</a>`).join(" · ");
 }
 
 function analysis(r,mode) {
@@ -181,7 +210,7 @@ function analysis(r,mode) {
   const pair = (field, digits=2) => format(a[field],digits)+" → "+format(b[field],digits);
   const empty = a.returns ? `Tay không ${a.empty}/${a.returns} → ${b.empty}/${b.returns} chuyến. ` : "";
   const fills = mode==="pick" ? "" : `Fill ${pair("fills")} kiện. `;
-  const units = label==="5Z" ? `Giao ${pair("units")} kiện. ` : "";
+  const units = a.units!==undefined ? `Giao ${pair("units")} kiện. ` : "";
   return `<div class="version" id="${id}">
     <div class="rowhead"><h3>${label} · ${title}</h3><small>So với ${previous(r)} · ${n} cặp</small></div>
     <p>${method}</p>
@@ -196,23 +225,27 @@ function analysis(r,mode) {
 function render(mode) {
   const rows = progressData[mode];
   for (const button of get("modes").children) button.setAttribute("aria-pressed", button.dataset.mode===mode);
-  const z = rows.at(-1);
+  const latest = rows.at(-1);
   const strongest = rows.reduce((a,b) => columns[2][2](a)<columns[2][2](b) ? a:b);
   const best = rows.reduce((a,b) => columns[0][2](a)>columns[0][2](b) ? a:b);
   get("lead").textContent = {
-    both:"Trên 200 ca mới, 5Z giao 206 kiện và đặt 237 kiện lên kệ, ít hơn 5Y lần lượt 12 và 8 kiện. Đội dùng ít hơn 3,45% mana mỗi ca nhưng tốn thêm 1,35% mana trên 100 điểm hàng. Nếu ưu tiên điểm ròng, 5Y có lợi thế trên bộ thử này.",
-    pick:"Khi chỉ lấy, 5Z giao 102 kiện so với 100 ở 5Y. Điểm ròng tăng nhẹ 0,227 điểm/ca, trong khi mana tăng 8,16% và số chuyến tay không tăng từ 8 lên 11. Chưa thể kết luận bản nào đạt điểm cao hơn.",
-    mixed:"Khi có Fill, 5Z tiết kiệm 6,92% mana mỗi ca nhưng giao ít hơn 14 kiện và đặt ít hơn 8 kiện lên kệ. Điểm ròng giảm 5,21 điểm/ca. Số chuyến vừa giao vừa Fill giảm từ 87 xuống 75."
+    both:"Trên 200 ca mới, 5AA giảm 9 chuyến tay không so với 5Z (−15,52%) và có thêm 13 chuyến có ích. Đổi lại, đội dùng thêm 3,68% mana mỗi ca và 2,83% mana trên 100 điểm hàng. Điểm ròng tăng 0,2425 điểm/ca, chưa đủ để kết luận 5AA vượt 5Z.",
+    pick:"Khi chỉ lấy hàng, 5AA giao thêm 9 kiện và giảm số chuyến tay không từ 13 xuống 7. Giá trị giao tăng 1,71 điểm/ca nhưng đội dùng thêm 5,26 mana/ca. Điểm ròng tăng 1,184 điểm/ca.",
+    mixed:"Khi có Fill, 5AA giảm 3 chuyến tay không và đặt thêm một kiện lên kệ. Đội giao ít hơn 5 kiện, mất 0,91 điểm giao/ca và chỉ tiết kiệm 0,11 mana/ca. Điểm ròng giảm 0,699 điểm/ca."
   }[mode];
-  compareLatest(z,mode);
+  const prior = rows.at(-2);
+  comparePair(latest,mode);
+  handoffs(latest,mode);
+  comparePair(prior,mode);
+  compareChains(prior,mode);
   trends(rows,mode);
-  get("pairNote").textContent = `Mỗi hàng lấy bản mới trừ bản trước trên cùng kịch bản, bắt đầu với 5O làm mốc cho 5P. Có ${rows[0].n} cặp ca mỗi hàng từ 5P đến 5R và ${z.n} cặp từ 5S đến 5Z. Mỗi hàng dùng bộ seed riêng nên không cộng dồn các chênh lệch.`;
+  get("pairNote").textContent = `Mỗi hàng lấy bản mới trừ bản trước trên cùng kịch bản, bắt đầu với 5O làm mốc cho 5P. Có ${rows[0].n} cặp ca mỗi hàng từ 5P đến 5R và ${latest.n} cặp từ 5S đến 5AA. Mỗi hàng dùng bộ seed riêng nên không cộng dồn các chênh lệch.`;
   const gain = columns[0][2](best);
   get("insights").innerHTML = `<div><b>${strongest.label} · ${signed(columns[2][2](strongest))}% mana</b>
     <p>Mức giảm tương đối lớn nhất so với bản trước. Giá trị giao giảm ${format(-columns[1][2](strongest),3)} điểm/ca.</p></div>
-    <div><b>${best.label} · ${signed(gain,5)} điểm/ca</b><p>${gain>0 ? "Mức tăng điểm cao nhất." : "Mức giảm điểm nhỏ nhất trong 11 bước."} Khoảng tin cậy 95% ${best.interval[0]<=0 && best.interval[1]>=0 ? "chứa 0 nên chưa rõ điểm có thực sự đổi." : "không chứa 0."}</p></div>
-    <div><b>5Z · ${format(emptyRate(z.before))}% → ${format(emptyRate(z.after))}%</b>
-    <p>Tỷ lệ tay không so với 5Y thay đổi ${signed(emptyRate(z.after)-emptyRate(z.before))} điểm phần trăm. Đội có ${z.after.returns-z.after.empty} chuyến có ích trên ${z.after.returns} chuyến về.</p></div>`;
+    <div><b>${best.label} · ${signed(gain,5)} điểm/ca</b><p>${gain>0 ? "Mức tăng điểm cao nhất." : "Mức giảm điểm nhỏ nhất trong 12 bước."} Khoảng tin cậy 95% ${best.interval[0]<=0 && best.interval[1]>=0 ? "chứa 0 nên chưa rõ điểm có thực sự đổi." : "không chứa 0."}</p></div>
+    <div><b>5AA · ${format(emptyRate(latest.before))}% → ${format(emptyRate(latest.after))}%</b>
+    <p>Tỷ lệ tay không so với 5Z thay đổi ${signed(emptyRate(latest.after)-emptyRate(latest.before))} điểm phần trăm. Đội có ${latest.after.returns-latest.after.empty} chuyến có ích trên ${latest.after.returns} chuyến về.</p></div>`;
   matrix(rows);
   breakdowns(rows);
   get("versions").innerHTML = rows.map(r => analysis(r,mode)).join("");

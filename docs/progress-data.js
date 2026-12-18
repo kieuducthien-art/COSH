@@ -26,6 +26,7 @@ const progressData = {
   "both": [
     {
       "label": "5P",
+      "previous": "5O",
       "n": 400,
       "seeds": [
         188000,
@@ -70,6 +71,7 @@ const progressData = {
     },
     {
       "label": "5Q",
+      "previous": "5P",
       "n": 400,
       "seeds": [
         220000,
@@ -77,7 +79,7 @@ const progressData = {
       ],
       "interval": [
         -3.328031,
-        0.700512
+        0.700513
       ],
       "common": {
         "score": 70.82380952380953,
@@ -114,6 +116,7 @@ const progressData = {
     },
     {
       "label": "5R",
+      "previous": "5Q",
       "n": 400,
       "seeds": [
         240000,
@@ -158,6 +161,7 @@ const progressData = {
     },
     {
       "label": "5S",
+      "previous": "5R",
       "n": 200,
       "seeds": [
         270000,
@@ -208,6 +212,7 @@ const progressData = {
     },
     {
       "label": "5T",
+      "previous": "5S",
       "n": 200,
       "seeds": [
         310000,
@@ -258,6 +263,7 @@ const progressData = {
     },
     {
       "label": "5U",
+      "previous": "5T",
       "n": 200,
       "seeds": [
         330000,
@@ -308,6 +314,7 @@ const progressData = {
     },
     {
       "label": "5V",
+      "previous": "5U",
       "n": 200,
       "seeds": [
         350000,
@@ -358,6 +365,7 @@ const progressData = {
     },
     {
       "label": "5W",
+      "previous": "5V",
       "n": 200,
       "seeds": [
         370000,
@@ -408,6 +416,7 @@ const progressData = {
     },
     {
       "label": "5X",
+      "previous": "5W",
       "n": 200,
       "seeds": [
         390000,
@@ -458,6 +467,7 @@ const progressData = {
     },
     {
       "label": "5Y",
+      "previous": "5X",
       "n": 200,
       "seeds": [
         430000,
@@ -514,6 +524,7 @@ const progressData = {
     },
     {
       "label": "5Z",
+      "previous": "5Y",
       "n": 200,
       "seeds": [
         470000,
@@ -593,11 +604,134 @@ const progressData = {
           0.015
         ]
       }
+    },
+    {
+      "label": "5AA",
+      "previous": "5Z",
+      "n": 200,
+      "seeds": [
+        510000,
+        510099
+      ],
+      "interval": [
+        -1.262537,
+        1.941
+      ],
+      "common": {
+        "score": 67.26666666666667,
+        "delivery": 49.214285714285715,
+        "fills": 56,
+        "energy": 86.14285714285714,
+        "cost": 113.52368999058676,
+        "close": 25,
+        "burned": 0,
+        "zero": 0,
+        "empty": 6,
+        "returns": 85,
+        "multi": 32,
+        "paired": 25,
+        "units": 61
+      },
+      "before": {
+        "score": 53.3665,
+        "delivery": 37.17,
+        "fills": 232,
+        "energy": 70.035,
+        "cost": 116.00960742090442,
+        "close": 238,
+        "burned": 0,
+        "zero": 0,
+        "empty": 58,
+        "returns": 380,
+        "multi": 134,
+        "paired": 100,
+        "units": 243,
+        "plans": 174,
+        "complete": 54,
+        "partial": 92
+      },
+      "after": {
+        "score": 53.609,
+        "delivery": 37.57,
+        "fills": 233,
+        "energy": 72.61,
+        "cost": 119.28700509282076,
+        "close": 241,
+        "burned": 0,
+        "zero": 0,
+        "empty": 49,
+        "returns": 384,
+        "multi": 128,
+        "paired": 95,
+        "units": 247,
+        "plans": 251,
+        "complete": 49,
+        "partial": 165
+      },
+      "wins": 41,
+      "ties": 118,
+      "handoff": {
+        "transfers": 91,
+        "fulfilled": 72,
+        "recovered": 2110
+      },
+      "ablation": {
+        "n": 200,
+        "off": {
+          "score": 48.7755,
+          "delivery": 31.215,
+          "fills": 238,
+          "energy": 62.395,
+          "cost": 113.41452331182404,
+          "close": 179,
+          "burned": 0,
+          "zero": 0,
+          "empty": 35,
+          "returns": 353,
+          "multi": 105,
+          "paired": 78,
+          "units": 209
+        },
+        "on": {
+          "score": 48.631,
+          "delivery": 31.05,
+          "fills": 238,
+          "energy": 62.19,
+          "cost": 113.38195077484048,
+          "close": 179,
+          "burned": 0,
+          "zero": 0,
+          "empty": 34,
+          "returns": 352,
+          "multi": 104,
+          "paired": 77,
+          "units": 208
+        }
+      },
+      "limits": {
+        "energy": [
+          0.27,
+          4.990125
+        ],
+        "delivery": [
+          -1.255,
+          2.350125
+        ],
+        "empty": [
+          -0.09,
+          -0.005
+        ],
+        "multi": [
+          -0.085,
+          0.03
+        ]
+      }
     }
   ],
   "pick": [
     {
       "label": "5P",
+      "previous": "5O",
       "n": 200,
       "seeds": [
         188000,
@@ -642,6 +776,7 @@ const progressData = {
     },
     {
       "label": "5Q",
+      "previous": "5P",
       "n": 200,
       "seeds": [
         220000,
@@ -686,6 +821,7 @@ const progressData = {
     },
     {
       "label": "5R",
+      "previous": "5Q",
       "n": 200,
       "seeds": [
         240000,
@@ -730,6 +866,7 @@ const progressData = {
     },
     {
       "label": "5S",
+      "previous": "5R",
       "n": 100,
       "seeds": [
         270000,
@@ -780,6 +917,7 @@ const progressData = {
     },
     {
       "label": "5T",
+      "previous": "5S",
       "n": 100,
       "seeds": [
         310000,
@@ -787,7 +925,7 @@ const progressData = {
       ],
       "interval": [
         -4.788,
-        3.116513
+        3.116512
       ],
       "common": {
         "score": 50.51428571428571,
@@ -830,6 +968,7 @@ const progressData = {
     },
     {
       "label": "5U",
+      "previous": "5T",
       "n": 100,
       "seeds": [
         330000,
@@ -880,6 +1019,7 @@ const progressData = {
     },
     {
       "label": "5V",
+      "previous": "5U",
       "n": 100,
       "seeds": [
         350000,
@@ -930,6 +1070,7 @@ const progressData = {
     },
     {
       "label": "5W",
+      "previous": "5V",
       "n": 100,
       "seeds": [
         370000,
@@ -980,6 +1121,7 @@ const progressData = {
     },
     {
       "label": "5X",
+      "previous": "5W",
       "n": 100,
       "seeds": [
         390000,
@@ -1030,6 +1172,7 @@ const progressData = {
     },
     {
       "label": "5Y",
+      "previous": "5X",
       "n": 100,
       "seeds": [
         430000,
@@ -1086,6 +1229,7 @@ const progressData = {
     },
     {
       "label": "5Z",
+      "previous": "5Y",
       "n": 100,
       "seeds": [
         470000,
@@ -1165,11 +1309,134 @@ const progressData = {
           0.08
         ]
       }
+    },
+    {
+      "label": "5AA",
+      "previous": "5Z",
+      "n": 100,
+      "seeds": [
+        510000,
+        510099
+      ],
+      "interval": [
+        -0.925075,
+        3.56715
+      ],
+      "common": {
+        "score": 44.76190476190476,
+        "delivery": 50.523809523809526,
+        "fills": 0,
+        "energy": 57.61904761904762,
+        "cost": 114.04335532516494,
+        "close": 3,
+        "burned": 0,
+        "zero": 0,
+        "empty": 4,
+        "returns": 26,
+        "multi": 7,
+        "paired": 0,
+        "units": 31
+      },
+      "before": {
+        "score": 34.467,
+        "delivery": 38.66,
+        "fills": 0,
+        "energy": 41.93,
+        "cost": 108.45835488877393,
+        "close": 78,
+        "burned": 0,
+        "zero": 0,
+        "empty": 13,
+        "returns": 100,
+        "multi": 34,
+        "paired": 0,
+        "units": 124,
+        "plans": 62,
+        "complete": 16,
+        "partial": 33
+      },
+      "after": {
+        "score": 35.651,
+        "delivery": 40.37,
+        "fills": 0,
+        "energy": 47.19,
+        "cost": 116.89373297002724,
+        "close": 72,
+        "burned": 0,
+        "zero": 0,
+        "empty": 7,
+        "returns": 103,
+        "multi": 33,
+        "paired": 0,
+        "units": 133,
+        "plans": 81,
+        "complete": 10,
+        "partial": 54
+      },
+      "wins": 18,
+      "ties": 66,
+      "handoff": {
+        "transfers": 34,
+        "fulfilled": 27,
+        "recovered": 840
+      },
+      "ablation": {
+        "n": 100,
+        "off": {
+          "score": 28.164,
+          "delivery": 31.35,
+          "fills": 0,
+          "energy": 31.86,
+          "cost": 101.62679425837321,
+          "close": 35,
+          "burned": 0,
+          "zero": 0,
+          "empty": 6,
+          "returns": 80,
+          "multi": 26,
+          "paired": 0,
+          "units": 104
+        },
+        "on": {
+          "score": 28.212,
+          "delivery": 31.35,
+          "fills": 0,
+          "energy": 31.38,
+          "cost": 100.09569377990431,
+          "close": 35,
+          "burned": 0,
+          "zero": 0,
+          "empty": 6,
+          "returns": 79,
+          "multi": 26,
+          "paired": 0,
+          "units": 104
+        }
+      },
+      "limits": {
+        "energy": [
+          1.13,
+          9.79025
+        ],
+        "delivery": [
+          -0.7,
+          4.40025
+        ],
+        "empty": [
+          -0.12,
+          -0.01
+        ],
+        "multi": [
+          -0.07,
+          0.05
+        ]
+      }
     }
   ],
   "mixed": [
     {
       "label": "5P",
+      "previous": "5O",
       "n": 200,
       "seeds": [
         188000,
@@ -1177,7 +1444,7 @@ const progressData = {
       ],
       "interval": [
         -8.929425,
-        -1.829487
+        -1.829488
       ],
       "common": {
         "score": 95.49047619047619,
@@ -1214,6 +1481,7 @@ const progressData = {
     },
     {
       "label": "5Q",
+      "previous": "5P",
       "n": 200,
       "seeds": [
         220000,
@@ -1258,6 +1526,7 @@ const progressData = {
     },
     {
       "label": "5R",
+      "previous": "5Q",
       "n": 200,
       "seeds": [
         240000,
@@ -1302,6 +1571,7 @@ const progressData = {
     },
     {
       "label": "5S",
+      "previous": "5R",
       "n": 100,
       "seeds": [
         270000,
@@ -1352,6 +1622,7 @@ const progressData = {
     },
     {
       "label": "5T",
+      "previous": "5S",
       "n": 100,
       "seeds": [
         310000,
@@ -1402,6 +1673,7 @@ const progressData = {
     },
     {
       "label": "5U",
+      "previous": "5T",
       "n": 100,
       "seeds": [
         330000,
@@ -1452,6 +1724,7 @@ const progressData = {
     },
     {
       "label": "5V",
+      "previous": "5U",
       "n": 100,
       "seeds": [
         350000,
@@ -1502,6 +1775,7 @@ const progressData = {
     },
     {
       "label": "5W",
+      "previous": "5V",
       "n": 100,
       "seeds": [
         370000,
@@ -1552,6 +1826,7 @@ const progressData = {
     },
     {
       "label": "5X",
+      "previous": "5W",
       "n": 100,
       "seeds": [
         390000,
@@ -1602,6 +1877,7 @@ const progressData = {
     },
     {
       "label": "5Y",
+      "previous": "5X",
       "n": 100,
       "seeds": [
         430000,
@@ -1658,6 +1934,7 @@ const progressData = {
     },
     {
       "label": "5Z",
+      "previous": "5Y",
       "n": 100,
       "seeds": [
         470000,
@@ -1735,6 +2012,128 @@ const progressData = {
         "multi": [
           -0.21,
           -0.02
+        ]
+      }
+    },
+    {
+      "label": "5AA",
+      "previous": "5Z",
+      "n": 100,
+      "seeds": [
+        510000,
+        510099
+      ],
+      "interval": [
+        -2.976,
+        1.62615
+      ],
+      "common": {
+        "score": 89.77142857142857,
+        "delivery": 47.904761904761905,
+        "fills": 56,
+        "energy": 114.66666666666667,
+        "cost": 113.26434619002822,
+        "close": 22,
+        "burned": 0,
+        "zero": 0,
+        "empty": 2,
+        "returns": 59,
+        "multi": 25,
+        "paired": 25,
+        "units": 30
+      },
+      "before": {
+        "score": 72.266,
+        "delivery": 35.68,
+        "fills": 232,
+        "energy": 98.14,
+        "cost": 119.56627680311891,
+        "close": 160,
+        "burned": 0,
+        "zero": 0,
+        "empty": 45,
+        "returns": 280,
+        "multi": 100,
+        "paired": 100,
+        "units": 119,
+        "plans": 112,
+        "complete": 38,
+        "partial": 59
+      },
+      "after": {
+        "score": 71.567,
+        "delivery": 34.77,
+        "fills": 233,
+        "energy": 98.03,
+        "cost": 120.4743763057638,
+        "close": 169,
+        "burned": 0,
+        "zero": 0,
+        "empty": 42,
+        "returns": 281,
+        "multi": 95,
+        "paired": 95,
+        "units": 114,
+        "plans": 170,
+        "complete": 39,
+        "partial": 111
+      },
+      "wins": 23,
+      "ties": 52,
+      "handoff": {
+        "transfers": 57,
+        "fulfilled": 45,
+        "recovered": 1270
+      },
+      "ablation": {
+        "n": 100,
+        "off": {
+          "score": 69.387,
+          "delivery": 31.08,
+          "fills": 238,
+          "energy": 92.93,
+          "cost": 118.111337061515,
+          "close": 144,
+          "burned": 0,
+          "zero": 0,
+          "empty": 29,
+          "returns": 273,
+          "multi": 79,
+          "paired": 78,
+          "units": 105
+        },
+        "on": {
+          "score": 69.05,
+          "delivery": 30.75,
+          "fills": 238,
+          "energy": 93.0,
+          "cost": 118.6981493299298,
+          "close": 144,
+          "burned": 0,
+          "zero": 0,
+          "empty": 28,
+          "returns": 273,
+          "multi": 78,
+          "paired": 77,
+          "units": 104
+        }
+      },
+      "limits": {
+        "energy": [
+          -2.31,
+          2.05025
+        ],
+        "delivery": [
+          -3.45,
+          1.73
+        ],
+        "empty": [
+          -0.09,
+          0.03
+        ],
+        "multi": [
+          -0.14,
+          0.04
         ]
       }
     }

@@ -62,12 +62,12 @@ figure:nth-child(even) .plot{color:var(--blue)}
 .power{--color:var(--gain)}
 .fire{--color:#ce7a14}
 .component,.tripPair{border-top:1px solid #e4ebe9;padding:10px 0}
-.sum,.trip{display:grid;align-items:center;gap:10px;grid-template-columns:28px 1fr 72px;font-size:14px}
+.sum,.trip{display:grid;align-items:center;gap:10px;grid-template-columns:34px 1fr 72px;font-size:14px}
 .sum .track{height:14px}
 .sum .track i{border-radius:0}
 .values{display:flex;gap:2px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:3px}
 .values span:before{width:7px;height:7px;margin-right:4px}
-.trip{grid-template-columns:28px 1fr 76px 60px}
+.trip{grid-template-columns:34px 1fr 76px 60px}
 .trip+.trip{margin-top:8px}
 .trip span,.trip strong,.sum strong{text-align:right}
 .segments{display:flex;height:15px;border-radius:3px;overflow:hidden;background:#edf2f1}
@@ -79,7 +79,7 @@ figure:nth-child(even) .plot{color:var(--blue)}
   .breakdowns>div{padding:14px 10px}
   .values{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 8px}
   .trip,.sum{font-size:13px;gap:4px}
-  .trip{grid-template-columns:22px 1fr 68px 53px}
+  .trip{grid-template-columns:29px 1fr 68px 53px}
 }
 .version{display:flex;flex-direction:column}
 .version:target{border-color:var(--green);box-shadow:0 0 0 3px var(--mint)}
@@ -119,22 +119,34 @@ figure:nth-child(even) .plot{color:var(--blue)}
   .out span{width:94px}
 }
 
-#zCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-top:20px;padding:4px 20px;border:1px solid var(--line);border-radius:14px;background:white}
+#aaCompare,#zCompare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin-top:20px;padding:4px 20px;border:1px solid var(--line);border-radius:14px;background:white}
 .zMetric{padding:13px 0}
 .zMetric:nth-child(n+3){border-top:1px solid var(--line)}
 .zMetric .rowhead{font-size:15px;margin-bottom:5px}
 .zMetric strong{color:var(--color,var(--muted))}
-.zRow{display:grid;align-items:center;grid-template-columns:26px auto 74px;gap:10px;font-size:14px}
+.zRow{display:grid;align-items:center;grid-template-columns:32px auto 74px;gap:10px;font-size:14px}
 .zRow span{height:9px;border-radius:3px;overflow:hidden;background:#eef2f2}
 .zRow i{display:block;height:100%;background:var(--blue)}
 .zRow+.zRow i{background:var(--green)}
 .zRow b{text-align:right}
 #versions .version:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:800px){
-  #zCompare{grid-template-columns:1fr;padding:4px 14px}
+  #aaCompare,#zCompare{grid-template-columns:1fr;padding:4px 14px}
   .zMetric+.zMetric{border-top:1px solid var(--line)}
 }
 @media(max-width:360px){
   .tools nav{gap:6px;font-size:11px}
   .points{font-size:9px}
+}
+
+#priorPair>.tag{margin-top:20px}
+#aaControl{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+#aaChains .stack{height:17px;margin:4px 0 12px}
+#aaChains .rowhead{font-size:14px}
+#aaChains .rowhead span{font-size:13px;color:var(--muted)}
+#zCompare .zRow,#aaCompare .zRow{grid-template-columns:34px 1fr 74px}
+@media(max-width:390px){
+  .points{font-size:clamp(8px,2.55vw,10px);letter-spacing:-.065em}
+  .points b{font-size:10px}
+  .tools nav{gap:5px}
 }

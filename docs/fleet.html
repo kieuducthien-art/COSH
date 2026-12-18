@@ -265,7 +265,7 @@ if(treeStage==="5o"){
   const chartLink=document.querySelector('header a[href="charts.html"]');
   chartLink.href="charts-5o.html#5o";
   chartLink.textContent="Phân tích 5O";
-}else if(/^5[p-z]$/.test(treeStage)){
+}else if(/^5(?:[p-z]|aa)$/.test(treeStage)){
   const analysisLink=document.createElement("a");
   analysisLink.href="charts-5y.html#"+treeStage;
   analysisLink.textContent="Phân tích "+treeStage.toUpperCase();

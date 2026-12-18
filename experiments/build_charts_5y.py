@@ -6,7 +6,7 @@ import numpy as np
 
 from experiments.build_tree import ROOT, cases, read
 
-STAGES = "pqrstuvwxyz"
+STAGES = (*"pqrstuvwxyz", "aa")
 MODES = {"both": None, "pick": "False", "mixed": "True"}
 
 
@@ -31,7 +31,7 @@ def summarize(rows, keys):
                   burned=int(total("burned")), zero=int(total("zero")))
     if "empty_returns" in rows[keys[0]]:
         record.update(empty=int(total("empty_returns")), returns=int(total("returns")))
-    if "multi" in rows[keys[0]] and rows[keys[0]]["policy"][:2] in ("5Y", "5Z"):
+    if rows[keys[0]]["policy"].split()[0] in ("5Y", "5Z", "5AA"):
         record.update(multi=int(total("multi")), paired=int(total("paired")),
                       units=int(total("units")))
     return record
@@ -43,23 +43,35 @@ def paired_interval(delta, samples):
     return limits.round(6).tolist()
 
 
+def handoff_check():
+    """Separate development ablation from the fresh 5Z–5AA comparison."""
+    off = cases("p5aa_no_handoff", "5AA no handoff")
+    on = load("aa", "handoff", "aa")
+    if off.keys() != on.keys() or len(on) != 200:
+        raise ValueError("Incomplete 5AA development ablation")
+    audit = read("p5aa_audit")
+    return off, on, audit
+
+
 def build():
     regression = {c: load(c, "regression", c) for c in STAGES}
     common = set.intersection(*(set(rows) for rows in regression.values()))
     control = load("p", "regression", "o")
     result = {"seeds": sorted({int(k[-2]) for k in common})}
-    chains = read("p5z_chains")
+    chains = {c: read(f"p5{c}_chains") for c in ("z", "aa")}
+    off, on, audit = handoff_check()
     calibration = read("p5z_calibration")
     if len(common) != 42 or len(result["seeds"]) != 21:
         raise ValueError("Recheck the shared regression cohort and commentary")
-    for c, rows in regression.items():
+    for prior, c in zip(("o", *STAGES[:-1]), STAGES, strict=True):
+        rows = regression[c]
         # The 5O control must reproduce the same outcomes in every suite.
         reference = load(c, "regression", "o")
         if any(control[k][f] != reference[k][f] for k in common for f in control[k]):
             raise ValueError(f"Changed 5O control in 5{c}")
-        old = load(c, "holdout", chr(ord(c) - 1))
+        old = load(c, "holdout", prior)
         new = load(c, "holdout", c)
-        if old.keys() != new.keys() or len(new) != (400 if c < "s" else 200):
+        if old.keys() != new.keys() or len(new) != (400 if c in ("p", "q", "r") else 200):
             raise ValueError(f"Incomplete holdout for 5{c}")
         seeds = sorted({int(k[-2]) for k in new})
         if len(seeds) * 2 != len(new) or seeds != list(range(seeds[0], seeds[-1]+1)):
@@ -72,24 +84,41 @@ def build():
         for mode, mixed in MODES.items():
             keys = sorted(k for k in new if mixed is None or k[-1] == mixed)
             shared = sorted(k for k in common if mixed is None or k[-1] == mixed)
-            delta = [Decimal(new[k]["total"]) - Decimal(old[k]["total"]) for k in keys]
+            # Subtract in float64 as in paired_effects before rounding bootstrap limits.
+            delta = [float(new[k]["total"]) - float(old[k]["total"]) for k in keys]
             record = dict(
-                label="5" + c.upper(), n=len(keys), seeds=[seeds[0], seeds[-1]],
+                label="5" + c.upper(), previous="5" + prior.upper(),
+                n=len(keys), seeds=[seeds[0], seeds[-1]],
                 interval=paired_interval(delta, samples),
                 common=summarize(rows, shared),
                 before=summarize(old, keys), after=summarize(new, keys),
                 wins=sum(v > 0 for v in delta), ties=delta.count(0))
-            if c == "z":
+            if c in chains:
                 group = "all" if mode == "both" else mode
-                for side, label in (("before", "5Y"), ("after", "5Z")):
-                    entry, = [r for r in chains if r["policy"] == label and r["mode"] == group
+                for side, label in (("before", record["previous"]), ("after", record["label"])):
+                    entry, = [r for r in chains[c] if r["policy"] == label and r["mode"] == group
                               and r["length"] == "0"]
                     record[side].update(plans=int(entry["plans"]), complete=int(entry["complete"]))
-                report, = [r for r in calibration if r["mode"] == group and r["band"] == "-1"]
-                if (int(report["count"]), int(report["done"])) != (
-                        record["after"]["plans"], record["after"]["complete"]):
-                    raise ValueError(f"5Z chain counts disagree in {mode}")
-                record["expected"] = float(report["predicted"])
+                    if "partial" in entry:
+                        record[side]["partial"] = int(entry["partial"])
+                if c == "z":
+                    report, = [r for r in calibration if r["mode"] == group and r["band"] == "-1"]
+                    if (int(report["count"]), int(report["done"])) != (
+                            record["after"]["plans"], record["after"]["complete"]):
+                        raise ValueError(f"5Z chain counts disagree in {mode}")
+                    record["expected"] = float(report["predicted"])
+                else:
+                    logs = [r for r in audit if mixed is None or r["mixed"] == mixed]
+                    if (len(logs) != len(keys) or {(r["seed"], r["mixed"]) for r in logs}
+                            != {k[-2:] for k in keys}):
+                        raise ValueError("5AA audit does not match holdout")
+                    record["handoff"] = {f: sum(int(r[f]) for r in logs)
+                                         for f in ("transfers", "fulfilled", "recovered")}
+                    dev = [k for k in on if mixed is None or k[-1] == mixed]
+                    if set(dev) & set(keys):
+                        raise ValueError("5AA ablation overlaps holdout")
+                    record["ablation"] = dict(n=len(dev), off=summarize(off, dev),
+                                              on=summarize(on, dev))
                 record["limits"] = {
                     metric: paired_interval([Decimal(new[k][field]) - Decimal(old[k][field])
                                              for k in keys], samples)
