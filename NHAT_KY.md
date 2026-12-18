@@ -381,3 +381,11 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Chạy lại 5.920 lượt 5AC.9 trên 2.960 kho, gồm 400 kho chỉ kiểm tra sự cố. Không có xe cháy, cạn pin, xung đột hay chuyến mắc kẹt. Trên 5.120 lượt đủ đối chứng, xe nhận giao thành công 1.021/1.157 lượt chuyển, đóng góp 32.641 điểm, đã tính vào tổng giao. Xe đổi hướng tránh người 3.314 lần. Pin thấp nhất còn 96/200.
 - 5AC.9 đạt 193.135 điểm giao, thiếu 40.830 so với 5O. Fill 6.849 kiện, cao hơn 5S 17 kiện. So với 5AB, giảm 177 chuyến tay không và 8.661 mana. Riêng 200 kho cuối sau sửa, fill thấp hơn 5S 11 kiện.
 - Thêm bộ lọc 5AC.9, bản phát lại đồng bộ 200 kho và đối chiếu trước, sau ở kho 810136. Cập nhật trang đầu và trang 38–41 của báo cáo. [Cách chạy lại](ARCHITECTURE.md#boundary-5ac).
+
+## 19-12-2026 · 5AC.10 · Kiểm tra đường về sau ghép đơn
+
+- Huấn luyện ba mạng Double-DQN 384 tập, bổ sung 12 đặc trưng cho mạng phân công. Kiểm định lặp lại trên cùng 48 kho. Thêm giới hạn thời gian hoàn thành chuyến sau sự cố ở kho 851025.
+- Giữ [lần thử đầu trên 2.960 kho](results/p5ac_escape_pilot.csv) với 10 xe cháy. Hai biến thể giới hạn chặng tiếp theo thử trong quá trình điều chỉnh lần lượt đạt 174.916 và 193.382 điểm giao trên 2.560 kho có đối chứng. Bản đầu giảm fill còn 6.531. Bản sau còn một xe cháy. Không dùng hai biến thể đó khi triển khai.
+- Bộ chọn dùng vị trí lửa, kệ dễ cháy và số đơn fill trong 13 ô. Ở [lần đầu trên 200 kho mới](results/p5ac_escape_external.csv), hai xe bị kẹt tại 840116 và 840150. Bổ sung điều kiện gần lửa ở lối trên, chạy lại toàn bộ 200 kho và tính lại 188 lượt bị thay đổi ở tập trước. Giữ nguyên các lượt có cùng chính sách. [Quy trình tái lập toàn bộ](ARCHITECTURE.md#escape-5ac).
+- Trên 5.520 lượt sau sửa có đủ đối chứng, xe giao thành công 1.193/1.350 lượt chuyển, đóng góp 37.666 điểm trong tổng giao. Có 3.628 lần đổi hướng tránh người, pin thấp nhất 99/200. So với 5AC.9, tăng 8.794 điểm giao và một kiện fill, giảm 22 chuyến tay không, tăng 6.960 mana. Khoảng thiếu giao so với 5O là 35.426 điểm.
+- 503 kiểm thử cũ và 17 kiểm thử mới đạt. Kiểm tra 105 tổ hợp bộ lọc, phát, dừng, chuyển đơn, cảm biến và tăng tốc trên trình duyệt. Cập nhật trang đầu và trang 42–47 trong báo cáo.

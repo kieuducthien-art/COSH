@@ -4,6 +4,22 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
+**5AC.10 · Đường về sau khi ghép đơn** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-thoat) · [Phát 5AB và 5AC.10](https://kieuducthien-art.github.io/COSH/cadence.html?version=10) · [Báo cáo 47 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#escape-5ac)
+
+Ba xe, năm người, lửa cách cửa 13–18 ô. Mỗi kho chạy hai chế độ. Bảng cộng 2.760 kho sau sửa, mỗi kho chỉ xuất hiện một lần trong từng chế độ. Mỗi phiên bản có 5.520 lượt.
+
+| Bản | Giao | Fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 253.417 | 7.651 | 3.429 | 587.701,5 | 796 | 4 | 268.066,85 |
+| 5S | 205.825 | 7.350 | 3.391 | 498.771 | 552 | 0 | 247.747,9 |
+| 5AB | 170.867 | 7.120 | 1.354 | 382.459 | 264 | 2 | 248.621,1 |
+| 5AC.9 | 209.197 | 7.393 | 1.172 | 374.405 | 0 | 0 | 319.616,5 |
+| **5AC.10** | **217.991** | **7.394** | **1.150** | **381.365** | **0** | **0** | **327.734,5** |
+
+Giao còn thiếu 35.426 điểm so với 5O, trong đó 26.649 điểm ở chế độ chỉ lấy. Fill vượt 5S 44 kiện. So với 5AB, đội giảm 204 chuyến rỗng và 1.094 mana. Chế độ chỉ lấy vẫn có thêm 85 chuyến rỗng và chế độ lấy kèm fill dùng thêm 4.752 mana. [Tách theo chế độ và khoảng cách](results/p5ac_escape_summary.csv).
+
+[Hai xe cháy trong lần đầu trên 200 kho mới](results/p5ac_escape_external.csv). [Lượt sau sửa](results/p5ac_escape_review.csv) không còn độc lập. Khi cộng 400 kho riêng để kiểm tra an toàn, cả 6.320 lượt sau sửa đều không cháy, cạn pin hay xung đột.
+
 **5AC.9 · Lối về dọc biên kho** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-bien) · [Phát 5AB và 5AC.9](https://kieuducthien-art.github.io/COSH/cadence.html?version=9) · [Sự cố kho 810136](https://kieuducthien-art.github.io/COSH/cadence.html?version=buffer&mode=mixed&tick=23) · [Báo cáo 41 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#boundary-5ac)
 
 5AC.9 dùng lại các mạng Double-DQN, xét thêm đường biên khi vị trí lửa và kệ cho phép. Xe so sánh thời gian qua lối hẹp với thời gian lửa có thể cắt đường về. Sau một lần mất hàng, xe kiểm tra cụm kệ dễ cháy trước khi nhận đơn thay thế.

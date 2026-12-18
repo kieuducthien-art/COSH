@@ -107,6 +107,28 @@ new8 = totals8.loc["5AC.8"]
 change8 = new8 - totals8.loc["5AB"]
 data8 = fresh8[fresh8.name == "5AC.8"]
 
+from experiments import publish_escape_p5ac as escape
+
+round10 = escape.cohorts()
+all10 = round10["combined"]
+fresh10 = round10["retest"]
+
+
+def totals10(frame):
+    return frame.groupby("name")[fields].sum().loc[escape.ORDER]
+
+
+total10 = totals10(all10)
+external10 = totals10(fresh10)
+data10 = all10[all10.name == "5AC.10"]
+test10 = fresh10[fresh10.name == "5AC.10"]
+new10 = total10.loc["5AC.10"]
+aggregate10 = total10 + external10
+final10 = aggregate10.loc["5AC.10"]
+change10 = final10 - aggregate10.loc["5AB"]
+valid10 = ac("escape_validation")
+unseen10 = escape.checks.paired(round10["fresh"], "5AC.10", "5AC.9")
+
 round9 = boundary.cohorts()
 all9 = pd.concat([round9[key] for key in ("known", "repair", "retest")], ignore_index=True)
 assert len(all9) == 25600 and not all9.duplicated(["seed", "mixed", "name"]).any()
@@ -122,17 +144,17 @@ archives9 = [
     for start, k in [(810000, "pilot"), (820000, "blind"), (830000, "external")]
 ]
 page(
-    "Tổng quan · Đợt 9",
+    "Tổng quan · Đợt 10",
     "Ba xe có thể giao được bao nhiêu hàng trước khi lửa chặn cửa?",
     f"""
-<p class="lead">Mỗi xe có 200 mana. Cả đội dùng chung một cửa, tránh năm người và tính đến lửa lan qua các kệ dễ cháy. 5AC.9 kiểm tra thời gian qua lối hẹp và thử đường biên. Ba xe cháy ở lần đầu trên 200 kho cuối. Số liệu dưới đây là kết quả sau sửa.</p>
-<div class="kpi"><div><b>{num(new9.delivered)}</b>điểm giao</div><div><b>{num(new9.fills)}</b>kiện fill</div><div><b>{num(new9.burned + new9.zero)}</b>xe cháy hoặc cạn</div></div>
-<h2>Giá trị giao trên 5.120 lượt chạy lại mỗi phiên bản</h2>
-{bars(boundary.ORDER, totals9.delivered.tolist())}
-<aside>So với 5AB, 5AC.9 thay đổi {num(change9.delivered)} điểm giao, {num(change9.fills)} kiện fill, {num(change9.empty_returns)} chuyến rỗng và {num(change9.mana_used)} mana. Hai chỉ số cuối càng thấp càng tốt. Chênh lệch giao so với 5O là {num(new9.delivered - totals9.at["5O", "delivered"])} điểm. Chênh lệch fill so với 5S là {num(new9.fills - totals9.at["5S", "fills"])} kiện.</aside>
+<p class="lead">Mỗi xe có 200 mana. Cả đội dùng chung một cửa, tránh năm người và đối phó lửa dây chuyền. Hai xe cháy ở lượt đầu trên 200 kho mới. Sau sửa, cả 6.320 lượt kiểm tra đều không có xe cháy hay cạn pin.</p>
+<div class="kpi"><div><b>{num(final10.delivered)}</b>điểm giao</div><div><b>{num(final10.fills)}</b>kiện fill</div><div><b>{num(final10.empty_returns)}</b>chuyến rỗng</div></div>
+<h2>Giá trị giao trên 5.520 lượt mỗi bản sau sửa</h2>
+{bars(escape.ORDER, (total10.delivered + external10.delivered).tolist())}
+<aside>5AC.10 còn thiếu {num(aggregate10.at["5O", "delivered"] - final10.delivered)} điểm giao so với 5O. Đội vượt 5S {num(final10.fills - aggregate10.at["5S", "fills"])} kiện fill, giảm {num(-change10.empty_returns)} chuyến rỗng và {num(-change10.mana_used)} mana so với 5AB. Riêng 200 kho cuối, đội dùng nhiều hơn 5AB 1.350 mana.</aside>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–6 mô tả kho, luật chơi và thuật toán. Trang 7–14 trình bày 5AC, thực nghiệm đầu tiên và hướng học liên kết. Trang 15–25 phân tích các đợt 2–5. Trang 26–30 phân tích đợt 6. Trang 31–33 đối chiếu đợt 7. Trang 34–37 phân tích lần học thêm. Trang 38–41 tách kết quả lần đầu và sau sửa.</p>
-<p><a href="{BASE}charts.html#kiem-tra-bien">Lọc kết quả 5AC.9</a> · <a href="{BASE}cadence.html?version=9">Phát 5AB và 5AC.9</a> · {link("results/p5ac_boundary_retest.csv", "200 kho chạy lại")}</p>""",
+<p>Trang 2–6 mô tả kho, luật và thuật toán. Trang 7–14 trình bày 5AC và học liên kết. Trang 15–41 phân tích các đợt 2–9. Trang 42–47 giải thích cách học, kiểm tra và kết quả 5AC.10.</p>
+<p><a href="{BASE}charts.html#kiem-tra-thoat">Kết quả 5AC.10</a> · <a href="{BASE}cadence.html?version=10">Phát cùng 5AB</a> · {link("results/p5ac_escape_summary.csv", "Bảng số liệu")}</p>""",
 )
 page(
     "01 · Đề bài",
@@ -1253,6 +1275,95 @@ page(
 {table("Chỉ tiêu|Trung bình|Cận dưới|Cận trên|Cao|Bằng|Thấp", list(uncertainty6(stats9)))}
 <aside>Riêng nhóm lửa cách cửa 17–18 ô thiếu 22.050 điểm giao so với 5O, chiếm 54% mức thiếu chung. Fill kém 5S 102 kiện ở nhóm này dù toàn bộ tập hơn 17 kiện. Cần kiểm tra các chuỗi đơn bị bỏ qua khi lửa còn xa cửa.</aside>
 <p>{link("results/p5ac_boundary_intervals.csv", "Khoảng tin cậy")} · {link("results/p5ac_boundary_summary.csv", "Từng bộ kho")} · {link("experiments/boundary_p5ac.py", "Tái lập")}</p>""",
+)
+
+
+page(
+    "Phụ lục 28 · 5AC.10",
+    "Có đủ thời gian cho một điểm lấy nữa?",
+    f"""
+<p class="lead">Sau khi rời kệ, xe còn phải qua hàng hoặc cột của đám cháy. Lúc chọn thêm đơn, xe tính cả thời gian di chuyển, nâng hàng và đi qua từng ô đường về.</p>
+<h2>Kiểm tra một đường về hoàn chỉnh</h2>
+<p>Đi d ô trên đường trống cần ít nhất ⌈2d/3⌉ nhịp theo chu kỳ 1 rồi 2 ô. Cộng riêng thời gian nâng. Khi quy tắc cũ từ chối một điểm, xe có thể xét thêm hai đường ngắn nhất có thứ tự rẽ khác nhau. Từng đường phải đạt yêu cầu trên toàn tuyến.</p>
+<p>Với t là số nhịp dự kiến từ hiện tại tới ô đang xét và D là khoảng cách tới mặt lửa, yêu cầu D ≥ 3 và kD ≥ t + 2. Hệ số k bằng 5,2 khi nhận đơn, tăng thêm 1,7 nếu đang thực hiện. Đây là ước lượng thực nghiệm. Khi cụm dễ cháy cách lửa tối đa 10 ô, xe còn kiểm tra thời gian trước khi lửa lan tới cụm và từ vùng bùng ra lối về.</p>
+<h2>Nếu lối ngắn bị đe dọa</h2>
+<p>Xe tìm đường theo chi phí di chuyển, thay đổi hướng và rủi ro tăng dần theo giờ tới ô. Điểm tìm đường cộng 0,4 cho mỗi góc vuông. Đồng hồ năng lượng vẫn trừ 0,5 mana cho mỗi góc vuông thực hiện. Xe kiểm tra cả vị trí người hiện tại và bước kế tiếp. Bộ đặt chỗ loại xung đột giữa ba xe ở cả bước tăng tốc.</p>
+<aside>Ví dụ ở kho 851025, xe fill tại nhịp 10 nhưng đến nhịp 47 mới lấy được kiện tiếp theo. Đường về bị cắt. Với điểm cách cửa ít nhất 16 bước, bộ lọc sau huấn luyện loại phương án dự kiến về sau nhịp 53 và kiểm tra lại khi xe bị chậm.</aside>
+<p>{link("src/planners/rl_dqn/escape.py", "Thuật toán và điều kiện chi tiết")} · {link("experiments/escape_p5ac.py", "Quyết định xuất xe")}</p>""",
+)
+
+page(
+    "Phụ lục 29 · 5AC.10",
+    "Học cách định giá việc chuyển đơn",
+    f"""
+<p class="lead">Ba mạng Double-DQN lần lượt giới hạn số xe, chấm điểm phân công và điều khiển sạc. Khởi tạo từ 5AC.8. Mạng phân công giữ 208 đầu vào cũ, thêm 12 đầu vào với trọng số ban đầu bằng 0.</p>
+<h2>Đặc trưng mới và tín hiệu học</h2>
+<p>Nhóm năng lượng đo chi phí về ngay và phần tăng thêm nếu ghé kệ. Nhóm an toàn đo biên thời gian, khoảng cách tới cụm hàng, mức phơi nhiễm và thời gian qua hai trục. Năm biến còn lại mô tả giá trị phần sau, chuyến đơn, cam kết cũ và việc đi xa thêm khi muộn.</p>
+<p>Giá trị trạng thái xe là 36 × giao + 87 × điểm fill + 96 × kiện ghép thêm − 34 × mana − 525 × chuyến rỗng − 16.000 × chỉ báo mất xe. Học từ thay đổi kết quả cá nhân và cả đội. Khi vận hành, Q đóng góp với hệ số 0,20 cùng điểm ghép đơn. Đơn chuyển phải có lợi ích ròng dương, còn hàng đã lấy luôn thuộc xe đang chở.</p>
+<h2>384 tập huấn luyện · 850000–850383</h2>
+{table("Mốc|Lượt|Giao|Fill|Rỗng|Mana|Cháy|Cạn", [[step, len(g), *g[["delivered", "fills", "empty_returns", "mana_used", "burned", "zero"]].sum()] for step, g in valid10.groupby("episode")])}
+<p>Bảng dùng lại 48 kho kiểm định 851000–851047 tại mỗi mốc. Cả ba mốc gặp sự cố ở cùng một kho. Mốc 384 có điểm chọn cao nhất sau khi xét số xe mất và biên pin. Tập kiểm định dùng để sửa quy tắc và chọn mô hình.</p>
+<aside>Kết quả vận hành phản ánh đồng thời trọng số mới, cách chia nhóm và điều kiện an toàn. Chưa thể tách mức đóng góp của riêng mạng mới.</aside>
+<p>{link("results/p5ac_escape_training.csv", "Lịch sử huấn luyện")} · {link("results/p5ac_escape_validation.csv", "Các lần kiểm định")}</p>""",
+)
+
+page(
+    "Phụ lục 30 · 5AC.10",
+    "Chọn bộ điều phối ngay khi mở kho",
+    f"""
+<p class="lead">Ở nhánh chỉ lấy, dùng 5AC.9 khi lửa cách mép phải tối đa 6 ô hoặc cụm dễ cháy đe dọa góc cửa. Góc này có kệ dễ cháy ở hàng y ≤ 4 và cách mép phải tối đa 8 ô.</p>
+<h2>Đếm đơn fill cách cửa tối đa 13 ô</h2>
+<p>Nếu góc cửa bị đe dọa, nhánh mới cần ít nhất hai đơn gần. Nếu góc cửa thoáng, thử nhánh mới khi có một hoặc hai đơn gần. Với ba đơn gần, chính sách cũ đã có thể phân việc cho đủ ba xe. Khi y của điểm cháy ≤ 6 và cách kệ dễ cháy tối đa 5 ô, giữ 5AC.9 cho chế độ fill.</p>
+<p>Bộ chọn chỉ đọc trạng thái ban đầu. Trong 5.120 lượt, {num(data10.fallback.sum())} lượt dùng lại 5AC.9. Các ngưỡng này được chọn bằng dữ liệu hồi quy. Cả hai nhánh đều chịu cùng phí xoay, quy tắc sạc và giới hạn sức chứa.</p>
+<h2>2.560 kho đã biết · hai chế độ</h2>
+{table6(total10)}
+<p>Trước sửa có 8 xe cháy trong tập đối chiếu và 2 xe cháy ở 400 kho kiểm tra riêng. Sau sửa, pin thấp nhất trên tập đối chiếu còn {num(data10.minimum.min())} mana. Xe đổi hướng tránh người {num(data10.reroutes.sum())} lần. Có {num(data10.fulfilled.sum())}/{num(data10.transfers.sum())} lượt chuyển thành công, đóng góp {num(data10.recovered.sum())} điểm đã nằm trong tổng giao.</p>
+<aside>So với 5AC.9, thay đổi {num(new10.delivered - total10.at["5AC.9", "delivered"])} điểm giao, {num(new10.fills - total10.at["5AC.9", "fills"])} kiện fill và {num(new10.mana_used - total10.at["5AC.9", "mana_used"])} mana. Điểm tổng đã trừ năng lượng.</aside>
+<p>{link("results/p5ac_escape_retest.csv", "Kết quả từng lượt")} · {link("results/p5ac_escape_retest_events.csv", "Đơn chuyển giữa các xe")}</p>""",
+)
+
+page(
+    "Phụ lục 31 · 5AC.10",
+    "Hiệu quả theo khoảng cách và chế độ",
+    f"""
+<p class="lead">Trên các kho đã biết, so sánh theo cùng điểm cháy ban đầu. Hai cột giao và fill cần dương. Chuyến rỗng và mana cần âm.</p>
+{table("Ô|Lượt/bản|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB|Tổng − 5AB", list(gaps6(all10, "5AC.10")))}
+<h2>Chỉ lấy · 2.560 lượt mỗi bản</h2>
+{table6(totals10(all10[~all10.mixed]))}
+<h2>Lấy và fill · 2.560 lượt mỗi bản</h2>
+{table6(totals10(all10[all10.mixed]))}
+<aside>So với 5O, chế độ chỉ lấy còn thiếu 24.765 điểm và chế độ lấy kèm fill còn thiếu 7.789 điểm. Chế độ chỉ lấy chiếm 76% tổng mức thiếu.</aside>
+<p><a href="{BASE}charts.html#kiem-tra-thoat">Lọc biểu đồ theo độ xa và loại đơn</a> · {link("results/p5ac_escape_summary.csv", "Bảng số liệu")}</p>""",
+)
+
+page(
+    "Phụ lục 32 · 5AC.10",
+    "Hai xe mắc kẹt trên bộ kho mới",
+    f"""
+<p class="lead">Mỗi kho từ 840000 đến 840199 chạy hai chế độ, cùng lửa, năm người và danh sách hàng cho cả năm phiên bản. Tách hẳn nhóm này khỏi 2.560 kho trước.</p>
+<h2>Lần đầu · 400 lượt mỗi bản</h2>
+{table6(totals10(round10["fresh"]))}
+<p>Ở kho 840116, xe xuất lần nữa sau khi fill. Xe đến kệ trước khi lửa chặn lối trên, nhưng quay về quá muộn. Ở kho 840150, kệ sát cửa bùng ở nhịp 18 và cắt lối thoát. Từ đó bộ chọn giữ nhánh cũ khi cả lối trên và cụm hàng cùng gần lửa.</p>
+<h2>Chạy lại cùng 200 kho sau sửa</h2>
+{table6(external10)}
+<p>Xe đã đổi hướng tránh người {num(test10.reroutes.sum())} lần và giao được {num(test10.fulfilled.sum())}/{num(test10.transfers.sum())} lượt chuyển. Thấp nhất còn {num(test10.minimum.min())} mana. So với 5AB, tổng mana chênh {num(external10.at["5AC.10", "mana_used"] - external10.at["5AB", "mana_used"])}. Chi phí cho 100 điểm hàng là {num(100 * external10.at["5AC.10", "mana_used"] / (external10.at["5AC.10", "delivered"] + 20 * external10.at["5AC.10", "fills"]))} mana.</p>
+<aside>Chỉ lần đầu là độc lập. Kết quả sau sửa kiểm tra lại trên những kho đã biết và không bảo đảm an toàn cho mọi đám cháy.</aside>
+<p><a href="{BASE}cadence.html?version=10&seed=840116&mode=mixed&tick=12">Xem lại kho 840116 sau sửa</a> · {link("results/p5ac_escape_external.csv", "Dữ liệu trước sửa")}</p>""",
+)
+
+page(
+    "Phụ lục 33 · 5AC.10",
+    "Độ chắc chắn của kết quả",
+    f"""
+<p class="lead">Lấy mẫu lại 5.000 lần từ 200 kho mới ở lần chạy đầu. Mỗi lần giữ chung hai chế độ và tất cả phiên bản trong cùng một kho. Bảng ghi chênh lệch trung bình mỗi kho, khoảng 95% và số kho cao hơn, bằng hoặc thấp hơn mốc.</p>
+{table("Chỉ tiêu|Trung bình|Cận dưới|Cận trên|Cao|Bằng|Thấp", list(uncertainty6(unseen10)))}
+<h2>Đọc các chênh lệch</h2>
+<p>Thêm một đơn ghép có thể làm tăng cả điểm giao lẫn mana. Phải đọc riêng lượng mana toàn đội, số lượt về rỗng và giá trị giao. Hai xe mất ở lần đầu cũng được tính trong các chênh lệch này.</p>
+<h2>Tổng sau sửa · chỉ tính từng kho một lần</h2>
+{table6(total10 + external10)}
+<p>2.760 kho có đủ đối chứng tương ứng 5.520 lượt mỗi phiên bản. 400 kho chỉ kiểm tra an toàn nâng tổng số lượt 5AC.10 sau sửa lên 6.320. Không cộng lại các lượt trước sửa, kiểm định hay huấn luyện.</p>
+<aside>Ưu tiên tiếp theo là tìm thêm đơn giá trị cao trên đường về ở chế độ chỉ lấy. Khi thử học liên kết, giữ nguyên bộ kiểm tra va chạm và pin trên từng xe, đối chiếu cả chi phí truyền và tổng mana theo cách đo ở trên.</aside>
+<p>{link("results/p5ac_escape_intervals.csv", "Khoảng 95%")} · {link("experiments/publish_escape_p5ac.py", "Mã kiểm tra và tổng hợp")}</p>""",
 )
 
 html = (

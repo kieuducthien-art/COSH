@@ -351,10 +351,16 @@ function startFilteredComparison(id, data, label, prior){
         : split.value==="fresh" ? "Lượt đầu trên các kho 830000–830199. Sau khi phát hiện lỗi, nhóm này trở thành tập kiểm tra lại. Chọn Sau sửa để xem bản phát lại." :
           "Đây là các kho đã biết, gồm cả đợt 810000–810199 phát hiện lỗi ở lối về. Tách riêng 400 kho chỉ dùng để kiểm tra sự cố.";
     }
-    if(["boundary","lane","crossing","window"].includes(id)){
+    if(id==="escape"){
+      const sample=cohort[mode];
+      byId("escapeStudy").textContent=split.value==="pilot"
+        ? "Lượt chạy trước sửa giúp xác định nguyên nhân xe mắc kẹt. Tập này không cộng vào kết quả sau sửa."
+        : "Đội dùng lại chính sách 5AC.9 trong "+fmt(sample.fallback)+" trên "+fmt(sample.n)+" lượt theo vị trí ban đầu của lửa, kệ và số đơn gần cửa. "+(split.value==="fresh"?"Đây là lần đầu trên 200 kho mới. Hai xe cháy ở kho 840116 và 840150.":split.value==="retest"?"Đã chạy lại 200 kho sau khi sửa điều kiện gần lửa. Kết quả này không còn độc lập.":"Có thêm 400 kho kiểm tra an toàn riêng. Chọn Lần đầu để xem 200 kho mới.");
+    }
+    if(["escape","boundary","lane","crossing","window"].includes(id)){
       const version=label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
-      watch.hidden=split.value!==(id==="boundary"?"retest":"fresh");
+      watch.hidden=split.value!==(id==="boundary"||id==="escape"?"retest":"fresh");
       if(!watch.hidden){
         const previous=seeds.value;
         seeds.replaceChildren(...cohort.seeds.map(seed=>new Option(seed,seed)));
@@ -386,3 +392,5 @@ startFilteredComparison("window",windowData,"5AC.7","5AC.6");
 startFilteredComparison("lane",laneData,"5AC.8","5AC.7");
 
 startFilteredComparison("boundary",boundaryData,"5AC.9","5AC.8");
+
+startFilteredComparison("escape",escapeData,"5AC.10","5AC.9");

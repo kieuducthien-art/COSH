@@ -679,3 +679,23 @@ python -m experiments.boundary_p5ac incident
 python -m pytest -q tests/test_boundary_p5ac.py
 python -m experiments.report_p5ac
 ```
+
+<a id="escape-5ac"></a>
+## 5AC.10 · Chọn đường về khi chuyển đơn
+
+Chạy tại thư mục gốc. Để tạo lại dashboard từ kết quả đã lưu, chỉ cần hai lệnh cuối. Để chạy lại thử nghiệm từ đầu, thực hiện lần lượt các lệnh dưới đây. Các lệnh ghi lại bảng và trọng số tương ứng.
+
+```powershell
+python -m experiments.train_escape_p5ac
+python -m experiments.escape_p5ac --pilot
+python -m experiments.escape_p5ac
+python -m experiments.external_escape_p5ac
+python -m experiments.external_escape_p5ac --review
+python -m experiments.publish_escape_p5ac
+python -m experiments.report_p5ac
+```
+
+- [Huấn luyện](experiments/train_escape_p5ac.py) khởi tạo từ ba mạng 5AC.8 và thêm 12 đầu vào có trọng số bằng 0. Dùng 850000–850383 cho học và 851000–851047 cho chọn mốc. [Bộ điều phối](src/planners/rl_dqn/escape.py) đánh giá từng ô trên lối về. Hệ số 0,4 trong tìm đường vòng là trọng số ưu tiên. Chi phí thực vẫn là 0,5 mana cho mỗi góc vuông. Lửa dây chuyền và tăng tốc giữ nguyên như 5AC.
+- [Cách chọn nhánh](experiments/escape_p5ac.py) dùng thông tin ban đầu. Khi chỉ lấy, dùng 5AC.9 nếu góc cửa có kệ dễ cháy trong vùng y ≤ 4 và cách mép phải ≤ 8 ô hoặc lửa cách mép phải ≤ 6 ô. Khi lấy kèm fill, xem số kệ đích trong bán kính Manhattan 13. Nếu góc cửa có nguy cơ, cần ít nhất hai đơn gần để thử nhánh mới. Nếu không, thử khi có một hoặc hai đơn gần. Sau lần đầu trên 200 kho mới, giữ 5AC.9 ở chế độ fill khi điểm cháy có y ≤ 6 và cách cụm tối đa 5 ô.
+- [Đối chiếu](experiments/publish_escape_p5ac.py) kiểm tra đủ cặp, diễn biến lửa, chi phí, điểm số, giao hàng và từng đơn chuyển. Nhóm `all` cộng `combined` và `retest`. Nhóm `pilot` và `fresh` là các lượt trước sửa, không cộng vào `all`. Khoảng 95% chỉ tính từ `fresh`, lấy mẫu 5.000 lần theo kho. 400 kho kiểm tra riêng không tham gia tính điểm.
+- [Phát lại](docs/cadence.html?version=10) dùng dữ liệu đối chiếu sau sửa 840000–840199. Tạo PDF cần Playwright và Chrome. Kiểm thử bằng `python -m pytest -q tests/test_escape_p5ac.py`.
