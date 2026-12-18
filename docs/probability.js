@@ -47,7 +47,7 @@ function probabilityCard(card,k,ref){
   card.children[1].after(box);
 }
 
-function probabilityReport(panel){
+function probabilityReport(panel,rowsByMode=probabilityCalibration,stats=probabilityStats){
   const section=document.createElement("section");
   section.id="calibration";
   section.style.cssText="margin-top:20px;padding:16px;border:1px solid #bed5d9;background:#f5fafb;border-radius:12px";
@@ -59,12 +59,20 @@ function probabilityReport(panel){
     <div class="bands"></div>
     <p>Điểm Brier là trung bình bình phương sai số giữa xác suất dự báo và kết quả 0 hoặc 1. Càng gần 0 càng tốt. Mốc cố định dùng tỷ lệ thành công của bộ học. Điểm 5X được tính trên cùng những việc 5Y nhận để tham khảo.</p>
     <small>Mỗi mẫu là một lần nhận việc tại cửa hoặc trong chuyến. Không tính các đơn bị từ chối. Mỗi nhóm gồm cận dưới và không gồm cận trên, riêng nhóm cuối gồm cả 100%. Nhóm ít mẫu có thể dao động mạnh.</small>`;
+  if(stage5z){
+    section.querySelector("h3").textContent="Xác suất dự báo và tỷ lệ hoàn thành cả chuỗi";
+    const link=section.querySelector("a");
+    link.href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5z_predictions.csv";
+    link.textContent="Tải dữ liệu từng quyết định ↗";
+    section.querySelectorAll("p")[1].textContent="Brier là sai số bình phương trung bình, càng thấp càng tốt. Hai mốc so sánh nhân xác suất việc đầu với tỷ lệ hoàn thành phần ghép trong bộ học hoặc với điểm khả thi phần ghép.";
+    section.querySelector("small").textContent="Chỉ tính chuỗi đã nhận có ít nhất hai việc. Mỗi lần lập lại kế hoạch là một mẫu. Khoảng gồm cận dưới và loại cận trên, trừ 100%. Nhóm ít mẫu dễ dao động.";
+  }
   const select=section.querySelector("select");
   const fmt=v=>v.toLocaleString("vi-VN",{maximumFractionDigits:3});
   function render(){
-    const rows=probabilityCalibration.filter(r=>r.mode===select.value);
+    const rows=rowsByMode.filter(r=>r.mode===select.value);
     const summary=rows.find(r=>r.band===-1);
-    section.querySelector("p").textContent=summary.done+"/"+summary.count+" việc hoàn tất. Điểm Brier của 5Y là "+fmt(summary.brier)+", mốc cố định "+fmt(summary.constant)+", chỉ số khả thi "+fmt(summary.raw)+".";
+    section.querySelector("p").textContent=summary.done+"/"+summary.count+(stage5z?" chuỗi hoàn tất. Điểm Brier của 5Z là ":" việc hoàn tất. Điểm Brier của 5Y là ")+fmt(summary.brier)+(stage5z?", mốc tỷ lệ học ":", mốc cố định ")+fmt(summary.constant)+", chỉ số khả thi "+fmt(summary.raw)+".";
     const list=section.querySelector(".bands");
     list.replaceChildren();
     for(let b=0;b<5;b++){
@@ -84,5 +92,5 @@ function probabilityReport(panel){
   select.onchange=render;
   render();
   panel.append(section);
-  pairedTable(panel,probabilityStats,"5Y","5X");
+  pairedTable(panel,stats,stage5z?"5Z":"5Y",stage5z?"5Y":"5X");
 }

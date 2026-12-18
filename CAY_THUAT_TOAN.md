@@ -2,7 +2,7 @@
 
 **Câu hỏi xuyên suốt** — Xe có thể lấy thêm một món và vẫn kịp mang hàng về cửa không? Để trả lời, COSH phải ghép ba quyết định. Bộ tìm đường chọn lối đi, bộ chọn việc quyết định có ghé kệ, còn bộ điều phối quyết định xe nào đi và khi nào phải quay về.
 
-[Đồ thị](#do-thi) · [Kho và chín bẫy](#kho) · [Một chuyến](#mot-chuyen) · [Đội xe](#doi-xe) · [5G đến 5Y](#toi-uu) · [Theo dõi một ca mô phỏng](#vi-du) · [Đọc kết quả](#ket-qua)
+[Đồ thị](#do-thi) · [Kho và chín bẫy](#kho) · [Một chuyến](#mot-chuyen) · [Đội xe](#doi-xe) · [5G đến 5Z](#toi-uu) · [Theo dõi một ca mô phỏng](#vi-du) · [Đọc kết quả](#ket-qua)
 
 ```text
 COSH
@@ -36,7 +36,8 @@ COSH
     ├── 5V             Dự báo lúc lửa tới → kiểm tra đường về → ghép đơn
     ├── 5W             Xét lại việc ngắn → kiểm tra pin và lối thoát → làm tiếp hoặc về
     ├── 5X             Chấm việc đầu và phần ghép → nhận đơn → kiểm tra lúc về cửa
-    └── 5Y             Dự báo xác suất → so các phương án phân công → kiểm tra sai số
+    ├── 5Y             Dự báo xác suất → so các phương án phân công → kiểm tra sai số
+    └── 5Z             Dự báo chuỗi → cân đối ba xe → kiểm tra thứ tự trong chuyến
 ```
 
 Cây trên nhóm theo bài toán. Các nhánh sau có thể dùng lại nhiều nhánh trước. Ví dụ, 5O vừa dùng mạng Q để chấm việc, vừa tính đường trên lưới, vừa dùng luật tránh va chạm. Xem [kiến trúc thư mục](ARCHITECTURE.md) để tìm nơi đặt mã và [nhật ký](NHAT_KY.md) để tra lịch sử.
@@ -226,7 +227,7 @@ Xe còn phải tránh người và ô vừa bắt lửa. Phân xử từng bư�
 Ví dụ cho [ngưỡng 5C](configs/p5c_selected.json), đội ba xe có giới hạn bằng số mốc trong `[7, 13, 19]` mà khoảng cách lửa tới cửa vượt qua. Nếu lửa cách 14 ô, giới hạn là 2. Nếu lửa cách đúng 7 ô, giới hạn là 0. Các mốc này thuộc bản 5C, còn các tầng sau có hiệu chỉnh riêng.
 
 <a id="toi-uu"></a>
-## 5. Từ 5G đến 5Y · Mỗi lần sửa giải quyết điểm yếu nào?
+## 5. Từ 5G đến 5Z · Mỗi lần sửa giải quyết điểm yếu nào?
 
 Các số trong ngoặc là số biến **cho một ứng viên phân công**, đối chiếu từ lớp đầu tiên của các [tệp trọng số](data/checkpoints). Từ 5F tới 5P, mạng giới hạn số xe giữ 22 biến và mạng sạc giữ 20 biến. Số biến lớn hơn tự nó chưa chứng minh chính sách tốt hơn.
 
@@ -254,7 +255,8 @@ Các số trong ngoặc là số biến **cho một ứng viên phân công**, �
     ├── 5V (132)  lửa có tới hành lang trước khi xe kịp đi qua không?
     ├── 5W (140)  có đủ thời gian để làm nốt việc ở kệ và giao hàng không?
     ├── 5X (148)  giá trị nào còn lại nếu không ghé được các kệ tiếp theo?
-    └── 5Y (156)  đơn nào có khả năng hoàn thành và còn việc cho hai xe khác?
+    ├── 5Y (156)  đơn nào có khả năng hoàn thành và còn việc cho hai xe khác?
+    └── 5Z (164)  xe có thể làm xong cả chuỗi và giao trong cùng chuyến không?
 ```
 
 ### 5G–5J · Chọn đúng chuyến
@@ -530,3 +532,22 @@ docs/fleet.js + gate.js     → điều khiển phát lại và bộ lọc trên
 [Kho 3D](https://kieuducthien-art.github.io/COSH/) minh họa quy trình kho. [Dashboard một chuyến](https://kieuducthien-art.github.io/COSH/simulation.html) cho xem cách tìm đường. [Dashboard đội xe](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5o#objectives) phát lại kết quả đã tính trong Python. [Notebook 05O](notebooks/05o_lua_gan_cua.ipynb) phân tích số liệu theo nhóm.
 
 **Nhánh mở rộng** — [Federated Learning](GIAI_PHAU.md#hoc-lien-ket) mới là hướng nghiên cứu. Ý tưởng là cho từng xe học từ trải nghiệm cục bộ rồi tổng hợp cập nhật. Các phiên bản đến 5O vẫn dùng bộ điều phối chung để phân việc và xử lý tranh chấp.
+
+### 5Z · Dự báo chuỗi và phân công ba xe
+
+```text
+5Z
+├── Tại thời điểm nhận việc
+│   ├── Mạng 5Y → p, khả năng xong việc đầu
+│   ├── Mạng 5Z → q, khả năng xong phần ghép nếu việc đầu thành công
+│   └── Xác suất cả chuỗi = p × q
+├── Phân công
+│   ├── Điểm giao kỳ vọng, chi phí đi thêm, điểm trùng kệ và cơ hội của đồng đội
+│   └── Double-DQN → số xe, phân công 164 biến, sạc
+├── Trên đường → tránh người trong bán kính ba ô, kiểm tra lửa, tính mana khi xoay
+└── Khi kết thúc chuyến
+    ├── Kiểm tra thứ tự từng điểm và hàng giao về cửa
+    └── Đo Brier trên chuỗi nhiều việc, so 5O, 5S, 5Y và 5Z theo seed
+```
+
+[Học xác suất](src/planners/rl_dqn/sequence.py) · [Điều phối](src/planners/rl_dqn/chain.py) · [Giải phẫu](GIAI_PHAU.md#tang-5z) · [Phát lại](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5z#chain)

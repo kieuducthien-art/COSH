@@ -38,7 +38,7 @@ function setupAccept(section,info,guide){
     $("policy").value=$("policy").value===learned?fixed:learned;
     load(at);
   };
-  if(location.hash==="#accept")window.addEventListener("load",()=>$("accept").scrollIntoView(),{once:true});
+  if(location.hash==="#accept")window.addEventListener("load",()=>$("accept")?.scrollIntoView(),{once:true});
 }
 
 function showAccept(t){
@@ -71,7 +71,8 @@ function showAccept(t){
       item.innerHTML=v===null?"Không ghép thêm":name+" · <b>"+format(v)+" / 1</b><div style='height:6px;border-radius:6px;background:#dce7ed'><div style='height:100%;border-radius:6px;background:#167677;width:"+v*100+"%'></div></div>";
       card.children[2].append(item);
     }
-    if(stage5y)probabilityCard(card,k,ref);
+    if(stage5z)chainCard(card,k,ref);
+    else if(stage5y)probabilityCard(card,k,ref);
     box.append(card);
   });
 }

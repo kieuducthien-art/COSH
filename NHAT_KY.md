@@ -283,3 +283,12 @@ Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so vớ
 - Bổ sung đối chiếu xác suất theo năm nhóm, phát lại 5X và 5Y ở cùng tick, biểu đồ và notebook. Kiểm thử đạt 327 bài cũ và 12 bài 5Y. Kiểm tra phát, dừng, đổi chính sách và chuyển chế độ trên Chrome ở hai kích thước.
 
 [Dashboard 5Y](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5y#objectives) · [Giải phẫu](GIAI_PHAU.md#tang-5y) · [Tái lập](ARCHITECTURE.md#tai-lap-5y) · [Dữ liệu độc lập](results/p5y_holdout.csv) · [Notebook](notebooks/05y_xac_suat.ipynb)
+
+## 18-12-2026 · 5Z · Hoàn thành chuỗi đơn trong chuyến
+
+- Học xác suất có điều kiện từ 716 chuỗi có việc đầu thành công, chọn vòng 21 trên 170 chuỗi kiểm định. Học tiếp ba mạng Double-DQN qua 128 ca. Chọn mốc 64 và so chín cấu hình phân công.
+- Trên 200 ca độc lập, 5Z hoàn tất 56/144 chuỗi, 5Y hoàn tất 58/220. 5Z tiết kiệm 447 mana nhưng có thêm ba chuyến tay không và mất 4,90% điểm tổng. Giá trị giao chưa vượt 5O và fill thấp hơn 5S 11 kiện.
+- Sau khi loại cấu hình cạn pin ở ca 260085, bản cuối không ghi nhận xe cháy hay cạn pin trong 1.118 lượt hồi quy và 200 ca độc lập. Đối chiếu quỹ đạo độc lập không có trùng ô hoặc đổi chỗ trực diện.
+- Bổ sung xác suất chuỗi, đối chiếu độ dài hai và ba việc, biểu đồ, notebook, giải phẫu và cây thuật toán. Kiểm tra thao tác phát, dừng, chọn chuỗi và đổi 5Y/5Z ở cùng tick trên Chrome.
+
+[Dashboard](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5z#objectives) · [Tái lập](ARCHITECTURE.md#tai-lap-5z) · [Dữ liệu](results/p5z_holdout.csv) · [Đối chiếu chuỗi](results/p5z_chains.csv)

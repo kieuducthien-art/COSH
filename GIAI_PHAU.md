@@ -1299,3 +1299,59 @@ Trong 240 dự định ghép, 61 lần xe theo đúng hai điểm đầu và 34 
 ### Phần đóng góp của Double-DQN
 
 [Thử giữ nguyên trọng số 5X](results/p5y_ablation.csv) trên 30 seed phát triển mỗi chế độ, giữ chung mạng xác suất và quy tắc đấu giá 5Y. Khi học tiếp, chế độ chỉ lấy giảm 13 điểm giao và tiết kiệm 21 mana, chế độ hỗn hợp giữ nguyên 1.140 điểm giao và 75 kiện fill nhưng tốn thêm 63 mana. Số chuyến về tay không bằng nhau. Chưa có bằng chứng việc học tiếp riêng ba mạng làm tăng điểm tổng. Hiệu quả tiết kiệm so với 5X là kết quả của toàn bộ cách chọn việc và điều phối.
+
+<a id="tang-5z"></a>
+
+## Tầng 5Z · Xác suất hoàn thành cả chuỗi trong cùng chuyến
+
+[Phát lại 5Z và 5Y](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5z#chain) · [Đánh giá dự báo](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5z&subset=holdout#calibration) · [Bốn chính sách cùng bộ thử](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5z) · [Tái lập](ARCHITECTURE.md#tai-lap-5z)
+
+### Vì sao cần thêm một dự báo?
+
+Khi xe mang một kiện fill từ cửa tới kệ A, bộ điều phối có thể dự kiến lấy thêm hàng ở B rồi C. Đặt kiện vào A hoàn tất việc đầu. Nếu người chặn lối, xe có thể bỏ B, ghé C rồi quay về. Lúc đó ca vẫn được cộng giá trị hàng thực giao, nhưng chuỗi A → B → C được gắn nhãn thất bại. Một xe khác làm tiếp hoặc chính xe ấy quay lại ở chuyến sau cũng không làm thay đổi nhãn.
+
+Gọi A là biến cố làm xong việc đầu, B là biến cố hoàn tất các điểm còn lại theo thứ tự và giao hàng đã lấy về cửa trong chuyến. [Mạng 5Y](src/planners/rl_dqn/completion.py) dự báo p = P(A). [Mạng 5Z](src/planners/rl_dqn/sequence.py) dự báo q = P(B | A). Khi xe nhận một chuỗi, xác suất hoàn tất là **p × q**. Công thức này không giả định các điểm lấy độc lập. Ví dụ, p = 90% và q = 40% cho xác suất hoàn thành chuỗi 36%. Với đơn lẻ q = 1 theo quy ước. Các bảng kiểm tra xác suất chuỗi loại đơn lẻ.
+
+### Dữ liệu và cách huấn luyện
+
+- [Tạo nhãn](experiments/fit_p5z.py) bằng cách chạy 5Y trên 400 seed, hai chế độ mỗi seed. Chỉ giữ những lượt có ghép việc và đã xong việc đầu để học xác suất có điều kiện. Trong [886 mẫu](results/p5z_orders.csv), 716 mẫu đến từ seed 440000–440319, trong đó 149 chuỗi hoàn tất. 170 mẫu kiểm định đến từ seed 441000–441079, trong đó 39 chuỗi hoàn tất.
+- Mạng 20 → 12 → 1 nhận bối cảnh xuất xe, tình trạng hàng, lửa, dự phòng đường về, chi phí ghép, số điểm, khả năng xung đột và xác suất việc đầu. Chuẩn hóa theo tập học, dùng tanh cho lớp ẩn và sigmoid cho đầu ra. Chọn [vòng 21 trong 80](results/p5z_fit.csv) vì Brier kiểm định thấp nhất, 0,1441 so với 0,1772 khi dùng tỷ lệ cố định. Đây là sai số của q khi A đã xảy ra. Phép đo độc lập bên dưới chấm p × q trên mọi chuỗi đã nhận, kể cả khi việc đầu thất bại.
+- [Ba mạng Double-DQN](experiments/train_p5z.py) điều khiển số xe hoạt động, phân công và sạc. Mạng phân công giữ 156 biến của 5Y, thêm tám biến gồm p × q, q, giá trị phần ghép có trọng số, giá trị chuỗi có trọng số, hiệu quả trên chi phí tăng thêm, phạt đi vòng, điểm tiếp tục kế hoạch và cơ hội của đồng đội. Trọng số đầu vào mới khởi tạo bằng 0. Mạng trực tuyến chọn hành động kế tiếp và mạng đích định giá hành động đó.
+- Phần thưởng là biến thiên của `26 × giá trị giao + 38 × điểm fill − 2,6 × mana − 3 × lượt chờ − 290 × chuyến tay không − 8.000 × chỉ báo sự cố`. [128 ca học](results/p5z_training.csv) dùng seed 450000–450127. [Kiểm định](results/p5z_validation.csv) dùng 16 seed 451000–451015 ở cả hai chế độ. Mốc 64 và 128 cùng đạt 61,710938, giữ mốc 64.
+
+### Ba xe chia việc thế nào?
+
+[Bộ phân công](src/planners/rl_dqn/chain.py) ước lượng giá trị mỗi ứng viên bằng `p × giá trị đầu + p × q × tổng giá trị phần ghép`. Công thức bỏ qua lợi ích một phần khi chỉ làm xong một trong hai điểm ghép. Khi chấm điểm cuối, vẫn ghi nhận mọi kiện hợp lệ. Tại cửa, xe xem xét tối đa mười phương án đứng đầu cho hai xe còn lại, trừ điểm khi các chuỗi trùng kiện hoặc mặt kệ quá gần. Mỗi tick chỉ một xe được rời cửa. Đồng đội tính lại lựa chọn khi tới lượt. Xác suất ảnh hưởng cả điểm Q và phần điều chỉnh giá đấu.
+
+[Chín cấu hình](results/p5z_exploration.csv) được so trên 100 seed phát triển 430000–430099, tức bộ độc lập cũ của 5Y. Cấu hình 2 giao 4.154 điểm khi chỉ lấy nhưng dùng 4.905 mana và có 17 chuyến tay không. Cấu hình 0 và 2 từng làm R3 cạn pin ở ca hồi quy 260085 khi có fill. Để cân bằng các mục tiêu, [cấu hình cuối](configs/p5z_chain.json) dùng phương án 5 khi lửa ban đầu cách cửa tối đa 18 ô Manhattan. Xa hơn, dùng phương án 8 khi chỉ lấy và 6 khi lấy kèm fill. Mốc 18 được chọn khi phân tích bộ phát triển. Đó là quyết định đầu ca, không đọc diễn biến lửa tương lai.
+
+Trên bộ phát triển, phương án đã chọn giao 3.498 điểm khi chỉ lấy và 3.407 điểm khi lấy kèm fill. Tổng cộng có 243 kiện fill, 40 chuyến tay không và tiêu hao 13.054 mana. Các số liệu này dùng để chọn cấu hình, không dùng làm bằng chứng trên tình huống mới.
+
+Mỗi xe có 200 mana, chịu phí 0,5 mana cho mỗi góc xoay 90°. Khi có lửa, t(n) tắt trong tìm đường nhưng phí xoay thực tế vẫn được tính. Xe quan sát người trong bán kính ba ô và lập lại đường khi cần. Mỗi ca có năm người, kho 120 × 60, ba xe và 360 tick. [Bộ độc lập](results/p5z_holdout.csv) gồm 100 seed mới 470000–470099, mỗi seed chạy cả hai chế độ với 5O, 5S, 5Y và 5Z. Bốn chính sách dùng chung thước đo `điểm tổng = giao + 20 × kiện fill − 100 × xe cháy − 0,1 × mana`.
+
+### Kết quả độc lập và nguyên nhân chênh lệch
+
+[Đối chiếu 5Y với 5Z](results/p5z_chains.csv) bằng cách chạy lại 5Y trên cùng 200 ca rồi kiểm tra số liệu của từng lượt với [bảng đối chứng](results/p5z_controls.csv). Mỗi lần nhận một kế hoạch nhiều việc được tính riêng, kể cả khi thay kế hoạch giữa chuyến.
+
+| Chuỗi | 5Y hoàn thành / nhận | 5Z hoàn thành / nhận |
+|---|---:|---:|
+| Hai việc | 52 / 149 | 50 / 122 |
+| Ba việc | 6 / 71 | 6 / 22 |
+| Tất cả | 58 / 220 | 56 / 144 |
+| Chỉ lấy | 15 / 57 | 13 / 43 |
+| Lấy kèm fill | 43 / 163 | 43 / 101 |
+
+Tỷ lệ hoàn thành tăng từ 26,36% lên 38,89%. 5Z nhận ít hơn 76 chuỗi và hoàn tất ít hơn hai chuỗi. Riêng chế độ chỉ lấy, 5Z không hoàn thành chuỗi nào trong tám chuỗi ba việc đã nhận. Hai chính sách tự chọn đơn nên độ khó của các chuỗi có thể khác nhau.
+
+Trong [144 chuỗi 5Z](results/p5z_predictions.csv), 127 lần hoàn thành việc đầu. 17 lần thất bại ngay việc đầu, 71 lần xong việc đầu nhưng không xong chuỗi. [Dự báo](results/p5z_calibration.csv) trung bình 34,75%, thấp hơn quan sát 4,14 điểm phần trăm. Brier 0,2106 so với 0,2773 khi thay q bằng tỷ lệ học và 0,4128 khi thay q bằng điểm khả thi phần ghép. Nhóm dự báo 60–80% có 14/22 chuỗi hoàn tất, nhóm từ 80% không có mẫu. Không thể suy ra kết quả những đơn bị từ chối.
+
+- **Chỉ lấy.** Giao tăng từ 3.089 lên 3.136 điểm, tay không tăng từ 8 lên 11 chuyến và tiêu hao tăng 243 mana. Mức tăng giao trung bình 0,47 điểm/ca có khoảng 95% từ −1,67 tới +2,76, chưa cho thấy cải thiện ổn định. 5Z còn kém 5O 1.619 điểm.
+- **Lấy kèm fill.** Giao giảm từ 3.479 xuống 3.049 điểm. Mức chênh trung bình −4,30 điểm/ca có khoảng 95% từ −7,71 đến −1,14. Đội tiết kiệm 690 mana, cùng có 28 chuyến tay không nhưng fill giảm từ 245 xuống 237 kiện. 5Z còn kém 5O 1.440 điểm giao và kém 5S 11 kiện fill.
+- **Hai chế độ.** Đội tiết kiệm 447 mana, giảm 3,45%. Điểm tổng giảm từ 10.173,5 xuống 9.675,2. Chênh lệch −498,3 gồm −383 điểm giao, −160 điểm fill và +44,7 điểm từ tiết kiệm năng lượng. [Khoảng 95%](results/p5z_paired.csv) của chênh lệch điểm tổng mỗi ca là −4,65 đến −0,52, lấy mẫu lại 10.000 lần theo seed. Với mức giảm này, nên giữ 5Y làm mốc vận hành khi ưu tiên tổng điểm.
+- **An toàn.** 5Z đổi đường 206 lần. Số lượt xe cách người tối đa một ô giảm từ 180 xuống 167. [Kiểm tra từng tick](results/p5z_audit.csv) không ghi nhận trùng ô hoặc đổi chỗ trực diện với người hay xe khác. 355 chuyến đều kết thúc, mức năng lượng thấp nhất 112/200. Không có xe cháy hoặc cạn pin ở 200 ca độc lập và [1.118 lượt hồi quy](results/p5z_regression.csv). Kết quả chỉ áp dụng cho các mô phỏng đã chạy.
+- **Tác động học tiếp.** [Giữ nguyên luật 5Z và thay trọng số](results/p5z_ablation.csv) trên 30 seed phát triển, mỗi seed hai chế độ. Học tiếp Double-DQN tiết kiệm tám mana khi lấy kèm fill, không thay đổi tổng giá trị giao, fill hay số chuyến tay không. Chưa có bằng chứng riêng phần học tiếp làm tăng sản lượng.
+
+Hai ca phát triển để xem lại từng tick
+
+- [430016 · R1 ở tick 0](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5z&mode=mixed&seed=430016&tick=0&robot=0#chain) dự báo 98,02% cho việc đầu, 67,77% cho cả chuỗi. Xe hoàn thành hai việc ở tick 18. Đội giao thêm 22 điểm và tiết kiệm năm mana so với 5Y.
+- [430004 · R1 ở tick 0](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5z&mode=mixed&seed=430004&tick=0&robot=0#chain) dự báo 98,01% cho việc đầu nhưng chỉ 45,83% cho chuỗi ba việc. Khi chuyến khép lại ở tick 30, việc đầu thành công nhưng kế hoạch không hoàn tất. Cả hai phiên bản giao 50 điểm và fill ba kiện.

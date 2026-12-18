@@ -1,0 +1,27 @@
+{
+  "seed": 1030,
+  "train_start": 450000,
+  "episodes": 128,
+  "validation_start": 451000,
+  "validation_seeds": 16,
+  "block": 16,
+  "validate_every": 64,
+  "workers": 10,
+  "lr": 0.0004,
+  "conflict_z": 3,
+  "chain_z": 4,
+  "support_z": 1.5,
+  "follow_z": 5,
+  "fill_z": 5,
+  "pair_z": 4,
+  "return_z": 5,
+  "selected_z": [
+    5,
+    5
+  ],
+  "open_z": [
+    8,
+    6
+  ],
+  "open_distance": 18
+}

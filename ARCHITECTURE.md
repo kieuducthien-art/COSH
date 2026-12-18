@@ -440,3 +440,25 @@ python -m pytest -q
 - [Thực nghiệm](experiments/run_p5y.py) hỗ trợ từng bước `stress`, `dev`, `test` và `publish`. Lệnh `all` thực hiện cả bốn. [Bảng đối chứng](results/p5y_controls.csv) do [trình chạy riêng](experiments/controls_p5y.py) tạo trước khi đo 5Y. Các bộ phát triển và hồi quy dùng lại dòng 5O, 5S và 5X từ thí nghiệm trước, ghép theo seed và chế độ.
 - [Dữ liệu dự báo](results/p5y_predictions.csv) lưu từng quyết định với tick, xe, ngăn, xác suất, điểm khả thi, cờ nhận ở cửa, cờ ghép đơn, kết quả và tick kết thúc. Trong hai tệp `docs/probability-{mixed,pick}.js`, mỗi dòng `probabilities` cùng thứ tự với `admissions` và `outcomes`. Dòng này ghi tick, chỉ số xe từ 0, ngăn, xác suất, giá trị cơ hội cho các xe còn lại và số xe tối đa được xét cùng nhau. [Dashboard](docs/probability.js) chỉ đọc kết quả mô phỏng.
 - [Kiểm thử](tests/test_probability.py) kiểm tra tách tập, tái lập trọng số từ bảng học, giới hạn quan sát, trùng đơn, an toàn, đối chiếu số liệu hiển thị và phân nhóm dự báo.
+
+<a id="tai-lap-5z"></a>
+
+## Tái lập 5Z · Xác suất hoàn thành chuỗi
+
+Chạy tại thư mục gốc theo thứ tự dưới đây với các trọng số 5Y đã lưu.
+
+```powershell
+python -m experiments.fit_p5z
+python -m experiments.train_p5z
+python -m experiments.tune_p5z
+python -m experiments.controls_p5z
+python -m experiments.run_p5z all
+python -m experiments.audit_p5z
+python -m experiments.build_tree
+python -m pytest -q
+```
+
+- [Mạng xác suất](src/planners/rl_dqn/sequence.py) dùng `sequence.npz`. [Ba mạng điều phối](src/planners/rl_dqn/chain.py) dùng `chain_*.npz` trong `data/checkpoints`. Cấu hình chốt trong [p5z_chain.json](configs/p5z_chain.json).
+- [Kịch bản thực nghiệm](experiments/run_p5z.py) hỗ trợ `stress`, `dev`, `test` và `publish`. Các bộ hồi quy và phát triển lấy đối chứng từ bảng 5Y tương ứng. Bộ độc lập ghép với 600 dòng mới của [ba đối chứng](results/p5z_controls.csv) theo seed, chế độ và chính sách. Kiểm tra khoảng cách lửa lúc bắt đầu và khóa trùng trước khi công bố.
+- [CSV quyết định](results/p5z_predictions.csv) lưu cả đơn lẻ. Lọc `paired=True` để chấm xác suất chuỗi. `first_p` là p, `conditional` là q và `probability` là p × q. `first_done` chấm việc đầu, `done` chấm toàn bộ chuỗi. Trong `docs/chain-{mixed,pick}.js`, mỗi dòng `probabilities` của 5Z thêm hai cột p × q và q sau sáu cột 5Y.
+- [Kiểm thử 5Z](tests/test_chain.py) kiểm tra thứ tự và ranh giới chuyến, tái lập trọng số, tách seed, giới hạn quan sát, an toàn, sai số, đối chứng và phát lại. [Notebook](notebooks/05z_chuoi_don.ipynb) đọc các bảng CSV, không chạy lại huấn luyện.
