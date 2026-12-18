@@ -19,6 +19,11 @@ from experiments.cadence_p5ac import (
 )
 from experiments.publish_cadence_p5ac import PAIRS, SCRIPT, summary, compare, ORDER
 from src.planners.rl_dqn.cadence import travel_ticks
+from experiments import (
+    groups_p5ac as groups,
+    train_groups_p5ac as learning,
+    publish_groups_p5ac as groups_web,
+)
 from experiments import packing_p5ac as pack, publish_packing_p5ac as publication
 
 
@@ -118,7 +123,7 @@ def check_replays(path, test, seeds):
                     sum(e[1] == "fill" for bot in run["robots"] for e in bot["events"]) == row.fills
                 )
                 assert sum(len(bot["burns"]) for bot in run["robots"]) == row.burned
-                if label == "5AC.3":
+                if label in ("5AC.3", "5AC.4"):
                     check_substeps(scene, run)
                 for t, i, mid in run["boost"]:
                     assert mid not in scene["people"][t]
@@ -239,3 +244,118 @@ def check_substeps(scene, run):
                 assert manhattan(starts[i], mid) == manhattan(mid, ends[i]) == 1
                 assert ends[i] not in starts.values() and ends[i] not in mids.values()
         starts = active
+
+
+def test_group_training_and_splits():
+    history = pd.read_csv(learning.HISTORY)
+    valid = pd.read_csv(learning.VALID)
+    assert len(history) == 256 and set(history.seed) == set(range(720000, 720256))
+    assert len(valid) == 128 and set(valid.seed) == set(range(721000, 721032))
+    assert set(valid.episode) == {128, 256}
+    assert set(groups.FRESH).isdisjoint(history.seed)
+    assert set(groups.FRESH).isdisjoint(set(valid.seed) | set(groups.KNOWN))
+    before = learning.initial()
+    assert not before["assignment"].online[0][-8:].any()
+    for head, net in learning.models().items():
+        assert any(not np.array_equal(a, b) for a, b in zip(net.online, before[head].online))
+        assert all(np.isfinite(layer).all() for layer in net.online)
+    assert learning.models()["assignment"].online[0].shape == (196, 64)
+    assert np.linalg.norm(learning.models()["assignment"].online[0][-8:]) > 0
+
+
+def test_group_paired_rollouts():
+    check = pd.read_csv(groups.SAFETY)
+    test = pd.read_csv(groups.TEST)
+    assert len(check) == 2 * len(groups.KNOWN) and set(check.seed) == set(groups.KNOWN)
+    assert len(test) == 10 * len(groups.FRESH) and set(test.seed) == set(groups.FRESH)
+    assert set(test.policy.str.split().str[0]) == set(groups_web.ORDER)
+    for data in (check, test):
+        assert not data.duplicated(["seed", "mixed", "policy"]).any()
+        assert data.distance.between(13, 18).all()
+        assert data.groupby("seed")[["distance", "blasts", "chain"]].nunique().eq(1).all().all()
+        trial = data[data.policy == groups.LABEL]
+        assert set(trial.mixed) == {True, False}
+        assert trial.minimum.min() > 0 and trial.reroutes.sum() > 0
+        assert trial[["burned", "zero", "conflicts", "swaps", "unfinished"]].eq(0).all().all()
+        assert np.allclose(trial.mana_used, trial.turn_cost + trial.active_ticks + trial.boosts)
+        assert np.allclose(trial.total, trial.delivered + 20 * trial.fills - 0.1 * trial.mana_used)
+    logs = pd.read_csv(groups.EVENTS)
+    assert logs.net.gt(0).all() and logs.donor.ne(logs.receiver).all()
+    assert not logs[logs.delivered > 0].duplicated(["seed", "mixed", "slot"]).any()
+    assert trial.transfers.sum() == len(logs)
+    assert trial.recovered.sum() == logs.delivered.sum()
+    assert trial.fulfilled.sum() == logs.delivered.gt(0).sum()
+
+
+def test_group_dashboard_and_ablation():
+    df = pd.read_csv(groups.TEST)
+    ab = pd.read_csv(groups.ABLATION)
+    assert len(ab) == 4 * len(groups.FRESH)
+    assert ab.groupby(["seed", "mixed"]).policy.nunique().eq(2).all()
+    assert set(ab.policy) == {groups.LABEL, groups.FROZEN}
+    assert set(ab.seed) == set(groups.FRESH)
+    keys = ["seed", "mixed"]
+
+    def current(data):
+        return data[data.policy == groups.LABEL].set_index(keys)[pack.FEATURES].sort_index()
+
+    pd.testing.assert_frame_equal(current(ab), current(df), check_dtype=False)
+    web = json.loads(
+        groups_web.SCRIPT.read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";")
+    )
+    assert groups_web.summary(df, ab) == web
+    assert set(web["distances"]) == set(map(str, range(13, 19)))
+    assert sum(s["both"]["n"] for s in web["distances"].values()) == 2 * len(groups.FRESH)
+    pd.testing.assert_frame_equal(
+        groups_web.compare(df), pd.read_csv(groups_web.PAIRS), check_dtype=False
+    )
+    check_replays(groups_web.SCRIPT.parent / "group-runs.js", groups.TEST, groups.FRESH)
+
+
+@pytest.mark.parametrize(
+    "seed,mixed",
+    [
+        (630068, True),
+        (730060, False),
+        (730100, False),
+        (680005, True),
+        (690044, True),
+        (640028, False),
+        (690003, True),
+        (660095, True),
+        (630013, False),
+        (710099, False),
+    ],
+)
+def test_group_escape(seed, mixed):
+    case = groups.make_case(seed, mixed)
+    data = groups.candidate(case)
+    assert not any(data["metrics"][k] for k in ("burned", "zero", "unfinished"))
+    assert not any(groups.verify(case, data)[k] for k in ("conflicts", "swaps"))
+
+
+def test_group_reproduce():
+    for seed in groups.FRESH[:1]:
+        result, _, control = groups.trial(seed)
+        for rows, file in [(result, groups.TEST), (control, groups.ABLATION)]:
+            df = pd.read_csv(file)
+            keys = ["mixed", "policy"]
+            pd.testing.assert_frame_equal(
+                pd.DataFrame(rows).set_index(keys)[pack.FEATURES].sort_index(),
+                df[df.seed == seed].set_index(keys)[pack.FEATURES].sort_index(),
+                check_dtype=False,
+            )
+
+
+def test_group_pilot_failures_remain_in_regression():
+    pilot = pd.read_csv(groups.OUT / "p5ac_group_pilot.csv")
+    trial = pilot[pilot.policy == groups.LABEL]
+    assert set(trial.seed) == set(groups.PILOT)
+    assert set(groups.PILOT).issubset(groups.KNOWN)
+    assert set(groups.PILOT).isdisjoint(groups.FRESH)
+    failed = trial[trial.burned > 0]
+    assert set(failed.seed) == {730060, 730100} and not failed.mixed.any()
+    regression = pd.read_csv(groups.SAFETY)
+    keys = ["seed", "mixed", "distance", "chain", "blasts"]
+    assert len(trial.merge(regression, on=keys, validate="1:1")) == len(trial)
+    assert not regression[regression.seed.isin(failed.seed)].burned.any()

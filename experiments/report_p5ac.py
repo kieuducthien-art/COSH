@@ -73,18 +73,24 @@ x = d[d.v == "5AC"]
 assert len(x) == 200 and not x[["burned", "zero", "unfinished"]].to_numpy().any()
 audit = ac("audit")
 assert not audit[["conflicts", "swaps"]].to_numpy().any()
+group_df = ac("group_test")
+group_df["v"] = group_df.policy.str.split().str[0]
+labels4 = ["5O", "5S", "5AB", "5AC.3", "5AC.4"]
+totals4 = group_df.groupby("v")[fields].sum().loc[labels4]
+latest = totals4.loc["5AC.4"]
+base4 = totals4.loc["5AB"]
 page(
-    "Tổng quan",
+    "Tổng quan · Đợt 4",
     "Ba xe có thể giao được bao nhiêu hàng trước khi lửa chặn cửa?",
     f"""
-<p class="lead">Một ca kéo dài 360 tick. Ba xe dùng chung cửa, đi giữa năm người và phải tính đến khả năng nhiều kệ bùng cháy trong cùng một tick. Bản 5AC thử rút ngắn thời gian di chuyển bằng tăng tốc và chọn lại xe nhận việc.</p>
-<div class="kpi"><div><b>{num(a.delivered)}</b>điểm giao</div><div><b>{num(a.fills)}</b>kiện fill</div><div><b>{num(a.burned + a.zero)}</b>xe cháy hoặc cạn</div></div>
-<h2>Đợt 1 · Giá trị giao trên 200 ca mỗi phiên bản</h2>
-{bars(keys, scores.delivered.tolist())}
-<aside>So với 5AB, giá trị giao thay đổi {num(a.delivered - b.delivered)} điểm, số kiện fill {num(a.fills - b.fills)}, số chuyến tay không {num(a.empty_returns - b.empty_returns)} và mức tiêu hao {num(a.mana_used - b.mana_used)} mana. Dấu âm ở hai chỉ số cuối biểu thị cải thiện.</aside>
+<p class="lead">Ba xe dùng chung cửa, tránh năm người và tính đến nhiều kệ bùng cháy cùng lúc. 5AC.4 học cách phân việc và kiểm tra lối về trước khi cho xe đi lấy thêm. Mỗi ca kéo dài 360 nhịp.</p>
+<div class="kpi"><div><b>{num(latest.delivered)}</b>điểm giao</div><div><b>{num(latest.fills)}</b>kiện fill</div><div><b>{num(latest.burned + latest.zero)}</b>xe cháy hoặc cạn</div></div>
+<h2>Giá trị giao trên 400 lượt mỗi phiên bản</h2>
+{bars(labels4, totals4.delivered.tolist())}
+<aside>So với 5AB, 5AC.4 thay đổi {num(latest.delivered - base4.delivered)} điểm giao, {num(latest.fills - base4.fills)} kiện fill, {num(latest.empty_returns - base4.empty_returns)} chuyến rỗng và {num(latest.mana_used - base4.mana_used)} mana. Với hai chỉ số cuối, số âm là cải thiện.</aside>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–3 định nghĩa kho và luật. Trang 4–6 giải thích thuật toán và kết quả từ lưới tĩnh đến đội xe. Trang 7–8 trình bày phương pháp 5AC. Trang 9–14 trình bày đợt 1 và hướng phát triển. Trang 15–16 trình bày 5AC.2. Trang 17–19 phân tích 5AC.3 và 1.000 lượt mới.</p>
-<p><a href="{BASE}fleet.html?stage=5ac#cascade">Mở mô phỏng</a> &nbsp; / &nbsp; <a href="{BASE}charts.html#kiem-tra-5ac">Biểu đồ</a> &nbsp; / &nbsp; {link("results/p5ac_holdout.csv", "Bảng dữ liệu gốc")}</p>""",
+<p>Trang 2–3 định nghĩa kho và luật. Trang 4–6 giải thích thuật toán và kết quả từ lưới tĩnh đến đội xe. Trang 7–8 trình bày phương pháp 5AC. Trang 9–14 trình bày đợt 1 và hướng phát triển. Trang 15–16 trình bày 5AC.2. Trang 17–19 phân tích 5AC.3. Trang 20–23 trình bày 5AC.4 và 2.000 lượt mới.</p>
+<p><a href="{BASE}cadence.html?version=4">Phát 5AC.4</a> &nbsp; / &nbsp; <a href="{BASE}charts.html#kiem-tra-nhom">Biểu đồ 5AC.4</a> &nbsp; / &nbsp; {link("results/p5ac_group_test.csv", "Dữ liệu đợt 4")}</p>""",
 )
 page(
     "01 · Đề bài",
@@ -603,6 +609,177 @@ page(
 <aside>Ưu tiên tiếp theo là dự báo chi phí chờ thực tế tại cửa và xác suất mất hàng khi ghé kệ kế tiếp. Dùng các dự báo để so các tập đơn không trùng nhau của cả ba xe ở cùng một thời điểm.</aside>
 <p>{link("results/p5ac_packing_paired.csv", "Các khoảng 95%")} · {link("results/p5ac_packing_events.csv", "Từng lần chuyển")} · <a href="{BASE}cadence.html?version=3">Phát song song</a></p>""",
 )
+
+cur4 = group_df[group_df.v == "5AC.4"]
+events4 = ac("group_events")
+study = ac("group_ablation")
+pair4 = ac("group_paired")
+reg = ac("group_check")
+training = ac("group_training")
+valid4 = ac("group_validation")
+pilot4 = ac("group_pilot")
+before4 = pilot4[pilot4.policy == "5AC.4 Double-DQN"]
+after4 = reg[reg.seed.isin(before4.seed)]
+assert set(before4.seed) == set(range(730000, 730200))
+assert len(before4) == len(after4) == 400
+assert set(cur4.seed) == set(range(740000, 740200))
+assert len(cur4) == 400 and len(group_df) == 2000 and len(study) == 800
+assert not set(cur4.seed).intersection(set(reg.seed) | set(training.seed) | set(valid4.seed))
+assert (
+    not pd.concat([reg, cur4])[["conflicts", "swaps", "burned", "zero", "unfinished"]]
+    .to_numpy()
+    .any()
+)
+
+
+def shifts4():
+    for key, label in [(False, "Chỉ lấy"), (True, "Lấy + fill"), (None, "Cả hai")]:
+        df = group_df if key is None else group_df[group_df.mixed == key]
+        s = df.groupby("v")[fields].sum()
+        a = s.loc["5AC.4"]
+        yield [
+            label,
+            a.delivered,
+            a.fills,
+            a.delivered - s.at["5O", "delivered"],
+            a.fills - s.at["5S", "fills"],
+            a.empty_returns - s.at["5AB", "empty_returns"],
+            a.mana_used - s.at["5AB", "mana_used"],
+        ]
+
+
+def by_gap4():
+    for gap, df in group_df.groupby("distance"):
+        s = df.groupby("v")[fields].sum()
+        a = s.loc["5AC.4"]
+        yield [
+            gap,
+            len(df) // 5,
+            a.delivered - s.at["5O", "delivered"],
+            a.fills - s.at["5S", "fills"],
+            a.empty_returns - s.at["5AB", "empty_returns"],
+            a.mana_used - s.at["5AB", "mana_used"],
+            a.total - s.at["5AB", "total"],
+        ]
+
+
+def example4(ok):
+    r = events4[events4.mixed & (events4.delivered.gt(0) == ok)].iloc[0]
+    end = f"giao {int(r.delivered)} điểm" if ok else "không giao được món hàng"
+    return f'<a href="{BASE}cadence.html?version=4&amp;seed={r.seed}&amp;tick={r.tick}">Ca {r.seed}</a> · R{r.donor + 1} chuyển cho R{r.receiver + 1} lúc {r.tick}. Lợi ích ròng ước tính +{num(r.net)}. Đến nhịp {r.end}, xe nhận {end}.'
+
+
+def intervals4():
+    for metric, ref, mode, title in [
+        ("delivered", "5O", "both", "Giao so với 5O"),
+        ("fills", "5S", "mixed", "Fill so với 5S"),
+        ("empty_returns", "5AB", "both", "Tay không so với 5AB"),
+        ("mana_used", "5AB", "both", "Mana so với 5AB"),
+        ("total", "5AB", "both", "Điểm so với 5AB"),
+    ]:
+        r = pair4[
+            (pair4.metric == metric) & (pair4.reference == ref) & (pair4["mode"] == mode)
+        ].iloc[0]
+        yield [title, r.delta, r.lo, r.hi, r.better, r.equal, r.worse]
+
+
+page(
+    "Phụ lục 6 · 5AC.4",
+    "Tính phần việc còn lại của hai xe khác",
+    f"""
+<p class="lead">Nếu cả hai xe đều dự kiến lấy cùng một món sau khi fill, cộng hai dự báo sẽ tính giá trị món đó hai lần. 5AC.4 thử các nhóm đơn không giao nhau trước khi cho xe ra cửa.</p>
+<h2>Chi phí cơ hội</h2>
+<p>Gọi U là điểm của nhóm đơn, T là tổng tốt nhất của tối đa hai xe còn lại và T′ là tổng tốt nhất khi loại các đơn xe đầu sẽ ghé. Bộ điều phối xếp hạng theo U − 0,42 × (T − T′), cộng 0,16 × Q và phần thưởng chuyển việc. Hệ số triển khai 0,42 phản ánh việc các điểm sau có thể thay đổi. T và T′ chỉ xét danh sách hiện có. Đội vẫn nhận từng xe qua một cửa.</p>
+<p>Hai nhóm còn lại được xét theo thứ tự điểm giảm dần. Khi số xe còn trống nhân với điểm ứng viên không thể cải thiện phương án đang giữ, dừng duyệt nhánh đó. Mỗi đơn chuyển vẫn phải vượt chốt lợi ích ròng 5AB.</p>
+<h2>Kiểm tra hành lang</h2>
+<p>Trước khi nhận đơn, xe so các mặt kệ theo quãng đường, xoay và mức phơi nhiễm với lửa. Nếu hai ngả về có rủi ro khác nhau, kiểm tra cửa hẹp trên đường dự kiến, tốc độ lan quan sát được và nguy cơ bùng dây chuyền. Ở ca hồi quy 690044, xe từng đi lấy thêm hàng sau khi lửa đứng yên lâu. Từ nhịp 18, bản sửa hạn chế đi sâu khi lối bắc còn tối đa năm ô. Ca 680005 bổ sung kiểm tra chuyến sau qua cụm hàng dễ cháy sát lối bắc.</p>
+<p>Trong <a href="{REPO}results/p5ac_group_pilot.csv">đợt thử 730000–730199</a>, xe cháy ở hai ca chỉ lấy 730060 và 730100. Bản sửa tính cả thời gian từ khi nâng xong tới khi qua hàng ngang của đám cháy, cộng 3–6 nhịp dự phòng ở lối đông hẹp. Chạy lại 400 lượt này, số xe cháy giảm từ {num(before4.burned.sum())} xuống {num(after4.burned.sum())}, giá trị giao từ {num(before4.delivered.sum())} còn {num(after4.delivered.sum())} điểm. Các ca này chỉ dùng để kiểm tra hồi quy.</p>
+<h2>Học tiếp ba mạng</h2>
+<p>256 tập từ 720000 đến 720255. Cập nhật theo lô 48 mẫu, γ = 0,97, tốc độ học 0,0004. Đồng bộ mạng đích sau 80 lần cập nhật. Mạng phân công tăng từ 188 lên 196 đầu vào, thêm lợi ích nhóm, chi phí cơ hội, dự phòng, độ dài chuỗi ở cửa, mật độ xe vừa xuất, cờ đi xa, gần lửa và fill kèm lấy.</p>
+<p>Ở 64 lượt kiểm định từ 721000 đến 721031, mốc 256 giao 2.006 điểm, hơn mốc 128 đúng 40 điểm. Cả hai fill 79 kiện, không cháy và không cạn pin. Trong lúc khám phá, {num(training.burned.sum())} xe cháy. Các lượt huấn luyện tách khỏi đánh giá cuối.</p>
+<p>{link("src/planners/rl_dqn/groups.py", "Mã điều phối")} · {link("results/p5ac_group_training.csv", "Nhật ký học")} · {link("results/p5ac_group_validation.csv", "Kiểm định")}</p>""",
+)
+page(
+    "Phụ lục 7 · Kiểm tra độc lập",
+    "Năm chính sách trên 200 kịch bản mới",
+    f"""
+<p>Seed 740000–740199, hai chế độ, 400 lượt mỗi bản. Dùng chung lửa, người, kệ và thông báo hết hàng. Bảng dưới tính tổng, kể cả khi không có xe xuất phát.</p>
+{table("Bản|Giao|Fill|Rỗng|Mana|Điểm tổng|Cháy|Cạn", totals4.reset_index().values.tolist())}
+<h2>5AC.4 và các mốc mục tiêu</h2>
+{table("Chế độ|Giao|Fill|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB", list(shifts4()))}
+<p>5AC.4 giao hơn 5AB 2.646 điểm, bớt 18 chuyến rỗng và 1.033 mana. Fill bằng 5S. Khoảng thiếu 3.935 điểm giao so với 5O tập trung ở nhóm 18 ô (1.972 điểm). Đối chứng lịch sử 5O, 5S và 5AB giữ nguyên tốc độ gốc.</p>
+<h2>Tách tác động của trọng số</h2>
+<p>Chạy thêm 400 lượt với cùng bộ điều phối 5AC.4 và trọng số gốc 5AC, đặt trọng số cho tám đầu vào mới bằng 0. Hàng thứ hai là kết quả đã tính ở trên.</p>
+{table("Mạng|Giao|Fill|Rỗng|Mana|Điểm tổng|Cháy|Cạn", [[label, *row] for label, row in zip(["Giữ nguyên", "Học tiếp"], study.groupby("policy")[fields].sum().loc[["5AC.4 frozen", "5AC.4 Double-DQN"]].values.tolist())])}
+<aside>5AC.4 đã đổi đường né người {num(cur4.reroutes.sum())} lần và tăng tốc {num(cur4.boosts.sum())} nhịp. Pin thấp nhất còn {num(cur4.minimum.min())}/200. Không ghi nhận cháy, cạn pin, va chạm hoặc chuyến dang dở trên {num(len(reg))} lượt hồi quy và 400 lượt mới.</aside>
+<p>{link("results/p5ac_group_test.csv", "2.000 lượt")} · {link("results/p5ac_group_ablation.csv", "Đối chứng trọng số")} · <a href="{BASE}charts.html#kiem-tra-nhom">Biểu đồ</a></p>""",
+)
+page(
+    "Phụ lục 8 · Phân tích",
+    "Khoảng cách nào làm thay đổi kết quả?",
+    f"""
+<p>Chênh lệch tổng của 5AC.4 so với từng mốc. Mỗi kịch bản có hai lượt cho mỗi chính sách. Giao, fill và điểm càng cao càng tốt. Rỗng và mana càng thấp càng tốt.</p>
+{table("Ô|Lượt|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB|Điểm − 5AB", list(by_gap4()))}
+<h2>Độ tin cậy của chênh lệch mỗi lượt</h2>
+{table("Chỉ số|Δ/lượt|Cận 2,5%|Cận 97,5%|Hơn|Hòa|Kém", list(intervals4()))}
+<p>Lấy mẫu lại 10.000 lần theo seed. Fill chỉ tính ở chế độ hỗn hợp. Ba cột cuối đếm kịch bản. Khoảng 95% của chênh lệch mana và chuyến rỗng so với 5AB đều chứa 0. Mức giảm quan sát được có thể thay đổi trên bộ khác.</p>
+<h2>Xe nhận có giao được hàng?</h2>
+<p>Giao thành công {num(cur4.fulfilled.sum())}/{num(cur4.transfers.sum())} lần chuyển việc. Giá trị đã nằm trong tổng giao là {num(cur4.recovered.sum())} điểm.</p>
+<p>{example4(True)}</p><p>{example4(False)}</p>
+<p>{link("results/p5ac_group_paired.csv", "Ước lượng ghép cặp")} · {link("results/p5ac_group_events.csv", "Nhật ký chuyển giao")} · <a href="{BASE}cadence.html?version=4">Phát lại</a></p>""",
+)
+
+def efficiency4():
+    for name in labels4:
+        sample = group_df[group_df.v == name]
+        trips = sample.departures.sum()
+        goods = sample.delivered.sum() + 20 * sample.fills.sum()
+        yield [
+            name,
+            trips,
+            sample.departures.eq(0).sum(),
+            sample.multi.sum(),
+            sample.paired.sum(),
+            100 * sample.empty_returns.sum() / trips,
+            100 * sample.mana_used.sum() / goods,
+        ]
+
+
+def split4():
+    # All policies use the very same scenario set, including inactive runs.
+    for key, label in [(False, "Chỉ lấy"), (True, "Lấy + fill")]:
+        d = group_df[group_df.mixed == key]
+        for name in ("5O", "5AB", "5AC.4"):
+            sample = d[d.v == name]
+            yield [
+                label + " · " + name,
+                sample.departures.sum(),
+                sample.units.sum(),
+                sample.delivered.sum(),
+                sample.fills.sum(),
+                sample.mana_used.sum(),
+                sample.burned.sum(),
+            ]
+
+
+delta4 = totals4.loc["5AC.4"] - totals4.loc["5AB"]
+q4 = study.groupby("policy")[fields].sum()
+difference4 = q4.loc["5AC.4 Double-DQN"] - q4.loc["5AC.4 frozen"]
+page(
+    "Phụ lục 9 · Hiệu suất",
+    "Ít chuyến rỗng có phải do ít xuất xe?",
+    f"""
+<p>So sánh cả số lần rời cửa và tỷ lệ về tay không. Một lượt mô phỏng có thể có nhiều chuyến hoặc cả ba xe cùng đứng yên. Cột đứng yên đếm lượt không có xe nào rời cửa.</p>
+{table("Bản|Chuyến|Đứng yên|Nhiều việc|Ghép fill|Rỗng (%)|Mana/100 điểm", list(efficiency4()))}
+<p>Chuyến nhiều việc hoàn thành ít nhất hai thao tác lấy được giao hoặc fill. Ghép fill là chuyến vừa fill vừa giao hàng. Hai cột có thể trùng nhau. Rỗng (%) chia số chuyến về tay không cho tổng số chuyến xuất phát, gồm cả chuyến có sự cố ở mẫu số.</p>
+<p>Mana trên 100 điểm hàng = 100 × tổng mana / (giao + 20 × fill). Chỉ số này đo chi phí cho cùng một lượng điểm hàng. Cần đọc cùng tổng mana và số xe cháy ở trang 21.</p>
+<h2>Chênh lệch đến từ chế độ nào?</h2>
+{table("Chế độ · bản|Chuyến|Món giao|Giá trị giao|Fill|Mana|Cháy", list(split4()))}
+<aside>So với 5AB, thay đổi tổng điểm là {num(delta4.total)}. Trong đó giao đóng góp {num(delta4.delivered)}, fill {num(20 * delta4.fills)}, tổn thất cháy {num(-100 * delta4.burned)}, tiêu hao mana {num(-0.1 * delta4.mana_used)} điểm.</aside>
+<p>Đóng góp của ba mạng học tiếp cần đọc riêng. Giữ nguyên cách xét đường và điều phối, thay trọng số làm giá trị giao thay đổi {num(difference4.delivered)} điểm, fill {num(difference4.fills)} kiện và điểm tổng {num(difference4.total)}. Học tiếp tiết kiệm 1.221 mana nhưng mất 16 kiện fill. Chưa thể quy cải thiện so với 5AB cho việc huấn luyện thêm.</p>
+<p><a href="{BASE}charts.html#kiem-tra-nhom">Lọc theo chế độ và khoảng cách</a> · {link("src/planners/rl_dqn/bundles.py", "Cách đếm chuyến")} · {link("results/p5ac_group_test.csv", "Bảng số liệu gốc")}</p>""",
+)
+
 
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>

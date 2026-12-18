@@ -326,3 +326,18 @@ So với 5AB, 5AC giảm 12 chuyến rỗng, giảm 345,5 mana, thêm 4 kiện f
 Điều phối theo chi phí cả chuyến, trừ phần lợi ích mất đi nếu xe khác cần cùng kệ. Giữ ba mạng 5AC. Ca 690058 cho thấy rủi ro nhận đơn xa sau báo hết hàng. [Lần thử 700000–700099](results/p5ac_packing_pilot.csv) mất một xe ở 700069 do quay lại ô cũ khi đi vòng. Bản sửa ngắt bước tăng tốc trong đoạn đó và chặn đơn sâu qua hai trục lửa sau lỗi 640028. Kiểm tra [1.320 lượt hồi quy](results/p5ac_packing_check.csv) trước khi so sánh trên [1.000 lượt mới](results/p5ac_packing_test.csv).
 
 5AC.3 vượt 5AB 179 điểm giao, tiết kiệm 1.420 mana và giảm hai chuyến tay không. Khi chỉ lấy, hai bản cùng giao 3.306 điểm nhưng 5AC.3 có thêm sáu chuyến rỗng. Khi lấy và fill, 5AC.3 tăng 179 điểm giao, giảm tám chuyến rỗng và ít hơn hai kiện fill. So với 5AC.2 trên cùng bộ, 5AC.3 thêm 166 điểm giao và tám kiện fill, dùng thêm 226 mana và chín chuyến rỗng. Không ghi nhận xe 5AC.3 cháy, cạn pin hoặc va chạm. Chưa vượt 5O về giao và 5S về fill. Xem [chuyển việc thành công](https://kieuducthien-art.github.io/COSH/cadence.html?version=3&seed=710006&tick=17), [chuyển việc thất bại](https://kieuducthien-art.github.io/COSH/cadence.html?version=3&seed=710001&tick=9) và [phụ lục trang 17–19](docs/bao-cao-5ac.pdf).
+
+## 18-12-2026 · 5AC.4 · Xuất xe và chuyển việc giữa ba xe
+
+Học tiếp ba mạng, tăng số đầu vào phân công từ 188 lên 196. Xét chi phí cơ hội, giữ chỗ ở cửa và bỏ điểm lấy thêm khi lối về bị thu hẹp. Trong huấn luyện có 1 xe cháy. [Đợt thử](results/p5ac_group_pilot.csv) ghi nhận hai xe cháy ở 730060 và 730100. Khi kiểm tra lại, ca 630068 cho thấy nguy cơ đi vòng qua đám cháy để lấy món thứ ba. Bổ sung dự phòng qua lối đông và kiểm tra riêng xe đã có hàng. Đưa cả 200 kịch bản thử vào hồi quy trước khi đánh giá trên [200 kịch bản mới](results/p5ac_group_test.csv).
+
+So với 5AB, giá trị giao tăng 2.646 điểm, fill tăng 21 kiện, số chuyến tay không giảm 18 và tiêu hao giảm 1.033 mana. Giá trị giao thấp hơn 5O 3.935 điểm và số kiện fill bằng 5S (546 kiện). Bảng dưới lấy số liệu 5AC.4 trừ 5AB, mỗi chế độ có 200 cặp.
+
+| Chế độ | Δ giao | Δ fill | Δ tay không | Δ mana | Δ điểm tổng |
+|---|---:|---:|---:|---:|---:|
+| Chỉ lấy | 982 | 0 | -2 | -916 | 1.873,6 |
+| Lấy + fill | 1.664 | 21 | -16 | -117 | 3.895,7 |
+
+[Đối chứng thêm 400 lượt](results/p5ac_group_ablation.csv) cho thấy khi giữ cách điều phối và thay ba mạng cũ bằng mạng học tiếp, giá trị giao giảm 293 điểm, fill giảm 16 kiện, số chuyến rỗng tăng 1 và tiêu hao giảm 1.221 mana. [Lịch sử chuyển việc](results/p5ac_group_events.csv) ghi nhận 82 lần giao được hàng trên 92 lần chuyển. So sánh [chuyển thành công](https://kieuducthien-art.github.io/COSH/cadence.html?version=4&seed=740001&tick=6) với [chuyển không giao được hàng](https://kieuducthien-art.github.io/COSH/cadence.html?version=4&seed=740014&tick=12). [Báo cáo trang 20–23](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=20) kèm [ước lượng ghép cặp](results/p5ac_group_paired.csv).
+
+Kiểm thử đạt 399 bài ngoài nhóm điều phối và 33 bài trong nhóm. Đã đối chiếu từng cặp phát lại với CSV và kiểm tra trên Chrome ở chiều rộng 1.280 và 390 px.

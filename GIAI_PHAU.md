@@ -1538,3 +1538,37 @@ Một xe đang cách cửa 12 ô có thể ghé kệ cách nó ba ô rồi về 
 4. Lúc thực thi, xe xét lại đích sau khi lấy hoặc fill. Hai điểm dự kiến chưa trở thành cam kết cứng. Tại lối phía bắc có người chặn, xe xét đi hoặc chờ trong năm nhịp dựa trên quan sát và ý định bước kế. Khi phải đi vòng tránh lửa, xe tạm dừng tăng tốc để tránh quay ngược về ô cũ.
 
 [Đối chiếu năm chính sách](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-ghep) · [Dữ liệu từng lần chuyển việc](results/p5ac_packing_events.csv) · [Tái lập](ARCHITECTURE.md#ghep-5ac)
+
+<a id="nhom-5ac"></a>
+## 5AC.4 · Xếp hạng các nhóm việc của cả đội
+
+### Vì sao tính chi phí cơ hội?
+
+Giả sử một xe có hai phương án A và B được 42 và 36 điểm xếp hạng. Hai xe khác có thể kiếm tổng 50 điểm nếu xe đầu chưa giữ việc. Chọn A làm hai xe còn lại mất 20 điểm, còn B chỉ làm mất 2. Với hệ số 0,42, A còn 33,60 điểm và B còn 35,16 điểm. Chưa xét Q và rủi ro riêng, đội ưu tiên B. Đây là ví dụ tính toán, số điểm xếp hạng không ghi vào kết quả giao.
+
+- [Bộ tạo phương án](src/planners/rl_dqn/groups.py) xét điểm đầu và tối đa hai điểm lấy tiếp, loại các ngăn lặp và phần đuôi vượt sức chứa. Một lần xuất xe chỉ mang một kiện fill. Mỗi chặng tính thời gian tăng tốc riêng, năng lượng tính số ô, số nhịp nâng và số góc xoay.
+- Ở cửa, với từng phương án đã xét, thử tổng hợp thêm tối đa hai nhóm việc có tập ngăn rời nhau. Danh sách sắp theo lợi ích giảm dần. Nếu còn k xe, k nhân với lợi ích hiện tại là cận trên của phần có thể thu thêm. Cắt nhánh khi cận đó không vượt kết quả tốt nhất. Lợi ích vẫn được ước lượng theo trạng thái lúc ra cửa. Lửa và người có thể buộc xe đổi việc.
+- Khi hai xe đang ra cùng phía, bộ điều phối so bảy ô đầu của hai đường đi. Nếu có ít nhất bốn ô chung và xe trước còn gần cửa, tăng ưu tiên chờ một nhịp. Ở bước tiếp theo, đội tính lại. Xe quay về vẫn có quyền ưu tiên. Việc chuyển giữa xe đi qua bộ lọc lợi ích ròng của 5AB. Chỉ khi giao ở cửa mới tính điểm lấy.
+- Đường vòng qua đám cháy được kiểm tra theo lối thực sự dự kiến đi qua. Nếu mặt kệ nằm phía bên kia cả hai trục của điểm cháy, xe xác định lối bắc hoặc đông trên đường về ước tính. Kiểm tra thêm tình huống lửa bùng sát biên. Hai ca hồi quy 690044 và 680005 lần lượt kiểm tra việc nhận điểm ghé muộn và xuất chuyến thứ hai khi hàng dễ cháy đe dọa lối bắc.
+
+### Mạng học gì?
+
+[Huấn luyện](experiments/train_groups_p5ac.py) tiếp tục từ ba mạng 5AC. Mạng phân công có 196 đầu vào. Tám đặc trưng mới mô tả lợi ích nhóm, phần giảm do cạnh tranh, dự phòng, độ dài phần đuôi, số xe đang rời cửa, khoảng cách xa, mức gần lửa và fill kèm lấy. Các hàng mới của ma trận trọng số khởi tạo bằng 0. Nhờ vậy có thể dùng lại cùng cấu trúc để thử trọng số cũ.
+
+Tín hiệu tích lũy dùng 30 × giá trị giao + 50 × điểm fill + 32 × số món lấy thêm − 19 × mana đã dùng − 270 × chuyến rỗng − 12.000 × cờ sự cố. Bộ học dùng thay đổi của tín hiệu, kết hợp kết quả xe và đội. Tại trạng thái kế tiếp, mạng trực tuyến chọn hành động và mạng đích ước lượng Q của hành động đó. Dùng γ = 0,97, lô 48, đồng bộ sau 80 lần cập nhật. Sau 256 tập, mạng điều phối số xe và mạng phân công đã cập nhật 1.280 lần mỗi mạng, mạng sạc 1.200 lần. Mạng sạc bắt đầu muộn hơn vì cần đủ mẫu.
+
+[Tham số khi chạy](experiments/groups_p5ac.py) dùng 0,42 cho chi phí cơ hội, 0,16 cho Q của ứng viên, 0,18 cho lợi ích chuyển giao hợp lệ. Giá mana dùng để xếp hạng là 0,86 khi chỉ lấy, 1,17 khi có fill và 0,61 khi đang trên sàn. Ưu tiên fill là 46 khi xếp hạng. Luật thực nghiệm vẫn chấm mỗi kiện fill 20 điểm, phạt 0,1 mỗi mana và 100 mỗi xe cháy.
+
+[Đối chứng trọng số](results/p5ac_group_ablation.csv) giữ nguyên tất cả quy tắc triển khai và thay đồng thời ba mạng, nên chỉ cho biết ảnh hưởng tổng hợp của việc học thêm. [Biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhom) tách chế độ và từng khoảng cách lửa. [Tái lập](ARCHITECTURE.md#nhom-5ac).
+
+### Tại sao xe đã lấy xong hàng vẫn có thể cháy?
+
+Trong [đợt thử 730000–730199](results/p5ac_group_pilot.csv), ở ca 730060 xe R2 lấy được món 47 điểm lúc nhịp 21. Bốn nhịp sau, xe mắc ở (9, 114). Ca 730100 cho thấy một nguy cơ khác. R1 lấy món 18 điểm ở nhịp 17. Khi xe còn ở phía nam, lửa lan tới mép đông và cắt lối về. Việc hoàn tất thao tác ở kệ chưa đủ để tính điểm giao.
+
+Khi chỉ lấy, xe áp dụng kiểm tra bổ sung từ đầu. Với chế độ hỗn hợp, xe áp dụng từ nhịp 10 để ưu tiên đợt fill đầu. Từ nhịp 14, nếu xe đã mang hàng và nằm phía tây bắc điểm phát lửa, bộ lọc từ chối vòng qua phía nam để lấy thêm. Phạm vi kiểm tra gồm những điểm mới phía nam đám cháy, cách cửa theo đường đi ít nhất 16 ô và lối đông còn nhiều nhất tám ô. Gọi d là số bước ra mặt kệ, L là thời gian nâng, H là số bước từ kệ về cửa, y là hàng của điểm phát lửa, t là nhịp hiện tại và g là số ô từ mép lửa phía đông tới cột cửa. Từ chối phương án nếu
+
+```
+ceil(2d/3) + L + ceil(2(H − y)/3) + 3 + min(3, floor(t/2)) > 3,15 × g
+```
+
+Hệ số 3,15 là ước lượng thận trọng theo nhịp mỗi ô. Đây là bộ lọc kinh nghiệm, vẫn cần đo rủi ro trên kịch bản mới. [Lịch kiểm tra](ARCHITECTURE.md#nhom-5ac) đưa toàn bộ đợt thử vào hồi quy và tách bộ 740000–740199 để đánh giá.

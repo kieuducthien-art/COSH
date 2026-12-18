@@ -228,7 +228,7 @@ for(const button of byId("modeAC").children)button.onclick=()=>matchedChart(butt
 matchedChart("pick","5ac");
 
 function followUpChart(mode, id, data, label) {
-  for(const button of byId(id==="cadence"?"modeCadence":"packingMode").children) button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
+  for(const button of byId(id==="cadence"?"modeCadence":id+"Mode").children) button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
   const sample=data[mode], rows=sample.rows, current=rows[label];
   byId(id+"Bars").replaceChildren();
   for(const [key,title,lower] of [
@@ -247,10 +247,70 @@ function followUpChart(mode, id, data, label) {
     (mode==="pick"?"":`So với 5S, chênh lệch ${delta("fills","5S")} kiện fill. `)+
     `So với 5AB, chênh lệch ${delta("empty_returns","5AB")} chuyến rỗng và ${delta("mana_used","5AB")} mana.`;
   byId(id+"Relay").textContent=`Xe nhận giao thành công ${sample.fulfilled}/${sample.transfers} lượt chuyển việc. Giá trị ${fmt(sample.recovered)} điểm đã nằm trong tổng giao của ${label}.`;
+  if(sample.frozen){
+    const rate=r=>r.delivered+20*r.fills?fmt(100*r.mana_used/(r.delivered+20*r.fills),2)+" mana":"chưa có hàng";
+    byId("groupCost").textContent="5AC.4 dùng "+rate(current)+", 5AB dùng "+rate(rows["5AB"])+
+      " cho mỗi 100 điểm hàng. Điểm hàng gồm giá trị giao và 20 điểm mỗi kiện fill. Tổng mana vẫn tính cả chuyến rỗng.";
+    const change=key=>{
+      const d=current[key]-sample.frozen[key];
+      return (d>0?"+":"")+fmt(d);
+    };
+    byId("groupEffect").textContent="Giữ nguyên quy tắc phân công và đường về, so với ba mạng trước huấn luyện, 5AC.4 thay đổi "+
+      change("delivered")+" điểm giao, "+change("fills")+" kiện fill, "+change("empty_returns")+" chuyến tay không và "+change("mana_used")+" mana.";
+  }
   byId(id+"Safety").textContent=`${label} ghi nhận ${current.burned} xe cháy, ${current.zero} xe cạn pin, ${sample.conflicts} xung đột và ${current.reroutes} lần đổi hướng tránh người. Pin thấp nhất còn ${fmt(sample.minimum)}/200 mana.`;
 }
 for(const [id, data, label] of [["cadence",cadenceData,"5AC.2"],["packing",packingData,"5AC.3"]]) {
   const render=mode=>followUpChart(mode,id,data,label);
-  for(const button of byId(id==="cadence"?"modeCadence":"packingMode").children) button.onclick=()=>render(button.dataset.mode);
+  for(const button of byId(id==="cadence"?"modeCadence":id+"Mode").children) button.onclick=()=>render(button.dataset.mode);
   render("both");
 }
+
+const groupRange=byId("groupRange");
+for(const d of Object.keys(groupData.distances)) groupRange.add(new Option(d+" ô",d));
+let groupMode="both";
+const caseOrder=byId("caseOrder");
+let casePage=0;
+function drawCases(){
+  const rows=groupData.cases.filter(r=>
+    (!groupRange.value||Number(groupRange.value)===r.distance)&&
+    (groupMode==="both"||groupMode===r.mode));
+  const metric=r=>caseOrder.value==="high"?-r.delivery:
+    ["energy","moves"].includes(caseOrder.value)?-r[caseOrder.value]:r[caseOrder.value];
+  rows.sort((a,b)=>metric(a)-metric(b)||a.seed-b.seed);
+  const start=casePage*8,end=Math.min(start+8,rows.length);
+  const body=byId("groupCases").tBodies[0];
+  body.replaceChildren();
+  for(const row of rows.slice(start,end)){
+    const tr=add(body,"tr"),link=add(add(tr,"td"),"a","",row.seed);
+    link.href="cadence.html?version=4&mode="+row.mode+"&seed="+row.seed+"&tick=0";
+    add(tr,"td","",row.mode==="mixed"?"Lấy + fill":"Chỉ lấy");
+    add(tr,"td","",row.distance+" ô");
+    for(const key of ["delivery","fill","empty","energy"]){
+      if(key==="fill" && row.mode==="pick"){add(tr,"td","","—");continue;}
+      const v=row[key],benefit=["empty","energy"].includes(key)?-v:v;
+      add(tr,"td",benefit>0?"gain":benefit<0?"loss":"",(v>0?"+":"")+fmt(v));
+    }
+    add(tr,"td","",row.moves?row.fulfilled+" / "+row.moves:"—");
+  }
+  byId("caseCount").textContent=(start+1)+"–"+end+" / "+rows.length+" lượt";
+  byId("prevGroup").disabled=start===0;
+  byId("nextGroup").disabled=end>=rows.length;
+}
+byId("prevGroup").onclick=()=>{casePage--;drawCases();};
+byId("nextGroup").onclick=()=>{casePage++;drawCases();};
+caseOrder.onchange=()=>{casePage=0;drawCases();};
+function renderGroup(){
+  casePage=0;
+  if(groupMode==="pick"&&caseOrder.value==="fill")caseOrder.value="delivery";
+  caseOrder.querySelector('[value="fill"]').disabled=groupMode==="pick";
+  drawCases();
+  const current=groupRange.value?groupData.distances[groupRange.value]:groupData;
+  followUpChart(groupMode,"group",current,"5AC.4");
+}
+for(const button of byId("groupMode").children)button.onclick=()=>{
+  groupMode=button.dataset.mode;
+  renderGroup();
+};
+groupRange.onchange=renderGroup;
+renderGroup();

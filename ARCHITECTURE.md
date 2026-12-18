@@ -557,3 +557,21 @@ python -m pytest -q -p no:cacheprovider
 ```
 
 Lệnh xuất tạo [chênh lệch ghép cặp](results/p5ac_packing_paired.csv), tổng cho [biểu đồ](docs/charts.html#kiem-tra-ghep) và quỹ đạo cho [trình phát](docs/cadence.html?version=3). Từng quỹ đạo 5AB và 5AC.3 được đối chiếu với kết quả ghi trong CSV. Dùng tham số `version=3` để tải dữ liệu đợt ba.
+
+<a id="nhom-5ac"></a>
+## Tái lập đợt bốn của 5AC
+
+[Ba mạng 5AC](experiments/train_p5ac.py) là điểm khởi đầu. [Cấu hình học](experiments/train_groups_p5ac.py) và [cấu hình triển khai](experiments/groups_p5ac.py) dùng chung mã [điều phối](src/planners/rl_dqn/groups.py). Muốn tái lập kết quả bằng trọng số đã lưu, chạy từ lệnh thứ hai.
+
+```powershell
+python -m experiments.train_groups_p5ac
+python -m experiments.groups_p5ac all
+python -m experiments.publish_groups_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```
+
+- Huấn luyện từ seed 720000 đến 720255. Kiểm định 721000–721031 với cả hai chế độ sau mỗi 128 tập. Ba tệp `group_*.npz` lưu mạng đã chọn.
+- Hồi quy dùng các tập cũ trong danh sách `KNOWN`, gồm cả [200 kịch bản thử](results/p5ac_group_pilot.csv) từ 730000 đến 730199. Hai xe cháy trong đợt thử này. Giữ lại [đối chứng](results/p5ac_group_pilot_ablation.csv) và [lịch sử chuyển việc](results/p5ac_group_pilot_events.csv) trước khi bổ sung kiểm tra lối phía đông. Lỗi sẽ dừng lệnh `all`. Chỉ sau khi qua hồi quy mới chạy bộ 740000–740199.
+- [Bảng chính](results/p5ac_group_test.csv) gồm 2.000 lượt của 5O, 5S, 5AB, 5AC.3 và 5AC.4. [Bảng đối chứng](results/p5ac_group_ablation.csv) ghép 400 lượt 5AC.4 đã có với 400 lượt bổ sung từ trọng số đóng băng. Tổng số lượt chạy mới của hai bảng là 2.400.
+- [Trình phát](docs/cadence.html?version=4) tải group-runs.js. [Bảng tra theo ca](docs/charts.html#kiem-tra-nhom) tải group-data.js. Lệnh xuất đối chiếu từng quỹ đạo với CSV và tính khoảng 95% bằng 10.000 lần lấy mẫu lại theo seed.

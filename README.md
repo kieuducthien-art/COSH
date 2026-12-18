@@ -4,7 +4,25 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC · Đợt 3** · [Phát đồng bộ 5AB và 5AC.3](https://kieuducthien-art.github.io/COSH/cadence.html?version=3&seed=710006&tick=17) · [Biểu đồ năm chính sách](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-ghep) · [Báo cáo 19 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=17) · [Chi phí cả chuyến](GIAI_PHAU.md#ghep-5ac) · [Tái lập](ARCHITECTURE.md#ghep-5ac)
+**5AC · Đợt 4** · [Dashboard và bảng từng ca](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhom) · [Phát lại hai đội](https://kieuducthien-art.github.io/COSH/cadence.html?version=4&seed=740001&tick=6) · [Báo cáo 23 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Thuật toán](GIAI_PHAU.md#nhom-5ac) · [Tái lập](ARCHITECTURE.md#nhom-5ac)
+
+Ba xe cùng dùng một cửa, năm người di chuyển và lửa khởi phát cách cửa 13–18 ô. Kệ dễ cháy ở cách lửa tối đa một ô bùng trong bán kính hai ô Manhattan. Xe có thể đi ba ô trong hai nhịp. Nhịp đi hai ô dùng 2 mana, thêm 0,5 cho mỗi góc xoay 90°. Có thể bật vùng nhận biết người và vùng bùng cháy trên bản phát lại.
+
+5AC.4 học tiếp ba mạng qua 256 tập. Đội xét các nhóm việc không trùng nhau, ước lượng phần việc còn lại cho hai xe khác và kiểm tra đường về qua lối hẹp. Trong [2.000 lượt so sánh ghép cặp](results/p5ac_group_test.csv), mỗi bản chạy 200 kịch bản từ 740000 đến 740199 trong hai chế độ. Các bản 5O, 5S và 5AB giữ nguyên tốc độ gốc.
+
+| Bản | Giá trị giao | Fill | Tay không | Mana | Xe cháy | Xe cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 17.608 | 564 | 254 | 44.476,5 | 73 | 0 | 17.140,35 |
+| 5S | 14.007 | 546 | 216 | 36.527 | 43 | 0 | 16.974,3 |
+| 5AB | 11.027 | 525 | 87 | 27.776 | 26 | 0 | 16.149,4 |
+| 5AC.3 | 13.533 | 548 | 68 | 27.253 | 2 | 0 | 21.567,7 |
+| 5AC.4 | 13.673 | 546 | 69 | 26.743 | 0 | 0 | 21.918,7 |
+
+So với 5AB, giá trị giao tăng 2.646 điểm, fill tăng 21 kiện, số chuyến tay không giảm 18 và tiêu hao giảm 1.033 mana. Giá trị giao thấp hơn 5O 3.935 điểm và số kiện fill bằng 5S (546 kiện). Có 82/92 lần chuyển việc giao thành công. Không ghi nhận xe 5AC.4 cháy, cạn pin, va chạm hay chuyến dang dở trong 400 lượt độc lập và [1.920 lượt hồi quy](results/p5ac_group_check.csv). Kết quả mô phỏng chưa bảo đảm an toàn cho mọi kho.
+
+[Đối chứng 400 lượt bổ sung](results/p5ac_group_ablation.csv) giữ nguyên bộ điều phối. Mạng học tiếp tiết kiệm 1.221 mana nhưng giao ít hơn 293 điểm và giảm 16 kiện fill so với trọng số 5AC gốc. Mức giảm mana và tay không so với 5AB có [khoảng tin cậy 95%](results/p5ac_group_paired.csv) chứa 0.
+
+**5AC · Đợt 3** · [Phát đồng bộ 5AB và 5AC.3](https://kieuducthien-art.github.io/COSH/cadence.html?version=3&seed=710006&tick=17) · [Biểu đồ năm chính sách](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-ghep) · [Phụ lục trang 17–19](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=17) · [Chi phí cả chuyến](GIAI_PHAU.md#ghep-5ac) · [Tái lập](ARCHITECTURE.md#ghep-5ac)
 
 Trên [1.000 lượt độc lập](results/p5ac_packing_test.csv) từ 710000 đến 710099, mỗi chính sách chạy 200 lượt. 5AC.3 dùng lại ba mạng của 5AC, điều chỉnh thứ tự ghé kệ và đường về khi lửa hoặc người chắn lối.
 

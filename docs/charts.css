@@ -88,3 +88,15 @@ figure small{display:block;margin-top:14px}
  figure,.delta,.notes>div{break-inside:avoid}
  *{print-color-adjust:exact}
 }
+
+.caseHeading{margin-top:28px}
+.caseScroll{overflow:auto;border:1px solid var(--line);border-radius:12px;background:white}
+#groupCases{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#groupCases th,#groupCases td{text-align:right;white-space:nowrap;padding:10px 13px;border-bottom:1px solid var(--line)}
+#groupCases th{background:#dfefe9}
+#groupCases td:first-child,#groupCases th:first-child{position:sticky;left:0;text-align:left;background:#eff7f5}
+#groupCases td:first-child a{font-weight:700;text-decoration:underline}
+#groupCases tbody tr:hover{background:#f5faf9}
+.casePages{display:flex;align-items:center;justify-content:center;gap:15px;margin:15px 0 26px;font-size:14px}
+.casePages button:disabled{opacity:.5;cursor:default}
+@media(max-width:540px){.casePages{gap:7px}.casePages button{padding:7px}#kiem-tra-nhom label{flex-wrap:wrap}}

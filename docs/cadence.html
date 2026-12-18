@@ -9,7 +9,7 @@
 main{padding:25px 0}h1{max-width:none;font-size:clamp(25px,3.6vw,42px)}
 .controls,.time,.legend,.power{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .controls{margin:20px 0 12px}button,select{font:inherit;font-weight:600;color:var(--ink);background:white;border:1px solid #abc4bf;border-radius:7px;padding:7px 12px;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}#play{background:#006a5c;color:white}input{flex:1;min-width:80px;accent-color:#006a5c}
+button:disabled{opacity:.45;cursor:default}#play{background:#006a5c;color:white}input[type=range]{flex:1;min-width:80px;accent-color:#006a5c}
 #panels{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
 article{padding:14px;background:white;border:1px solid var(--line);border-radius:14px;min-width:0}
 h2{font-size:22px}canvas{width:100%;display:block;margin:10px 0;background:#f1f6f6}
@@ -17,6 +17,9 @@ h2{font-size:22px}canvas{width:100%;display:block;margin:10px 0;background:#f1f6
 .summary,.transfer,.legend,small{font-size:14px}.transfer{background:#eaf4f0;padding:9px;border-radius:6px;margin-top:12px;min-height:63px}
 #stamp{min-width:108px}#fire{font-weight:600;color:#a64915}.legend{gap:14px}.legend b:before{content:"";display:inline-block;background:var(--key);width:11px;height:11px;border-radius:3px;margin-right:5px}
 @media(max-width:730px){#panels{grid-template-columns:1fr}button,select{font-size:14px;padding:6px 8px}.transfer{min-height:0}}
+.inspect{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:14px;margin:10px 0}.inspect input{accent-color:#006a5c}
+.detail{font-size:13px;display:block;font-weight:600}.inspect label{cursor:pointer}
+#waves{font-size:14px;min-height:22px;color:#823a12}.inspect label:has(input:checked){color:#006a5c}
 </style>
 </head>
 <body>
@@ -28,26 +31,35 @@ h2{font-size:22px}canvas{width:100%;display:block;margin:10px 0;background:#f1f6
 <select id="mode" aria-label="Chế độ"><option value="mixed">Lấy + fill</option><option value="pick">Chỉ lấy</option></select>
 <button id="play">Phát</button><button id="stop">Dừng</button><button id="next">+1 nhịp</button><button id="relay">Chuyển việc</button><button id="boost">Tăng tốc</button><button id="burn">Bùng cháy</button></div>
 <div class="time"><b id="stamp"></b><input type="range" min="0" value="0" id="clock" aria-label="Nhịp phát lại"><span id="fire"></span></div>
+<div class="inspect">
+<label><input type="checkbox" id="sensor"> Vùng nhận biết người · 3 ô</label>
+<label><input type="checkbox" id="radius" checked> Phạm vi bùng cháy · 2 ô</label>
+</div>
+<div id="waves"></div>
 <div id="panels"></div>
 <div class="legend"><b style="--key:#94a7b2">Kệ</b><b style="--key:#ffcc54">Dễ cháy</b><b style="--key:#e46637">Lửa</b><b style="--key:#283142">Người</b><b style="--key:#09baca">Ô trung gian</b><b style="--key:#006e52">Cửa</b></div>
-<p><small>Mỗi xe có 200 mana. Nhịp đi hai ô tốn 2 mana, mỗi góc 90° cộng 0,5. Dấu vết hiển thị sáu nhịp gần nhất. Đoạn phát kết thúc sau khi hai đội ngừng chạy và các đợt bùng kết thúc. Các chỉ số tổng kết dùng đủ 360 nhịp. <a href="?seed=690082&tick=9">Xem lần chuyển thành công</a> · <a href="?seed=690051&tick=7">Xem lần chuyển không giao được hàng</a></small></p>
+<p><small>Mỗi xe có 200 mana. Tăng tốc 1,5× cho phép đi ba ô trong hai nhịp. Nhịp đi hai ô tốn 2 mana, mỗi góc 90° cộng 0,5. Dấu vết hiển thị sáu nhịp gần nhất. Đoạn phát kết thúc sau khi hai đội ngừng chạy và các đợt bùng kết thúc. Các chỉ số tổng kết dùng đủ 360 nhịp. <a href="?seed=690082&tick=9">Xem lần chuyển thành công</a> · <a href="?seed=690051&tick=7">Xem lần chuyển không giao được hàng</a></small></p>
 </main>
 <script>
-const packing=new URLSearchParams(location.search).get("version")==="3";
+const version=new URLSearchParams(location.search).get("version");
 const source=document.createElement("script");
-source.src=packing?"packing-runs.js":"cadence-runs.js";
+const current=version==="4";
+const packing=version==="3";
+source.src=current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
-  player.src="cadence.js?v=3";
+  player.src="cadence.js?v=4.1";
   document.body.append(player);
 };
-if(packing){
-  document.title="COSH · So sánh 5AB và 5AC.3";
-  document.querySelector("nav a").href="charts.html#kiem-tra-ghep";
-  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page=17";
+if(current||packing){
+  const label="5AC."+version;
+  document.title="COSH · So sánh 5AB và "+label;
+  const chart=document.querySelector("nav a");
+  chart.href=current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
+  if(current)chart.textContent="Kết quả 2.000 lượt";
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(current?"20":"17");
   const intro=document.querySelector("main p");
-  intro.textContent=intro.textContent.replace("5AC.2","5AC.3");
-
+  intro.textContent=intro.textContent.replace("5AC.2",label);
 }
 document.body.append(source);
 </script>

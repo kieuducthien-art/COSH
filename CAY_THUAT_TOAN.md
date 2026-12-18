@@ -637,3 +637,18 @@ docs/fleet.js + gate.js     → điều khiển phát lại và bộ lọc trên
 ```
 
 [Xem thuật toán](src/planners/rl_dqn/packing.py) · [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=3) · [Đối chiếu](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-ghep)
+
+### Nhánh 5AC.4 · Phân công nhóm đơn không trùng nhau
+
+```text
+5AC.3 · Lợi ích một chuyến
+└── 5AC.4 · Chi phí cơ hội của đội
+    ├── Mặt kệ → so chi phí và khoảng cách tới lửa
+    ├── Nhóm đơn → duyệt sâu các điểm lấy tiếp theo
+    ├── Hai xe còn lại → cắt nhánh theo cận trên của tổng lợi ích
+    ├── Double-DQN → 196 đầu vào cho phân công, học tiếp cả ba mạng
+    ├── Xuất xe → tránh khởi hành sát nhau trên cùng lối
+    └── Đường về → xét từng ô qua lối hẹp và cụm hàng dễ cháy
+```
+
+[Mã nguồn](src/planners/rl_dqn/groups.py) · [Đối chứng trọng số](results/p5ac_group_ablation.csv) · [Xem từng lượt](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhom)

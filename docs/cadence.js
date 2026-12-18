@@ -4,7 +4,7 @@ const colors=["#1c5fa4","#8832a6","#007366"], params=new URLSearchParams(locatio
 const sample=Object.values(cadenceRuns.runs)[0].mixed;
 const arms=Object.keys(sample), panels=[];
 // Resolve links from actual outcomes so examples cannot drift when data changes.
-if(arms[1]==="5AC.3"){
+if(arms[1]==="5AC.3"||arms[1]==="5AC.4"){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));
@@ -12,7 +12,7 @@ if(arms[1]==="5AC.3"){
     const [seed,scene]=entry;
     const tick=scene.mixed[arms[1]].transfers.find(ok)[0];
     if(!i){document.body.dataset.seed=seed;document.body.dataset.tick=tick;}
-    link.href="?version=3&seed="+seed+"&tick="+tick;
+    link.href="?version="+params.get("version")+"&seed="+seed+"&tick="+tick;
   }
 }
 let scene,pair,clock=0,timer=null,w,h;
@@ -38,7 +38,22 @@ function draw(box,arm){
   for(const p of cadenceRuns.shelves)tile(p,"#94a7b2");
   for(const p of scene.goods)tile(p,"#ffcc54","!","#48290e");
   for(const wave of scene.fire.slice(0,clock+1))for(const p of wave)tile(p,"#e46637");
-  for(const [t,depth,p] of scene.blasts)if(t===clock)tile(p,"#922615",String(depth+1));
+  // Only highlight the current frame. Ranges use grid distance, including
+  // shelves, and do not add any burning tiles to the recorded fire.
+  function range(p,d,color){
+    for(let y=-d;y<=d;y++)for(let x=-d;x<=d;x++){
+      if(Math.abs(x)+Math.abs(y)>d)continue;
+      tile([p[0]+y,p[1]+x],color,"","",2);
+    }
+  }
+  if(el("sensor").checked){
+    arm.robots.forEach((r,i)=>{
+      if(r.pos[clock]&&!r.burns.includes(clock))range(r.pos[clock],3,colors[i]+"32");
+    });
+  }
+  const explosions=scene.blasts.filter(([t])=>t===clock);
+  if(el("radius").checked)for(const [,,p] of explosions)range(p,2,"#ffd55f99");
+  for(const [,depth,p] of explosions)tile(p,"#922615",String(depth+1));
   tile([0,119],"#006e52","C");
   for(const p of scene.people[clock])tile(p,"#283142","●","white",3);
   let total=0,fills=0,burns=0;
@@ -54,6 +69,12 @@ function draw(box,arm){
     const charge=r.energy[Math.min(clock,r.energy.length-1)],info=document.createElement("div");
     info.style.color=colors[i];info.style.setProperty("--color",colors[i]);
     info.innerHTML="<b>R"+(i+1)+"</b> · "+(lost?"Cháy":fmt(charge))+'<progress max="200" value="'+charge+'"></progress>';
+    const delta=clock>0 && clock<r.energy.length?r.energy[clock-1]-charge:0;
+    const fast=arm.boost.some(([t,j])=>t===clock && j===i);
+    const detail=document.createElement("span");
+    detail.className="detail";
+    detail.textContent=(fast?"1,5× · ":"")+(delta?((delta>0?"−":"+")+fmt(Math.abs(delta))+" mana"):"—");
+    info.append(detail);
     power.append(info);
     for(let j=Math.max(0,clock-6);j<clock;j++)if(r.pos[j])tile(r.pos[j],colors[i]+"75","","white",11);
   });
@@ -73,6 +94,10 @@ function seek(t){
   el("clock").value=clock;
   el("stamp").textContent="Nhịp "+clock+" / "+el("clock").max;
   el("fire").textContent=scene.blasts.filter(b=>b[0]<=clock).length+" / "+scene.goods.length+" kệ bùng";
+  const waves=scene.blasts.filter(([t])=>t===clock);
+  el("waves").textContent=waves.length?
+    "Kệ bùng theo thứ tự trong cùng nhịp · "+waves.map(([,depth,p])=>"Đợt "+(depth+1)+" ("+p.join(", ")+")").join(" · "):
+    "Lửa cách hàng dễ cháy tối đa 1 ô sẽ kích hoạt vùng cháy bán kính 2 ô theo khoảng cách Manhattan.";
   arms.forEach((name,i)=>draw(panels[i],pair[name]));
   if(clock===Number(el("clock").max))stop();
 }
@@ -91,6 +116,7 @@ function load(t){
   }
   seek(t);
 }
+el("radius").onchange=el("sensor").onchange=()=>seek(clock);
 el("play").onclick=()=>{
   if(clock>=Number(el("clock").max))seek(0);
   if(timer===null)timer=setInterval(()=>seek(clock+1),280);
