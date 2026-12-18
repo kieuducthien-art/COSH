@@ -4,9 +4,9 @@ from decimal import Decimal
 
 import numpy as np
 
-from experiments.build_tree import ROOT, cases
+from experiments.build_tree import ROOT, cases, read
 
-STAGES = "pqrstuvwxy"
+STAGES = "pqrstuvwxyz"
 MODES = {"both": None, "pick": "False", "mixed": "True"}
 
 
@@ -31,7 +31,16 @@ def summarize(rows, keys):
                   burned=int(total("burned")), zero=int(total("zero")))
     if "empty_returns" in rows[keys[0]]:
         record.update(empty=int(total("empty_returns")), returns=int(total("returns")))
+    if "multi" in rows[keys[0]] and rows[keys[0]]["policy"][:2] in ("5Y", "5Z"):
+        record.update(multi=int(total("multi")), paired=int(total("paired")),
+                      units=int(total("units")))
     return record
+
+
+def paired_interval(delta, samples):
+    by_seed = np.array(delta, dtype=float).reshape(samples.shape[1], -1).mean(axis=1)
+    limits = np.quantile(by_seed[samples].mean(axis=1), [0.025, 0.975])
+    return limits.round(6).tolist()
 
 
 def build():
@@ -39,6 +48,8 @@ def build():
     common = set.intersection(*(set(rows) for rows in regression.values()))
     control = load("p", "regression", "o")
     result = {"seeds": sorted({int(k[-2]) for k in common})}
+    chains = read("p5z_chains")
+    calibration = read("p5z_calibration")
     if len(common) != 42 or len(result["seeds"]) != 21:
         raise ValueError("Recheck the shared regression cohort and commentary")
     for c, rows in regression.items():
@@ -62,14 +73,30 @@ def build():
             keys = sorted(k for k in new if mixed is None or k[-1] == mixed)
             shared = sorted(k for k in common if mixed is None or k[-1] == mixed)
             delta = [Decimal(new[k]["total"]) - Decimal(old[k]["total"]) for k in keys]
-            by_seed = np.array(delta, dtype=float).reshape(len(seeds), -1).mean(axis=1)
-            interval = np.quantile(by_seed[samples].mean(axis=1), [0.025, 0.975])
-            result.setdefault(mode, []).append(dict(
+            record = dict(
                 label="5" + c.upper(), n=len(keys), seeds=[seeds[0], seeds[-1]],
-                interval=interval.round(6).tolist(),
+                interval=paired_interval(delta, samples),
                 common=summarize(rows, shared),
                 before=summarize(old, keys), after=summarize(new, keys),
-                wins=sum(v > 0 for v in delta), ties=delta.count(0)))
+                wins=sum(v > 0 for v in delta), ties=delta.count(0))
+            if c == "z":
+                group = "all" if mode == "both" else mode
+                for side, label in (("before", "5Y"), ("after", "5Z")):
+                    entry, = [r for r in chains if r["policy"] == label and r["mode"] == group
+                              and r["length"] == "0"]
+                    record[side].update(plans=int(entry["plans"]), complete=int(entry["complete"]))
+                report, = [r for r in calibration if r["mode"] == group and r["band"] == "-1"]
+                if (int(report["count"]), int(report["done"])) != (
+                        record["after"]["plans"], record["after"]["complete"]):
+                    raise ValueError(f"5Z chain counts disagree in {mode}")
+                record["expected"] = float(report["predicted"])
+                record["limits"] = {
+                    metric: paired_interval([Decimal(new[k][field]) - Decimal(old[k][field])
+                                             for k in keys], samples)
+                    for metric, field in (("energy", "mana_used"), ("delivery", "delivered"),
+                                          ("empty", "empty_returns"), ("multi", "multi"))
+                }
+            result.setdefault(mode, []).append(record)
     return result
 
 

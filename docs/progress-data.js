@@ -477,7 +477,10 @@ const progressData = {
         "burned": 0,
         "zero": 0,
         "empty": 5,
-        "returns": 81
+        "returns": 81,
+        "multi": 28,
+        "paired": 22,
+        "units": 56
       },
       "before": {
         "score": 52.354,
@@ -501,10 +504,95 @@ const progressData = {
         "burned": 0,
         "zero": 0,
         "empty": 43,
-        "returns": 358
+        "returns": 358,
+        "multi": 112,
+        "paired": 84,
+        "units": 220
       },
       "wins": 56,
       "ties": 95
+    },
+    {
+      "label": "5Z",
+      "n": 200,
+      "seeds": [
+        470000,
+        470099
+      ],
+      "interval": [
+        -4.648525,
+        -0.524475
+      ],
+      "common": {
+        "score": 67.15714285714286,
+        "delivery": 49.095238095238095,
+        "fills": 56,
+        "energy": 86.04761904761905,
+        "cost": 113.57636706473916,
+        "close": 31,
+        "burned": 0,
+        "zero": 0,
+        "empty": 5,
+        "returns": 84,
+        "multi": 31,
+        "paired": 24,
+        "units": 60
+      },
+      "before": {
+        "score": 50.8675,
+        "delivery": 32.84,
+        "fills": 245,
+        "energy": 64.725,
+        "cost": 112.87931635856296,
+        "close": 180,
+        "burned": 0,
+        "zero": 0,
+        "empty": 36,
+        "returns": 356,
+        "multi": 111,
+        "paired": 87,
+        "units": 218,
+        "plans": 220,
+        "complete": 58
+      },
+      "after": {
+        "score": 48.376,
+        "delivery": 30.925,
+        "fills": 237,
+        "energy": 62.49,
+        "cost": 114.39816933638444,
+        "close": 167,
+        "burned": 0,
+        "zero": 0,
+        "empty": 39,
+        "returns": 355,
+        "multi": 102,
+        "paired": 75,
+        "units": 206,
+        "plans": 144,
+        "complete": 56
+      },
+      "wins": 29,
+      "ties": 125,
+      "expected": 0.3474969,
+      "limits": {
+        "energy": [
+          -4.365,
+          -0.145
+        ],
+        "delivery": [
+          -4.265125,
+          0.245
+        ],
+        "empty": [
+          -0.025,
+          0.050125
+        ],
+        "multi": [
+          -0.11,
+          0.015
+        ]
+      }
     }
   ],
   "pick": [
@@ -961,7 +1049,10 @@ const progressData = {
         "burned": 0,
         "zero": 0,
         "empty": 2,
-        "returns": 23
+        "returns": 23,
+        "multi": 6,
+        "paired": 0,
+        "units": 29
       },
       "before": {
         "score": 33.717,
@@ -985,10 +1076,95 @@ const progressData = {
         "burned": 0,
         "zero": 0,
         "empty": 7,
-        "returns": 79
+        "returns": 79,
+        "multi": 26,
+        "paired": 0,
+        "units": 105
       },
       "wins": 27,
       "ties": 52
+    },
+    {
+      "label": "5Z",
+      "n": 100,
+      "seeds": [
+        470000,
+        470099
+      ],
+      "interval": [
+        -1.813025,
+        2.34905
+      ],
+      "common": {
+        "score": 43.666666666666664,
+        "delivery": 49.333333333333336,
+        "fills": 0,
+        "energy": 56.666666666666664,
+        "cost": 114.86486486486487,
+        "close": 5,
+        "burned": 0,
+        "zero": 0,
+        "empty": 4,
+        "returns": 25,
+        "multi": 7,
+        "paired": 0,
+        "units": 29
+      },
+      "before": {
+        "score": 27.912,
+        "delivery": 30.89,
+        "fills": 0,
+        "energy": 29.78,
+        "cost": 96.40660407898996,
+        "close": 38,
+        "burned": 0,
+        "zero": 0,
+        "empty": 8,
+        "returns": 78,
+        "multi": 24,
+        "paired": 0,
+        "units": 100,
+        "plans": 57,
+        "complete": 15
+      },
+      "after": {
+        "score": 28.139,
+        "delivery": 31.36,
+        "fills": 0,
+        "energy": 32.21,
+        "cost": 102.71045918367346,
+        "close": 41,
+        "burned": 0,
+        "zero": 0,
+        "empty": 11,
+        "returns": 83,
+        "multi": 26,
+        "paired": 0,
+        "units": 102,
+        "plans": 43,
+        "complete": 13
+      },
+      "wins": 10,
+      "ties": 78,
+      "expected": 0.2320084,
+      "limits": {
+        "energy": [
+          -0.15,
+          5.23
+        ],
+        "delivery": [
+          -1.67,
+          2.76
+        ],
+        "empty": [
+          -0.02,
+          0.08
+        ],
+        "multi": [
+          -0.04,
+          0.08
+        ]
+      }
     }
   ],
   "mixed": [
@@ -1445,7 +1621,10 @@ const progressData = {
         "burned": 0,
         "zero": 0,
         "empty": 3,
-        "returns": 58
+        "returns": 58,
+        "multi": 22,
+        "paired": 22,
+        "units": 27
       },
       "before": {
         "score": 70.991,
@@ -1469,10 +1648,95 @@ const progressData = {
         "burned": 0,
         "zero": 0,
         "empty": 36,
-        "returns": 279
+        "returns": 279,
+        "multi": 86,
+        "paired": 84,
+        "units": 115
       },
       "wins": 29,
       "ties": 43
+    },
+    {
+      "label": "5Z",
+      "n": 100,
+      "seeds": [
+        470000,
+        470099
+      ],
+      "interval": [
+        -8.5511,
+        -2.179875
+      ],
+      "common": {
+        "score": 90.64761904761905,
+        "delivery": 48.857142857142854,
+        "fills": 56,
+        "energy": 115.42857142857143,
+        "cost": 112.95433364398882,
+        "close": 26,
+        "burned": 0,
+        "zero": 0,
+        "empty": 1,
+        "returns": 59,
+        "multi": 24,
+        "paired": 24,
+        "units": 31
+      },
+      "before": {
+        "score": 73.823,
+        "delivery": 34.79,
+        "fills": 245,
+        "energy": 99.67,
+        "cost": 118.95214226041294,
+        "close": 142,
+        "burned": 0,
+        "zero": 0,
+        "empty": 28,
+        "returns": 278,
+        "multi": 87,
+        "paired": 87,
+        "units": 118,
+        "plans": 163,
+        "complete": 43
+      },
+      "after": {
+        "score": 68.613,
+        "delivery": 30.49,
+        "fills": 237,
+        "energy": 92.77,
+        "cost": 119.10386442418796,
+        "close": 126,
+        "burned": 0,
+        "zero": 0,
+        "empty": 28,
+        "returns": 272,
+        "multi": 76,
+        "paired": 75,
+        "units": 104,
+        "plans": 101,
+        "complete": 43
+      },
+      "wins": 19,
+      "ties": 47,
+      "expected": 0.3966653,
+      "limits": {
+        "energy": [
+          -10.02025,
+          -4.0
+        ],
+        "delivery": [
+          -7.71,
+          -1.13975
+        ],
+        "empty": [
+          -0.06,
+          0.06
+        ],
+        "multi": [
+          -0.21,
+          -0.02
+        ]
+      }
     }
   ]
 };

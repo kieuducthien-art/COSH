@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>COSH · Hiệu quả đội xe từ 5P đến 5Y</title>
+<title>COSH · Hiệu quả đội xe từ 5P đến 5Z</title>
 <link rel="stylesheet" href="guide.css">
-<link rel="stylesheet" href="charts-5y.css?v=2">
+<link rel="stylesheet" href="charts-5y.css?v=5z">
 </head>
 <body>
 <header>
@@ -14,8 +14,8 @@
 </header>
 <main>
   <div class="hero" id="top">
-    <span class="tag">COSH · 5P → 5Y · Đội ba xe</span>
-    <h1>Tiết kiệm pin có đáng khi giao ít hàng hơn?</h1>
+    <span class="tag">COSH · 5P → 5Z · Đội ba xe</span>
+    <h1>5Z có giúp đội xe hoàn tất nhiều việc hơn?</h1>
     <p id="lead"></p>
   </div>
   <div class="tools">
@@ -24,9 +24,23 @@
       <button data-mode="pick" aria-pressed="false">Chỉ lấy</button>
       <button data-mode="mixed" aria-pressed="false">Lấy + Fill</button>
     </div>
-    <nav aria-label="Trong trang"><a href="#xu-huong">Xu hướng</a><a href="#so-sanh">So sánh</a><a href="#danh-doi">Đánh đổi</a><a href="#phan-tich">10 phiên bản</a></nav>
+    <nav aria-label="Trong trang"><a href="#doi-chieu">5Y → 5Z</a><a href="#xu-huong">Xu hướng</a><a href="#so-sanh">So sánh</a><a href="#danh-doi">Đánh đổi</a><a href="#phan-tich">Chi tiết</a></nav>
   </div>
   <noscript>Bật JavaScript để vẽ biểu đồ từ <a href="https://github.com/kieuducthien-art/COSH/tree/main/results">dữ liệu thí nghiệm</a>.</noscript>
+  <section id="doi-chieu">
+    <span class="tag" id="zSample"></span>
+    <h2>Từ một việc đến cả chuỗi</h2>
+    <p>5Y ước tính khả năng làm xong việc đầu tiên. 5Z nhân xác suất đó với khả năng hoàn tất các việc còn lại sau khi xong việc đầu. Đội cũng tính đường vòng và khả năng hai xe cùng nhắm tới một kệ. 5Z chọn cấu hình theo chế độ làm việc và khoảng cách ban đầu từ lửa đến cửa.</p>
+    <p class="zGuide">Số bên phải mỗi tiêu đề là chênh lệch 5Z trừ 5Y. Số chuyến, kiện hàng, lượt sát người và chuỗi là tổng trên các ca đang xem.</p>
+    <div id="zCompare"></div>
+    <p id="chainResult"></p>
+    <p class="note" id="zReading" aria-live="polite"></p>
+    <details><summary>Đọc số chuyến và khoảng tin cậy</summary>
+      <p>Một chuyến nhiều việc là chuyến xe đã về với ít nhất hai kiện giao hoặc Fill tính chung. Xe có thể hoàn tất hai việc dù chưa làm hết chuỗi dự kiến. Chuyến tay không là chuyến đã về mà không giao hay Fill được kiện nào.</p>
+      <p>Thanh so sánh dùng cùng thang từ 0 trong từng hàng. Chênh lệch lấy 5Z trừ 5Y. Mỗi khoảng tin cậy 95% được tính bằng 10.000 lần lấy mẫu lại theo seed, giữ hai chế độ cùng nhau khi gộp. Khoảng chứa 0 nghĩa là chưa xác định rõ chiều thay đổi.</p>
+      <p id="zLimits"></p>
+    </details>
+  </section>
   <section id="xu-huong">
     <span class="tag" id="sample"></span>
     <h2>Cùng một nhóm ca, đội xe thay đổi thế nào?</h2>
@@ -34,7 +48,7 @@
     <div id="trends"></div>
     <p class="note" id="trendNote"></p>
     <details><summary>Cách chọn ca chung và tính điểm</summary>
-      <p>Chỉ giữ những ca có đủ 10 bản trong các tệp hồi quy, cùng kho rộng 120 ô, ba xe, năm người, lửa gần cửa, mã kịch bản (seed) và chế độ. Bản 5O cho cùng kết quả trên các ca này ở cả 10 tệp. Đây là nhóm nhỏ dùng để kiểm tra lại các tình huống cũ, có thể khác với kết quả trên ca mới.</p>
+      <p>Chỉ giữ những ca có đủ 11 bản trong các tệp hồi quy, cùng kho rộng 120 ô, ba xe, năm người, lửa gần cửa, mã kịch bản (seed) và chế độ. Bản 5O cho cùng kết quả trên các ca này ở cả 11 tệp. Đây là nhóm nhỏ dùng để kiểm tra lại các tình huống cũ, có thể khác với kết quả trên ca mới.</p>
       <p>Điểm ròng = giá trị hàng đã giao về cửa + 20 × số kiện đặt lên kệ (Fill) − 0,1 × mana tiêu thụ − 100 × số xe cháy. Chi phí trên 100 điểm hàng = 100 × tổng mana / (tổng giá trị giao + điểm Fill). Các phép tính dùng số liệu trước khi làm tròn, kể cả ca không xuất xe.</p>
       <p id="seeds"></p>
     </details>
@@ -46,7 +60,7 @@
     <div id="insights" aria-live="polite"></div>
     <div class="legend"><span class="good">Có lợi</span><span class="bad">Bất lợi</span><span>← Giảm &nbsp;│&nbsp; Tăng →</span><span>— Chưa đo hoặc không áp dụng</span></div>
     <div class="matrix" id="matrix"></div>
-    <p class="caption">Mỗi cột dùng một thang đo chung cho 10 hàng. Tỷ lệ tay không bằng số chuyến không giao hàng và không Fill chia cho tổng số chuyến đã về. Cột cuối ghi chênh lệch theo điểm phần trăm. Lượt sát người đếm mỗi xe cách người tối đa một ô trong một tick, còn phụ thuộc vào thời gian hoạt động.</p>
+    <p class="caption">Mỗi cột dùng một thang đo chung cho 11 hàng. Tỷ lệ tay không bằng số chuyến không giao hàng và không Fill chia cho tổng số chuyến đã về. Cột cuối ghi chênh lệch theo điểm phần trăm. Lượt sát người đếm mỗi xe cách người tối đa một ô trong một tick, còn phụ thuộc vào thời gian hoạt động.</p>
     <h3>Điểm ròng cao hơn trong bao nhiêu ca?</h3>
     <p>Mỗi thanh gồm tất cả cặp ca của một lần nâng cấp. Một vài ca mất nhiều điểm có thể kéo trung bình xuống ngay cả khi số ca thắng lớn hơn số ca thua.</p>
     <div class="legend"><span class="good">Cao hơn</span><span class="same">Bằng nhau</span><span class="bad">Thấp hơn</span></div>
@@ -54,7 +68,7 @@
   </section>
   <section id="danh-doi">
     <span class="tag">Ca mới · So với bản liền trước</span>
-    <h2>Phần pin tiết kiệm được có bù đủ điểm giao hàng?</h2>
+    <h2>Điểm ròng thay đổi do đâu?</h2>
     <p class="note" id="scoreNote" aria-live="polite"></p>
     <div class="breakdowns">
       <div>
@@ -83,7 +97,7 @@
   </section>
 </main>
 <footer><a href="#top">↑ Đầu trang</a><a href="charts-5o.html">Xem giai đoạn từ bài toán gốc đến 5O →</a></footer>
-<script src="progress-data.js"></script>
-<script src="charts-5y.js?v=2"></script>
+<script src="progress-data.js?v=5z"></script>
+<script src="charts-5y.js?v=5z"></script>
 </body>
 </html>
