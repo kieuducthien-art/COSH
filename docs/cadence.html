@@ -37,27 +37,42 @@ h2{font-size:22px}canvas{width:100%;display:block;margin:10px 0;background:#f1f6
 </div>
 <div id="waves"></div>
 <div id="panels"></div>
-<div class="legend"><b style="--key:#94a7b2">Kệ</b><b style="--key:#ffcc54">Dễ cháy</b><b style="--key:#e46637">Lửa</b><b style="--key:#283142">Người</b><b style="--key:#09baca">Ô trung gian</b><b style="--key:#006e52">Cửa</b></div>
+<div class="legend"><b style="--key:#94a7b2">Kệ</b><b style="--key:#ffcc54">Dễ cháy</b><b style="--key:#e46637">Lửa</b><b style="--key:#283142">Người</b><b style="--key:#09baca">Ô trung gian</b><b style="--key:#006e52">Cửa</b><b style="--key:#762317">× Xe cháy</b></div>
 <p><small>Mỗi xe có 200 mana. Tăng tốc 1,5× cho phép đi ba ô trong hai nhịp. Nhịp đi hai ô tốn 2 mana, mỗi góc 90° cộng 0,5. Dấu vết hiển thị sáu nhịp gần nhất. Đoạn phát kết thúc sau khi hai đội ngừng chạy và các đợt bùng kết thúc. Các chỉ số tổng kết dùng đủ 360 nhịp. <a href="?seed=690082&tick=9">Xem lần chuyển thành công</a> · <a href="?seed=690051&tick=7">Xem lần chuyển không giao được hàng</a></small></p>
 </main>
 <script>
 const version=new URLSearchParams(location.search).get("version");
 const source=document.createElement("script");
+const incident=version==="incident";
+const crossing=version==="6";
 const current=version==="4";
 const packing=version==="3";
-source.src=current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
+source.src=incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
-  player.src="cadence.js?v=4.1";
+  player.src="cadence.js?v=6";
   document.body.append(player);
 };
-if(current||packing){
+if(incident){
+  document.title="COSH · 5AC.6 trước và sau sửa";
+  document.querySelector("nav a").href="charts.html#kiem-tra-loi-ve";
+  document.querySelector("nav a").textContent="Kết quả 5AC.6";
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page=29";
+  document.querySelector("main p").textContent="Đối chiếu trước và sau khi sửa. Ở kho 750183, theo dõi R1 khi kệ bùng ở nhịp 19. Ở kho 750188, theo dõi R2 khi hai xe cùng về qua lối hẹp ở nhịp 22–25.";
+  const links=document.querySelectorAll("small a");
+  links[0].href="?version=incident&seed=750183&mode=pick&tick=17";
+  links[0].textContent="Kho 750183 · Cụm kệ bùng";
+  links[1].href="?version=incident&seed=750188&mode=mixed&tick=20";
+  links[1].textContent="Kho 750188 · Hai xe về cùng lối";
+  document.body.dataset.seed="750183";
+  document.body.dataset.tick="17";
+}else if(current||packing||crossing){
   const label="5AC."+version;
   document.title="COSH · So sánh 5AB và "+label;
   const chart=document.querySelector("nav a");
-  chart.href=current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
-  if(current)chart.textContent="Kết quả 2.000 lượt";
-  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(current?"20":"17");
+  chart.href=crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
+  if(current||crossing)chart.textContent="Kết quả 2.000 lượt";
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(crossing?"26":current?"20":"17");
   const intro=document.querySelector("main p");
   intro.textContent=intro.textContent.replace("5AC.2",label);
 }

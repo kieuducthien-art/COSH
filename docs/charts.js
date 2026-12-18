@@ -316,25 +316,44 @@ groupRange.onchange=renderGroup;
 renderGroup();
 
 // The development cohort is included in "all". Never pool its totals twice.
-function startShortComparison(){
-  const split=byId("shortSplit"), gap=byId("shortGap");
+function startFilteredComparison(id, data, label, prior){
+  const split=byId(id+"Split"), gap=byId(id+"Gap");
   for(let d=13; d<=18; d++) gap.add(new Option(d+" ô",String(d)));
   let mode="both";
   const render=()=>{
-    const cohort=shortData[split.value][gap.value];
-    followUpChart(mode,"short",cohort,"5AC.5");
+    const cohort=data[split.value][gap.value];
+    followUpChart(mode,id,cohort,label);
     const {rows}=cohort[mode];
     const change=key=>{
-      const value=rows["5AC.5"][key]-rows["5AC.4"][key];
+      const value=rows[label][key]-rows[prior][key];
       return (value>0?"+":"")+fmt(value);
     };
+    if(id==="crossing"){
+      const watch=byId("crossingWatch"), seeds=byId("crossingSeed");
+      watch.hidden=split.value!=="fresh";
+      if(!watch.hidden){
+        const previous=seeds.value;
+        seeds.replaceChildren(...cohort.seeds.map(seed=>new Option(seed,seed)));
+        if(cohort.seeds.includes(Number(previous))) seeds.value=previous;
+        const replay=byId("crossingLink"), selected=mode==="pick"?"pick":"mixed";
+        replay.textContent="Xem 5AB và 5AC.6 · "+(selected==="pick"?"Chỉ lấy":"Lấy + fill")+" →";
+        seeds.onchange=()=>{replay.href="cadence.html?version=6&mode="+selected+"&seed="+seeds.value+"&tick=0";};
+        seeds.onchange();
+      }
+      const rate=row=> {
+        const points=row.delivered+20*row.fills;
+        return points?fmt(100*row.mana_used/points,2):"–";
+      };
+      byId("crossingRate").textContent="Mana trên 100 điểm hàng · 5AC.6 dùng "+rate(rows[label])+", 5AB dùng "+rate(rows["5AB"])+".";
+    }
     const pieces=[change("delivered")+" điểm giao"];
     if(mode!=="pick") pieces.push(change("fills")+" kiện fill");
     pieces.push(change("empty_returns")+" chuyến rỗng",change("mana_used")+" mana",change("total")+" điểm tổng");
-    byId("shortChange").textContent=pieces.join(" · ")+".";
+    byId(id+"Change").textContent=pieces.join(" · ")+".";
   };
-  for(const b of byId("shortMode").children)b.onclick=()=>{mode=b.dataset.mode;render();};
+  for(const b of byId(id+"Mode").children)b.onclick=()=>{mode=b.dataset.mode;render();};
   gap.onchange=split.onchange=render;
   render();
 }
-startShortComparison();
+startFilteredComparison("short",shortData,"5AC.5","5AC.4");
+startFilteredComparison("crossing",crossingData,"5AC.6","5AC.5");

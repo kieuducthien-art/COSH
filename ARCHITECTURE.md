@@ -593,3 +593,24 @@ python -m pytest -q -p no:cacheprovider tests/test_short_p5ac.py tests/test_cade
 - [Sổ chuyển việc](experiments/short_events_p5ac.py) mô phỏng lại những ca có chuyển, đối chiếu với bảng đã đo và kiểm tra mỗi món chỉ giao một lần. Chỉ cộng giá trị đã về tới cửa. Các lượt tái lập không tính thêm vào cỡ mẫu.
 - [Lệnh tổng hợp](experiments/publish_short_p5ac.py) ghép từng cặp seed và chế độ. Các mốc 5O, 5S và 5AB lấy từ sáu bảng lịch sử. 5AC.4 dùng bản đã sửa trong `group_check` và `group_test`, tránh lấy bản thử cũ ở 730000–730199. Lệnh kiểm tra đủ năm chính sách, số kệ bùng, số lần lan dây chuyền và khoảng cách lửa trước khi xuất bảng, không chọn chính sách theo kết quả từng seed.
 - [Dashboard](docs/charts.html#kiem-tra-ngan) cho phép lọc theo chế độ, khoảng cách và bộ kịch bản. Toàn bộ kịch bản từng dùng trước đó nên kết quả chỉ phản ánh kiểm tra hồi quy. Báo cáo được tạo bằng lệnh trong thư mục gốc repo, cần Playwright và Chrome.
+
+<a id="crossing-5ac"></a>
+## Tái lập đợt 6 và kiểm tra chuyển việc
+
+```powershell
+python -m experiments.crossing_p5ac guard
+python -m experiments.crossing_p5ac pilot
+python -m experiments.crossing_p5ac check
+python -m experiments.crossing_p5ac test
+python -m experiments.publish_crossing_p5ac
+python -m experiments.replay_cadence_p5ac --incidents
+python -m experiments.replay_cadence_p5ac --crossing
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider tests/test_crossing_p5ac.py
+```
+
+- [Hai đợt kiểm tra](experiments/crossing_p5ac.py) dùng chung trọng số và cách chọn chính sách. Lệnh guard chạy lại 200 kho 760000–760199 có ba lỗi đường về. Lệnh pilot đối chiếu hai phiên bản trước và sau khi sửa lỗi ở 200 kho từ 750000 đến 750199. Sau đó chạy hồi quy trên 1.160 kho cũ. Lệnh test chạy lại cả năm bản trên 200 kho mới từ 770000 đến 770199, mỗi kho có hai chế độ. Mỗi lệnh kiểm tra xe cháy, pin cạn, hành trình chưa xong, xung đột và đổi chỗ. Kiểm tra cả ô trung gian của nhịp tăng tốc.
+- [Điều phối](src/planners/rl_dqn/crossing_time.py) dùng ba mạng đã học từ 5AC cho chế độ chỉ lấy và 5AC.4 cho lấy + fill. Nếu có hàng dễ cháy cách mép trên tối đa ba ô thì dùng quy tắc xuất xe 5AC.5. Các kho khác xét khoảng cách đến hai mép ở lần xuất xe muộn, giới hạn việc mới ở 26 bước và đánh giá biên an toàn khi đi qua vùng nguy hiểm. Quy tắc được chọn từ vị trí hàng dễ cháy lúc bắt đầu.
+- Nếu nhiệm vụ nằm trong kế hoạch của một xe khác còn sức chứa, lấy phần đường vòng của xe đó trừ chi phí tăng thêm của xe nhận, giới hạn chênh lệch trong [−18, 18] và nhân 0,52 để điều chỉnh điểm. Chỉ áp dụng cho xe nhận đang trên sàn. Kế thừa bộ kiểm tra lợi ích ròng của 5AB. Việc có giá ròng không dương bị loại.
+- [Tổng hợp](experiments/publish_crossing_p5ac.py) kiểm tra đủ cặp, đối soát sổ chuyển, mana và tổng điểm. Ước lượng khoảng tin cậy 95% bằng 5.000 mẫu bootstrap ghép cặp trên kho, gộp hai chế độ trước khi lấy mẫu. Lịch sử và thử nghiệm độc lập hiển thị riêng.
+- [Phát lại](docs/cadence.html?version=6) mô phỏng lại cặp 5AB và 5AC.6 rồi đối chiếu các chỉ số với bảng thử trước khi xuất. Không tính lần dựng phát lại vào cỡ mẫu. Lệnh tạo báo cáo dùng Playwright với Chrome.

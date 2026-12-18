@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COSH · Biểu đồ hiệu quả từ bài toán gốc đến 5AC</title>
 <link rel="stylesheet" href="guide.css">
-<link rel="stylesheet" href="charts.css?v=5ac5">
+<link rel="stylesheet" href="charts.css?v=5ac6">
 </head>
 <body>
 <header>
@@ -22,7 +22,7 @@
     <a href="charts-5o.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">Gốc → 5O · So sánh riêng ↗</a>
     <a href="charts-5y.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">5P → 5AA · Phân tích đánh đổi ↗</a>
     <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
-    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
+    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-loi-ve">5AC.6 · Lối về</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
   </nav>
   <noscript>Bật JavaScript để xem biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc kết quả thí nghiệm</a>.</noscript>
   <section id="doi">
@@ -59,6 +59,45 @@
     </details>
     <a class="more" href="tree.html#doi-xe">Xem số liệu từng phiên bản và số cặp ca →</a>
   </section>
+    <section id="kiem-tra-loi-ve">
+      <div class="heading">
+        <div><span class="tag">5AC.6 · Ba xe · Lửa cách cửa 13–18 ô</span><h2>Chuyển đơn có rút ngắn đường về?</h2></div>
+        <div class="switch" id="crossingMode" role="group" aria-label="Chế độ đợt sáu">
+          <button data-mode="both" aria-pressed="true">Cả hai</button>
+          <button data-mode="pick" aria-pressed="false">Chỉ lấy</button>
+          <button data-mode="mixed" aria-pressed="false">Lấy + fill</button>
+        </div>
+      </div>
+      <p>Khi kệ dễ cháy cách mép trên tối đa ba ô, đội giữ quy tắc chuyến ngắn 5AC.5. Ở các kho còn lại, xe ước lượng lúc đi qua hành lang có thể bị chặn. Khi một xe đang chạy cân nhắc nhận đơn dự kiến của xe khác, nó so quãng đường hai xe có thể tiết kiệm và chi phí chuyển việc.</p>
+      <div class="shortFilters">
+        <label>Bộ kịch bản
+          <select id="crossingSplit">
+            <option value="fresh">Độc lập · 200 kho mới</option>
+            <option value="known">Hồi quy · 1.160 kho cũ</option>
+          </select>
+        </label>
+        <label>Lửa cách cửa lúc đầu
+          <select id="crossingGap"><option value="all">Tất cả · 13–18 ô</option></select>
+        </label>
+      </div>
+      <div id="crossingWatch"><label>Phát lại kho độc lập <select id="crossingSeed"></select></label> <a id="crossingLink" href="cadence.html?version=6">Xem 5AB và 5AC.6 cùng nhịp →</a></div>
+      <details><summary>Các sự cố đã phát hiện khi thử nghiệm</summary>
+        <p>Ở kho 750183, một xe đi vào vùng kệ sắp bùng cháy. Ở kho 750188, hai xe cùng quay lại qua hành lang hẹp, một xe phải nhường và gặp lửa. Đội đã thêm kiểm tra đường đi bên cạnh kệ và giảm ưu tiên cho đơn dễ gây ùn xe. Bộ tiếp theo phát hiện ba sự cố khi khe thoát khép lại. Xe nay kiểm tra thêm thời gian thoát và giới hạn nâng hàng gần cụm sắp cháy. Hai bộ này tách riêng khỏi 200 kho dùng để đánh giá sau sửa.</p>
+        <a href="cadence.html?version=incident&amp;seed=750183&amp;mode=pick&amp;tick=17">Xem xe tránh vùng bùng cháy</a> ·
+        <a href="cadence.html?version=incident&amp;seed=750188&amp;mode=mixed&amp;tick=20">Xem hai xe qua lối hẹp</a> ·
+        <a href="bao-cao-5ac.pdf#page=29">Kết quả trước và sau sửa, trang 29–30</a>
+      </details>
+      <p id="crossingVerdict" class="callout" aria-live="polite"></p>
+      <div class="grid" id="crossingBars"></div>
+      <div class="notes two">
+        <div><h3>Thay đổi so với 5AC.5</h3><p id="crossingChange"></p><p id="crossingRate"></p></div>
+        <div><h3>Tránh người và bảo vệ xe</h3><p id="crossingSafety"></p><p id="crossingRelay"></p></div>
+      </div>
+      <p>Điểm hàng bằng giá trị giao cộng 20 điểm mỗi kiện fill. Đọc cả tổng mana và chi phí trên 100 điểm hàng để thấy tác động của số chuyến. Mỗi kịch bản có hai chế độ. Các bản cùng gặp một diễn biến lửa, tồn kho và người đi lại.</p>
+      <a class="more" href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_crossing_summary.csv">Tổng hợp theo khoảng cách →</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_crossing_test.csv">Từng lượt độc lập</a> ·
+      <a href="bao-cao-5ac.pdf#page=26">Báo cáo và khoảng tin cậy</a>
+    </section>
     <section id="kiem-tra-ngan">
       <div class="heading">
         <div><span class="tag">5AC.5 · Thử nghiệm trên các ca cũ</span><h2>Có nên cho xe hoàn tất chuyến ngắn?</h2></div>
@@ -343,10 +382,11 @@
 </main>
 <footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5AC →</a></footer>
 <script src="tree-data.js?v=5ac"></script>
+<script src="crossing-data.js"></script>
 <script src="short-data.js"></script>
 <script src="group-data.js"></script>
 <script src="packing-data.js"></script>
 <script src="cadence-data.js"></script>
-<script src="charts.js?v=5ac5"></script>
+<script src="charts.js?v=5ac6"></script>
 </body>
 </html>

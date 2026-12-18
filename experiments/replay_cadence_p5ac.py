@@ -47,13 +47,18 @@ def pack(data):
     )
 
 
-def replay(seed, algorithm=candidate, label="5AC.2"):
+def replay(seed, algorithm=candidate, label="5AC.2", *, pilot=False):
     c = make_case(seed)
     cases = {}
     for key in ("mixed", "pick"):
         if key == "pick":
             c.incoming = {}
-        cases[key] = {"5AB": pack(prev.evaluate(c)), label: pack(algorithm(c))}
+        comparison = (
+            {"5AC.6-pilot": pack(algorithm(c, pilot=True))}
+            if pilot
+            else {"5AB": pack(prev.evaluate(c))}
+        )
+        cases[key] = {**comparison, label: pack(algorithm(c))}
     stop = max(
         len(r["pos"]) for scene in cases.values() for arm in scene.values() for r in arm["robots"]
     )
@@ -70,8 +75,8 @@ def replay(seed, algorithm=candidate, label="5AC.2"):
     return seed, cases
 
 
-def export(test, seeds, label, algorithm, destination):
-    job = partial(replay, algorithm=algorithm, label=label.split()[0])
+def export(test, seeds, label, algorithm, destination, *, pilot=False):
+    job = partial(replay, algorithm=algorithm, label=label.split()[0], pilot=pilot)
     expected = pd.read_csv(test).set_index(["seed", "mixed", "policy"])
     with ProcessPoolExecutor(8) as pool:
         runs = {}
@@ -91,4 +96,32 @@ def export(test, seeds, label, algorithm, destination):
 
 
 if __name__ == "__main__":
-    export(TEST, FRESH, LABEL, candidate, REPLAY)
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--crossing", action="store_true")
+    parser.add_argument("--incidents", action="store_true")
+    args = parser.parse_args()
+    if args.incidents:
+        from experiments import crossing_p5ac as crossing
+
+        export(
+            crossing.PILOT_FILE,
+            [750183, 750188],
+            crossing.LABEL,
+            crossing.evaluate,
+            ROOT / "docs/crossing-incidents.js",
+            pilot=True,
+        )
+    elif args.crossing:
+        from experiments import crossing_p5ac as crossing
+
+        export(
+            crossing.TEST,
+            crossing.FRESH,
+            crossing.LABEL,
+            crossing.evaluate,
+            ROOT / "docs/crossing-runs.js",
+        )
+    else:
+        export(TEST, FRESH, LABEL, candidate, REPLAY)

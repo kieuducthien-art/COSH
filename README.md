@@ -4,13 +4,29 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
+**5AC.6 · Điều phối ba xe khi lửa cách cửa 13–18 ô** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-loi-ve) · [Phát 5AB và 5AC.6](https://kieuducthien-art.github.io/COSH/cadence.html?version=6) · [Báo cáo 30 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#crossing-5ac)
+
+Đợt này dùng lại các mạng Double-DQN đã học, xét thêm thời gian thoát qua hành lang và ước lượng đường vòng của cả hai xe khi chuyển đơn. Trên 200 kho mới, mỗi kho chạy chỉ lấy và lấy + fill, 5AC.6 không ghi nhận xung đột, xe cháy hay cạn pin. Xe đổi hướng tránh người 343 lần. Pin thấp nhất còn 117/200. Có 90 trong 101 lượt chuyển việc giao thành công, đóng góp 2.786 điểm đã nằm trong tổng giao.
+
+| Bản, 400 lượt mỗi bản | Giá trị giao | Kiện fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 18.727 | 570 | 228 | 42.515,5 | 62 | 1 | 19.675,45 |
+| 5S | 15.742 | 530 | 219 | 35.932,5 | 35 | 0 | 19.248,75 |
+| 5AB | 12.733 | 511 | 103 | 28.579 | 19 | 1 | 18.195,1 |
+| 5AC.5 | 15.868 | 506 | 77 | 26.633,5 | 1 | 0 | 23.224,65 |
+| 5AC.6 | 14.839 | 501 | 80 | 25.256 | 0 | 0 | 22.333,4 |
+
+So với 5AB, 5AC.6 tăng 2.106 điểm giao và tiết kiệm 3.323 mana, giảm 23 chuyến rỗng nhưng fill ít hơn 10 kiện. So với 5AC.5, đội tiết kiệm 1.377,5 mana nhưng giao ít hơn 1.029 điểm và giảm 5 kiện fill. **Chưa vượt 5O về giao hoặc 5S về fill.** Chênh lệch lần lượt là −3.888 điểm và −29 kiện. [Từng lượt](results/p5ac_crossing_test.csv) · [Khoảng tin cậy theo kho](results/p5ac_crossing_intervals.csv) · [Sổ chuyển việc](results/p5ac_crossing_events.csv)
+
+Xem lại [kệ bùng khi R1 nhận thêm đơn](https://kieuducthien-art.github.io/COSH/cadence.html?version=incident&seed=750183&mode=pick&tick=17) và [R2 bị kẹt khi hai xe cùng qua lối hẹp](https://kieuducthien-art.github.io/COSH/cadence.html?version=incident&seed=750188&mode=mixed&tick=20). Hai ca này thuộc bộ tìm lỗi, tách riêng khỏi 400 lượt độc lập.
+
 **5AC.5 · Kiểm tra hồi quy** · [Dashboard 1.160 kịch bản](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-ngan) · [Báo cáo trang 24–25](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=24) · [Đối chiếu theo khoảng cách](results/p5ac_short_pooled.csv) · [Cách chạy](ARCHITECTURE.md#short-5ac)
 
 5AC.5 xét hai đường ngắn khi một chuyến gần cửa bị từ chối. Đội dùng trọng số gốc 5AC khi chỉ lấy, trọng số 5AC.4 khi lấy và fill. Trên 2.320 lượt cũ mỗi bản, 5AC.5 giao 83.385 điểm, fill 3.072 kiện, về tay không 471 chuyến và dùng 154.113 mana. So với 5AB, đội tăng 14.524 điểm giao, tăng 63 kiện fill và giảm 97 chuyến tay không, 5.078,5 mana. Không có xe 5AC.5 cháy, cạn pin hay va chạm trong bộ này.
 
 So với 5AC.4 trên đúng các ca đó, 5AC.5 giao thêm 2.817 điểm và thêm tám kiện fill, dùng thêm 4.635 mana và tăng 12 chuyến rỗng. Để ngang 5O còn thiếu 19.840 điểm giao, để ngang 5S còn thiếu 65 kiện fill. Phần dưới giữ kết quả độc lập đợt bốn để đọc riêng với bộ hồi quy.
 
-**5AC · Đợt 4** · [Dashboard và bảng từng ca](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhom) · [Phát lại hai đội](https://kieuducthien-art.github.io/COSH/cadence.html?version=4&seed=740001&tick=6) · [Báo cáo 25 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Thuật toán](GIAI_PHAU.md#nhom-5ac) · [Tái lập](ARCHITECTURE.md#nhom-5ac)
+**5AC · Đợt 4** · [Dashboard và bảng từng ca](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhom) · [Phát lại hai đội](https://kieuducthien-art.github.io/COSH/cadence.html?version=4&seed=740001&tick=6) · [Báo cáo đợt 4, tr. 20–23](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Thuật toán](GIAI_PHAU.md#nhom-5ac) · [Tái lập](ARCHITECTURE.md#nhom-5ac)
 
 Ba xe cùng dùng một cửa, năm người di chuyển và lửa khởi phát cách cửa 13–18 ô. Kệ dễ cháy ở cách lửa tối đa một ô bùng trong bán kính hai ô Manhattan. Xe có thể đi ba ô trong hai nhịp. Nhịp đi hai ô dùng 2 mana, thêm 0,5 cho mỗi góc xoay 90°. Có thể bật vùng nhận biết người và vùng bùng cháy trên bản phát lại.
 

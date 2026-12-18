@@ -4,7 +4,8 @@ const colors=["#1c5fa4","#8832a6","#007366"], params=new URLSearchParams(locatio
 const sample=Object.values(cadenceRuns.runs)[0].mixed;
 const arms=Object.keys(sample), panels=[];
 // Resolve links from actual outcomes so examples cannot drift when data changes.
-if(arms[1]==="5AC.3"||arms[1]==="5AC.4"){
+const isIncident=arms[0]==="5AC.6-pilot";
+if(!isIncident && (arms[1]==="5AC.3"||arms[1]==="5AC.4"||arms[1]==="5AC.6")){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));
@@ -18,10 +19,11 @@ if(arms[1]==="5AC.3"||arms[1]==="5AC.4"){
 let scene,pair,clock=0,timer=null,w,h;
 for(const seed of Object.keys(cadenceRuns.runs))el("seed").add(new Option(seed,seed));
 el("seed").value=Object.hasOwn(cadenceRuns.runs,params.get("seed"))?params.get("seed"):document.body.dataset.seed||"690082";
-el("mode").value=params.get("mode")==="pick"?"pick":"mixed";
+el("mode").value=(params.get("mode")==="pick"|| (isIncident&&!params.has("mode")&&el("seed").value==="750183"))?"pick":"mixed";
 for(const name of arms){
   const box=document.createElement("article");
-  box.innerHTML='<h2>'+name+'</h2><div class="summary"></div><canvas role="img" aria-label="Khu vực cửa kho '+name+'"></canvas><div class="power"></div><div class="transfer"></div>';
+  const title=isIncident?(name===arms[0]?'Trước sửa':'Sau sửa'):name;
+  box.innerHTML='<h2>'+title+'</h2><div class="summary"></div><canvas role="img" aria-label="Khu vực cửa kho '+name+'"></canvas><div class="power"></div><div class="transfer"></div>';
   el("panels").append(box);panels.push(box);
 }
 function draw(box,arm){
@@ -79,7 +81,11 @@ function draw(box,arm){
     for(let j=Math.max(0,clock-6);j<clock;j++)if(r.pos[j])tile(r.pos[j],colors[i]+"75","","white",11);
   });
   for(const [t,,p] of arm.boost)if(t===clock)tile(p,"#09baca","","white",5);
-  arm.robots.forEach((r,i)=>{if(r.pos[clock])tile(r.pos[clock],colors[i],String(i+1));});
+  arm.robots.forEach((r,i)=>{
+    if(!r.pos[clock])return;
+    if(r.burns.includes(clock))tile(r.pos[clock],"#762317","×","#ffebba");
+    else tile(r.pos[clock],colors[i],String(i+1));
+  });
   box.querySelector(".summary").textContent=`Đã giao ${total} điểm · ${fills} fill · ${burns} xe cháy`;
   const moves=arm.transfers.filter(e=>e[0]<=clock);
   box.querySelector(".transfer").textContent=moves.length?moves.map(([t,a,b,end,value,net])=>
@@ -125,5 +131,9 @@ el("play").onclick=()=>{
 el("stop").onclick=stop;
 el("clock").oninput=e=>{stop();seek(Number(e.target.value));};
 el("next").onclick=()=>{stop();seek(clock+1);};
-el("seed").onchange=el("mode").onchange=()=>load(0);
+el("mode").onchange=()=>load(0);
+el("seed").onchange=()=>{
+  if(isIncident)el("mode").value=el("seed").value==="750183"?"pick":"mixed";
+  load(0);
+};
 load(Number(params.get("tick")??(params.has("seed")?0:document.body.dataset.tick??9)));
