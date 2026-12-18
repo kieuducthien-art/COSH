@@ -4,7 +4,23 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.7 · Ba xe và thời điểm nhận thêm đơn** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-thoi-gian) · [Phát 5AB và 5AC.7](https://kieuducthien-art.github.io/COSH/cadence.html?version=7) · [Báo cáo 33 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#window-5ac)
+**5AC.8 · Ba xe chọn đơn ở lối hẹp** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-hanh-lang) · [Phát 5AB và 5AC.8](https://kieuducthien-art.github.io/COSH/cadence.html?version=8) · [Báo cáo 37 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#lane-5ac)
+
+5AC.8 huấn luyện thêm ba mạng Double-DQN trong 384 lượt, mở rộng trạng thái phân công với 12 đặc trưng về tuyến đường và chi phí. Khi lấy + fill ở kho có toàn bộ hàng dễ cháy cách mép trên hơn ba ô, bộ điều phối giữ chính sách 5AC.7. Trên 200 kho độc lập từ 790000 đến 790199, mỗi kho chạy hai chế độ. 5AC.8 ghi nhận 0 xung đột và 240 lần đổi hướng tránh người. Pin thấp nhất còn 122/200. Xe nhận đã giao thành công 86/99 lượt chuyển, đóng góp 2.660 điểm trong tổng giao.
+
+| Bản, 400 lượt mỗi bản | Giá trị giao | Kiện fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 18.281 | 570 | 268 | 43.009,5 | 44 | 0 | 20.980,05 |
+| 5S | 13.927 | 538 | 253 | 35.533,5 | 34 | 0 | 17.733,65 |
+| 5AB | 11.875 | 532 | 110 | 27.942,5 | 18 | 0 | 17.920,75 |
+| 5AC.7 | 12.872 | 535 | 87 | 25.212 | 0 | 0 | 21.050,8 |
+| 5AC.8 | 13.234 | 547 | 101 | 26.482 | 0 | 0 | 21.525,8 |
+
+Chênh lệch của 5AC.8 so với 5AB là +1.359 điểm giao, +15 kiện fill, -9 chuyến rỗng và -1.460,5 mana. So với 5O, giá trị giao chênh -5.047 điểm. So với 5S, fill chênh +9 kiện. [Từng lượt](results/p5ac_lane_test.csv) · [Khoảng tin cậy](results/p5ac_lane_intervals.csv) · [Sổ chuyển việc](results/p5ac_lane_events.csv)
+
+So với [cùng bộ quy tắc trước khi học thêm](results/p5ac_lane_frozen.csv), bản đã học giao thêm 276 điểm và dùng thêm 36 mana. Số kiện fill và số chuyến rỗng giữ nguyên. Khoảng tin cậy 95% của chênh lệch fill so với 5S, số chuyến rỗng và mana so với 5AB đều chứa 0. Chưa thể kết luận ba cải thiện này sẽ lặp lại trên các kho mới.
+
+**5AC.7 · Ba xe và thời điểm nhận thêm đơn** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-thoi-gian) · [Phát 5AB và 5AC.7](https://kieuducthien-art.github.io/COSH/cadence.html?version=7) · [Báo cáo trang 31–33](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#window-5ac)
 
 5AC.7 giữ trọng số Double-DQN của đợt 6 và điều chỉnh cách xuất xe, kiểm tra từng chặng và định giá đơn khi lửa gần kệ. Trên 200 kho độc lập từ 780000 đến 780199, mỗi kho chạy hai chế độ. 5AC.7 ghi nhận 0 xung đột và 203 lần đổi hướng tránh người. Pin thấp nhất còn 120/200. Xe nhận đã giao thành công 85/91 lượt chuyển, đóng góp 2.911 điểm trong tổng giao.
 

@@ -633,3 +633,24 @@ python -m pytest -q tests/test_window_p5ac.py tests/test_crossing_p5ac.py
 - [WindowVehicle và WindowDispatch](src/planners/rl_dqn/window.py) dùng mạng đã huấn luyện của 5AC ở chế độ chỉ lấy và của 5AC.4 ở chế độ lấy + fill. Thay đổi ở lớp điều phối, giới hạn đi sâu, ước tính thời điểm qua lối hẹp và kiểm tra đường bên cạnh người. [RetryRoute](src/planners/rl_dqn/crossing_time.py) dùng chung phần tìm lối thay thế giữa hai đợt, giữ riêng ngưỡng thời gian.
 - [Bộ thử](experiments/window_p5ac.py) chạy 1.360 kho có đối chứng và 400 kho để kiểm tra sự cố. Cả 1.760 kho đều đã biết. Đánh giá độc lập dùng 780000–780199, mỗi kho chạy hai chế độ cho 5O, 5S, 5AB, 5AC.6 và 5AC.7. Mỗi bản gặp cùng một môi trường. Tăng tốc chỉ áp dụng cho các bản 5AC theo chính sách của chúng.
 - [Tổng hợp](experiments/publish_window_p5ac.py) kiểm tra khóa kho và chế độ, sổ chuyển việc, mana, điểm số, sự cố và tính khoảng tin cậy theo kho. Bộ kiểm tra sự cố tách riêng khỏi bảng năm bản. [Phát lại](docs/cadence.html) đối chiếu kết quả từng xe với CSV trước khi ghi `window-runs.js`. Mở với `?version=7`. Báo cáo dùng Chrome qua Playwright.
+
+<a id="lane-5ac"></a>
+
+## 5AC.8 · Định giá đơn gần cửa và lối hẹp
+
+- [Huấn luyện](experiments/train_lane_p5ac.py) bắt đầu từ ba mạng 5AC.4. Lớp ẩn phân công nhận thêm 12 đầu vào, khởi tạo trọng số mới bằng 0. Các ca 802000–802383 được chia đều cho hai chế độ. Đánh giá ba mốc 128, 256, 384 trên 48 kho 803000–803047. Cả ba mốc dùng cùng tập xác thực.
+- [Chính sách](src/planners/rl_dqn/lane_value.py) dùng các phương án đường đi và đường về, vị trí hàng dễ cháy đã đăng ký và lửa quan sát hiện tại. Khi xe ở cửa, giảm ưu tiên cho chuyến fill có nguy cơ bị thu hồi ở lối hẹp. Đơn lấy ngắn có thể được miễn chờ tồn kho nếu giá trị đủ lớn so với chi phí. Khi có nguy cơ mất lối, xe tránh đổi đơn hoặc đi sâu thêm.
+- [Triển khai](experiments/lane_p5ac.py) thêm giới hạn sau huấn luyện. Khi lấy + fill và không có cụm dễ cháy nào cách mép trên tối đa ba ô, dùng lại 5AC.7. Cả hai nhánh của so sánh trước và sau học cùng dùng quy tắc này. Ở ca chỉ lấy và các ca hỗn hợp còn lại, dùng trọng số 5AC.4 mở rộng cho đối chứng và trọng số mới cho 5AC.8.
+- [Tổng hợp](experiments/publish_lane_p5ac.py) ghép theo kho và chế độ. 1.560 kho cũ có đủ đối chứng, 400 kho riêng để phát hiện lỗi. 200 kho 790000–790199 dùng cho đợt độc lập, gồm 2.000 lượt so sánh chính và 400 lượt giữ trọng số ban đầu. Không cộng lượt của bản trước học vào tổng số kiện giao của bản sau học.
+
+Chạy từ thư mục gốc. Có thể bỏ qua lệnh đầu nếu dùng ba tệp `data/checkpoints/lane_*.npz` đã lưu. Lệnh cuối sử dụng Chrome qua Playwright để kết xuất báo cáo.
+
+```powershell
+python -m experiments.train_lane_p5ac
+python -m experiments.lane_p5ac check
+python -m experiments.lane_p5ac test
+python -m experiments.publish_lane_p5ac
+python -m experiments.lane_p5ac replay
+python -m pytest -q tests/test_lane_p5ac.py tests/test_window_p5ac.py
+python -m experiments.report_p5ac
+```

@@ -365,3 +365,11 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - [200 kho độc lập](results/p5ac_window_test.csv), 2.000 lượt cho năm bản. Chênh lệch của 5AC.7 so với 5AB là +2.208 điểm giao, +13 kiện fill, -33 chuyến rỗng và -2.426,5 mana. So với 5O, giá trị giao chênh -3.077 điểm. So với 5S, fill chênh -5 kiện.
 - Thêm lọc theo khoảng cách và chế độ trên dashboard, phát lại 5AB và 5AC.7 đồng bộ và cập nhật báo cáo ở trang 1 và 31–33.
 - 456 kiểm thử hiện có và 14 kiểm thử mới đều đạt. Chrome đã kiểm tra 42 tổ hợp bộ lọc, liên kết theo mã kho, phát, dừng, bước tiếp, cảm biến, tăng tốc và hiển thị trên màn hình hẹp.
+
+## 18-12-2026 · 5AC.8 · Ước lượng giá trị đơn ở lối hẹp
+
+- [Huấn luyện](results/p5ac_lane_training.csv) từ trọng số 5AC.4 trong 384 lượt. [Xác thực](results/p5ac_lane_validation.csv) ba mốc trên cùng 48 kho. Mốc 384 có tổng điểm trung bình cao nhất. Khi triển khai, xe kiểm tra nguy cơ lửa cắt lối về trước lúc nhận việc và hạn chế đi sâu khi đã có hàng.
+- [3.920 lượt hồi quy](results/p5ac_lane_check.csv) không ghi nhận xe cháy, cạn pin hoặc xung đột. Trong đó 3.120 lượt đủ đối chứng. 5AC.8 giao 113.634 điểm, thấp hơn 5O 25.455 điểm và fill 4.197 kiện, hơn 5S 9 kiện.
+- [200 kho độc lập](results/p5ac_lane_test.csv) có 2.000 lượt so sánh và [400 lượt đối chứng trước học](results/p5ac_lane_frozen.csv). Chênh lệch của 5AC.8 so với 5AB là +1.359 điểm giao, +15 kiện fill, -9 chuyến rỗng và -1.460,5 mana. So với 5O, giá trị giao chênh -5.047 điểm. So với 5S, fill chênh +9 kiện. So với 5AC.7, giao thêm 362 điểm và fill thêm 12 kiện, tăng 14 chuyến rỗng và 1.270 mana.
+- Khi giữ nguyên quy tắc và chỉ đổi trọng số, giá trị giao tăng 276 điểm, mana tăng 36. Lấy mẫu lại 5.000 lần theo kho, khoảng 95% cho phần giao tăng thêm do đổi trọng số là 0,54–2,41 điểm mỗi kho. Số kiện fill và số chuyến rỗng giữ nguyên.
+- Thêm dashboard theo chế độ và khoảng cách lửa, phát lại 5AB và 5AC.8 đồng bộ cho 200 kho, bổ sung trang 34–37 và cập nhật trang tổng quan báo cáo. [Hướng dẫn tái lập](ARCHITECTURE.md#lane-5ac).

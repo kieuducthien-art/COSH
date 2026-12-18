@@ -328,7 +328,20 @@ function startFilteredComparison(id, data, label, prior){
       const value=rows[label][key]-rows[prior][key];
       return (value>0?"+":"")+fmt(value);
     };
-    if(id==="crossing"||id==="window"){
+    if(id==="lane"){
+      const before=cohort[mode].before;
+      byId("laneStudy").hidden=!before;
+      if(before){
+        const diff=key=>{
+          const v=rows[label][key]-before[key];
+          return (v>0?"+":"")+fmt(v);
+        };
+        byId("laneLearning").textContent="So với cùng bộ điều phối trước khi cập nhật trọng số, 5AC.8 thay đổi "+
+          diff("delivered")+" điểm giao, "+diff("fills")+" kiện fill, "+diff("empty_returns")+" chuyến rỗng, "+
+          diff("mana_used")+" mana và "+diff("burned")+" xe cháy. Các ca giữ chính sách 5AC.7 được tính ở cả hai phía.";
+      }
+    }
+    if(["lane","crossing","window"].includes(id)){
       const version=label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
       watch.hidden=split.value!=="fresh";
@@ -360,3 +373,4 @@ startFilteredComparison("short",shortData,"5AC.5","5AC.4");
 startFilteredComparison("crossing",crossingData,"5AC.6","5AC.5");
 
 startFilteredComparison("window",windowData,"5AC.7","5AC.6");
+startFilteredComparison("lane",laneData,"5AC.8","5AC.7");

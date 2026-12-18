@@ -44,14 +44,15 @@ h2{font-size:22px}canvas{width:100%;display:block;margin:10px 0;background:#f1f6
 const version=new URLSearchParams(location.search).get("version");
 const source=document.createElement("script");
 const incident=version==="incident";
+const lane=version==="8";
 const timing=version==="7";
 const crossing=version==="6";
 const current=version==="4";
 const packing=version==="3";
-source.src=timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
+source.src=lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
-  player.src="cadence.js?v=7";
+  player.src="cadence.js?v=8";
   document.body.append(player);
 };
 if(incident){
@@ -67,13 +68,14 @@ if(incident){
   links[1].textContent="Kho 750188 · Hai xe về cùng lối";
   document.body.dataset.seed="750183";
   document.body.dataset.tick="17";
-}else if(current||packing||crossing||timing){
+}else if(current||packing||crossing||timing||lane){
   const label="5AC."+version;
   document.title="COSH · So sánh 5AB và "+label;
   const chart=document.querySelector("nav a");
-  chart.href=timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
-  if(current||crossing||timing)chart.textContent="Kết quả 2.000 lượt";
-  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(timing?"31":crossing?"26":current?"20":"17");
+  chart.href=lane?"charts.html#kiem-tra-hanh-lang":timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
+  if(current||crossing||timing||lane)chart.textContent="Kết quả 2.000 lượt";
+  if(lane)chart.textContent="Kết quả và đối chứng";
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(lane?"34":timing?"31":crossing?"26":current?"20":"17");
   const intro=document.querySelector("main p");
   intro.textContent=intro.textContent.replace("5AC.2",label);
 }

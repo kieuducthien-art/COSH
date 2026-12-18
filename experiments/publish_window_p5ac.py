@@ -13,14 +13,18 @@ INTERVALS = trial.OUT / "p5ac_window_intervals.csv"
 
 
 def cohorts():
-    known, guard, fresh = map(set, (trial.KNOWN, trial.GUARDS, trial.FRESH))
+    return matched_cohorts(trial, ORDER, previous.cohorts())
+
+
+def matched_cohorts(study, order, reference):
+    known, guard, fresh = map(set, (study.KNOWN, study.GUARDS, study.FRESH))
     if known & fresh or guard & (known | fresh):
         raise ValueError("Seed cohorts overlap")
-    historic = pd.concat(previous.cohorts().values(), ignore_index=True)
-    current = pd.read_csv(trial.CHECK)
+    historic = pd.concat(reference.values(), ignore_index=True)
+    current = pd.read_csv(study.CHECK)
     if (
         set(current.seed) != known | guard
-        or set(current.policy) != {trial.LABEL}
+        or set(current.policy) != {study.LABEL}
         or len(current) != 2 * len(guard | known)
         or current.duplicated(screen.KEY).any()
         or current[screen.FAULTS].isna().any().any()
@@ -28,17 +32,17 @@ def cohorts():
         raise ValueError("Missing safety checks")
     screen.check_safety(current)
     matched = pd.concat(
-        [historic[historic.name.isin(ORDER[:-1])], current[current.seed.isin(known)]],
+        [historic[historic.name.isin(order[:-1])], current[current.seed.isin(known)]],
         ignore_index=True,
     )
     result = {
-        "known": previous.validate(matched, known, ORDER, trial.LABEL),
-        "fresh": previous.validate(pd.read_csv(trial.TEST), fresh, ORDER, trial.LABEL),
+        "known": previous.validate(matched, known, order, study.LABEL),
+        "fresh": previous.validate(pd.read_csv(study.TEST), fresh, order, study.LABEL),
     }
     independent = result["fresh"]
-    new = independent[independent.policy == trial.LABEL]
+    new = independent[independent.policy == study.LABEL]
     key = screen.KEY
-    checked = reconcile(new.drop(columns="recovered"), pd.read_csv(trial.EVENTS))
+    checked = reconcile(new.drop(columns="recovered"), pd.read_csv(study.EVENTS))
     pd.testing.assert_series_equal(
         checked.set_index(key).recovered.sort_index(),
         new.set_index(key).recovered.sort_index(),
