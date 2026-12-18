@@ -418,3 +418,25 @@ python -m pytest -q
 - [Huấn luyện](experiments/train_p5x.py) khởi tạo ba mạng từ 5W. Các hàng mới ở lớp vào mạng phân công ban đầu bằng 0. [Cấu hình](configs/p5x_accept.json) chứa chỉ số phương án trong [danh sách thử](experiments/tune_p5x.py), theo thứ tự chỉ lấy rồi lấy kèm fill. Lệnh tùy chọn `python -m experiments.run_p5x trials` tái lập các bảng `_trial.csv` và `_crossing.csv` của cấu hình 5 và 11 trước và sau khi sửa luật qua lối hẹp, cùng `_witness.csv` của cấu hình 5 và 12 trước khi chặn chuyến muộn có điểm thấp.
 - Trong [phát lại](docs/accept.js), một dòng `admissions` có tick, chỉ số xe từ 0, ngăn đầu, các ngăn dự kiến ghép, điểm đầu, điểm ghép, số tick chờ dự kiến, chi phí ước tính, giá trị sau điều chỉnh và cờ nhận ở cửa. Dòng `outcomes` cùng chỉ số có tick kết thúc, kết quả việc đầu và kết quả cả chuỗi. Chỉ tính hai kết quả này sau khi mô phỏng kết thúc.
 - [Kiểm tra độc lập](tests/test_accept.py) đối chiếu tập seed, trọng số, kết quả từng chuyến, tính toàn vẹn của dữ liệu ghép cặp, bảo toàn năng lượng và các ca từng gây cháy. Bảng `p5x_audit.csv` kiểm tra cả trùng ô và đổi chỗ giữa hai xe hoặc giữa xe và người.
+
+<a id="tai-lap-5y"></a>
+## Tầng 5Y · Xác suất hoàn thành và điều phối ba xe
+
+Từ thư mục gốc, đặt `OPENBLAS_NUM_THREADS` và `OMP_NUM_THREADS` bằng 1 để tránh nhiều luồng BLAS trong mỗi tiến trình. Các lệnh dưới đây tái lập dữ liệu, mạng, thực nghiệm và dashboard. Nếu dùng các CSV và trọng số đã lưu thì chỉ cần ba lệnh cuối.
+
+```powershell
+python -m experiments.controls_p5y
+python -m experiments.fit_p5y
+python -m experiments.train_p5y
+python -m experiments.tune_p5y
+python -m experiments.run_p5y all
+python -m experiments.run_p5y publish
+python -m experiments.build_tree
+python -m pytest -q
+```
+
+- [Fit](experiments/fit_p5y.py) ghi dữ liệu từ các lần chạy 5X, học mạng xác suất và lưu thông số chuẩn hóa cùng trọng số trong `data/checkpoints/completion.npz`. Không huấn luyện trên kết quả của bộ độc lập.
+- [Huấn luyện](experiments/train_p5y.py) tạo ba mạng Double-DQN có tiền tố `probability_`. [Danh sách cấu hình](experiments/tune_p5y.py) đánh số từ 0. [Cấu hình đã chọn](configs/p5y_probability.json) ghi hai chỉ số theo thứ tự chỉ lấy, lấy kèm fill. Khi có fill và lửa ban đầu cách cửa tối đa 12 ô, dùng chỉ số 2. Hai lệnh tùy chọn `trial` và `profile2` của `run_p5y` tái lập các lần hồi quy trước thay đổi này.
+- [Thực nghiệm](experiments/run_p5y.py) hỗ trợ từng bước `stress`, `dev`, `test` và `publish`. Lệnh `all` thực hiện cả bốn. [Bảng đối chứng](results/p5y_controls.csv) do [trình chạy riêng](experiments/controls_p5y.py) tạo trước khi đo 5Y. Các bộ phát triển và hồi quy dùng lại dòng 5O, 5S và 5X từ thí nghiệm trước, ghép theo seed và chế độ.
+- [Dữ liệu dự báo](results/p5y_predictions.csv) lưu từng quyết định với tick, xe, ngăn, xác suất, điểm khả thi, cờ nhận ở cửa, cờ ghép đơn, kết quả và tick kết thúc. Trong hai tệp `docs/probability-{mixed,pick}.js`, mỗi dòng `probabilities` cùng thứ tự với `admissions` và `outcomes`. Dòng này ghi tick, chỉ số xe từ 0, ngăn, xác suất, giá trị cơ hội cho các xe còn lại và số xe tối đa được xét cùng nhau. [Dashboard](docs/probability.js) chỉ đọc kết quả mô phỏng.
+- [Kiểm thử](tests/test_probability.py) kiểm tra tách tập, tái lập trọng số từ bảng học, giới hạn quan sát, trùng đơn, an toàn, đối chiếu số liệu hiển thị và phân nhóm dự báo.

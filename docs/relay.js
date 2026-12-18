@@ -49,7 +49,7 @@ function showRelay(){
   for(const [m,k,label,unit] of [[true,"g","Giao khi có fill"," điểm/ca"],[true,"cartons","Tổng kiện fill"," kiện"],[false,"g","Giao khi chỉ lấy"," điểm/ca"],[true,"total","Điểm tổng khi có fill"," điểm/ca"]]){
     const [x,y]=pair(m),d=y[k]-x[k];
     const link=document.createElement("a"),delta=document.createElement("b"),detail=document.createElement("small");
-    link.href="?"+new URLSearchParams({stage:stage5x?"5x":stage5w?"5w":stage5v?"5v":stage5u?"5u":stage5t?"5t":stage5s?"5s":stage5r?"5r":stage5q?"5q":stage5p?"5p":stage5o?"5o":stage5n?"5n":"5m",mode:m?"mixed":"pick",fire:stage5o?"near":fire==="all"?"far":fire,scope:stage5o||fire==="all"?"all":"zone",region:fire,subset:scope});
+    link.href="?"+new URLSearchParams({stage:stage5y?"5y":stage5x?"5x":stage5w?"5w":stage5v?"5v":stage5u?"5u":stage5t?"5t":stage5s?"5s":stage5r?"5r":stage5q?"5q":stage5p?"5p":stage5o?"5o":stage5n?"5n":"5m",mode:m?"mixed":"pick",fire:stage5o?"near":fire==="all"?"far":fire,scope:stage5o||fire==="all"?"all":"zone",region:fire,subset:scope});
     delta.className=d<0?"minus":d>0?"plus":"";
     delta.textContent=signedJoint(d)+unit;
     detail.textContent=format(x[k])+" → "+format(y[k]);

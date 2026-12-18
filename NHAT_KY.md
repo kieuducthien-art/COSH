@@ -274,3 +274,12 @@ Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so vớ
 **Kết quả độc lập.** Mức tiêu hao giảm 6,22% so với 5W, còn 72,48 mana/ca. Chuyến tay không giữ nguyên 85. 5X giao ít hơn 5O ở cả hai chế độ và fill ít hơn 5S sáu kiện. Không ghi nhận trùng ô hoặc đổi chỗ trực diện, nhưng lượt sát người tăng từ 143 lên 160.
 
 [Dashboard 5X](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5x#objectives) · [Phân tích](GIAI_PHAU.md#tang-5x) · [Tái lập](ARCHITECTURE.md#tai-lap-5x) · [CSV độc lập](results/p5x_holdout.csv)
+
+## 18-12-2026 · 5Y · Dự báo xác suất hoàn thành và phân công ba xe
+
+- Dùng 1.315 lượt nhận việc của 5X để học xác suất hoàn thành trong chuyến, kiểm định trên 294 lượt khác. Bổ sung tám biến cho mạng phân công và ước lượng phần việc còn lại cho hai xe khác. Học tiếp ba mạng Double-DQN qua 128 ca, chọn mốc 64.
+- So sánh chín cấu hình. Bản thử cạn pin ở ca 260085 khi R3 phải nhường người liên tục. Tăng ngưỡng nhận đơn trong ca có fill và lửa ban đầu cách cửa tối đa 12 ô. Lưu cả bản thử và kết quả sau sửa. Không có xe cháy hoặc cạn pin trong 1.118 lượt hồi quy và 200 ca độc lập của bản cuối.
+- Trên bộ độc lập, 5Y giảm từ 78 xuống 43 chuyến tay không và tiết kiệm 7,14% mana so với 5X. Khi chỉ lấy, giá trị giao giảm 410 điểm. Khi lấy kèm fill, giá trị giao tăng 150 điểm, tốn thêm 57 mana. 5Y chưa vượt 5O ở cả hai chế độ và còn thiếu sáu kiện fill so với 5S.
+- Bổ sung đối chiếu xác suất theo năm nhóm, phát lại 5X và 5Y ở cùng tick, biểu đồ và notebook. Kiểm thử đạt 327 bài cũ và 12 bài 5Y. Kiểm tra phát, dừng, đổi chính sách và chuyển chế độ trên Chrome ở hai kích thước.
+
+[Dashboard 5Y](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5y#objectives) · [Giải phẫu](GIAI_PHAU.md#tang-5y) · [Tái lập](ARCHITECTURE.md#tai-lap-5y) · [Dữ liệu độc lập](results/p5y_holdout.csv) · [Notebook](notebooks/05y_xac_suat.ipynb)

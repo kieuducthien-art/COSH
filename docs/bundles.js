@@ -78,7 +78,7 @@ function bundlesReport(rows,scope){
   $("auditNote").textContent=scope==="holdout"?challenger.independentNote:scope==="stress"?"Bộ hồi quy gồm cả 200 seed của lần thử đầu. Trước khi sửa lối về, 5S gặp ba lượt xe cháy ở seed 260130 và 260167.":"Bộ phát triển gồm 100 seed đầu của bộ độc lập 5R. Đã dùng để điều chỉnh 5S.";
   if(scope==="holdout"){
     const audit=document.createElement("a");
-    audit.href=stage5x?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5x_audit.csv":stage5w?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5w_audit.csv":stage5v?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5v_audit.csv":stage5u?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5u_audit.csv":stage5t?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5t_audit.csv":"https://github.com/kieuducthien-art/COSH/blob/main/results/p5s_audit.csv";
+    audit.href=stage5y?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5y_audit.csv":stage5x?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5x_audit.csv":stage5w?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5w_audit.csv":stage5v?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5v_audit.csv":stage5u?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5u_audit.csv":stage5t?"https://github.com/kieuducthien-art/COSH/blob/main/results/p5t_audit.csv":"https://github.com/kieuducthien-art/COSH/blob/main/results/p5s_audit.csv";
     audit.textContent="Xem số kế hoạch đã hoàn tất và kiểm tra va chạm theo từng seed ↗";
     panel.append(audit);
   }

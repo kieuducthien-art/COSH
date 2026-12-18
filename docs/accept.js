@@ -46,10 +46,10 @@ function showAccept(t){
   const ref=run.metrics.policy===fixed;
   $("nextAccept").disabled=!entries.some(e=>e[9]);
   $("nextChain").disabled=!entries.some(e=>e[3].length);
-  $("compareAccept").textContent="Xem "+(ref?"5X":"5W")+" ở tick "+t;
+  $("compareAccept").textContent="Xem "+(ref?learned:fixed).slice(0,2)+" ở tick "+t;
   const box=$("acceptNow");
   box.replaceChildren();
-  if(ref){
+  if(ref&&!stage5y){
     box.textContent="5W · "+(run.bundlesS||[]).filter(e=>e[0]===t).length+" kế hoạch ghép tại tick "+t+". Chuyển sang 5X để xem điểm khả thi.";
     return;
   }
@@ -71,6 +71,7 @@ function showAccept(t){
       item.innerHTML=v===null?"Không ghép thêm":name+" · <b>"+format(v)+" / 1</b><div style='height:6px;border-radius:6px;background:#dce7ed'><div style='height:100%;border-radius:6px;background:#167677;width:"+v*100+"%'></div></div>";
       card.children[2].append(item);
     }
+    if(stage5y)probabilityCard(card,k,ref);
     box.append(card);
   });
 }
