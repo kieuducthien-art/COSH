@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COSH · Hiệu quả đội xe từ 5P đến 5Y</title>
 <link rel="stylesheet" href="guide.css">
-<link rel="stylesheet" href="charts-5y.css">
+<link rel="stylesheet" href="charts-5y.css?v=2">
 </head>
 <body>
 <header>
@@ -24,7 +24,7 @@
       <button data-mode="pick" aria-pressed="false">Chỉ lấy</button>
       <button data-mode="mixed" aria-pressed="false">Lấy + Fill</button>
     </div>
-    <nav aria-label="Trong trang"><a href="#xu-huong">Xu hướng</a><a href="#so-sanh">So từng bước</a><a href="#phan-tich">Phân tích 10 bản</a></nav>
+    <nav aria-label="Trong trang"><a href="#xu-huong">Xu hướng</a><a href="#so-sanh">So sánh</a><a href="#danh-doi">Đánh đổi</a><a href="#phan-tich">10 phiên bản</a></nav>
   </div>
   <noscript>Bật JavaScript để vẽ biểu đồ từ <a href="https://github.com/kieuducthien-art/COSH/tree/main/results">dữ liệu thí nghiệm</a>.</noscript>
   <section id="xu-huong">
@@ -52,6 +52,26 @@
     <div class="legend"><span class="good">Cao hơn</span><span class="same">Bằng nhau</span><span class="bad">Thấp hơn</span></div>
     <div id="outcomes"></div>
   </section>
+  <section id="danh-doi">
+    <span class="tag">Ca mới · So với bản liền trước</span>
+    <h2>Phần pin tiết kiệm được có bù đủ điểm giao hàng?</h2>
+    <p class="note" id="scoreNote" aria-live="polite"></p>
+    <div class="breakdowns">
+      <div>
+        <h3>Điểm cộng và trừ mỗi ca</h3>
+        <p>Bên trái là điểm mất, bên phải là điểm được. Tiết kiệm 10 mana được thêm 1 điểm. Tránh được một xe cháy giúp giữ lại 100 điểm. Mỗi kiện Fill được 20 điểm.</p>
+        <div class="legend"><span class="goods">Hàng giao</span><span class="fill">Fill</span><span class="power">Pin</span><span class="fire">Xe cháy</span></div>
+        <div id="components"></div>
+      </div>
+      <div>
+        <h3>Chuyến có ích và chuyến tay không</h3>
+        <p>Thanh trên là bản trước, thanh dưới là bản mới trên cùng bộ ca. Độ dài thể hiện tổng số chuyến về. Mỗi chuyến có ích đã giao hàng hoặc đặt ít nhất một kiện Fill.</p>
+        <div class="legend"><span class="good">Có ích</span><span class="bad">Tay không</span><span>Tỷ lệ tay không</span></div>
+        <div id="returns"></div>
+        <p class="caption">Các bộ đối chiếu 5P, 5Q và 5R chưa ghi số chuyến tay không. Mỗi cặp dùng một bộ ca riêng nên số chuyến của cùng một bản có thể khác giữa hai hàng.</p>
+      </div>
+    </div>
+  </section>
   <section id="phan-tich">
     <span class="tag">Từ né người đến dự báo hoàn thành đơn</span>
     <h2>Đánh đổi của từng phiên bản</h2>
@@ -64,6 +84,6 @@
 </main>
 <footer><a href="#top">↑ Đầu trang</a><a href="charts-5o.html">Xem giai đoạn từ bài toán gốc đến 5O →</a></footer>
 <script src="progress-data.js"></script>
-<script src="charts-5y.js"></script>
+<script src="charts-5y.js?v=2"></script>
 </body>
 </html>

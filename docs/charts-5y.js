@@ -94,6 +94,51 @@ function matrix(rows) {
   }).join("");
 }
 
+function scoreParts({before:a,after:b,n}) {
+  return [b.delivery-a.delivery, 20*(b.fills-a.fills)/n,
+    (a.energy-b.energy)/10, 100*(a.burned-b.burned)/n];
+}
+
+function breakdowns(rows) {
+  const keys = ["goods","fill","power","fire"];
+  const labels = ["Giao","Fill","Pin","Cháy"];
+  const parts = rows.map(scoreParts);
+  const limit = Math.max(...parts.flatMap(values => [-1,1].map(sign =>
+    values.reduce((sum,v) => sum+Math.max(0,sign*v),0))));
+  get("components").innerHTML = rows.map((r,i) => {
+    let left = 50, right = 50;
+    const bars = parts[i].map((v,j) => {
+      const width = 50*Math.abs(v)/limit;
+      const start = v < 0 ? (left -= width) : right;
+      if (v > 0) right += width;
+      return `<i class="${keys[j]}" style="left:${start}%;width:${width}%"></i>`;
+    }).join("");
+    const numbers = parts[i].map((v,j) => `<span class="${keys[j]}">${labels[j]} ${signed(v,5)}</span>`).join("");
+    return `<div class="component"><div class="sum"><b>${r.label}</b>
+      <div class="track" aria-hidden="true">${bars}</div><strong>${signed(r.after.score-r.before.score,5)}</strong></div>
+      <div class="values">${numbers}</div></div>`;
+  }).join("");
+
+  const paired = rows.filter(r => r.before.returns && r.after.returns);
+  const maxTrips = Math.max(...paired.flatMap(r => [r.before.returns,r.after.returns]));
+  function trips(label, d) {
+    const useful = d.returns-d.empty;
+    return `<div class="trip"><b>${label}</b>
+      <div class="segments" aria-hidden="true"><i class="good" style="width:${100*useful/maxTrips}%"></i><i class="bad" style="width:${100*d.empty/maxTrips}%"></i></div>
+      <span>${useful} + ${d.empty}</span><strong>${format(emptyRate(d))}%</strong></div>`;
+  }
+  get("returns").innerHTML = paired.map(r => `<div class="tripPair">${trips(previous(r),r.before)}${trips(r.label,r.after)}</div>`).join("");
+  const {before:a,after:b} = rows.at(-1);
+  const [delivery,,power] = parts.at(-1);
+  const usefulDiff = (b.returns-b.empty)-(a.returns-a.empty);
+  get("scoreNote").innerHTML = `<strong>5X → 5Y · ${signed(b.score-a.score,3)} điểm/ca.</strong>
+    ${power>0 ? `Pin tiết kiệm được bù ${format(power,3)} trong ${format(-delivery,3)} điểm giao hụt mỗi ca.`
+              : `Đội giao thêm ${format(delivery,3)} điểm/ca và mất ${format(-power,3)} điểm/ca vì dùng thêm pin.`}
+    Điểm Fill và mức phạt cháy giữ nguyên. Đội giảm ${a.empty-b.empty} chuyến tay không
+    (${format(-pct(a.empty,b.empty))}%) và ${usefulDiff<0?"giảm":"tăng"} ${Math.abs(usefulDiff)} chuyến có ích.
+    Tỷ lệ tay không giảm ${format(emptyRate(a)-emptyRate(b))} điểm phần trăm.`;
+}
+
 function analysis(r,mode) {
   const {label,n,before:a,after:b,interval} = r;
   const id = label.toLowerCase();
@@ -132,6 +177,7 @@ function render(mode) {
     <div><b>5Y · ${format(emptyRate(y.before))}% → ${format(emptyRate(y.after))}%</b>
     <p>Tỷ lệ tay không giảm so với 5X. Số chuyến có ích thay đổi từ ${y.before.returns-y.before.empty} thành ${y.after.returns-y.after.empty}.</p></div>`;
   matrix(rows);
+  breakdowns(rows);
   get("versions").innerHTML = rows.map(r => analysis(r,mode)).join("");
 }
 

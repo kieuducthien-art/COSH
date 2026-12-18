@@ -30,7 +30,8 @@ figure:nth-child(even) .plot{color:var(--blue)}
 #insights b{font-size:20px;display:block;letter-spacing:-.02em}
 #insights p,.version p{font-size:15px;margin:5px 0}
 .legend{font-size:14px;color:var(--muted);gap:8px 20px;margin:20px 0 12px}
-.legend span:is(.good,.bad,.same):before{content:"";display:inline-block;margin-right:6px;width:10px;height:10px;border-radius:3px;background:var(--color)}
+.legend span:before,.values span:before{content:"";display:inline-block;margin-right:6px;width:10px;height:10px;border-radius:3px;background:var(--color)}
+.legend span:not([class]):before{display:none}
 .good{--color:var(--gain)}
 .bad{--color:var(--loss)}
 .same{--color:var(--flat)}
@@ -52,6 +53,34 @@ figure:nth-child(even) .plot{color:var(--blue)}
 .stack{display:flex;flex:1;overflow:hidden;border-radius:4px;height:16px}
 .stack i{background:var(--color)}
 .out span{width:115px;text-align:right}
+.breakdowns{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.breakdowns>div{background:white;border:1px solid var(--line);border-radius:13px;padding:20px}
+.breakdowns p{font-size:15px}
+.breakdowns .caption{margin:14px 0 0;font-size:14px}
+.goods{--color:#345d99}
+.fill{--color:#8b55a0}
+.power{--color:var(--gain)}
+.fire{--color:#ce7a14}
+.component,.tripPair{border-top:1px solid #e4ebe9;padding:10px 0}
+.sum,.trip{display:grid;align-items:center;gap:10px;grid-template-columns:28px 1fr 72px;font-size:14px}
+.sum .track{height:14px}
+.sum .track i{border-radius:0}
+.values{display:flex;gap:2px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:3px}
+.values span:before{width:7px;height:7px;margin-right:4px}
+.trip{grid-template-columns:28px 1fr 76px 60px}
+.trip+.trip{margin-top:8px}
+.trip span,.trip strong,.sum strong{text-align:right}
+.segments{display:flex;height:15px;border-radius:3px;overflow:hidden;background:#edf2f1}
+.segments i{background:var(--color)}
+@media(max-width:980px){
+  .breakdowns{grid-template-columns:1fr}
+}
+@media(max-width:550px){
+  .breakdowns>div{padding:14px 10px}
+  .values{display:grid;grid-template-columns:repeat(2,1fr);gap:1px 8px}
+  .trip,.sum{font-size:13px;gap:4px}
+  .trip{grid-template-columns:22px 1fr 68px 53px}
+}
 .version{display:flex;flex-direction:column}
 .version:target{border-color:var(--green);box-shadow:0 0 0 3px var(--mint)}
 .version h3{margin-bottom:3px}
