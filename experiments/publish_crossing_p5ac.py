@@ -16,15 +16,15 @@ TABLE = trial.OUT / "p5ac_crossing_summary.csv"
 INTERVALS = trial.OUT / "p5ac_crossing_intervals.csv"
 
 
-def validate(data, seeds):
+def validate(data, seeds, order=ORDER, label=trial.LABEL):
     frame = data.copy()
     frame["name"] = frame.policy.str.split().str[0]
     if (
         set(frame.seed) != set(seeds)
-        or set(frame["name"]) != set(ORDER)
+        or set(frame["name"]) != set(order)
         or set(frame.mixed) != {True, False}
         or frame.duplicated([*screen.KEY, "name"]).any()
-        or len(frame) != len(seeds) * len(ORDER) * 2
+        or len(frame) != len(seeds) * len(order) * 2
     ):
         raise ValueError("Incomplete matched experiment")
     if (
@@ -33,7 +33,7 @@ def validate(data, seeds):
         or not frame.groupby("seed")[["distance", "blasts", "chain"]].nunique().eq(1).all().all()
     ):
         raise ValueError("Different fire conditions or missing metrics")
-    mask = frame.policy == trial.LABEL
+    mask = frame.policy == label
     current = frame[mask]
     if (
         len(current) != 2 * len(seeds)
@@ -77,10 +77,10 @@ def cohorts():
     return {"fresh": fresh, "known": known}
 
 
-def paired(frame):
+def paired(frame, candidate="5AC.6", previous="5AC.5"):
     # Sample whole scenes. Preserve correlations between modes and methods.
     data = frame.groupby(["seed", "name"])[screen.MEASURES].sum()
-    new = data.xs("5AC.6", level="name")
+    new = data.xs(candidate, level="name")
     rng = np.random.default_rng(564)
     indices = rng.integers(0, len(new), (5000, len(new)))
     rows = []
@@ -90,8 +90,8 @@ def paired(frame):
         ("empty_returns", "5AB"),
         ("mana_used", "5AB"),
         ("total", "5AB"),
-        ("delivered", "5AC.5"),
-        ("fills", "5AC.5"),
+        ("delivered", previous),
+        ("fills", previous),
     ):
         delta = new[key] - data.xs(reference, level="name")[key]
         bounds = np.quantile(delta.to_numpy()[indices].mean(axis=1), [0.025, 0.975])
@@ -111,13 +111,13 @@ def paired(frame):
     return pd.DataFrame(rows).round(4)
 
 
-def build(data):
+def build(data, order=ORDER, label=trial.LABEL):
     report = {}
     totals = []
     for key, frame in data.items():
         report[key] = {}
         for gap, part in [("all", frame), *frame.groupby("distance")]:
-            result = summary(part, trial.LABEL, ORDER)
+            result = summary(part, label, order)
             if key == "fresh":
                 result["seeds"] = sorted(map(int, part.seed.unique()))
             report[key][str(gap)] = result

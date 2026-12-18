@@ -7,49 +7,16 @@ from src.planners.rl_dqn.cadence import travel_ticks
 from src.planners.rl_dqn.corridor import reverse_path
 
 
-class CrossingVehicle(ShortVehicle):
-    def margin(self, face, lift):
-        existing = super().margin(face, lift)
+class RetryRoute:
+    """Try the opposite route round the shelves before dismissing a short job."""
+
+    cross_limit = 12
+
+    def retry_route(self, face, lift, existing, active):
         cfg = self.plan_config
         home = self.home[face]
-        active = self.goal and self.goal.slot and self.goal.face == face
         y, x = self.origin
-        north = face[1] < x
-        east = face[0] > y
-        # Enforce absolute limits before accepting even an inherited positive margin.
-        if not active:
-            if home > 26:
-                return -1000
-            # A new departure can miss a crossing that was safe in the first wave.
-            if (
-                self.mode == "queue"
-                and self.tick >= 8
-                and home >= 12
-                and ((north and self.top <= 6) or (east and self.gap <= 6))
-            ):
-                return -1000
-            if (
-                self.tick >= 12
-                and self.home[self.position] >= 18
-                and (self.top <= 4 and north or self.gap <= 4 and east)
-                and home > 10
-            ):
-                return -1000
-        if existing >= 2 or home > 26:
-            return existing
-        if self.door < 7 or self.distance_to_fire(face) < 3:
-            return existing
-        if (
-            not active
-            and home > 16
-            and self.tick >= 12
-            and not self.case.incoming
-            and (
-                (self.home[self.position] > 17 and home > self.home[self.position] - 3)
-                or (east and north and self.position[1] < x and self.position[0] < y)
-            )
-        ):
-            return existing
+        north, east = face[1] < x, face[0] > y
         if (
             self.tick >= 14
             and not active
@@ -89,7 +56,7 @@ class CrossingVehicle(ShortVehicle):
                 if manhattan((py, px), face) <= 3 and work > 4.5 * (self.rack_gap - 1):
                     return existing
         if (
-            self.tick >= 12
+            self.tick >= self.cross_limit
             and not active
             and east
             and self.position[1] < x
@@ -122,6 +89,51 @@ class CrossingVehicle(ShortVehicle):
             for i, q in enumerate((face,) + back[:-1])
         )
         return slack if slack >= 2 else existing
+
+
+class CrossingVehicle(RetryRoute, ShortVehicle):
+    def margin(self, face, lift):
+        existing = super().margin(face, lift)
+        home = self.home[face]
+        active = self.goal and self.goal.slot and self.goal.face == face
+        y, x = self.origin
+        north = face[1] < x
+        east = face[0] > y
+        # Enforce absolute limits before accepting even an inherited positive margin.
+        if not active:
+            if home > 26:
+                return -1000
+            # A new departure can miss a crossing that was safe in the first wave.
+            if (
+                self.mode == "queue"
+                and self.tick >= 8
+                and home >= 12
+                and ((north and self.top <= 6) or (east and self.gap <= 6))
+            ):
+                return -1000
+            if (
+                self.tick >= 12
+                and self.home[self.position] >= 18
+                and (self.top <= 4 and north or self.gap <= 4 and east)
+                and home > 10
+            ):
+                return -1000
+        if existing >= 2 or home > 26:
+            return existing
+        if self.door < 7 or self.distance_to_fire(face) < 3:
+            return existing
+        if (
+            not active
+            and home > 16
+            and self.tick >= 12
+            and not self.case.incoming
+            and (
+                (self.home[self.position] > 17 and home > self.home[self.position] - 3)
+                or (east and north and self.position[1] < x and self.position[0] < y)
+            )
+        ):
+            return existing
+        return self.retry_route(face, lift, existing, active)
 
 
 class BurstClearance:

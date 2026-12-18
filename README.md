@@ -4,7 +4,21 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.6 · Điều phối ba xe khi lửa cách cửa 13–18 ô** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-loi-ve) · [Phát 5AB và 5AC.6](https://kieuducthien-art.github.io/COSH/cadence.html?version=6) · [Báo cáo 30 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#crossing-5ac)
+**5AC.7 · Ba xe và thời điểm nhận thêm đơn** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-thoi-gian) · [Phát 5AB và 5AC.7](https://kieuducthien-art.github.io/COSH/cadence.html?version=7) · [Báo cáo 33 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#window-5ac)
+
+5AC.7 giữ trọng số Double-DQN của đợt 6 và điều chỉnh cách xuất xe, kiểm tra từng chặng và định giá đơn khi lửa gần kệ. Trên 200 kho độc lập từ 780000 đến 780199, mỗi kho chạy hai chế độ. 5AC.7 ghi nhận 0 xung đột và 203 lần đổi hướng tránh người. Pin thấp nhất còn 120/200. Xe nhận đã giao thành công 85/91 lượt chuyển, đóng góp 2.911 điểm trong tổng giao.
+
+| Bản, 400 lượt mỗi bản | Giá trị giao | Kiện fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 17.137 | 547 | 253 | 40.764,5 | 48 | 0 | 19.200,55 |
+| 5S | 14.497 | 521 | 257 | 35.507 | 36 | 0 | 17.766,3 |
+| 5AB | 11.852 | 503 | 102 | 27.159,5 | 23 | 1 | 16.896,05 |
+| 5AC.6 | 13.403 | 493 | 77 | 23.713 | 0 | 0 | 20.891,7 |
+| 5AC.7 | 14.060 | 516 | 69 | 24.733 | 0 | 0 | 21.906,7 |
+
+Chênh lệch của 5AC.7 so với 5AB là +2.208 điểm giao, +13 kiện fill, -33 chuyến rỗng và -2.426,5 mana. So với 5O, giá trị giao chênh -3.077 điểm. So với 5S, fill chênh -5 kiện. [Từng lượt](results/p5ac_window_test.csv) · [Khoảng tin cậy](results/p5ac_window_intervals.csv) · [Sổ chuyển việc](results/p5ac_window_events.csv)
+
+**5AC.6 · Điều phối ba xe khi lửa cách cửa 13–18 ô** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-loi-ve) · [Phát 5AB và 5AC.6](https://kieuducthien-art.github.io/COSH/cadence.html?version=6) · [Báo cáo trang 26–30](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#crossing-5ac)
 
 Đợt này dùng lại các mạng Double-DQN đã học, xét thêm thời gian thoát qua hành lang và ước lượng đường vòng của cả hai xe khi chuyển đơn. Trên 200 kho mới, mỗi kho chạy chỉ lấy và lấy + fill, 5AC.6 không ghi nhận xung đột, xe cháy hay cạn pin. Xe đổi hướng tránh người 343 lần. Pin thấp nhất còn 117/200. Có 90 trong 101 lượt chuyển việc giao thành công, đóng góp 2.786 điểm đã nằm trong tổng giao.
 

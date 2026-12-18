@@ -5,7 +5,7 @@ const sample=Object.values(cadenceRuns.runs)[0].mixed;
 const arms=Object.keys(sample), panels=[];
 // Resolve links from actual outcomes so examples cannot drift when data changes.
 const isIncident=arms[0]==="5AC.6-pilot";
-if(!isIncident && (arms[1]==="5AC.3"||arms[1]==="5AC.4"||arms[1]==="5AC.6")){
+if(!isIncident && (arms[1]==="5AC.3"||arms[1]==="5AC.4"||arms[1]==="5AC.6"||arms[1]==="5AC.7")){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));

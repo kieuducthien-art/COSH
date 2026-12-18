@@ -328,23 +328,24 @@ function startFilteredComparison(id, data, label, prior){
       const value=rows[label][key]-rows[prior][key];
       return (value>0?"+":"")+fmt(value);
     };
-    if(id==="crossing"){
-      const watch=byId("crossingWatch"), seeds=byId("crossingSeed");
+    if(id==="crossing"||id==="window"){
+      const version=label.split(".")[1];
+      const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
       watch.hidden=split.value!=="fresh";
       if(!watch.hidden){
         const previous=seeds.value;
         seeds.replaceChildren(...cohort.seeds.map(seed=>new Option(seed,seed)));
         if(cohort.seeds.includes(Number(previous))) seeds.value=previous;
-        const replay=byId("crossingLink"), selected=mode==="pick"?"pick":"mixed";
-        replay.textContent="Xem 5AB và 5AC.6 · "+(selected==="pick"?"Chỉ lấy":"Lấy + fill")+" →";
-        seeds.onchange=()=>{replay.href="cadence.html?version=6&mode="+selected+"&seed="+seeds.value+"&tick=0";};
+        const replay=byId(id+"Link"), selected=mode==="pick"?"pick":"mixed";
+        replay.textContent="Xem 5AB và "+label+" · "+(selected==="pick"?"Chỉ lấy":"Lấy + fill")+" →";
+        seeds.onchange=()=>{replay.href="cadence.html?version="+version+"&mode="+selected+"&seed="+seeds.value+"&tick=0";};
         seeds.onchange();
       }
       const rate=row=> {
         const points=row.delivered+20*row.fills;
         return points?fmt(100*row.mana_used/points,2):"–";
       };
-      byId("crossingRate").textContent="Mana trên 100 điểm hàng · 5AC.6 dùng "+rate(rows[label])+", 5AB dùng "+rate(rows["5AB"])+".";
+      byId(id+"Rate").textContent="Mana trên 100 điểm hàng · "+label+" dùng "+rate(rows[label])+", 5AB dùng "+rate(rows["5AB"])+".";
     }
     const pieces=[change("delivered")+" điểm giao"];
     if(mode!=="pick") pieces.push(change("fills")+" kiện fill");
@@ -357,3 +358,5 @@ function startFilteredComparison(id, data, label, prior){
 }
 startFilteredComparison("short",shortData,"5AC.5","5AC.4");
 startFilteredComparison("crossing",crossingData,"5AC.6","5AC.5");
+
+startFilteredComparison("window",windowData,"5AC.7","5AC.6");

@@ -614,3 +614,22 @@ python -m pytest -q -p no:cacheprovider tests/test_crossing_p5ac.py
 - Nếu nhiệm vụ nằm trong kế hoạch của một xe khác còn sức chứa, lấy phần đường vòng của xe đó trừ chi phí tăng thêm của xe nhận, giới hạn chênh lệch trong [−18, 18] và nhân 0,52 để điều chỉnh điểm. Chỉ áp dụng cho xe nhận đang trên sàn. Kế thừa bộ kiểm tra lợi ích ròng của 5AB. Việc có giá ròng không dương bị loại.
 - [Tổng hợp](experiments/publish_crossing_p5ac.py) kiểm tra đủ cặp, đối soát sổ chuyển, mana và tổng điểm. Ước lượng khoảng tin cậy 95% bằng 5.000 mẫu bootstrap ghép cặp trên kho, gộp hai chế độ trước khi lấy mẫu. Lịch sử và thử nghiệm độc lập hiển thị riêng.
 - [Phát lại](docs/cadence.html?version=6) mô phỏng lại cặp 5AB và 5AC.6 rồi đối chiếu các chỉ số với bảng thử trước khi xuất. Không tính lần dựng phát lại vào cỡ mẫu. Lệnh tạo báo cáo dùng Playwright với Chrome.
+
+<a id="window-5ac"></a>
+
+## 5AC.7 · Còn kịp nhận đơn trước khi lửa chặn đường về?
+
+Chạy từ thư mục gốc với các trọng số và kết quả 5AC.6 trong repo.
+
+```powershell
+python -m experiments.window_p5ac check
+python -m experiments.window_p5ac test
+python -m experiments.publish_window_p5ac
+python -m experiments.window_p5ac replay
+python -m experiments.report_p5ac
+python -m pytest -q tests/test_window_p5ac.py tests/test_crossing_p5ac.py
+```
+
+- [WindowVehicle và WindowDispatch](src/planners/rl_dqn/window.py) dùng mạng đã huấn luyện của 5AC ở chế độ chỉ lấy và của 5AC.4 ở chế độ lấy + fill. Thay đổi ở lớp điều phối, giới hạn đi sâu, ước tính thời điểm qua lối hẹp và kiểm tra đường bên cạnh người. [RetryRoute](src/planners/rl_dqn/crossing_time.py) dùng chung phần tìm lối thay thế giữa hai đợt, giữ riêng ngưỡng thời gian.
+- [Bộ thử](experiments/window_p5ac.py) chạy 1.360 kho có đối chứng và 400 kho để kiểm tra sự cố. Cả 1.760 kho đều đã biết. Đánh giá độc lập dùng 780000–780199, mỗi kho chạy hai chế độ cho 5O, 5S, 5AB, 5AC.6 và 5AC.7. Mỗi bản gặp cùng một môi trường. Tăng tốc chỉ áp dụng cho các bản 5AC theo chính sách của chúng.
+- [Tổng hợp](experiments/publish_window_p5ac.py) kiểm tra khóa kho và chế độ, sổ chuyển việc, mana, điểm số, sự cố và tính khoảng tin cậy theo kho. Bộ kiểm tra sự cố tách riêng khỏi bảng năm bản. [Phát lại](docs/cadence.html) đối chiếu kết quả từng xe với CSV trước khi ghi `window-runs.js`. Mở với `?version=7`. Báo cáo dùng Chrome qua Playwright.

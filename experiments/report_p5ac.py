@@ -6,6 +6,7 @@ import pandas as pd
 from playwright.sync_api import sync_playwright
 from experiments.publish_short_p5ac import combined, ORDER as short_names
 
+from experiments import publish_window_p5ac as windows
 from experiments.publish_crossing_p5ac import cohorts, paired, ORDER as labels6
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,18 +89,26 @@ seen6 = round6["known"].groupby("name")[fields].sum().loc[labels6]
 new6 = totals6.loc["5AC.6"]
 change6 = new6 - totals6.loc["5AB"]
 data6 = fresh6[fresh6.name == "5AC.6"]
+round7 = windows.cohorts()
+fresh7 = round7["fresh"]
+data7 = fresh7[fresh7.name == "5AC.7"]
+stats7 = windows.paired(fresh7)
+totals7 = fresh7.groupby("name")[fields].sum().loc[windows.ORDER]
+seen7 = round7["known"].groupby("name")[fields].sum().loc[windows.ORDER]
+new7 = totals7.loc["5AC.7"]
+change7 = new7 - totals7.loc["5AB"]
 page(
-    "Tổng quan · Đợt 6",
+    "Tổng quan · Đợt 7",
     "Ba xe có thể giao được bao nhiêu hàng trước khi lửa chặn cửa?",
     f"""
-<p class="lead">Mỗi xe có 200 mana. Cả đội dùng chung một cửa, tránh năm người và tính đến lửa lan qua các kệ dễ cháy. 5AC.6 cân nhắc thời điểm qua hành lang và đường vòng của hai xe khi đổi việc.</p>
-<div class="kpi"><div><b>{num(new6.delivered)}</b>điểm giao</div><div><b>{num(new6.fills)}</b>kiện fill</div><div><b>{num(new6.burned + new6.zero)}</b>xe cháy hoặc cạn</div></div>
+<p class="lead">Mỗi xe có 200 mana. Cả đội dùng chung một cửa, tránh năm người và tính đến lửa lan qua các kệ dễ cháy. 5AC.7 xét thời gian còn lại để hoàn tất từng chặng và quay về.</p>
+<div class="kpi"><div><b>{num(new7.delivered)}</b>điểm giao</div><div><b>{num(new7.fills)}</b>kiện fill</div><div><b>{num(new7.burned + new7.zero)}</b>xe cháy hoặc cạn</div></div>
 <h2>Giá trị giao trên 400 lượt độc lập mỗi phiên bản</h2>
-{bars(labels6, totals6.delivered.tolist())}
-<aside>So với 5AB, 5AC.6 thay đổi {num(change6.delivered)} điểm giao, {num(change6.fills)} kiện fill, {num(change6.empty_returns)} chuyến rỗng và {num(change6.mana_used)} mana. Hai chỉ số cuối càng thấp càng tốt. Chênh lệch giao so với 5O là {num(new6.delivered - totals6.at["5O", "delivered"])} điểm. Chênh lệch fill so với 5S là {num(new6.fills - totals6.at["5S", "fills"])} kiện.</aside>
+{bars(windows.ORDER, totals7.delivered.tolist())}
+<aside>So với 5AB, 5AC.7 thay đổi {num(change7.delivered)} điểm giao, {num(change7.fills)} kiện fill, {num(change7.empty_returns)} chuyến rỗng và {num(change7.mana_used)} mana. Hai chỉ số cuối càng thấp càng tốt. Chênh lệch giao so với 5O là {num(new7.delivered - totals7.at["5O", "delivered"])} điểm. Chênh lệch fill so với 5S là {num(new7.fills - totals7.at["5S", "fills"])} kiện.</aside>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–6 mô tả kho, luật chơi và thuật toán. Trang 7–14 trình bày 5AC, thực nghiệm đầu tiên và hướng học liên kết. Trang 15–25 phân tích các đợt 2–5. Trang 26–30 giải thích cách xuất xe, chuyển việc và kết quả trên các kho mới của đợt 6.</p>
-<p><a href="{BASE}charts.html#kiem-tra-loi-ve">Lọc kết quả 5AC.6</a> · <a href="{BASE}cadence.html?version=6">Phát 5AB và 5AC.6</a> · {link("results/p5ac_crossing_test.csv", "Dữ liệu độc lập")}</p>""",
+<p>Trang 2–6 mô tả kho, luật chơi và thuật toán. Trang 7–14 trình bày 5AC, thực nghiệm đầu tiên và hướng học liên kết. Trang 15–25 phân tích các đợt 2–5. Trang 26–30 phân tích đợt 6. Trang 31–33 đối chiếu đợt 7.</p>
+<p><a href="{BASE}charts.html#kiem-tra-thoi-gian">Lọc kết quả 5AC.7</a> · <a href="{BASE}cadence.html?version=7">Phát 5AB và 5AC.7</a> · {link("results/p5ac_window_test.csv", "Dữ liệu độc lập")}</p>""",
 )
 page(
     "01 · Đề bài",
@@ -883,10 +892,10 @@ page(
 )
 
 
-def gaps6():
-    for gap, part in fresh6.groupby("distance"):
+def gaps6(frame=fresh6, label="5AC.6"):
+    for gap, part in frame.groupby("distance"):
         t = part.groupby("name")[fields].sum()
-        r = t.loc["5AC.6"]
+        r = t.loc[label]
         yield [
             int(gap),
             len(part) // 5,
@@ -898,7 +907,7 @@ def gaps6():
         ]
 
 
-def uncertainty6():
+def uncertainty6(stats=stats6):
     names = {
         "delivered": "Giao",
         "fills": "Fill",
@@ -906,7 +915,7 @@ def uncertainty6():
         "mana_used": "Mana",
         "total": "Tổng",
     }
-    for r in stats6.itertuples():
+    for r in stats.itertuples():
         yield [
             names[r.metric] + " − " + r.reference,
             r.mean,
@@ -1013,6 +1022,65 @@ page(
 {table("Phiên bản|Giao|Fill|Rỗng|Mana|Cháy|Cạn", [[title, *df[["delivered", "fills", "empty_returns", "mana_used", "burned", "zero"]].sum()] for title, df in [("Trung gian", early_guards6), ("Sau sửa", late_guards6)]])}
 <p class="fine">Các hệ số thời gian là ước lượng trong mô phỏng. Cần đánh giá lại nếu thay tốc độ cháy, mật độ người hoặc hình dạng lối đi. {link("results/p5ac_crossing_guards.csv", "Tải dữ liệu 800 lượt")}</p>""",
 )
+
+
+def modes7():
+    for mixed, mode in ((False, "Lấy"), (True, "Lấy + fill")):
+        group = fresh7[fresh7.mixed == mixed].groupby("name")[fields].sum()
+        for name, row in group.loc[windows.ORDER].iterrows():
+            points = row.delivered + 20 * row.fills
+            yield [
+                mode,
+                name,
+                row.delivered,
+                row.fills,
+                row.empty_returns,
+                row.mana_used,
+                row.mana_used * 100 / points,
+                row.burned,
+            ]
+
+
+page(
+    "Phụ lục 17 · 5AC.7",
+    "Còn kịp lấy thêm một đơn không?",
+    f"""
+<p class="lead">Hết hàng giữa chuyến có thể khiến xe đi sâu hơn dự kiến. Một món còn gần xe nhưng ở phía bên kia đám cháy có thể kéo dài đường về qua hành lang hẹp.</p>
+<h2>Từ quan sát đến hành động</h2>
+<p><b>1. Xuất xe.</b> Giữ nguyên trọng số Double-DQN của đợt 6. Mạng gợi ý hạn mức đội xe và chấm phương án phân công. Khi chỉ lấy hàng, trừ 0,92 điểm mỗi mana tăng thêm lúc xuất phát. Khi có fill, mức trừ là 1,35. Điểm ưu tiên một chuyến fill là 55 khi xét đơn. Mỗi kiện đặt đúng ngăn vẫn chỉ được 20 điểm.</p>
+<p><b>2. Tính thời gian.</b> Với d ô thông thoáng, T(d) = ⌈2d/3⌉ nhịp. Dự tính T(đi) + thời gian nâng + T(về). Trừ đoạn sau khi qua nút thắt để ước lượng lúc xe phải đi qua. Khi cửa hoặc mép kệ sắp bị chặn, hạn chế đi xa thêm. Kiểm tra lại theo lửa đang thấy mỗi nhịp.</p>
+<p><b>3. Ghép và chuyển.</b> So sánh phần đi vòng của xe cho và xe nhận. Sau khi xuất phát, đánh giá chi phí tăng thêm với hệ số 0,72 khi chỉ lấy và 0,60 khi lấy + fill. Nếu đơn ở gần lửa hoặc tốn nhiều đường vòng, giảm điểm nhận. Giữ điều kiện lợi ích ròng dương khi đổi chủ.</p>
+<p><b>4. Né người.</b> Nếu bước thẳng còn an toàn với vị trí hiện tại và ý định bước kế tiếp của người trong vùng cảm biến, xe có thể tiếp tục. Nếu bị chặn, bộ tìm đường cục bộ xét đường vòng hoặc chờ. Lúc tăng tốc vẫn kiểm tra cả ô trung gian.</p>
+<aside>Kiểm tra lại {num(len(ac("window_check")))} lượt đã biết, gồm hai chế độ ở 1.360 kho có đủ đối chứng và 400 kho dùng để tìm sự cố. Dữ liệu này dùng để sửa thuật toán. Kiểm định riêng dùng kho 780000–780199.</aside>
+<h2>Kiểm tra lại 1.360 kho đã biết, 2.720 lượt mỗi bản</h2>
+{table6(seen7)}
+<p>{link("src/planners/rl_dqn/window.py", "Quy tắc từng chặng")} · {link("experiments/window_p5ac.py", "Thử nghiệm")} · <a href="{BASE}cadence.html?version=7">Xem hai đội chạy cùng nhịp</a></p>""",
+)
+page(
+    "Phụ lục 18 · 5AC.7",
+    "Đơn giao, kiện fill và chi phí thực tế",
+    f"""
+<p class="lead">200 kho mới, mỗi kho có hai chế độ, năm phiên bản cùng gặp một chuỗi lửa và người đi bộ. Tổng cộng 2.000 lượt mô phỏng độc lập với bước chọn quy tắc.</p>
+{table6(totals7)}
+<h2>Mỗi chế độ có 200 lượt cho từng bản</h2>
+{table("Chế độ|Bản|Giao|Fill|Rỗng|Mana|M/100|Cháy", list(modes7()))}
+<p>M/100 là số mana tiêu hao trên 100 điểm hàng, với điểm hàng = điểm giao + 20 × fill. Chi phí tính cả chờ, xoay, tăng tốc và chuyến rỗng. Đối chiếu thêm tổng mana để biết đội dùng bao nhiêu năng lượng.</p>
+<aside>5AC.7 hoàn thành {num(data7.fulfilled.sum())}/{num(data7.transfers.sum())} lần chuyển, đóng góp {num(data7.recovered.sum())} điểm đã tính trong tổng giao. Xe đổi hướng tránh người {num(data7.reroutes.sum())} lần, ghi nhận {num(data7.conflicts.sum() + data7.swaps.sum())} xung đột. Pin thấp nhất còn {num(data7.minimum.min())}/200.</aside>
+<p>{link("results/p5ac_window_test.csv", "Dữ liệu từng lượt")} · {link("results/p5ac_window_events.csv", "Chuyển việc")} · <a href="{BASE}charts.html#kiem-tra-thoi-gian">Lọc theo khoảng cách</a></p>""",
+)
+page(
+    "Phụ lục 19 · 5AC.7",
+    "Độ ổn định theo khoảng cách tới cửa",
+    f"""
+<p>Chênh lệch tổng của 5AC.7 ở 200 kho mới. Rỗng và mana thấp hơn là tốt hơn. Mỗi dòng gộp cả hai chế độ của cùng nhóm kho.</p>
+{table("Ô|Lượt/bản|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB|Tổng − 5AB", list(gaps6(fresh7, "5AC.7")))}
+<h2>Mức thay đổi trung bình mỗi kho và khoảng 95%</h2>
+{table("Chỉ tiêu|Trung bình|Cận dưới|Cận trên|Cao|Bằng|Thấp", list(uncertainty6(stats7)))}
+<p>Lấy mẫu lại 5.000 lần theo kho như trang 28. 5AC.7 giảm cả mana lẫn chuyến rỗng so với 5AB. Giao còn thấp hơn 5O. Khoảng chênh lệch fill với 5S chứa 0, chưa thể kết luận bên nào tốt hơn. Ba cột cuối đếm số kho theo chiều thay đổi.</p>
+<p class="fine">Chỉ kết luận trên các ca đã đo. Để kiểm tra khả năng áp dụng sang kho khác, cần thay hình học lối ra, tốc độ cháy và mật độ người. Sau đó có thể thử học liên kết giữa các kho như hướng mở rộng ở phần trước.</p>
+<p>{link("results/p5ac_window_check.csv", "Kiểm tra lại")} · {link("results/p5ac_window_intervals.csv", "Khoảng tin cậy")} · {link("experiments/publish_window_p5ac.py", "Mã tổng hợp")}</p>""",
+)
+
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e7efef;font:15px/1.52 'Segoe UI',Arial;color:#19394a}section{width:210mm;height:296.7mm;background:white;margin:0 auto 18px;padding:14mm 16mm 18mm;position:relative;break-after:page}

@@ -357,3 +357,11 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 [Hồi quy 2.320 lượt](results/p5ac_crossing_check.csv) ghi nhận 79.067 điểm giao, 3.000 kiện fill, 470 chuyến rỗng và 144.638 mana. Không ghi nhận xe cháy, xe cạn pin hay va chạm. Đợt [độc lập 770000–770199](results/p5ac_crossing_test.csv) có 2.000 lượt của năm bản. Riêng 5AC.6 đạt 14.839 điểm giao, 501 kiện fill, 80 chuyến rỗng và 25.256 mana, không ghi nhận sự cố. Điểm tổng tăng 4.138,3 so với 5AB nhưng giảm 891,25 so với 5AC.5. Chưa đạt mốc giao 5O và fill 5S. Khoảng tin cậy 95% của mức thay đổi số chuyến rỗng so với 5AB vẫn chứa 0.
 
 [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-loi-ve) lọc theo đợt, chế độ và khoảng cách, mở phát lại đồng bộ từng cặp. [Báo cáo](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=26) phân tích kết quả và năm sự cố trong giai đoạn phát triển ở trang 26–30. Kiểm tra 438 bài cũ và 18 bài mới. Đã chạy lại 57 bài liên quan, kiểm tra 42 tổ hợp bộ lọc mới cùng 63 tổ hợp của 5AC.5 trong Chrome.
+
+## 18-12-2026 · 5AC.7 · Thời gian qua lối hẹp
+
+- Giữ trọng số đã học. Thử nghiệm cho thấy xe nhận thêm việc sau khi mất hàng hoặc khi đã gần đầy giỏ có thể đi xuyên vùng sắp bị chặn. Giới hạn việc đi sâu và kiểm tra lại hành trình ở chặng cuối. Bổ sung kiểm thử chín kho có xe cháy trong quá trình thử.
+- [3.520 lượt hồi quy](results/p5ac_window_check.csv) không ghi nhận sự cố. Trong 2.720 lượt đủ đối chứng, so với 5AC.6 tăng 3.836 điểm giao và 80 kiện fill, thêm 13 chuyến rỗng và 5.892 mana. 800 lượt còn lại chỉ dùng kiểm tra sự cố.
+- [200 kho độc lập](results/p5ac_window_test.csv), 2.000 lượt cho năm bản. Chênh lệch của 5AC.7 so với 5AB là +2.208 điểm giao, +13 kiện fill, -33 chuyến rỗng và -2.426,5 mana. So với 5O, giá trị giao chênh -3.077 điểm. So với 5S, fill chênh -5 kiện.
+- Thêm lọc theo khoảng cách và chế độ trên dashboard, phát lại 5AB và 5AC.7 đồng bộ và cập nhật báo cáo ở trang 1 và 31–33.
+- 456 kiểm thử hiện có và 14 kiểm thử mới đều đạt. Chrome đã kiểm tra 42 tổ hợp bộ lọc, liên kết theo mã kho, phát, dừng, bước tiếp, cảm biến, tăng tốc và hiển thị trên màn hình hẹp.
