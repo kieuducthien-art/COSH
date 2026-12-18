@@ -4,7 +4,23 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.8 · Ba xe chọn đơn ở lối hẹp** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-hanh-lang) · [Phát 5AB và 5AC.8](https://kieuducthien-art.github.io/COSH/cadence.html?version=8) · [Báo cáo 37 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#lane-5ac)
+**5AC.9 · Lối về dọc biên kho** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-bien) · [Phát 5AB và 5AC.9](https://kieuducthien-art.github.io/COSH/cadence.html?version=9) · [Sự cố kho 810136](https://kieuducthien-art.github.io/COSH/cadence.html?version=buffer&mode=mixed&tick=23) · [Báo cáo 41 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#boundary-5ac)
+
+5AC.9 dùng lại các mạng Double-DQN, xét thêm đường biên khi vị trí lửa và kệ cho phép. Xe so sánh thời gian qua lối hẹp với thời gian lửa có thể cắt đường về. Sau một lần mất hàng, xe kiểm tra cụm kệ dễ cháy trước khi nhận đơn thay thế.
+
+| Bản, 5.120 lượt mỗi bản sau sửa | Giá trị giao | Kiện fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 233.965 | 7.108 | 3.184 | 545.947 | 749 | 4 | 246.630,3 |
+| 5S | 190.124 | 6.832 | 3.142 | 463.719,5 | 526 | 0 | 227.792,05 |
+| 5AB | 157.510 | 6.611 | 1.253 | 354.882 | 253 | 2 | 228.941,8 |
+| 5AC.8 | 188.377 | 6.869 | 1.202 | 343.386,5 | 6 | 0 | 290.818,35 |
+| 5AC.9 | 193.135 | 6.849 | 1.076 | 346.221 | 0 | 0 | 295.492,9 |
+
+Trên 2.560 kho có đủ đối chứng, 5AC.9 giao hơn 5AB 35.625 điểm, giảm 177 chuyến rỗng và 8.661 mana. Fill hơn 5S 17 kiện. **Giá trị giao còn thấp hơn 5O 40.830 điểm**. So với 5AC.8, đội giao thêm 4.758 điểm và giảm 126 chuyến rỗng, nhưng mất 20 kiện fill và tốn thêm 2.834,5 mana. Riêng các kho có lửa cách cửa 17–18 ô thiếu 22.050 điểm giao so với 5O và 102 kiện fill so với 5S.
+
+[Đợt độc lập 830000–830199](results/p5ac_boundary_external.csv) phát hiện ba xe cháy. Khi [chạy lại cùng 200 kho sau sửa](results/p5ac_boundary_retest.csv), 5AC.9 có 0 xe cháy, 0 xe cạn pin và 510 kiện fill, thấp hơn 5S 11 kiện. Kết quả sau sửa là kiểm tra hồi quy. Xem [tổng hợp từng nhóm](results/p5ac_boundary_summary.csv), [khoảng tin cậy trước sửa](results/p5ac_boundary_intervals.csv) và [các lượt chuyển giao](results/p5ac_boundary_retest_events.csv).
+
+**5AC.8 · Ba xe chọn đơn ở lối hẹp** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-hanh-lang) · [Phát 5AB và 5AC.8](https://kieuducthien-art.github.io/COSH/cadence.html?version=8) · [Báo cáo trang 34–37](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#lane-5ac)
 
 5AC.8 huấn luyện thêm ba mạng Double-DQN trong 384 lượt, mở rộng trạng thái phân công với 12 đặc trưng về tuyến đường và chi phí. Khi lấy + fill ở kho có toàn bộ hàng dễ cháy cách mép trên hơn ba ô, bộ điều phối giữ chính sách 5AC.7. Trên 200 kho độc lập từ 790000 đến 790199, mỗi kho chạy hai chế độ. 5AC.8 ghi nhận 0 xung đột và 240 lần đổi hướng tránh người. Pin thấp nhất còn 122/200. Xe nhận đã giao thành công 86/99 lượt chuyển, đóng góp 2.660 điểm trong tổng giao.
 

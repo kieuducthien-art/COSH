@@ -373,3 +373,11 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - [200 kho độc lập](results/p5ac_lane_test.csv) có 2.000 lượt so sánh và [400 lượt đối chứng trước học](results/p5ac_lane_frozen.csv). Chênh lệch của 5AC.8 so với 5AB là +1.359 điểm giao, +15 kiện fill, -9 chuyến rỗng và -1.460,5 mana. So với 5O, giá trị giao chênh -5.047 điểm. So với 5S, fill chênh +9 kiện. So với 5AC.7, giao thêm 362 điểm và fill thêm 12 kiện, tăng 14 chuyến rỗng và 1.270 mana.
 - Khi giữ nguyên quy tắc và chỉ đổi trọng số, giá trị giao tăng 276 điểm, mana tăng 36. Lấy mẫu lại 5.000 lần theo kho, khoảng 95% cho phần giao tăng thêm do đổi trọng số là 0,54–2,41 điểm mỗi kho. Số kiện fill và số chuyến rỗng giữ nguyên.
 - Thêm dashboard theo chế độ và khoảng cách lửa, phát lại 5AB và 5AC.8 đồng bộ cho 200 kho, bổ sung trang 34–37 và cập nhật trang tổng quan báo cáo. [Hướng dẫn tái lập](ARCHITECTURE.md#lane-5ac).
+
+## 19-12-2026 · 5AC.9 · Kiểm tra thời gian qua lối hẹp
+
+- Giữ trọng số Double-DQN, thêm kiểm tra hai hành lang biên, thời gian đi qua vùng kệ có thể bùng cháy, giá trị dự kiến của các đơn sau fill và chi phí phát sinh do chuyến đơn.
+- Lần đầu trên các nhóm [810000](results/p5ac_boundary_pilot.csv), [820000](results/p5ac_boundary_blind.csv) và [830000](results/p5ac_boundary_external.csv) lần lượt có 1, 5 và 3 xe cháy. Giữ lại các kết quả này. Sửa cách rẽ về phía cửa, kiểm tra trước khi xuất xe và hạn chế đổi việc sau khi mất hàng.
+- Chạy lại 5.920 lượt 5AC.9 trên 2.960 kho, gồm 400 kho chỉ kiểm tra sự cố. Không có xe cháy, cạn pin, xung đột hay chuyến mắc kẹt. Trên 5.120 lượt đủ đối chứng, xe nhận giao thành công 1.021/1.157 lượt chuyển, đóng góp 32.641 điểm, đã tính vào tổng giao. Xe đổi hướng tránh người 3.314 lần. Pin thấp nhất còn 96/200.
+- 5AC.9 đạt 193.135 điểm giao, thiếu 40.830 so với 5O. Fill 6.849 kiện, cao hơn 5S 17 kiện. So với 5AB, giảm 177 chuyến tay không và 8.661 mana. Riêng 200 kho cuối sau sửa, fill thấp hơn 5S 11 kiện.
+- Thêm bộ lọc 5AC.9, bản phát lại đồng bộ 200 kho và đối chiếu trước, sau ở kho 810136. Cập nhật trang đầu và trang 38–41 của báo cáo. [Cách chạy lại](ARCHITECTURE.md#boundary-5ac).

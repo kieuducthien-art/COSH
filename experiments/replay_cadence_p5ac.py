@@ -54,7 +54,7 @@ def replay(seed, algorithm=candidate, label="5AC.2", *, pilot=False):
         if key == "pick":
             c.incoming = {}
         comparison = (
-            {"5AC.6-pilot": pack(algorithm(c, pilot=True))}
+            {label + "-pilot": pack(algorithm(c, pilot=True))}
             if pilot
             else {"5AB": pack(prev.evaluate(c))}
         )

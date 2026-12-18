@@ -44,18 +44,29 @@ h2{font-size:22px}canvas{width:100%;display:block;margin:10px 0;background:#f1f6
 const version=new URLSearchParams(location.search).get("version");
 const source=document.createElement("script");
 const incident=version==="incident";
+const boundary=version==="9";
+const buffer=version==="buffer";
 const lane=version==="8";
 const timing=version==="7";
 const crossing=version==="6";
 const current=version==="4";
 const packing=version==="3";
-source.src=lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
+source.src=buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
-  player.src="cadence.js?v=8";
+  player.src="cadence.js?v=9";
   document.body.append(player);
 };
-if(incident){
+if(buffer){
+  document.title="COSH · 5AC.9 và khoảng cách với kệ bùng cháy";
+  document.querySelector("nav a").href="charts.html#kiem-tra-bien";
+  document.querySelector("nav a").textContent="Kết quả 5AC.9";
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page=38";
+  document.querySelector("main p").textContent="Kho 810136 · Ở chế độ lấy + fill, theo dõi R1 từ nhịp 23. Kệ bùng cháy ở nhịp 25. Xe sau sửa rẽ sang phải sớm hơn và về cửa ở nhịp 33.";
+  document.querySelectorAll("small a").forEach(a=>a.hidden=true);
+  document.body.dataset.seed="810136";
+  document.body.dataset.tick="23";
+}else if(incident){
   document.title="COSH · 5AC.6 trước và sau sửa";
   document.querySelector("nav a").href="charts.html#kiem-tra-loi-ve";
   document.querySelector("nav a").textContent="Kết quả 5AC.6";
@@ -68,14 +79,14 @@ if(incident){
   links[1].textContent="Kho 750188 · Hai xe về cùng lối";
   document.body.dataset.seed="750183";
   document.body.dataset.tick="17";
-}else if(current||packing||crossing||timing||lane){
+}else if(current||packing||crossing||timing||lane||boundary){
   const label="5AC."+version;
   document.title="COSH · So sánh 5AB và "+label;
   const chart=document.querySelector("nav a");
-  chart.href=lane?"charts.html#kiem-tra-hanh-lang":timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
-  if(current||crossing||timing||lane)chart.textContent="Kết quả 2.000 lượt";
+  chart.href=boundary?"charts.html#kiem-tra-bien":lane?"charts.html#kiem-tra-hanh-lang":timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
+  if(current||crossing||timing||lane||boundary)chart.textContent="Kết quả 2.000 lượt";
   if(lane)chart.textContent="Kết quả và đối chứng";
-  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(lane?"34":timing?"31":crossing?"26":current?"20":"17");
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(boundary?"38":lane?"34":timing?"31":crossing?"26":current?"20":"17");
   const intro=document.querySelector("main p");
   intro.textContent=intro.textContent.replace("5AC.2",label);
 }

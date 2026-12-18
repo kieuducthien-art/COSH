@@ -4,8 +4,8 @@ const colors=["#1c5fa4","#8832a6","#007366"], params=new URLSearchParams(locatio
 const sample=Object.values(cadenceRuns.runs)[0].mixed;
 const arms=Object.keys(sample), panels=[];
 // Resolve links from actual outcomes so examples cannot drift when data changes.
-const isIncident=arms[0]==="5AC.6-pilot";
-if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8"].includes(arms[1])){
+const isIncident=arms[0].endsWith("-pilot");
+if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9"].includes(arms[1])){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));

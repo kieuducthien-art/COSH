@@ -654,3 +654,28 @@ python -m experiments.lane_p5ac replay
 python -m pytest -q tests/test_lane_p5ac.py tests/test_window_p5ac.py
 python -m experiments.report_p5ac
 ```
+
+<a id="boundary-5ac"></a>
+
+## 5AC.9 · Thời gian qua lối hẹp ở biên
+
+[Điều phối](src/planners/rl_dqn/boundary.py) giữ mạng phân công 208 đầu vào của 5AC.8 cho nhánh đường biên. Các nhánh khác giữ mạng đã dùng trong 5AC.8. Không huấn luyện thêm ở đợt này. [Bộ chọn](experiments/boundary_p5ac.py) dùng vị trí ban đầu của lửa và kệ, không dùng mã kho để chọn chính sách. Nếu tất cả kệ dễ cháy cách mép trên hơn 4 ô và cách điểm cháy hơn 5 ô, xe có thêm phương án đường biên.
+
+- Với hành trình thông thoáng, T(d) = ⌈2d/3⌉. Tính thời gian qua trục lửa và từng đoạn có thể bị cụm kệ cắt ngang. Giá trị 18 và 25 trong hàm đánh giá là điểm ưu tiên của phương án đã qua kiểm tra. Không diễn giải chúng thành số nhịp an toàn.
+- Khi về từ phía nam và bên phải cụm kệ sắp bùng, xe có thể rẽ ra ngoài sớm nếu bước đi tiến gần cửa, tránh lửa và tránh người. Từng ô tăng tốc vẫn qua bộ giữ chỗ chung. Khi mất đơn, xe tránh nhận việc phía sau cụm kệ đang bị đe dọa ở mép trên.
+- Trong ca hỗn hợp, cộng 3 vào điểm ưu tiên phân công fill. Số điểm ghi nhận khi thực sự đặt một kiện lên kệ là 20 như các đối chứng. Khi chuyển giao, chỉ chấp nhận lợi ích ròng dương.
+- Các nhóm không giao nhau gồm 1.960 kho cũ, 400 kho 820000–820399 và 200 kho 830000–830199. Mỗi kho chạy hai chế độ. Cộng ba nhóm sau sửa thành 2.560 kho, không cộng lần đầu vào kết quả này. Loại 400 kho chỉ kiểm tra lỗi khỏi so sánh năm bản.
+- Các tệp `pilot`, `blind` và `external` lưu các lần đầu trên từng nhóm. Tệp `external` và `retest` là cùng 200 kho trước và sau sửa. Trong [bộ tổng hợp](experiments/publish_boundary_p5ac.py), `fresh` là lần đầu trên 200 kho này. Khoảng 95% chỉ dùng lần đầu, lấy mẫu lại toàn bộ kho 5.000 lần. Để đối chiếu một ca với bản trước sửa, dùng `evaluate(case, pre_review=True)` cho nhóm 830000 hoặc `evaluate(case, pilot=True)` cho nhóm 810000.
+
+Chạy từ thư mục gốc. Các lệnh đầu tính lại kết quả sau sửa. Các bản lưu trước sửa được giữ nguyên. Lệnh cuối cần Chrome qua Playwright.
+
+```powershell
+python -m experiments.boundary_p5ac check
+python -m experiments.boundary_p5ac test
+python -m experiments.boundary_p5ac retest
+python -m experiments.publish_boundary_p5ac
+python -m experiments.boundary_p5ac replay
+python -m experiments.boundary_p5ac incident
+python -m pytest -q tests/test_boundary_p5ac.py
+python -m experiments.report_p5ac
+```

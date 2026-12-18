@@ -341,10 +341,20 @@ function startFilteredComparison(id, data, label, prior){
           diff("mana_used")+" mana và "+diff("burned")+" xe cháy. Các ca giữ chính sách 5AC.7 được tính ở cả hai phía.";
       }
     }
-    if(["lane","crossing","window"].includes(id)){
+    if(id==="boundary"){
+      const group=byId("boundaryGroup");
+      group.textContent=fmt(cohort.edge)+" trong "+fmt(cohort.warehouses)+" kho xét thêm đường biên";
+      const before=cohort[mode].blind;
+      byId("boundaryStudy").textContent=before
+        ? "Cùng các kho này trước khi sửa, đội ghi nhận "+fmt(before.burned)+" xe cháy, "+fmt(before.delivered)+" điểm giao, "+fmt(before.fills)+" kiện fill và "+fmt(before.mana_used)+" mana. Cả nhóm được dùng để điều chỉnh."
+        : split.value==="combined" ? "Cộng ba nhóm 1.960, 400 và 200 kho sau sửa. Mỗi kho chạy hai chế độ. Để phát lại, chọn Sau sửa · 200 kho."
+        : split.value==="fresh" ? "Lượt đầu trên các kho 830000–830199. Sau khi phát hiện lỗi, nhóm này trở thành tập kiểm tra lại. Chọn Sau sửa để xem bản phát lại." :
+          "Đây là các kho đã biết, gồm cả đợt 810000–810199 phát hiện lỗi ở lối về. Tách riêng 400 kho chỉ dùng để kiểm tra sự cố.";
+    }
+    if(["boundary","lane","crossing","window"].includes(id)){
       const version=label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
-      watch.hidden=split.value!=="fresh";
+      watch.hidden=split.value!==(id==="boundary"?"retest":"fresh");
       if(!watch.hidden){
         const previous=seeds.value;
         seeds.replaceChildren(...cohort.seeds.map(seed=>new Option(seed,seed)));
@@ -374,3 +384,5 @@ startFilteredComparison("crossing",crossingData,"5AC.6","5AC.5");
 
 startFilteredComparison("window",windowData,"5AC.7","5AC.6");
 startFilteredComparison("lane",laneData,"5AC.8","5AC.7");
+
+startFilteredComparison("boundary",boundaryData,"5AC.9","5AC.8");
