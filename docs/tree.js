@@ -8,7 +8,7 @@ const groups = [
   ["Một chuyến qua kho cháy", ["4","dstar","utility","q","4b","4c","guard","5"]],
   ["Đội xe · Phân công và sạc", ["5b","5c","5d","5e","5f","5g"]],
   ["Đội xe · Giao và bổ sung hàng", ["5h","5i","5j","5k","5l","5m"]],
-  ["Kho lớn · Ba xe cùng về cửa", ["5n","5o","5p","5q","5r","5s","5t","5u","5v","5w","5x","5y","5z","5aa"]]
+  ["Kho lớn · Ba xe cùng về cửa", ["5n","5o","5p","5q","5r","5s","5t","5u","5v","5w","5x","5y","5z","5aa","5ab"]]
 ];
 
 // Short label, question, change, finding, optional link and evidence file.
@@ -191,7 +191,11 @@ const nodes = {
   "5aa":["Hoàn thành từng phần và chuyển việc",
     "Khi lửa lan hoặc người chặn lối, xe có thể hoàn thành hai việc rồi bỏ việc cuối. Một xe khác có thể ở gần điểm lấy còn lại.",
     "5AA định giá từng phần của chuỗi, chuyển việc lấy chưa thực hiện và chỉ ghi điểm khi xe thực sự giao hàng tại cửa.",
-    "Trên 200 ca, xe nhận giao đúng 72/91 lượt chuyển. So với 5Z, đội giảm 9 chuyến tay không nhưng tốn thêm 515 mana. Điểm tổng tăng 0,45%, chưa đủ để kết luận lợi thế ổn định."]
+    "Trên 200 ca, xe nhận giao đúng 72/91 lượt chuyển. So với 5Z, đội giảm 9 chuyến tay không nhưng tốn thêm 515 mana. Điểm tổng tăng 0,45%, chưa đủ để kết luận lợi thế ổn định."],
+  "5ab":["Chuyển theo lợi ích ròng",
+    "Một xe đi gần kệ chưa chắc nên nhận thêm việc. Xe đang phụ trách có thể hoàn thành, hoặc xe nhận có một đơn tốt hơn.",
+    "Double-DQN chấm điểm cho ba xe. Đội loại đề nghị chuyển có lợi ích dự báo không dương sau khi trừ năng lượng, rủi ro và giá trị hai xe phải bỏ.",
+    "Trên 200 ca, 5AB tiết kiệm 250 mana nhưng giao ít hơn 97 điểm và tăng hai chuyến tay không so với 5AA. 56 trong 76 lượt chuyển về đúng cửa. Không ghi nhận xe cháy, cạn pin hay va chạm."]
 };
 const codes = {root:"Gốc",search:"",astar:"",traps:"",dstar:"",utility:"",q:"",guard:"4C+"};
 const metrics = {
@@ -231,8 +235,8 @@ function fleetLink(key){
   const q=new URLSearchParams({count:"3"});
   if(key!=="5b")q.set("stage",key);
   else q.set("policy","Utility");
-  if(key>="5f"||key==="5aa")q.set("mode",mode);
-  if(key>="5n"||key==="5aa")q.set("subset","holdout");
+  if(key>="5f"||["5aa","5ab"].includes(key))q.set("mode",mode);
+  if(key>="5n"||["5aa","5ab"].includes(key))q.set("subset","holdout");
   return "fleet.html?"+q;
 }
 function scope(key){
@@ -241,7 +245,7 @@ function scope(key){
   if(key==="5e"||key==="5f")return "3 xe · 360 tick · hai kho";
   if(key>="5g"&&key<="5m")return "3 xe · hai kho · bộ seed mới";
   if(key==="5n")return "3 xe · kho lớn · kiểm tra độc lập";
-  if(/^5(?:[o-z]|aa)$/.test(key))return "3 xe · lửa gần cửa · kiểm tra độc lập";
+  if(/^5(?:[o-z]|aa|ab)$/.test(key))return "3 xe · lửa gần cửa · kiểm tra độc lập";
   return "2 kho × 50 seed · một chuyến";
 }
 function renderTable(key,data){
@@ -305,10 +309,10 @@ function render(key){
 function navigate(){
   const hash=location.hash.slice(1).toLowerCase();
   if(["tree","tong-hop","nen-tang","mot-chuyen","doi-xe"].includes(hash)){
-    if(!current)render("5aa");
+    if(!current)render("5ab");
     return;
   }
-  const key=order.includes(hash)?hash:"5aa";
+  const key=order.includes(hash)?hash:"5ab";
   render(key);
   if(hash&&matchMedia("(max-width:850px)").matches){
     $("panel").focus({preventScroll:true});

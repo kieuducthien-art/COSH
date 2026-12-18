@@ -2,7 +2,7 @@
 
 **Câu hỏi xuyên suốt** — Xe có thể lấy thêm một món và vẫn kịp mang hàng về cửa không? Để trả lời, COSH phải ghép ba quyết định. Bộ tìm đường chọn lối đi, bộ chọn việc quyết định có ghé kệ, còn bộ điều phối quyết định xe nào đi và khi nào phải quay về.
 
-[Đồ thị](#do-thi) · [Kho và chín bẫy](#kho) · [Một chuyến](#mot-chuyen) · [Đội xe](#doi-xe) · [5G đến 5AA](#toi-uu) · [Theo dõi một ca mô phỏng](#vi-du) · [Đọc kết quả](#ket-qua)
+[Đồ thị](#do-thi) · [Kho và chín bẫy](#kho) · [Một chuyến](#mot-chuyen) · [Đội xe](#doi-xe) · [5G đến 5AB](#toi-uu) · [Theo dõi một ca mô phỏng](#vi-du) · [Đọc kết quả](#ket-qua)
 
 ```text
 COSH
@@ -38,7 +38,8 @@ COSH
     ├── 5X             Chấm việc đầu và phần ghép → nhận đơn → kiểm tra lúc về cửa
     ├── 5Y             Dự báo xác suất → so các phương án phân công → kiểm tra sai số
     ├── 5Z             Dự báo chuỗi → cân đối ba xe → kiểm tra thứ tự trong chuyến
-    └── 5AA            Định giá từng phần → chuyển việc → xác nhận giao tại cửa
+    ├── 5AA            Định giá từng phần → chuyển việc → xác nhận giao tại cửa
+    └── 5AB            Chuyển việc khi lợi ích ròng dương
 ```
 
 Cây trên nhóm theo bài toán. Các nhánh sau có thể dùng lại nhiều nhánh trước. Ví dụ, 5O vừa dùng mạng Q để chấm việc, vừa tính đường trên lưới, vừa dùng luật tránh va chạm. Xem [kiến trúc thư mục](ARCHITECTURE.md) để tìm nơi đặt mã và [nhật ký](NHAT_KY.md) để tra lịch sử.
@@ -228,7 +229,7 @@ Xe còn phải tránh người và ô vừa bắt lửa. Phân xử từng bư�
 Ví dụ cho [ngưỡng 5C](configs/p5c_selected.json), đội ba xe có giới hạn bằng số mốc trong `[7, 13, 19]` mà khoảng cách lửa tới cửa vượt qua. Nếu lửa cách 14 ô, giới hạn là 2. Nếu lửa cách đúng 7 ô, giới hạn là 0. Các mốc này thuộc bản 5C, còn các tầng sau có hiệu chỉnh riêng.
 
 <a id="toi-uu"></a>
-## 5. Từ 5G đến 5AA · Mỗi lần sửa giải quyết điểm yếu nào?
+## 5. Từ 5G đến 5AB · Mỗi lần sửa giải quyết điểm yếu nào?
 
 Các số trong ngoặc là số biến **cho một ứng viên phân công**, đối chiếu từ lớp đầu tiên của các [tệp trọng số](data/checkpoints). Từ 5F tới 5P, mạng giới hạn số xe giữ 22 biến và mạng sạc giữ 20 biến. Số biến lớn hơn tự nó chưa chứng minh chính sách tốt hơn.
 
@@ -258,7 +259,8 @@ Các số trong ngoặc là số biến **cho một ứng viên phân công**, �
     ├── 5X (148)  giá trị nào còn lại nếu không ghé được các kệ tiếp theo?
     ├── 5Y (156)  đơn nào có khả năng hoàn thành và còn việc cho hai xe khác?
     ├── 5Z (164)  xe có thể làm xong cả chuỗi và giao trong cùng chuyến không?
-    └── 5AA (172) việc còn lại nên giao cho xe nào nếu xe đầu phải về sớm?
+    ├── 5AA (172) việc còn lại nên giao cho xe nào nếu xe đầu phải về sớm?
+    └── 5AB (180) đổi xe có hơn giữ kế hoạch cũ sau khi trừ chi phí?
 ```
 
 ### 5G–5J · Chọn đúng chuyến
@@ -573,3 +575,20 @@ docs/fleet.js + gate.js     → điều khiển phát lại và bộ lọc trên
 ```
 
 [Điều phối](src/planners/rl_dqn/handoff.py) · [Giải phẫu 5AA](GIAI_PHAU.md#tang-5aa) · [Kiểm tra chuyển việc](experiments/audit_p5aa.py) · [Mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa#handoff)
+
+### 5AB · Khi nào việc đổi xe có lợi?
+
+```text
+5AB
+├── Đọc bảng việc 5AA và kiểm tra đường về, lửa, người, năng lượng
+├── Tính lợi ích nếu đổi xe
+│   ├── Cộng giá trị kỳ vọng của phần có thể giao
+│   ├── Trừ mana tăng thêm đã quy đổi và rủi ro không giao được
+│   └── Trừ việc xe giao còn có thể làm và lựa chọn khác của xe nhận
+├── Double-DQN → số xe, mạng phân công 180 biến, sạc
+│   ├── Chỉ giữ đề nghị có lợi ích dương, kể cả khi học thăm dò
+│   └── Chọn tổ hợp không trùng ngăn, cho phép về cửa
+└── Hậu kiểm → đối chiếu đề nghị với kiện giao đúng chuyến
+```
+
+[Điều phối](src/planners/rl_dqn/net_handoff.py) · [Giải phẫu 5AB](GIAI_PHAU.md#tang-5ab) · [Đối chiếu 5AA](notebooks/05ab_loi_ich_rong.ipynb) · [Mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab#handoff)

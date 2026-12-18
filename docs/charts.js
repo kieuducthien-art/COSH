@@ -30,7 +30,7 @@ const fleetNames={
   "5b":"Ba xe","5c":"Ghép việc","5d":"Giới hạn xe","5e":"Sạc","5f":"Phối hợp","5g":"Dự phòng",
   "5h":"Giao an toàn","5i":"Gom hàng","5j":"Cân bằng Fill","5k":"Hai lối về","5l":"Pin cả giỏ",
   "5m":"Tách ba xe","5n":"Phí xoay","5o":"Lửa gần cửa","5p":"Né người","5q":"Ghé thêm kệ",
-  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về","5u":"Phí xoay cục bộ","5v":"Dự báo lối về","5w":"Kiểm tra trước khi thu xe","5x":"Nhận và ghép đơn","5y":"Xác suất hoàn tất","5z":"Hoàn thành chuỗi","5aa":"Chuyển giao"
+  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về","5u":"Phí xoay cục bộ","5v":"Dự báo lối về","5w":"Kiểm tra trước khi thu xe","5x":"Nhận và ghép đơn","5y":"Xác suất hoàn tất","5z":"Hoàn thành chuỗi","5aa":"Chuyển giao","5ab":"Lợi ích ròng"
 };
 const lowerIsBetter=new Set(["mana_used","burned","zero","close"]);
 const insights={
@@ -87,7 +87,7 @@ byId("metric").onchange=fleetChart;
 fleetChart();
 
 function matchedChart(mode,stage="5s"){
-  const latest=stage==="5t",suffix=stage==="5aa"?"AA":stage==="5z"?"Z":stage==="5y"?"Y":stage==="5x"?"X":stage==="5w"?"W":stage==="5v"?"V":stage==="5u"?"U":latest?"T":"",target="matched"+suffix;
+  const latest=stage==="5t",suffix=stage==="5ab"?"AB":stage==="5aa"?"AA":stage==="5z"?"Z":stage==="5y"?"Y":stage==="5x"?"X":stage==="5w"?"W":stage==="5v"?"V":stage==="5u"?"U":latest?"T":"",target="matched"+suffix;
   const entries=Object.entries(comparisons[target][mode]);
   const series=fn=>entries.map(([key,r])=>[key,fn(r)]);
   const mixed=mode==="mixed";
@@ -99,7 +99,23 @@ function matchedChart(mode,stage="5s"){
   bars(target,"Tỷ lệ về tay không",series(r=>100*r.empty_returns/r.returns),{lower:true,unit:"%"});
   if(mixed)bars(target,"Tổng kiện Fill",series(r=>r.fills));
   else bars(target,"Tổng lượt sát người",series(r=>r.close),{lower:true});
-  if(stage==="5aa"){
+  if(stage==="5ab"){
+    const {"5O":o,"5S":s,"5AA":w,"5AB":x}=comparisons[target][mode];
+    const delta=n=>(n>0?"+":"")+fmt(n,3);
+    const bands=byId("bandsAB");
+    bands.replaceChildren();
+    comparisons[stage][mode].bands.forEach((r,i)=>{
+      const box=add(bands,"div");
+      add(box,"h3","",["Đến 12 ô","13–18 ô","Trên 18 ô"][i]+" · "+r.count+" ca");
+      add(box,"p","",delta(r.delivered)+" điểm giao"+(mixed?" · "+delta(r.fills)+" kiện fill":""));
+      add(box,"p","",delta(r.mana_used)+" mana · "+delta(r.empty_returns)+" chuyến tay không");
+    });
+    byId("conclusionAB").textContent="So với 5O, giá trị giao của 5AB thay đổi "+delta(x.delivered-o.delivered)+" điểm/ca. "+
+      (mixed?"So với 5S, số kiện fill thay đổi "+delta(x.fills-s.fills)+". ":"")+
+      "So với 5AA, giá trị giao thay đổi "+delta(x.delivered-w.delivered)+" điểm/ca, số chuyến tay không "+delta(x.empty_returns-w.empty_returns)+
+      ", tiêu hao "+delta(x.mana_used-w.mana_used)+" mana/ca. 5AB có "+x.burned+" xe cháy và "+x.zero+" xe chạm 0 mana.";
+  }
+  else if(stage==="5aa"){
     const {"5O":o,"5S":s,"5Z":w,"5AA":x}=comparisons[target][mode];
     const delta=n=>(n>0?"+":"")+fmt(n,3);
     byId("conclusionAA").textContent="So với 5O, giá trị giao của 5AA thay đổi "+delta(x.delivered-o.delivered)+" điểm/ca. "+
@@ -174,6 +190,8 @@ for(const button of byId("modeW").children)button.onclick=()=>matchedChart(butto
 matchedChart("pick","5w");
 for(const button of byId("modeX").children)button.onclick=()=>matchedChart(button.dataset.mode,"5x");
 matchedChart("pick","5x");
+for(const button of byId("modeAB").children)button.onclick=()=>matchedChart(button.dataset.mode,"5ab");
+matchedChart("pick","5ab");
 for(const button of byId("modeAA").children)button.onclick=()=>matchedChart(button.dataset.mode,"5aa");
 matchedChart("pick","5aa");
 for(const button of byId("modeZ").children)button.onclick=()=>matchedChart(button.dataset.mode,"5z");

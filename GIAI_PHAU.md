@@ -1430,3 +1430,80 @@ Khi chỉ lấy, đội giao nhiều hơn nhưng phải bỏ thêm 526 mana. Khi
 
 - [Ca 470000 · Tick 11](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa&mode=mixed&seed=470000&tick=11&robot=1#handoff) cho thấy R2 nhận điểm ghép (4, 115, 3) của R1 và giao 13 điểm ở tick 29. Cả 5Z và 5AA giao 13 điểm, fill ba kiện và dùng 106 mana. Một lượt chuyển thành công không nhất thiết làm tăng sản lượng.
 - [Ca 470015 · Tick 25](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa&mode=mixed&seed=470015&tick=25&robot=0#handoff) có hai lượt chuyển cùng ngăn (19, 111, 2). R1 nhận từ R2 rồi bỏ việc ở tick 28. Tới tick 36, R2 nhận lại và giao 43 điểm khi về cửa ở tick 67. Chỉ lượt thứ hai được ghi nhận. Đội giữ nguyên 98 điểm giao, tăng từ ba lên bốn kiện fill và dùng thêm 19 mana.
+
+<a id="tang-5ab"></a>
+## Tầng 5AB · Khi nào chuyển việc giúp cả đội?
+
+Giả sử R1 có thể ghé một ngăn trên đường về. R2 ở gần hơn, nhưng R2 cũng có thể làm một đơn khác. Nếu chỉ so khoảng cách tới ngăn, ta bỏ qua cả phần R1 làm được và đơn R2 phải từ bỏ. 5AB định giá hai cơ hội này trước khi cho phép chuyển.
+
+### Từ một đề nghị tới một quyết định
+
+1. Giữ bảng 5AA trong 28 tick. Chỉ chuyển **việc lấy còn trên kệ**. Xe đã lấy hàng phải tự chở về cửa. Năm người di chuyển, bán kính nhận biết ba ô, các ràng buộc tránh va chạm, lửa và pin vẫn được kiểm tra.
+2. Với mỗi phương án khả thi, tính kỳ vọng theo phần đầu chuỗi như 5AA. Ký hiệu $p_i$ là xác suất làm xong đến việc thứ $i$ theo thứ tự, $v_i$ là giá trị việc đó. Với ba việc, dùng $p_2=\sqrt{p_1 p_3}$. Không đọc kết quả tương lai của ca.
+3. [Bộ điều phối](src/planners/rl_dqn/net_handoff.py) ước lượng lợi ích bằng điểm.
+
+```text
+G = Σ pᵢ vᵢ
+M = max(0, chi phí qua việc đầu − chi phí về thẳng) + p₂ × phần đường ghép thêm
+R = b × (1 − p₁) × (1 + 2 × I) + 0,5 × số tick dự kiến chờ người
+B = G − a × M − R − D − A
+```
+
+- **M** là mana tăng thêm ước lượng. Hai phương án đầu đều tính chi phí xoay. Đoạn ghép dùng quãng đường ước lượng. Xe thực trả 0,5 mana cho mỗi 90° xoay kể cả khi lửa làm tắt ưu tiên ít xoay trong tìm đường.
+- **I** bằng 1 khi xe chưa làm được việc và chưa mang hàng. **D** là kỳ vọng tại ngăn của xe đang giữ kế hoạch, giảm theo hệ số `1 − tuổi / 29`. Đặt D bằng 0 khi xe bỏ việc, không còn dự định ghé hoặc bị thu về.
+- **A** là giá trị lớn nhất giữa 0 và các phương án không nhận chuyển của xe nhận, tính theo `G − aM − R`. Đây là xấp xỉ tại lúc xét việc. Một xe khác cũng có thể tranh cùng phương án. Không có cam kết rằng B sẽ trở thành số điểm tăng thực tế.
+- **a**, **b** và trọng số cộng B vào điểm đấu giá phụ thuộc [cấu hình](experiments/tune_p5ab.py). Mạng phân công nhận thêm tám biến gồm G, M, aM, R, D, A, B và cờ đủ điều kiện. Đội lọc đề nghị có B ≤ 0 trước cả bước thăm dò. Với B > 0, đề nghị còn phải thắng khi chọn tổ hợp không trùng ngăn cho các xe.
+
+### Học và kiểm tra an toàn
+
+Học tiếp ba mạng từ 5AA qua 128 ca. Mạng phân công tăng từ 172 lên 180 đầu vào. Phần thưởng học tính trên chênh lệch trạng thái, có điểm giao, fill, kiện ghép thêm, trừ thời gian hoạt động, xoay, chờ, chuyến tay không và sự cố. Không cộng 45 điểm cố định cho mỗi kiện chuyển thành công như 5AA. Khi báo cáo vẫn dùng thang chung của dự án `giao + 20 × fill − 100 × xe cháy − 0,1 × mana`.
+
+Mốc 64 đạt 62,291 so với 62,003 ở mốc 128 theo [tiêu chí xác thực](experiments/train_p5ab.py). Thử 12 cấu hình trên 100 seed phát triển với hai chế độ. Khoảng cách Manhattan từ lửa ban đầu tới cửa quyết định cặp cấu hình chỉ lấy / lấy + fill.
+
+| Khoảng cách ban đầu | Chỉ lấy | Lấy + fill |
+|---|---:|---:|
+| Đến 12 ô | 8 | 8 |
+| 13–18 ô | 5 | 1 |
+| Trên 18 ô | 6 | 10 |
+
+Ở lượt hồi quy đầu tiên, cấu hình 11 cho nhóm giữa ở chế độ lấy + fill làm R3 cháy sau khi fill ở tick 18 trong ca 290074. Chưa có chuyển việc trong ca này. Thay bằng cấu hình 1 cho cả nhóm, cả ba xe về được, pin thấp nhất còn 164 mana. [Kiểm thử hồi quy](tests/test_net_handoff.py) giữ lại tình huống này. Kết quả độc lập dùng bộ seed khác sau khi khóa cấu hình.
+
+### Vì sao có hai bộ 200 ca?
+
+[Đợt thử ban đầu](results/p5ab_pilot_holdout.csv) dùng seed 550000–550099. Ở ca 550047 lấy + fill, cả 5AA và 5AB mất R3. Xe đi qua hàng có lửa để fill ở (12, 115, 1) lúc tick 18. Khi lối sát mép kho bị chặn, xe phải vòng xa và cháy tại (11, 105) lúc tick 51. Xe chưa nhận chuyển việc nào.
+
+Bản triển khai kiểm tra thêm trước khi rời cửa. Nếu điểm phục vụ nằm sâu hơn hàng khởi cháy và khoảng trống ngang đến mép cửa còn tối đa sáu ô, ước lượng thời gian tới kệ, thao tác và quay lại qua hàng lửa. Khi tổng thời gian này lớn hơn 3,6 lần khoảng trống, loại hướng tiếp cận đó. Quy tắc áp dụng cho mọi xe và mọi ca, kể cả cấu hình chọn đường theo tuyến dự phòng. Hệ số kế thừa từ 5X và là một xấp xỉ trong mô phỏng.
+
+[Chạy lại bộ cũ](results/p5ab_recheck.csv), ca 550047 còn hai kiện fill thay vì ba. Cả ba xe về được và còn ít nhất 166 mana. Vì đã dùng bộ này để sửa luật, [bảng so sánh cuối](results/p5ab_holdout.csv) dùng riêng 100 seed 570000–570099, mỗi seed chạy hai chế độ với cùng đơn, người và lửa cho bốn chính sách.
+
+Trên cả 200 lượt chạy lại, 5AB vẫn giao 6.707 điểm. So với trước khi kiểm tra lối hẹp, tổng fill giảm từ 229 xuống 227, mana giảm từ 13.249,5 xuống 13.150 và số chuyến tay không tăng từ 48 lên 49. Số xe cháy giảm từ một xuống không. Bộ hồi quy 1.118 lượt cũng không còn xe cháy, cạn pin hay kẹt ngoài kho vào cuối ca.
+
+### Tách tác động của luật và trọng số
+
+| Thay đổi trên bộ phát triển | Giao | Fill | Tay không | Mana | Điểm tổng |
+|---|---:|---:|---:|---:|---:|
+| Bật lọc và cộng lợi ích ròng, 200 lượt | +8 | +2 | 0 | −153 | +63,3 |
+| Học tiếp thay cho mạng 5AA đóng băng, 60 lượt | −21 | +1 | −1 | +10 | −2 |
+
+[Thử tắt bộ lọc và điểm cộng](results/p5ab_no_net.csv) vẫn giữ các biến đầu vào và cùng mạng 5AB. [Thử cố định trọng số](results/p5ab_ablation.csv) dùng cùng luật, giữ tám hàng trọng số mới bằng 0 ở mạng đối chứng. Hai thử nghiệm khác tập con và trả lời hai câu hỏi khác nhau. Chưa thấy bằng chứng rằng riêng việc học tiếp giúp tăng điểm tổng.
+
+### Kết quả độc lập và điểm còn yếu
+
+So với 5AA, chế độ chỉ lấy giao ít hơn 112 điểm, thêm hai chuyến tay không, tiết kiệm 29 mana. Khi có fill, đội giao thêm 15 điểm, giảm ba kiện fill, giữ nguyên 32 chuyến tay không và tiết kiệm 221 mana. [Bảng chênh lệch](results/p5ab_paired.csv) lấy mẫu lại 10.000 lần theo seed, giữ hai chế độ cùng nhau. Khoảng 95% của chênh lệch điểm tổng mỗi ca là [−2,643 đến +1,146], của mana là [−3,420 đến +0,880]. Cả hai đều chứa 0.
+
+| Khoảng cách lửa ban đầu | Δ giao | Δ fill | Δ tay không | Δ mana |
+|---|---:|---:|---:|---:|
+| Đến 12 ô | +4 | 0 | +3 | +25 |
+| 13–18 ô | −190 | −1 | −4 | −258 |
+| Trên 18 ô | +89 | −2 | +3 | −17 |
+
+Các số là tổng 5AB trừ 5AA trong từng nhóm, gộp hai chế độ. Ở nhóm giữa, đội xuất xe 180 lần so với 186, giảm chuyến tay không nhưng bỏ lỡ giá trị giao. So với 5O trên cả bộ, 5AB xuất xe 377 lần so với 531 và giao 7.102 so với 10.565 điểm. 5O có hai xe cháy. 5AB còn thiếu 13 kiện so với 255 kiện fill của 5S. Chỉ thay cách chuyển việc chưa giải quyết được số cơ hội lấy hàng ít hơn.
+
+- [Chuyển việc](results/p5ab_transfers.csv) thành công 56/76 lượt (73,7%), so với [5AA](results/p5ab_baseline_transfers.csv) 72/96 (75%). 1.659 điểm của hàng chuyển đã nằm trong tổng giao. 683 lần loại đề nghị có thể bao gồm cùng ngăn được xét lại ở nhiều tick.
+- [Chuỗi đơn](results/p5ab_chains.csv) có 254 quyết định ghép. Trong đó 62 kế hoạch xong hết, 151 xong một phần và 41 chưa xong việc đầu. 5AA lần lượt đạt 63, 147 và 31 trên 241 kế hoạch.
+- [An toàn](results/p5ab_audit.csv) có 210 lần đổi hướng né người và 177 lượt xe ở sát người trong một tick. Kiểm tra vị trí và đổi chỗ trực diện giữa các xe và với người không phát hiện xung đột. Pin thấp nhất còn 108/200. Không có xe cháy, cạn pin hoặc chưa về. Đây là kết quả mô phỏng trên các ca đã chạy.
+
+### Hai ví dụ có thể phát lại
+
+- [Ca 510000, tick 12](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab&mode=mixed&seed=510000&tick=12&robot=0#handoff) cho thấy R1 có phương án khác trị giá 64,92. Lợi ích nhận việc từ R3 là −71,94 nên đề nghị bị loại. Ở tick 18, R1 nhận một việc khác từ R2 với lợi ích +4,12 nhưng không giao được. R3 nhận lại ở tick 25 với lợi ích +12,26 và giao 31 điểm ở tick 58. Chỉ lần sau được ghi điểm.
+- [Ca 510002, tick 18](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab&mode=mixed&seed=510002&tick=18&robot=2#handoff) cho thấy R3 nhận từ R2 với lợi ích dự báo +8,41. R3 giao 16 điểm tại tick 40. Toàn đội giao 102 thay vì 56 điểm nhưng dùng 164 thay vì 117 mana. Chênh lệch toàn ca bao gồm các quyết định khác.

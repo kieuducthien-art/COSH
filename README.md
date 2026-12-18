@@ -1,8 +1,10 @@
 # COSH · Robot tìm đường trong kho hàng
 
-[**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5AA. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
+[**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5AB. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
+
+**Tầng 5AB** · [Chuyển việc theo lợi ích ròng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab#handoff) · [So sánh 5O, 5S, 5AA và 5AB](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab#objectives) · [Đối chiếu chuyển việc](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab&subset=holdout#partial) · [Biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5ab) · [Giải phẫu](GIAI_PHAU.md#tang-5ab) · [Notebook 05AB](notebooks/05ab_loi_ich_rong.ipynb)
 
 **Tầng 5AA** · [Chuyển giao nhiệm vụ](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa#handoff) · [So sánh 5O, 5S, 5Z và 5AA](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa#objectives) · [Hoàn thành từng phần](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa&subset=holdout#partial) · [Biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5aa) · [Giải phẫu](GIAI_PHAU.md#tang-5aa) · [Notebook 05AA](notebooks/05aa_chuyen_giao.ipynb)
 
@@ -61,6 +63,23 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5AB · Khi nào ba xe nên chuyển việc?
+
+5AB chỉ xét chuyển việc khi giá trị dự kiến còn dương sau khi trừ năng lượng, rủi ro, phần xe giao có thể tự làm và phương án khác của xe nhận. [Xem một lần từ chối](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab&mode=mixed&seed=510000&tick=12&robot=0#handoff) hoặc [tua tới lúc xe nhận giao hàng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab&mode=mixed&seed=510002&tick=18&robot=2#handoff).
+
+**Trên 200 ca độc lập**, 5AB giảm 250 mana so với 5AA, nhưng giảm 97 điểm giao, giảm 3 kiện fill và tăng 2 chuyến tay không. Điểm tổng giảm 1,24%. 5AB chưa vượt 5O về giao hàng hay 5S về fill. Không ghi nhận va chạm, đổi chỗ trực diện, cháy hay cạn pin ở 5AB.
+
+| Bản | Giao chỉ lấy | Giao kèm fill | Kiện fill | Tay không | Mana | Điểm tổng | Cháy / cạn |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 5.467 | 5.098 | 256 | 132 | 21.944,5 | 13.290,55 | 2 / 0 |
+| 5S | 4.923 | 4.434 | 255 | 116 | 19.641 | 12.492,9 | 0 / 0 |
+| 5AA | 3.744 | 3.455 | 245 | 45 | 14.555 | 10.643,5 | 0 / 0 |
+| **5AB** | **3.632** | **3.470** | **242** | **47** | **14.305** | **10.511,5** | **0 / 0** |
+
+Mỗi chế độ dùng 100 seed 570000–570099 với ba xe, lửa gần cửa và năm người. Mọi cột là tổng. [Đợt thử ban đầu](results/p5ab_pilot_holdout.csv) phát hiện một xe cháy ở ca 550047. Sau khi bổ sung kiểm tra lối hẹp, đội chạy lại bộ cũ trước khi thử trên bộ mới. Không cộng hai bộ với nhau.
+
+[So từng cặp](results/p5ab_paired.csv) · [Dữ liệu độc lập](results/p5ab_holdout.csv) · [Nhật ký chuyển giao](results/p5ab_transfers.csv) · [Tái lập](ARCHITECTURE.md#tai-lap-5ab)
 
 ## Tầng 5AA · Khi xe phải bỏ dở chuỗi, xe nào nhận việc còn lại?
 
@@ -797,6 +816,7 @@ Mô hình minh họa một chuyến nhập xuất với một xe. Các thí nghi
 | [05L · Dự phòng năng lượng](notebooks/05l_du_phong_nang_luong.ipynb) | Tăng fill và giao mà vẫn còn bao nhiêu pin? | 2.560 cặp 5K/5L và 480 ca đổi trọng số. |
 | [05M · Ba xe giao và fill](notebooks/05m_ba_xe_giao_va_fill.ipynb) | Tăng giá trị giao khi gần chạm trần fill bằng cách nào? | 1.760 cặp 5L/5M và 80 ca kiểm tra an toàn. |
 | [05AA · Chuyển giao](notebooks/05aa_chuyen_giao.ipynb) | Xe nhận có giao đúng kiện đã chuyển? | Kiểm tra chuyển việc, phần chuỗi hoàn tất và tác động khi tắt bảng chung. |
+| [05AB · Lợi ích ròng](notebooks/05ab_loi_ich_rong.ipynb) | Khi nào đội nên chuyển việc? | Đối chiếu chi phí, giao thực tế, kiểm tra lối hẹp và kết quả độc lập. |
 | [05Z · Chuỗi đơn](notebooks/05z_chuoi_don.ipynb) | Xe hoàn thành chuỗi hai và ba việc ra sao? | Đo sai số chuỗi và đối chiếu số việc, giá trị giao, fill, mana và an toàn. |
 | [05Y · Xác suất hoàn thành](notebooks/05y_xac_suat.ipynb) | Xe có thực sự làm xong đơn đã nhận? | Phân nhóm xác suất, kiểm tra sai số và đối chiếu bốn chính sách. |
 | [05X · Nhận đơn](notebooks/05x_nhan_don.ipynb) | Khi nào nên nhận và ghép đơn? | Đối chiếu dự báo ở cửa với việc hoàn tất trong chuyến, xem chênh lệch trên cùng seed. |

@@ -1,0 +1,36 @@
+{
+  "seed": 1073,
+  "train_start": 530000,
+  "episodes": 128,
+  "validation_start": 531000,
+  "validation_seeds": 16,
+  "block": 16,
+  "validate_every": 64,
+  "workers": 10,
+  "lr": 0.00045,
+  "ttl_aa": 28,
+  "prefix_aa": 11,
+  "rate_aa": 4,
+  "relay_aa": 0,
+  "empty_aa": 12,
+  "paired_aa": 7,
+  "launch_aa": 0.5,
+  "selected_ab": [
+    5,
+    1
+  ],
+  "close_ab": [
+    8,
+    8
+  ],
+  "open_ab": [
+    6,
+    10
+  ],
+  "close_distance": 12,
+  "open_distance": 18,
+  "cost_ab": 0.25,
+  "risk_ab": 4,
+  "weight_ab": 0.85,
+  "floor_ab": 0
+}

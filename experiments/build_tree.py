@@ -82,10 +82,10 @@ def build():
         data[key] = comparison(cases(file, before), cases(file, after), fields, labels, [file])
 
     previous = "5E"
-    for letter in (*"fghijklmnopqrstuvwxyz", "aa"):
+    for letter in (*"fghijklmnopqrstuvwxyz", "aa", "ab"):
         stage = "5" + letter
         current = stage.upper()
-        suffix = "joint" if letter == "f" else "unseen" if letter != "aa" and letter < "n" else "holdout"
+        suffix = "joint" if letter == "f" else "unseen" if letter not in ("aa","ab") and letter < "n" else "holdout"
         file = "p" + stage + "_" + suffix
         data[stage] = {}
         for mixed in (True, False):
@@ -96,9 +96,9 @@ def build():
             if letter == "g":
                 before = "5F DDQN + dự phòng"
             fields = "total delivered " + ("fills " if mixed else "") + "mana_used burned zero"
-            if letter >= "p" or letter=="aa":
+            if letter >= "p" or letter in ("aa","ab"):
                 fields += " close"
-            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa"):
+            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa", "ab"):
                 fields += " empty_returns"
             labels = ["5E + Fill" if before == "5E + Fill" else previous, current]
             mode = "mixed" if mixed else "pick"
@@ -106,8 +106,19 @@ def build():
             result = comparison(old, new, fields, labels, [file])
             seeds = [int(row["seed"]) for row in new.values()]
             result["seeds"] = [min(seeds), max(seeds)]
+            if letter == "ab":
+                result["bands"] = []
+                for low, high in ((0, 12), (13, 18), (19, 1000)):
+                    keys = [k for k, r in new.items() if low <= int(r["distance"]) <= high]
+                    changes = {
+                        field: float(sum(Decimal(new[k][field]) - Decimal(old[k][field])
+                                         for k in keys))
+                        for field in ("delivered", "fills", "mana_used", "empty_returns")
+                    }
+                    result["bands"].append(dict(count=len(keys), **changes))
+                assert sum(b["count"] for b in result["bands"]) == len(new)
             data[stage][mode] = result
-            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa"):
+            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa", "ab"):
                 # These four policies share the exact same holdout. 5Q was not run here.
                 key = "matched" if letter == "s" else "matched"+letter.upper()
                 shared = data.setdefault(key, {}).setdefault(mode, {})
@@ -119,7 +130,8 @@ def build():
                             "x": ("5O", "5S", "5W", "5X"),
                             "y": ("5O", "5S", "5X", "5Y"),
                             "z": ("5O", "5S", "5Y", "5Z"),
-                            "aa": ("5O", "5S", "5Z", "5AA")}[letter]
+                            "aa": ("5O", "5S", "5Z", "5AA"),
+                            "ab": ("5O", "5S", "5AA", "5AB")}[letter]
                 for version in versions:
                     group = cases(file, version + " Double-DQN", mixed=mixed)
                     if group.keys() != new.keys():

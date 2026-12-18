@@ -57,7 +57,7 @@ function routeReport(panel,scope,rows){
     "100 seed 270000–270099 từng dùng để đánh giá 5S. Bộ này dùng để điều chỉnh 5T.";
   if(stage5u&&scope!=="holdout")$("auditNote").textContent=scope==="stress"?
     "Bộ hồi quy gồm các ca có lối về bị lửa chặn. Đã dùng để sửa luật, không tính vào bộ độc lập.":
-    stage5aa?"100 seed 470000–470099 dùng để kiểm tra 5Z và điều chỉnh 5AA.":stage5z?"100 seed 430000–430099 dùng để kiểm tra 5Y và điều chỉnh 5Z.":stage5y?"100 seed 390000–390099 dùng để kiểm tra 5X và điều chỉnh 5Y.":
+    stage5ab?"100 seed 510000–510099 dùng để kiểm tra 5AA và điều chỉnh 5AB.":stage5aa?"100 seed 470000–470099 dùng để kiểm tra 5Z và điều chỉnh 5AA.":stage5z?"100 seed 430000–430099 dùng để kiểm tra 5Y và điều chỉnh 5Z.":stage5y?"100 seed 390000–390099 dùng để kiểm tra 5X và điều chỉnh 5Y.":
     stage5x?"100 seed 370000–370099 dùng để kiểm tra 5W và điều chỉnh 5X.":
     stage5w?"100 seed 350000–350099 dùng để kiểm tra 5V và điều chỉnh 5W.":
     stage5v?"100 seed 330000–330099 dùng để kiểm tra 5U và điều chỉnh 5V.":

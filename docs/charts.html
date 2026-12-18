@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>COSH · Biểu đồ hiệu quả từ bài toán gốc đến 5AA</title>
+<title>COSH · Biểu đồ hiệu quả từ bài toán gốc đến 5AB</title>
 <link rel="stylesheet" href="guide.css">
 <link rel="stylesheet" href="charts.css">
 </head>
 <body>
 <header>
   <a class="logo" href="index.html">COSH</a>
-  <nav aria-label="Dashboard"><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a><a href="tree.html#tong-hop">Bảng hiệu quả</a><a href="fleet.html?stage=5aa">Đội xe 5AA ↗</a></nav>
+  <nav aria-label="Dashboard"><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a><a href="tree.html#tong-hop">Bảng hiệu quả</a><a href="fleet.html?stage=5ab">Đội xe 5AB ↗</a></nav>
 </header>
 <main>
   <div class="hero" id="dau">
@@ -22,12 +22,12 @@
     <a href="charts-5o.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">Gốc → 5O · So sánh riêng ↗</a>
     <a href="charts-5y.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">5P → 5AA · Phân tích đánh đổi ↗</a>
     <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
-    <a href="#doi">5B – 5AA · Đội xe</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
+    <a href="#doi">5B – 5AB · Đội xe</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
   </nav>
   <noscript>Bật JavaScript để xem biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc kết quả thí nghiệm</a>.</noscript>
   <section id="doi">
     <div class="heading">
-      <div><span class="tag">5B – 5AA · Đội xe</span><h2>Mỗi cải tiến thay đổi bao nhiêu?</h2></div>
+      <div><span class="tag">5B – 5AB · Đội xe</span><h2>Mỗi cải tiến thay đổi bao nhiêu?</h2></div>
       <label>Chỉ số
         <select id="metric">
           <option value="total">Điểm mỗi ca</option>
@@ -54,11 +54,29 @@
     </div>
     <details><summary>Đọc đúng các mốc đối chứng và số ca</summary>
       <p>5B so ba xe với một xe cùng dùng Utility. Từ 5C là ba xe. 5D học cách giới hạn xe, giảm 16 xe cháy nhưng giao ít hơn 23,98 điểm/ca. 5E so với 5D dùng ngưỡng 5C, cùng chạy 360 tick. Trạm sạc giúp giảm từ 89 xe cạn pin xuống 2 trong 80 ca.</p>
-      <p>5F so với 5E đã thêm cùng loại việc. 5G–5M dùng các bộ seed mới trên hai kho. 5N–5AA dùng các bộ kiểm tra độc lập trên kho lớn, từ 5O thử lửa gần cửa và từ 5P có năm người. Mỗi cặp dùng cùng ngoại cảnh. Không cộng các chênh lệch giữa những bộ thử khác nhau.</p>
+      <p>5F so với 5E đã thêm cùng loại việc. 5G–5M dùng các bộ seed mới trên hai kho. 5N–5AB dùng các bộ kiểm tra độc lập trên kho lớn, từ 5O thử lửa gần cửa và từ 5P có năm người. Mỗi cặp dùng cùng ngoại cảnh. Không cộng các chênh lệch giữa những bộ thử khác nhau.</p>
       <p>Điểm ròng tính hàng đã giao trừ phạt cháy và thời gian hoặc năng lượng. Từ 5F, mỗi kiện bổ sung lên kệ (Fill) cộng 20 điểm. Mỗi lượt sát người là một xe trong một tick cách người tối đa một ô. Số lượt còn phụ thuộc vào thời gian hoạt động của xe.</p>
     </details>
     <a class="more" href="tree.html#doi-xe">Xem số liệu từng phiên bản và số cặp ca →</a>
   </section>
+  <section id="kiem-tra-5ab">
+    <div class="heading">
+      <div><span class="tag">5AB · Kiểm tra độc lập</span><h2>Khi nào đội nên chuyển việc?</h2></div>
+      <div class="switch" id="modeAB" role="group" aria-label="Chế độ đối chiếu 5AB"><button data-mode="pick" aria-pressed="true">Chỉ lấy</button><button data-mode="mixed" aria-pressed="false">Lấy + Fill</button></div>
+    </div>
+    <p>5O, 5S, 5AA và 5AB gặp cùng lịch cháy, tồn kho và năm người đi bộ. Mỗi chế độ dùng 100 seed độc lập từ 570000 đến 570099. Mức trung bình bao gồm cả ca không xuất xe.</p>
+    <div class="grid" id="matchedAB"></div>
+    <p id="conclusionAB" class="callout" aria-live="polite"></p>
+    <h3>Lửa ở đâu khi bắt đầu ca?</h3>
+    <p>Chênh lệch tổng trong từng nhóm, lấy 5AB trừ 5AA. Số âm ở mana và chuyến tay không là cải thiện.</p>
+    <div class="notes" id="bandsAB" aria-live="polite"></div>
+    <div class="notes two">
+      <div><h3>Đội nhận ít việc chuyển hơn</h3><p>Gộp hai chế độ, 5AB giao được 56 trong 76 lượt chuyển. 5AA giao được 72 trong 96 lượt. Bộ lọc loại 683 đề nghị, kể cả các lần xét lại cùng một ngăn. <a href="fleet.html?stage=5ab&amp;seed=510000&amp;mode=mixed&amp;tick=12&amp;robot=0#handoff">Xem một lần từ chối</a>.</p></div>
+      <div><h3>Đánh đổi giữa giao hàng và năng lượng</h3><p>Trong 200 ca, đội tiết kiệm 250 mana nhưng hụt 97 điểm giao và 3 kiện fill so với 5AA. Khoảng tin cậy 95% của chênh lệch mana mỗi ca từ −3,42 đến +0,88, nên chưa thể khẳng định mức tiết kiệm ổn định.</p></div>
+    </div>
+    <a class="more" href="fleet.html?stage=5ab&amp;subset=holdout#partial">Đối chiếu chuyển giao và độ bất định với 5AA →</a>
+  </section>
+
   <section id="kiem-tra-5aa">
     <div class="heading">
       <div><span class="tag">5AA · Kiểm tra độc lập</span><h2>Ba xe chuyển giao việc lấy hàng ra sao?</h2></div>
@@ -212,8 +230,8 @@
   </section>
   <p class="source">Số liệu lấy từ <a href="https://github.com/kieuducthien-art/COSH/tree/main/results">các tệp kết quả COSH</a>. Điểm và chênh lệch tính trước khi làm tròn. Các kết luận mô tả những ca mô phỏng đã chạy.</p>
 </main>
-<footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5AA →</a></footer>
-<script src="tree-data.js?v=5aa"></script>
-<script src="charts.js?v=5aa"></script>
+<footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5AB →</a></footer>
+<script src="tree-data.js?v=5ab"></script>
+<script src="charts.js?v=5ab"></script>
 </body>
 </html>

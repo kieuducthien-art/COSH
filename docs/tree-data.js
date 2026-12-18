@@ -2999,6 +2999,236 @@ const comparisons = {
       }
     }
   },
+  "5ab": {
+    "mixed": {
+      "labels": [
+        "5AA",
+        "5AB"
+      ],
+      "count": 100,
+      "files": [
+        "p5ab_holdout"
+      ],
+      "values": {
+        "total": [
+          73.437,
+          73.208
+        ],
+        "delivered": [
+          34.55,
+          34.7
+        ],
+        "fills": [
+          245,
+          242
+        ],
+        "mana_used": [
+          101.13,
+          98.92
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          102,
+          111
+        ],
+        "empty_returns": [
+          32,
+          32
+        ]
+      },
+      "seeds": [
+        570000,
+        570099
+      ],
+      "bands": [
+        {
+          "count": 24,
+          "delivered": 4.0,
+          "fills": 0.0,
+          "mana_used": -14.0,
+          "empty_returns": 1.0
+        },
+        {
+          "count": 45,
+          "delivered": -69.0,
+          "fills": -1.0,
+          "mana_used": -309.0,
+          "empty_returns": -5.0
+        },
+        {
+          "count": 31,
+          "delivered": 80.0,
+          "fills": -2.0,
+          "mana_used": 102.0,
+          "empty_returns": 4.0
+        }
+      ]
+    },
+    "pick": {
+      "labels": [
+        "5AA",
+        "5AB"
+      ],
+      "count": 100,
+      "files": [
+        "p5ab_holdout"
+      ],
+      "values": {
+        "total": [
+          32.998,
+          31.907
+        ],
+        "delivered": [
+          37.44,
+          36.32
+        ],
+        "mana_used": [
+          44.42,
+          44.13
+        ],
+        "burned": [
+          0,
+          0
+        ],
+        "zero": [
+          0,
+          0
+        ],
+        "close": [
+          62,
+          66
+        ],
+        "empty_returns": [
+          13,
+          15
+        ]
+      },
+      "seeds": [
+        570000,
+        570099
+      ],
+      "bands": [
+        {
+          "count": 24,
+          "delivered": 0.0,
+          "fills": 0.0,
+          "mana_used": 39.0,
+          "empty_returns": 2.0
+        },
+        {
+          "count": 45,
+          "delivered": -121.0,
+          "fills": 0.0,
+          "mana_used": 51.0,
+          "empty_returns": 1.0
+        },
+        {
+          "count": 31,
+          "delivered": 9.0,
+          "fills": 0.0,
+          "mana_used": -119.0,
+          "empty_returns": -1.0
+        }
+      ]
+    }
+  },
+  "matchedAB": {
+    "mixed": {
+      "5O": {
+        "total": 86.7205,
+        "delivered": 50.98,
+        "fills": 256,
+        "mana_used": 134.595,
+        "burned": 2,
+        "zero": 0,
+        "close": 188,
+        "empty_returns": 76,
+        "returns": 339
+      },
+      "5S": {
+        "total": 82.781,
+        "delivered": 44.34,
+        "fills": 255,
+        "mana_used": 125.59,
+        "burned": 0,
+        "zero": 0,
+        "close": 167,
+        "empty_returns": 78,
+        "returns": 335
+      },
+      "5AA": {
+        "total": 73.437,
+        "delivered": 34.55,
+        "fills": 245,
+        "mana_used": 101.13,
+        "burned": 0,
+        "zero": 0,
+        "close": 102,
+        "empty_returns": 32,
+        "returns": 281
+      },
+      "5AB": {
+        "total": 73.208,
+        "delivered": 34.7,
+        "fills": 242,
+        "mana_used": 98.92,
+        "burned": 0,
+        "zero": 0,
+        "close": 111,
+        "empty_returns": 32,
+        "returns": 276
+      }
+    },
+    "pick": {
+      "5O": {
+        "total": 46.185,
+        "delivered": 54.67,
+        "mana_used": 84.85,
+        "burned": 0,
+        "zero": 0,
+        "close": 189,
+        "empty_returns": 56,
+        "returns": 192
+      },
+      "5S": {
+        "total": 42.148,
+        "delivered": 49.23,
+        "mana_used": 70.82,
+        "burned": 0,
+        "zero": 0,
+        "close": 112,
+        "empty_returns": 38,
+        "returns": 158
+      },
+      "5AA": {
+        "total": 32.998,
+        "delivered": 37.44,
+        "mana_used": 44.42,
+        "burned": 0,
+        "zero": 0,
+        "close": 62,
+        "empty_returns": 13,
+        "returns": 99
+      },
+      "5AB": {
+        "total": 31.907,
+        "delivered": 36.32,
+        "mana_used": 44.13,
+        "burned": 0,
+        "zero": 0,
+        "close": 66,
+        "empty_returns": 15,
+        "returns": 101
+      }
+    }
+  },
   "static": {
     "Baseline DFS": [
       32,

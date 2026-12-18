@@ -484,3 +484,25 @@ python -m pytest -q
 - [Điều phối](src/planners/rl_dqn/handoff.py) dùng trọng số `handoff_*.npz` trong `data/checkpoints`. [Cấu hình](configs/p5aa_handoff.json) liệt kê chỉ số trong [danh sách phương án](experiments/tune_p5aa.py) theo thứ tự chỉ lấy rồi lấy kèm fill. [Thử tắt chuyển giao](experiments/ablate_p5aa.py) giữ nguyên trọng số và cấu hình.
 - [Thực nghiệm](experiments/run_p5aa.py) hỗ trợ `stress`, `dev`, `test`, `publish` và `all`. Lệnh publish tái tạo dữ liệu web cục bộ từ các bảng đã có và chạy lại 20 seed phát triển mỗi chế độ để phát lại. Lệnh này không tự đẩy lên GitHub.
 - [Dữ liệu quyết định](results/p5aa_orders.csv) ghi prefix là số việc đầu liên tiếp đã hoàn thành, points là tổng điểm của phần đó. Trong `docs/handoff-{mixed,pick}.js`, phần tử của handoffs gồm tick, xe đề xuất, xe nhận, ngăn, tick đưa lên bảng, lý do, tick cuối chuyến và điểm thực giao. Chỉ số xe bắt đầu từ 0. [Kiểm thử](tests/test_handoff.py) và [notebook](notebooks/05aa_chuyen_giao.ipynb) đối chiếu các chỉ số này.
+
+<a id="tai-lap-5ab"></a>
+## Tái lập 5AB · Lợi ích ròng của đề nghị chuyển việc
+
+Từ thư mục gốc, dùng môi trường Python của 5AA và các trọng số đã lưu của 5AA. Thứ tự chạy để tái tạo toàn bộ dữ liệu như sau.
+
+```sh
+python -m experiments.controls_p5ab
+python -m experiments.audit_p5ab
+python -m experiments.train_p5ab
+python -m experiments.tune_p5ab
+python -m experiments.pilot_p5ab
+python -m experiments.run_p5ab all
+python -m experiments.ablate_p5ab
+python -m experiments.build_tree
+python -m pytest -q tests
+```
+
+1. [Đối chứng](experiments/controls_p5ab.py) chạy 5O, 5S và 5AA. [Kiểm toán](experiments/audit_p5ab.py) chạy lại 5AA và xác nhận kết quả trùng trước khi xuất đơn và lượt chuyển.
+2. [Huấn luyện](experiments/train_p5ab.py) tạo ba tệp `data/checkpoints/net_handoff_*.npz`. Giữ 172 hàng đầu của ma trận đầu vào mạng phân công, khởi tạo tám hàng mới bằng 0 và đồng bộ mạng đích. Các ca học bắt đầu từ 530000, xác thực từ 531000. [Chọn cấu hình](experiments/tune_p5ab.py) dùng bộ phát triển 510000–510099. Cặp chỉ số trong [JSON](configs/p5ab_net_handoff.json) lần lượt áp dụng cho chỉ lấy và lấy + fill.
+3. [Thực nghiệm](experiments/run_p5ab.py) có các chế độ `stress`, `recheck`, `dev`, `test`, `publish`, `all`. [Thử nghiệm ban đầu](experiments/pilot_p5ab.py) lưu cả ca lỗi 550047. Lệnh `recheck` chạy lại seed 550000–550099 với kiểm tra bổ sung trước khi xuất xe. Bước kiểm tra độc lập dùng seed 570000–570099. Chạy riêng `publish` khi đã có các CSV để dựng lại các tệp `docs/net-handoff-*.js`. [Thử loại bỏ](experiments/ablate_p5ab.py) giữ mạng, bỏ bộ lọc và điểm cộng trực tiếp của lợi ích ròng.
+4. [Điều phối](src/planners/rl_dqn/net_handoff.py) lưu mỗi báo giá theo thứ tự `gain, extra_mana, energy, risk, retained, alternative, net, eligible`. Trong bản phát lại, `prices[k]` đi với `handoffs[k]`. Mỗi phần tử `rejected` gồm tick, xe giao, xe nhận, ngăn và tám giá trị trên. [CSV](results/p5ab_transfers.csv) dùng chỉ số xe từ 0. [Notebook](notebooks/05ab_loi_ich_rong.ipynb) và [kiểm thử](tests/test_net_handoff.py) đối chiếu công thức, giao thật và an toàn.

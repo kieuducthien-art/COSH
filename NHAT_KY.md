@@ -301,3 +301,12 @@ Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so vớ
 - Bổ sung dòng thời gian chuyển việc, bảng hoàn thành từng phần, biểu đồ bốn chính sách, notebook và cây thuật toán. 353 kiểm thử cũ và 12 kiểm thử 5AA đều đạt.
 
 [Dashboard 5AA](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5aa#handoff) · [Giải phẫu](GIAI_PHAU.md#tang-5aa) · [Tái lập](ARCHITECTURE.md#tai-lap-5aa) · [Dữ liệu độc lập](results/p5aa_holdout.csv)
+
+## 18-12-2026 · 5AB · Chuyển việc theo lợi ích ròng
+
+- Học tiếp ba mạng Double-DQN qua 128 ca, chọn mốc 64, mở rộng mạng phân công lên 180 biến. Thử 12 cấu hình, so với mạng đóng băng và thử tắt điều kiện lợi ích dương cùng điểm cộng trực tiếp.
+- Xử lý hai tình huống mất đường về sau fill ở 290074 và 550047. Lưu đợt thử đầu và chạy lại 200 ca sau khi bổ sung kiểm tra lối hẹp. Kiểm tra độc lập trên 100 seed mới × hai chế độ. Bản cuối không có xe cháy hay cạn pin trong 1.118 lượt hồi quy, 200 lượt thử lại và 200 lượt độc lập.
+- So với 5AA trên bộ độc lập, 5AB tiết kiệm 250 mana nhưng giảm 97 điểm giao, giảm ba kiện fill, tăng hai chuyến tay không. Chưa vượt 5O về giao và 5S về fill. Chuyển thành công 56/76 lượt. 210 lần đổi đường né người, không có va chạm hay đổi chỗ trực diện.
+- Thêm phân tích từng khoản chi phí, nút xem đề nghị bị loại, biểu đồ theo khoảng cách lửa, notebook và cây thuật toán. 365 kiểm thử cũ và 17 kiểm thử 5AB đều đạt. Kiểm tra phát, dừng, đổi phiên bản và điều hướng trên Chrome ở hai cỡ màn hình.
+
+[Dashboard 5AB](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab#handoff) · [Giải phẫu](GIAI_PHAU.md#tang-5ab) · [Tái lập](ARCHITECTURE.md#tai-lap-5ab) · [Dữ liệu độc lập](results/p5ab_holdout.csv)

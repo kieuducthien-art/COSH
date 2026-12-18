@@ -50,7 +50,7 @@ def paired_effects(data, seeds, policies, policy):
                     dict(
                         mode=mode,
                         metric=metric,
-                        reference=baseline[:2],
+                        reference=baseline.split()[0],
                         delta=x.mean(),
                         lo=lo,
                         hi=hi,
