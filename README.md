@@ -1,8 +1,10 @@
 # COSH · Robot tìm đường trong kho hàng
 
-[**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5AB. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
+[**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5AC. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
+
+**Tầng 5AC** · [Mô phỏng lửa dây chuyền và tăng tốc](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ac&mode=mixed&seed=620000&tick=0#cascade) · [So sánh độc lập](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5ac) · [Báo cáo PDF](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Giải phẫu](GIAI_PHAU.md#tang-5ac) · [Tái lập](ARCHITECTURE.md#tai-lap-5ac)
 
 **Tầng 5AB** · [Chuyển việc theo lợi ích ròng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab#handoff) · [So sánh 5O, 5S, 5AA và 5AB](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab#objectives) · [Đối chiếu chuyển việc](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab&subset=holdout#partial) · [Biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5ab) · [Giải phẫu](GIAI_PHAU.md#tang-5ab) · [Notebook 05AB](notebooks/05ab_loi_ich_rong.ipynb)
 
@@ -63,6 +65,21 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## Tầng 5AC · Khi nào nên xuất xe nếu lửa có thể bùng qua nhiều kệ?
+
+Trong [ca 620000](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ac&mode=mixed&seed=620000&tick=2#cascade), xe đi thêm một ô ở nhịp 2. Tới [nhịp 41](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ac&mode=mixed&seed=620000&tick=41#cascade), kệ (10, 107) bùng và kích hoạt hai kệ kế tiếp ngay trong nhịp đó. Hai nút trên mô phỏng cho phép tìm lần tăng tốc và đợt bùng tiếp theo.
+
+**Kết quả trên 100 kho ngẫu nhiên, mỗi kho chạy hai chế độ**. Cả bốn chính sách gặp cùng năm người và cùng đám cháy khởi phát cách cửa 13–18 ô. Chỉ 5AC có tăng tốc. [Dữ liệu 800 lượt chạy](results/p5ac_holdout.csv) · [Thử tắt tăng tốc và giữ nguyên trọng số cũ](results/p5ac_ablation.csv)
+
+| Chính sách | Giá trị giao | Kiện fill | Về tay không | Mana dùng | Cháy | Cạn | Điểm tổng |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 8.767 | 287 | 113 | 22.351,5 | 43 | 0 | 7.971,85 |
+| 5S | 6.925 | 271 | 131 | 19.656 | 35 | 0 | 6.879,4 |
+| 5AB | 5.292 | 262 | 44 | 13.231,5 | 6 | 0 | 8.608,85 |
+| **5AC** | **5.103** | **266** | **32** | **12.886** | **0** | **0** | **9.134,4** |
+
+5AC giảm 12 chuyến tay không và 345,5 mana so với 5AB. Điểm tổng tăng 6,1% chủ yếu nhờ tránh phạt cháy. Giá trị giao giảm 189 so với 5AB và còn thấp hơn 5O tới 3.664 điểm. Số kiện fill tăng 4 so với 5AB, vẫn kém 5S 5 kiện. Khoảng bootstrap 95% cho chênh lệch điểm tổng mỗi ca so với 5AB từ −2,31 đến +7,45, còn bao gồm 0. Tập thử chưa ghi nhận xe cháy, cạn pin hay va chạm.
 
 ## Tầng 5AB · Khi nào ba xe nên chuyển việc?
 

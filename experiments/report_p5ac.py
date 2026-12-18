@@ -1,0 +1,512 @@
+"""Rebuild the Vietnamese report from repository CSVs, then print via Chromium."""
+
+import json
+from pathlib import Path
+import pandas as pd
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC = ROOT / "docs"
+BASE = "https://kieuducthien-art.github.io/COSH/"
+REPO = "https://github.com/kieuducthien-art/COSH/blob/main/"
+
+
+def csv(name):
+    return pd.read_csv(ROOT / "results" / (name + ".csv"))
+
+
+def ac(name):
+    return csv("p5ac_" + name)
+
+
+tree = json.loads(
+    (DOC / "tree-data.js").read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";")
+)
+
+
+def num(v):
+    if isinstance(v, str):
+        return v
+    return f"{v:,.2f}".rstrip("0").rstrip(".").translate(str.maketrans(",.", ".,"))
+
+
+def table(header, rows):
+    return (
+        "<table><thead><tr>"
+        + "".join("<th>" + v + "</th>" for v in header.split("|"))
+        + "</tr></thead><tbody>"
+        + "".join(
+            "<tr>" + "".join("<td>" + num(x) + "</td>" for x in row) + "</tr>" for row in rows
+        )
+        + "</tbody></table>"
+    )
+
+
+pages = []
+
+
+def page(section, title, body):
+    idx = len(pages) + 1
+    pages.append(
+        f"<section><header>COSH &nbsp; / &nbsp; NGHIÊN CỨU ĐIỀU PHỐI ROBOT <span>{section.upper()}</span></header><h1>{title}</h1>{body}<footer>Kho tự động · Từ tìm đường đến đội ba xe <span>5AC &nbsp; / &nbsp; {idx:02d}</span></footer></section>"
+    )
+
+
+def bars(labels, values):
+    return "".join(
+        f'<div class="bar"><b>{k}</b><div><i style="width:{100 * v / max(values):.2f}%"></i></div><strong>{num(v)}</strong></div>'
+        for k, v in zip(labels, values)
+    )
+
+
+def link(p, t):
+    return f'<a href="{REPO + p}">{t}</a>'
+
+
+d = ac("holdout")
+d["v"] = d.policy.str.split().str[0]
+keys = ["5O", "5S", "5AB", "5AC"]
+fields = ["delivered", "fills", "empty_returns", "mana_used", "total", "burned", "zero"]
+scores = d.groupby("v")[fields].sum().loc[keys]
+a, b = scores.loc["5AC"], scores.loc["5AB"]
+x = d[d.v == "5AC"]
+assert len(x) == 200 and not x[["burned", "zero", "unfinished"]].to_numpy().any()
+audit = ac("audit")
+assert not audit[["conflicts", "swaps"]].to_numpy().any()
+page(
+    "Tổng quan",
+    "Ba xe có thể giao được bao nhiêu hàng trước khi lửa chặn cửa?",
+    f"""
+<p class="lead">Một ca kéo dài 360 tick. Ba xe dùng chung cửa, đi giữa năm người và phải tính đến khả năng nhiều kệ bùng cháy trong cùng một tick. Bản 5AC thử rút ngắn thời gian di chuyển bằng tăng tốc và chọn lại xe nhận việc.</p>
+<div class="kpi"><div><b>{num(a.delivered)}</b>điểm giao</div><div><b>{num(a.fills)}</b>kiện fill</div><div><b>{num(a.burned + a.zero)}</b>xe cháy hoặc cạn</div></div>
+<h2>Giá trị giao trên 200 ca mỗi phiên bản</h2>
+{bars(keys, scores.delivered.tolist())}
+<aside>So với 5AB, giá trị giao thay đổi {num(a.delivered - b.delivered)} điểm, số kiện fill {num(a.fills - b.fills)}, số chuyến tay không {num(a.empty_returns - b.empty_returns)} và mức tiêu hao {num(a.mana_used - b.mana_used)} mana. Dấu âm ở hai chỉ số cuối biểu thị cải thiện.</aside>
+<h2>Cách đọc báo cáo</h2>
+<p>Trang 2–3 định nghĩa kho và luật. Trang 4–6 giải thích thuật toán và kết quả từ lưới tĩnh đến đội xe. Trang 7–8 trình bày phương pháp 5AC. Trang 9 trở đi đối chiếu thực nghiệm, giới hạn và hướng phát triển.</p>
+<p><a href="{BASE}fleet.html?stage=5ac#cascade">Mở mô phỏng</a> &nbsp; / &nbsp; <a href="{BASE}charts.html#kiem-tra-5ac">Biểu đồ</a> &nbsp; / &nbsp; {link("results/p5ac_holdout.csv", "Bảng dữ liệu gốc")}</p>""",
+)
+page(
+    "01 · Đề bài",
+    "Từ ô lưới tới lệnh lấy và bổ sung hàng",
+    f"""
+<p class="lead">Tại mỗi thời điểm, đội phải quyết định cho bao nhiêu xe hoạt động, xe nào nhận việc, đi theo đường nào, lúc nào nên quay về hoặc sạc.</p>
+<h2>Không gian và trạng thái</h2>
+<p>Lưới thực hành ban đầu có 10 × 10 ô. Kho mở rộng có hai kích thước 60 × 30 và 120 × 60. 5AC dùng kho lớn. Tọa độ (y, x) bắt đầu từ 0 ở góc trên trái, cửa ở (0, 119). Mỗi bước nối hai ô kề cạnh, không đi chéo. Khoảng cách Manhattan là |Δy| + |Δx|.</p>
+<p>Trạng thái của ngăn là (y, x, z), với z từ 1 tới 3. Xe chạy trên mặt sàn, dừng ở mặt phục vụ của kệ rồi nâng hàng. Tường và thân kệ cản di chuyển, lối xuyên cho phép đi qua tại các vị trí đã đánh dấu. Tầng kệ ảnh hưởng tới thời gian phục vụ.</p>
+{
+        table(
+            "Thành phần|Quy tắc trong 5AC",
+            [
+                [
+                    "Tồn kho",
+                    "20 ngăn lấy, mỗi ngăn một món A, B hoặc C trị giá 8–50. Sức chứa ngăn là 6.",
+                ],
+                [
+                    "Lấy hàng",
+                    "Giỏ tối đa 3 món. Lấy thành công giữ hàng trên xe. Chỉ giao tại cửa mới có điểm.",
+                ],
+                [
+                    "Fill",
+                    "6 kiện D, E, F ở chế độ hỗn hợp. Nhận tại cửa, đặt đúng ngăn trống được 20 điểm ngay.",
+                ],
+                [
+                    "Thiếu hàng",
+                    "Một trong sáu mục tiêu gần có thể hết hàng ở tick 4–12. Kiểm tra lại khi tới kệ.",
+                ],
+                ["Cửa", "Mỗi tick cho tối đa một xe ra. Xe chờ và sạc ở ngoài mặt sàn hoạt động."],
+                [
+                    "Bộ nhớ",
+                    "Ba xe dùng chung tồn kho. Một ngăn chỉ có một mục tiêu đang được nhận.",
+                ],
+            ],
+        )
+    }
+<aside>Ví dụ, xe fill tầng 2 rồi lấy tầng 3 cần 5 tick thao tác. Nếu phải bỏ dở trước khi về cửa, 20 điểm fill vẫn giữ, món lấy chưa giao chưa sinh điểm.</aside>
+<p>{link("src/warehouse/racks_3d.py", "Kệ và thời gian phục vụ")} · {
+        link("src/simulation/replenishment.py", "Quản lý kiện fill")
+    } · {link("data/maps/120x60x3.json", "Bản đồ")}</p>""",
+)
+
+
+def diagram():
+    return (
+        '<div class="diamond">'
+        + "".join(
+            f'<i class="d{min(abs(i) + abs(j), 3)}">{"!" if i == j == 0 else ""}</i>'
+            for i in range(-3, 4)
+            for j in range(-3, 4)
+        )
+        + "</div>"
+    )
+
+
+page(
+    "02 · Môi trường",
+    "Một nguồn lửa có thể kích hoạt nhiều kệ",
+    f"""
+<div class="split">{diagram()}<div><h2>Hình thoi Manhattan</h2><p><b>Ô !</b> là hàng dễ cháy. Lửa ở tâm hoặc một trong bốn ô kề cạnh kích hoạt kiện. Vùng bùng cháy gồm tâm và tất cả ô có khoảng cách không quá 2, tối đa 13 ô trước khi loại tường, cửa và ô ngoài kho.</p></div></div>
+<h2>Hai quá trình trong cùng tick</h2>
+<p>Ngọn lửa thường thử lan từ mỗi ô biên sang từng ô hợp lệ kề cạnh với xác suất 0,06 trên mỗi cạnh. Sau đó, mỗi kiện mới bị kích hoạt tạo ra một vùng lửa. Các vùng được hợp nhất, xét tiếp kiện chưa bùng cho đến khi không còn kích hoạt mới. Mỗi kiện chỉ bùng một lần. Sóng ngẫu nhiên tiếp theo phải chờ tick sau.</p>
+<p>5AC đánh dấu tối đa ba vị trí hàng nguy hiểm cố định tách khỏi danh sách đơn, cách điểm cháy ban đầu 5–11 ô. Các vị trí sau được chọn gần cụm đã có. Nhờ vậy lấy hàng không làm thay đổi lịch lửa giữa các đối chứng. Mô hình chưa xét việc dời nguồn cháy khi mang hàng nguy hiểm.</p>
+<h2>Người và va chạm</h2>
+<p>Năm người đi trong các làn ngang riêng. Bộ sinh ca dựng quỹ đạo tránh vùng cháy. Robot dùng vùng nhận biết ba ô, vị trí hiện tại và ý định bước tới. Lớp giữ chỗ cấm trùng ô và đổi chỗ trực diện. Xe có thể chờ, nhường hoặc đổi lối. Lượt cách người tối đa một ô là lượt sát người, khác với va chạm.</p>
+<aside>Lửa lan trước khi xác nhận bước đi. Xe đang đứng ở ô vừa cháy bị loại dù đang định rời ô đó. Cửa được bảo vệ, nhưng những ô dẫn tới cửa vẫn có thể cháy.</aside>
+<p>{link("src/simulation/cascade.py", "Mô hình lửa")} · {link("src/simulation/pedestrians.py", "Năm người")} · {link("src/simulation/fleet.py", "Giữ chỗ")}</p>""",
+)
+page(
+    "03 · Baseline",
+    "Đo riêng độ dài đường và công tìm kiếm",
+    f"""
+<p class="lead">Một đường ngắn chưa chắc dễ tìm. Độ dài tính theo cạnh. Số đỉnh mở rộng phản ánh lượng công tìm kiếm trên cùng bản đồ.</p>
+{table("Thuật toán trên lưới tĩnh|Độ dài|Đỉnh mở", [[k, *v] for k, v in tree["static"].items()])}
+<h2>Tìm kiếm không dùng ước lượng</h2>
+<p><b>DFS</b> dùng ngăn xếp, theo sâu một nhánh rồi quay lui. Thứ tự duyệt thay đổi đường đầu tiên tìm thấy. <b>BFS</b> dùng hàng đợi, mở theo từng lớp nên trả đường ít bước nhất khi mọi cạnh đồng giá. BFS hai chiều bắt đầu từ hai đầu và ghép tại điểm gặp. Dijkstra dùng chi phí tích lũy g thay cho độ sâu khi giá cạnh không đều và không âm.</p>
+<h2>Tìm kiếm có hướng</h2>
+<p><b>A*</b> mở trạng thái có f = g + h nhỏ nhất. Với lưới bốn hướng, Manhattan là cận dưới số bước còn lại. Weighted A* tăng hệ số h lên 2 để ưu tiên hướng tới đích, có thể mất tối ưu. IDA* tăng dần ngưỡng f trong các vòng duyệt sâu, tiết kiệm bộ nhớ nhưng lặp lại việc mở đỉnh.</p>
+<aside>Trên bẫy của bộ thử riêng, A* gốc mở 115 đỉnh. Phá hòa và tra bảng còn 23, cùng độ dài 22. Trên hành lang, chỉ phá hòa lại tăng từ 85 lên 99, còn kết hợp cả hai giảm xuống 31.</aside>
+<p>{link("results/stage2_performance_results.csv", "Kết quả lưới tĩnh")} · {link("results/stage2_benchmark.csv", "Bẫy, hành lang và lưới mở")}</p>""",
+)
+
+suite = csv("p5_suite")
+rows = []
+for k, g in suite.groupby("policy", sort=False):
+    rows.append(
+        [
+            k,
+            len(g),
+            g.status.eq("delivered").sum(),
+            g.status.eq("burned").sum(),
+            g.net.mean(),
+            g.expanded.mean(),
+        ]
+    )
+page(
+    "04 · Bản đồ thay đổi",
+    "Tách việc chọn đích khỏi việc tìm lối đi",
+    f"""
+<h2>A* và D* Lite</h2>
+<p>A* tính lại từ vị trí hiện tại khi bản đồ thay đổi. D* Lite giữ chi phí g và giá trị cập nhật một bước rhs của mỗi đỉnh. Khi cạnh đổi giá, các đỉnh có g khác rhs được đưa lại vào hàng đợi để sửa đường từ đích về xe. Cả hai có thể chọn kệ theo số bước cộng thời gian nâng.</p>
+<h2>Utility và học tăng cường</h2>
+<p>Utility xếp hạng từng ngăn bằng giá trị nhân hệ số an toàn, chia cho 1 cộng bước đi và thời gian nâng. Hệ số là tích của hai tỷ lệ có trần 1, tính từ khoảng cách lửa trừ 1 chia 9 và thời gian dư chia 20. Hành động quá sát lửa hoặc hết thời gian nhận điểm âm. Trở về có điểm 0.</p>
+<p>Double-DQN dự báo giá trị dài hạn cho từng lựa chọn. Bản đầu dùng A*. 4B thay dẫn đường bằng D* Lite và giữ mạng cũ. 4C học lại với D* Lite. Guard sàng lọc đường đi, lúc nâng và đường về trước khi chấp nhận hành động.</p>
+{table("Chính sách|Ca|Giao xong|Cháy|Ròng/ca|Đỉnh/ca", rows)}
+<p>Hai kho × 50 seed × 7 chính sách tạo 700 lượt. Đỉnh/ca là trường expanded trong bảng gốc. Utility dẫn điểm ròng, trong khi 4C + Guard có nhiều ca giao xong nhất. Xếp hạng thay đổi theo mục tiêu.</p>
+<aside>126 lượt thử riêng gồm chín bẫy trên hai kho và bảy chính sách. Các bẫy gồm tham kệ gần, tồn kho cũ, lối thoát bị cắt, nhường người, cháy lối xuyên, hết hàng giữa đường, nguy hiểm khi nâng, ghi tồn kho và lựa chọn lấy thêm hay về.</aside>
+<p>{link("results/p5_suite.csv", "Bảng 700 lượt")} · <a href="{BASE}guide.html#bay">Mở chín bẫy</a> · {link("src/planners/trip.py", "Ghép bộ chọn và dẫn đường")}</p>""",
+)
+
+
+def phase(key):
+    row = tree[key]
+    score = row["values"]["net"]
+    return [key.upper(), row["count"], *score, *row["values"]["burned"]]
+
+
+page(
+    "05 · Phối hợp",
+    "Từ một chuyến đến điều phối ba xe",
+    f"""
+<p class="lead">Khi nhiều xe chia sẻ một cửa và cùng tồn kho, việc chọn tuyến tốt cho từng xe riêng lẻ có thể dẫn đến tranh ngăn, tắc cửa hoặc bỏ lỡ chuyến về.</p>
+{table("Mốc|Cặp ca|Ròng cũ/ca|Ròng mới/ca|Cháy cũ|Cháy mới", [phase(k) for k in ("5b", "5c", "5d", "5e")])}
+<h2>Bốn thay đổi đầu tiên</h2>
+<p><b>5B.</b> Mở ca nhiều chuyến 120 tick. So một và ba xe dùng Utility. Nhiều xe giao được nhiều hàng hơn, nhưng tăng số xe cháy. Đặt chỗ theo tick loại các bước xung đột, kể cả hai xe đổi vị trí.</p>
+<p><b>5C.</b> Ghép các lựa chọn của xe rảnh thành tổ hợp. Loại tổ hợp trùng ngăn, cộng điểm và phạt mục tiêu quá gần. Chọn tổ hợp có điểm cao nhất. So 4C chạy theo đội với điều phối linh hoạt.</p>
+<p><b>5D.</b> Chọn giới hạn xe nhận việc từ 0 đến 3 mỗi 10 tick. Khi cần giảm số xe, ưu tiên thu xe đã có hàng. So với điều phối linh hoạt 5C.</p>
+<p><b>5E.</b> Kéo dài ca tới 360 tick và mở một cổng sạc. Mạng học lúc cần trở về. So với ngưỡng 5D chạy cùng thời lượng, số xe cạn giảm từ 89 xuống 2 trên 80 cặp ca.</p>
+<h2>5F đến 5M</h2>
+<p>5F học ba mạng cùng ca và bổ sung fill. 5G kiểm tra dự phòng pin. 5H tính biên an toàn dọc tuyến. 5I tìm cơ hội lấy sau fill. 5J so chi phí cơ hội giữa giỏ lấy và fill. 5K thử hai hướng dựng đường. 5L dự trù pin cho cả giỏ và thời gian đợi sạc. 5M phân tán ba xe tới các cụm kệ khác nhau.</p>
+<aside>Các dòng dùng đối chứng riêng. Ca dài hơn cho phép nhiều chuyến hơn. Không lấy hiệu hai dòng khác thời lượng làm mức tiến bộ.</aside>""",
+)
+page(
+    "06 · Học tăng cường",
+    "Double-DQN quyết định gì trong 5AC?",
+    f"""
+<h2>Mạng trực tuyến chọn, mạng đích đánh giá</h2>
+<p>Với trạng thái s, hành động a và phần thưởng r, mạng học điểm Q(s,a) cho một ứng viên. Sau khi quan sát trạng thái tiếp, mạng trực tuyến chọn hành động có điểm lớn nhất. Mạng đích giữ cố định trong một số lần cập nhật để định giá lựa chọn đó.</p>
+<aside>a* = argmax Q<sub>trực tuyến</sub>(s’, a) &nbsp; · &nbsp; y = r + γ Q<sub>đích</sub>(s’, a*)<br>Khi không còn ứng viên, y = r. Sai số cập nhật được giới hạn trước khi tối ưu bằng Adam.</aside>
+{
+        table(
+            "Mạng|Đầu vào và quyết định",
+            [
+                [
+                    "Số xe",
+                    "Quan sát khoảng cách cửa, lượng hàng đang chở, số xe sống, pin, tồn kho và hạn mức trước. Xét 0–3 xe, cộng điểm song song và phạt tắc cửa.",
+                ],
+                [
+                    "Phân công",
+                    "188 đầu vào, 64 nút ẩn ReLU. Chấm ngăn lấy, fill hoặc đường về. Tám biến mới xét cụm cháy, cửa, độ dài, khả năng xuất xe, chuyển việc và fill.",
+                ],
+                [
+                    "Sạc",
+                    "So tiếp tục với yêu cầu sạc. Kiểm tra ngân sách pin và dự phòng 22 mana. Một cổng có tốc độ 10 mana/tick, giới hạn pin 200.",
+                ],
+            ],
+        )
+    }
+<h2>Điểm giao, điểm học và phí di chuyển</h2>
+<p>Điểm so sánh = giao + 20 × fill − 100 × xe cháy − 0,1 × mana. Mana = tick hoạt động + số tick tăng tốc + 0,5 × số góc 90° đã xoay. Tick chờ trên sàn và nâng hàng cũng tốn một mana. 5U cho phép thêm t(n) vào g(n) + h(n) trong ba ô. Khi có lửa, ưu tiên xoay cục bộ tắt, chi phí thực thi vẫn tính.</p>
+<p>Hàm thưởng của xe trong 5AC dùng biến thiên giá trị trạng thái. Cộng 42 lần điểm giao, 76 lần điểm fill và 58 mỗi kiện ghép thêm. Trừ 4,2 lần mana, 3 mỗi lượt nhường, 575 mỗi chuyến rỗng và 10.000 khi xe bị mất. Mạng hạn mức còn dùng thế năng hàng đang chở. Đây là tín hiệu học, không dùng để xếp hạng thực nghiệm.</p>
+<p>{link("src/planners/rl_dqn/model.py", "Mạng Q")} · {
+        link("experiments/train_p5ac.py", "Quy trình học")
+    } · {link("src/planners/rl_dqn/sprint.py", "Bộ điều phối")}</p>""",
+)
+page(
+    "07 · Quyết định theo thời gian",
+    "Từ nhận đơn đến chuyển việc và tăng tốc",
+    """
+<h2>5N–5U · Chi phí thật và dự phòng</h2>
+<p>5N ghi phí xoay. 5O theo dõi mặt lửa gần cửa. 5P nhận biết năm người, dự đoán cục bộ và tìm lại đường. 5Q xét thêm điểm ghé trên đường về. 5R đổi mặt phục vụ của kệ. 5S ghép đơn và phạt tay không. 5T so hành lang thoát trên những đường ngắn. 5U cho phép bật hoặc tắt phí ưu tiên xoay.</p>
+<h2>5V–5AB · Số điểm có thể giữ lại</h2>
+<p>5V dự báo lúc lửa tới đoạn nguy hiểm. 5W xét hoàn thành việc gần trước khi thu xe. 5X lọc việc đầu và điểm ghép. 5Y ước lượng xác suất hoàn thành việc đầu, 5Z thêm xác suất có điều kiện để xong cả chuỗi. 5AA cộng kỳ vọng theo thứ tự. Với ba việc, p₂ xấp xỉ căn bậc hai của p₁ nhân p₃. Xe khác có thể nhận phần chưa lấy trong tối đa 28 tick.</p>
+<aside>5AB và 5AC chỉ xét chuyển nếu B = Σ pᵢvᵢ − chi phí mana tăng thêm quy đổi − rủi ro − phần xe giao có thể làm − phương án khác của xe nhận &gt; 0.</aside>
+<p>Việc chuyển chỉ thành công khi xe nhận lấy đúng ngăn và giao trong chuyến đó. Hàng đã ở trên xe không đổi chủ. Điểm kỳ vọng của cả chuỗi và điểm thực giao của một kiện là hai đại lượng khác nhau.</p>
+<h2>5AC · Xử lý trước khi lửa khép lối về</h2>
+<p>Kiểm tra kệ nguy hiểm gần biên kho và thời gian qua hành lang. Khi về, A* dùng số bước ngắn nhất tới cửa làm cận dưới, phạt ô sát lửa, vùng có thể bùng và bước đầu bị xe khác cản. Kiểm tra lại mỗi tick theo quan sát hiện tại.</p>
+<p>Trên đoạn trống, xe đi một ô rồi hai ô, tức ba ô trong hai tick. Tick hai ô dùng 2 mana tổng cộng trước phí xoay. Khi gần người, thiếu dự phòng, hết đường, gặp vùng nguy hiểm hoặc ô đã giữ chỗ, bỏ bước phụ. Ô trung gian được ghi riêng để kiểm tra cạnh, vị trí và vẽ đường thực.</p>""",
+)
+
+
+def milestones():
+    stages = ["5" + k for k in (*"fghijklmnopqrstuvwxyz", "aa", "ab", "ac")]
+    names = [
+        "Học phối hợp",
+        "Dự phòng",
+        "Biên lửa",
+        "Gom hàng",
+        "Cân bằng fill",
+        "Hai lối về",
+        "Pin cả giỏ",
+        "Tách xe",
+        "Phí xoay",
+        "Lửa gần",
+        "Né người",
+        "Ghé thêm",
+        "Mặt kệ",
+        "Ghép đơn",
+        "Tuyến về",
+        "Xoay cục bộ",
+        "Dự báo",
+        "Thu xe",
+        "Nhận đơn",
+        "Xác suất",
+        "Xác suất chuỗi",
+        "Từng phần",
+        "Chuyển việc",
+        "Lửa dây chuyền",
+    ]
+    for k, n in zip(stages, names, strict=True):
+        p, m = tree[k]["pick"], tree[k]["mixed"]
+        yield [
+            k.upper(),
+            n,
+            m["count"],
+            p["values"]["total"][1],
+            m["values"]["total"][1],
+            m["values"]["fills"][1],
+            sum(t["values"]["burned"][1] for t in (p, m)),
+        ]
+
+
+page(
+    "08 · Lịch sử",
+    "Hiệu quả theo từng thế hệ điều phối",
+    f"""
+<p>Bảng ghi kết quả của phiên bản mới trong từng cặp đo tại thời điểm phát triển. N là số ca mỗi chế độ. Hai cột điểm là bình quân/ca. Fill là tổng kiện trong chế độ hỗn hợp. Cháy gộp cả hai chế độ.</p>
+{table("Bản|Thay đổi chính|N|Điểm lấy|Điểm hỗn hợp|Fill|Cháy", milestones())}
+<p class="fine">Các bộ seed, kích thước kho, số người, phí xoay và luật cháy thay đổi qua từng mốc. Để so công bằng, dùng cặp cùng ca tại <a href="{BASE}tree.html#tong-hop">bảng tổng hợp</a>. Số ở 5AB lịch sử không thay cho đối chứng chạy lại ở trang kế tiếp.</p>""",
+)
+
+
+def summary(df):
+    g = df.groupby("v")[fields].sum().loc[keys]
+    return table(
+        "Bản|Giao|Fill|Tay không|Mana|Điểm tổng|Cháy|Cạn", [[k, *r] for k, r in g.iterrows()]
+    )
+
+
+effect = ac("paired")
+page(
+    "09 · Đối chứng",
+    "Bốn chính sách trên cùng hiện trường",
+    f"""
+<p>100 seed {d.seed.min()}–{
+        d.seed.max()
+    } × 2 chế độ × 4 chính sách = 800 lượt. Tất cả có cùng vị trí lửa ban đầu cách cửa 13–18 ô, cùng chuỗi kích hoạt, năm người, đơn và thiếu hàng trong từng cặp. Giữ cả ca không xuất xe. Mỗi ô trong hai bảng là tổng.</p>
+<h2>Chỉ lấy hàng</h2>{summary(d[~d.mixed])}
+<h2>Lấy và fill</h2>{summary(d[d.mixed])}
+<h2>So với đích tối ưu</h2>
+{
+        table(
+            "Chỉ số|Đối chứng|5AC|Chênh lệch|Kết luận",
+            [
+                [title, base, v, v - base, "Đạt" if sign * (v - base) > 0 else "Chưa đạt"]
+                for title, base, v, sign in [
+                    ("Giao so với 5O", scores.loc["5O", "delivered"], a.delivered, 1),
+                    ("Fill so với 5S", scores.loc["5S", "fills"], a.fills, 1),
+                    ("Tay không so với 5AB", b.empty_returns, a.empty_returns, -1),
+                    ("Mana so với 5AB", b.mana_used, a.mana_used, -1),
+                    ("Điểm so với 5AB", b.total, a.total, 1),
+                ]
+            ],
+        )
+    }
+<aside>Chính sách trước giữ cách di chuyển cũ. Chỉ 5AC có bước phụ. So sánh này đo toàn bộ thay đổi khi triển khai. Thử nghiệm tắt bước phụ ở trang sau giúp phân biệt tác động của tăng tốc.</aside>
+<p>{link("results/p5ac_holdout.csv", "800 lượt")} · {
+        link("results/p5ac_paired.csv", "Chênh lệch theo seed")
+    } · {link("results/p5ac_audit.csv", "Kiểm tra từng ca")}</p>""",
+)
+tr = ac("training")
+val = ac("validation")
+ab = ac("ablation")
+abrows = ab.groupby("policy")[fields].sum()
+cfg = json.loads((ROOT / "configs/p5ac_sprint.json").read_text())
+
+
+def paired():
+    for k, label in zip(fields[:5], ["Giao", "Fill", "Tay không", "Mana", "Điểm tổng"]):
+        e = effect[
+            (effect.reference == "5AB")
+            & (effect.metric == k)
+            & (effect["mode"] == ("mixed" if k == "fills" else "both"))
+        ].iloc[0]
+        yield [label, e.delta, e.lo, e.hi, e.better, e.equal, e.worse]
+
+
+page(
+    "10 · Kiểm chứng",
+    "Huấn luyện, kiểm định và độ bất định",
+    f"""
+<p>Khởi tạo từ 5AB, giữ 180 hàng trọng số đầu, tám hàng mới bằng 0. Học {len(tr)} ca từ seed 600000, cập nhật theo khối 16. Bộ nhớ phát lại 6.000 mẫu mỗi mạng, lô 48, γ = 0,97, tốc độ học 0,00045. Đồng bộ mạng đích sau 80 cập nhật. Mỗi mạng có 640 lượt cập nhật khi kết thúc huấn luyện.</p>
+<h2>Quy trình chọn cấu hình</h2>
+<p>Kiểm định tại mốc 64 và 128, mỗi mốc dùng 16 seed × 2 chế độ từ 610000. Ưu tiên ít xe mất, đủ dự phòng, sau đó điểm xác thực. Chọn mốc 64 (83,05 so với 82,40). Thử 10 cấu hình trên 60 seed phát triển × 2 chế độ, tổng 1.200 lượt, trước bước bổ sung kiểm tra lối thoát. Dùng cấu hình {cfg["selected_ac"][0]} khi chỉ lấy và {cfg["selected_ac"][1]} khi có fill.</p>
+<h2>So từng thành phần trên 30 seed phát triển × 2</h2>
+{table("Cấu hình|Giao|Fill|Tay không|Mana|Tổng|Cháy|Cạn", [[k, *r] for k, r in abrows.iterrows()])}
+<p>Frozen giữ mạng 5AB với luật mới. No boost tắt bước phụ và giữ mạng 5AC. Double-DQN dùng đầy đủ. Các thử nghiệm thành phần dùng ca phát triển, tách khỏi kết quả độc lập.</p>
+<h2>5AC trừ 5AB trên ca độc lập</h2>
+{table("Chỉ số|Δ/ca|Cận 2,5%|Cận 97,5%|Tốt|Bằng|Kém", paired())}
+<p class="fine">Lấy mẫu lại 10.000 lần theo seed, giữ hai chế độ của cùng seed đi cùng nhau. Riêng fill dùng chế độ hỗn hợp. Ba cột cuối đếm seed. Khoảng chứa 0 cho thấy chưa có đủ bằng chứng về hướng thay đổi ổn định.</p>""",
+)
+logs = ac("transfers")
+before = ac("baseline_transfers")
+chains = ac("chains")
+
+
+def transferrows():
+    for k, t in [("5AB", before), ("5AC", logs)]:
+        yield [
+            k,
+            len(t),
+            t.delivered.gt(0).sum(),
+            100 * t.delivered.gt(0).mean(),
+            t.delivered.sum(),
+        ]
+
+
+def distance_rows():
+    for distance, w in d[d.v.isin(["5AB", "5AC"])].groupby("distance"):
+        g = w.groupby("v")[fields].sum()
+        delta = g.loc["5AC"] - g.loc["5AB"]
+        yield [distance, len(w) // 2, *delta.iloc[:5]]
+
+
+page(
+    "11 · Phân tích",
+    "Khoảng cách, chuyển việc và an toàn",
+    f"""
+<h2>Chênh lệch tổng 5AC trừ 5AB theo khoảng cách ban đầu</h2>
+{table("Ô|Ca/bản|Giao|Fill|Tay không|Mana|Điểm tổng", distance_rows())}
+<p>Mỗi khoảng cách có 16 hoặc 17 seed. Hãy xem số ca trước khi so tổng. Kệ nằm gần biên có thể làm mất cả hành lang, nên cùng khoảng cách tới cửa chưa chắc có cùng rủi ro.</p>
+<h2>Chuyển việc có về đúng cửa?</h2>
+{table("Bản|Lượt chuyển|Giao đúng|Tỷ lệ %|Giá trị đã giao", transferrows())}
+<p>5AC loại {num(audit.rejected.sum())} đề nghị có lợi ích chưa đủ. Một ngăn có thể được xét lại nhiều lần. Giá trị chuyển đã nằm trong tổng giao. Lợi ích dự báo cho chuỗi không phải số điểm tăng thêm chắc chắn của cả đội.</p>
+{table("Bản|Kế hoạch ghép|Xong phần đầu|Xong một phần|Xong toàn bộ", chains[(chains["mode"] == "all") & (chains.length == 0)][["policy", "plans", "first", "partial", "complete"]].values.tolist())}
+<h2>Kiểm tra theo tick</h2>
+<p>Trong 200 lượt, 5AC ghi {num(x.boosts.sum())} tick tăng tốc, {num(x.reroutes.sum())} lần chuyển hướng tránh người và {num(x.close.sum())} lượt sát người. Số ca có phản ứng lan từ kiện sang kiện là {num(x.chain.gt(0).sum())}. Mỗi seed có hai chế độ. Pin thấp nhất {num(x.minimum.min())}/200 mana. Kiểm toán ghi 0 va chạm, 0 đổi chỗ trực diện, 0 xe cháy và 0 xe cạn pin.</p>
+<aside>Đây là kiểm tra trên ca mô phỏng. Xác suất lan lửa, thời gian thao tác và tốc độ không phải thông số vận hành kho thực.</aside>""",
+)
+
+page(
+    "12 · Diễn giải",
+    "Vì sao điểm tăng khi giao ít hàng hơn?",
+    f"""
+<p class="lead">Trên bộ độc lập, 5AC đạt 9.134,4 điểm tổng, tăng 525,55 điểm so với 5AB. Sáu xe cháy ở 5AB tạo ra chênh lệch 600 điểm phạt. Nếu bỏ riêng phần phạt này, 5AC thấp hơn 74,45 điểm.</p>
+{
+        table(
+            "Thành phần|5AB|5AC|Đóng góp vào Δ điểm",
+            [
+                ["Giá trị giao", b.delivered, a.delivered, a.delivered - b.delivered],
+                ["Fill × 20", 20 * b.fills, 20 * a.fills, 20 * (a.fills - b.fills)],
+                [
+                    "Phạt năng lượng",
+                    -0.1 * b.mana_used,
+                    -0.1 * a.mana_used,
+                    0.1 * (b.mana_used - a.mana_used),
+                ],
+                ["Phạt xe cháy", -100 * b.burned, -100 * a.burned, 100 * (b.burned - a.burned)],
+                ["Tổng", b.total, a.total, a.total - b.total],
+            ],
+        )
+    }
+<h2>Chế độ hỗn hợp tạo ra phần tăng</h2>
+<p>Chỉ lấy giảm 95,2 điểm, tăng 5 chuyến tay không và dùng thêm 222 mana. Lấy + fill tăng 620,75 điểm, giảm 17 chuyến tay không và tiết kiệm 567,5 mana. So với 5O, đội xuất xe 388 thay vì 552 lần, giao ít hơn 3.664 điểm. 5O mất 43 xe. 5S fill nhiều hơn 5 kiện và mất 35 xe.</p>
+<p>Trên 60 lượt phát triển, bật bước phụ tăng 270 điểm giao và 5 kiện fill, tốn thêm 306 mana. Khi giữ luật nhưng thay mạng đóng băng bằng trọng số học tiếp, giá trị giao giữ nguyên và fill giảm một. Không thể quy toàn bộ hiệu quả cho mạng mới.</p>
+<h2>Hai ca buộc phải thay đổi cách đánh giá</h2>
+<p>Ở đợt 640000–640099, ca 640010 và 640050 mất xe do hành lang bị cắt. Ở đợt 660000–660099, một xe cạn pin tại ca 660075 sau khi bị đẩy xa cửa. Các bộ này được chuyển sang hồi quy cùng 630000–630099. Bản sửa kiểm tra khoảng đi sâu khi nhận việc mới, thời gian vượt hàng lửa, vị trí kệ sát biên và vùng sắp bùng.</p>
+<aside>Kết quả cuối dùng riêng 680000–680099. Khoảng 95% của chênh lệch điểm tổng mỗi ca so với 5AB là [−2,31 đến +7,45]. Chưa thể kết luận 5AC luôn tốt hơn.</aside>""",
+)
+page(
+    "13 · Mở rộng",
+    "Học liên kết và các bước kiểm chứng tiếp theo",
+    f"""
+<h2>Giữ quyết định an toàn tại kho</h2>
+<p>Federated learning cho phép nhiều xe hoặc nhiều kho học tại chỗ rồi gửi cập nhật thay vì toàn bộ nhật ký. Một thí điểm nên bắt đầu với mạng ước lượng chờ người hoặc khả năng hoàn thành việc đầu. Giữ bộ kiểm tra pin, lửa và đặt chỗ đồng bộ trong kho.</p>
+<aside>FedAvg · Trọng số vòng mới là trung bình có trọng số theo số mẫu của từng bên. Với tham số θᵢ và nᵢ mẫu ở bên i, tính θ = Σ nᵢθᵢ / Σ nᵢ.</aside>
+<p>Thử chia dữ liệu theo kho hoặc theo xe, giữ riêng kho kiểm tra. So mạng tập trung, mạng riêng và FedAvg theo điểm giao, số kiện fill, mana, xe gặp sự cố, lưu lượng truyền và độ trễ. Quỹ đạo ba xe có tương quan, có thể thiên lệch khi một xe thường phải đi xa. Học liên kết chưa được triển khai hoặc đo ở 5AC. Việc tổng hợp mô hình không tự giải quyết xung đột theo tick.</p>
+<h2>Thứ tự thử tiếp</h2>
+<p><b>1.</b> Ước lượng thời gian cửa bị cắt theo từng hướng và cho phép ghép đơn gần tuyến về khi khoảng dự phòng đủ. Kiểm tra cả số lần xe không được xuất dù có đơn khả thi.</p>
+<p><b>2.</b> Tách ngân sách năng lượng cho các ca chỉ lấy. Đo thêm mana trên 100 điểm hàng và số lần tăng tốc tránh được một chuyến rỗng. Không chỉ tối thiểu hóa tổng mana vì đội đứng yên cũng tiết kiệm pin.</p>
+<p><b>3.</b> Thử nhiều cụm độc lập, hàng nguy hiểm có thể di dời, tắc cửa và lịch người chưa gặp. Khóa cấu hình trước khi sinh bộ kiểm tra mới. Đánh giá cả các ca thất bại.</p>
+<h2>Tra cứu và tái lập</h2>
+<p>{link("ARCHITECTURE.md#tai-lap-5ac", "Các lệnh tái lập")} · {link("CAY_THUAT_TOAN.md", "Cây thuật toán")} · {link("GIAI_PHAU.md#tang-5ac", "Phân tích 5AC")} · <a href="{BASE}fleet.html?stage=5ac&amp;seed=620000&amp;mode=mixed&amp;tick=41#cascade">Ca 620000 ở tick 41</a></p>
+<p class="fine">Tham khảo cho hướng mở rộng · McMahan và cộng sự (2017), <a href="https://proceedings.mlr.press/v54/mcmahan17a.html">Communication-Efficient Learning of Deep Networks from Decentralized Data</a>, AISTATS, PMLR 54, 1273–1282. Số liệu thực nghiệm còn lại do COSH mô phỏng, xem các CSV liên kết trong báo cáo.</p>""",
+)
+html = (
+    """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e7efef;font:15px/1.52 'Segoe UI',Arial;color:#19394a}section{width:210mm;height:296.7mm;background:white;margin:0 auto 18px;padding:14mm 16mm 18mm;position:relative;break-after:page}
+section:last-child{break-after:auto}header,footer{color:#006956;font-size:12px;letter-spacing:1.1px;font-weight:700;display:flex;justify-content:space-between;border-bottom:2px solid #087663;padding:0 0 10px}
+footer{position:absolute;bottom:10mm;left:16mm;right:16mm;border-top:1px solid #abcac1;border-bottom:0;padding:10px 0 0;font-weight:500;letter-spacing:.4px}
+h1{font-size:30px;letter-spacing:-.65px;line-height:1.16;margin:22px 0 16px;color:#103749}
+section:first-child h1{font-size:40px}h2{font-size:19px;margin:18px 0 6px;color:#036957}p{margin:8px 0 12px}.lead{font-size:17px;color:#39596a}a{color:#04675e;text-underline-offset:3px}
+table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35;margin:12px 0 14px}
+th,td{padding:6px 7px;text-align:right;border-bottom:1px solid #d9e6e4}th{color:white;background:#163f51}
+th:first-child,td:first-child,th:last-child:nth-child(2),td:last-child:nth-child(2){text-align:left}td:first-child{font-weight:600}tr:nth-child(even){background:#eff6f5}
+aside{margin:16px 0;padding:12px 16px;background:#ecf7f4;border-left:4px solid #059477;font-weight:500}
+.kpi,.split,.bar{display:flex;gap:14px;align-items:center}.kpi{margin:22px 0}.kpi>div{flex:1;background:#123e50;padding:14px;color:white;border-radius:8px}.kpi b{display:block;font-size:29px;color:#91ebcf}
+.bar{margin:10px 0}.bar b{width:54px}.bar strong{width:100px;text-align:right}.bar div{flex:1;background:#e4ecef;border-radius:4px}.bar i{display:block;height:15px;background:#436e8e;border-radius:4px}.bar:has(+aside) i{background:#00846e}
+.diamond{display:grid;grid-template-columns:repeat(7,23px);gap:2px;margin-right:14px}.diamond i{background:#f1f5f6;height:23px;text-align:center;font-weight:bold;font-style:normal}.diamond .d0{background:#9e3022;color:#fff}.diamond .d1{background:#f18335}.diamond .d2{background:#ffda89}
+.fine{font-size:13px;color:#456170}section:nth-child(9) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
+@media print{body{background:white}section{margin:0}*{print-color-adjust:exact}}
+</style><body>"""
+    + "".join(pages)
+    + "</body></html>"
+)
+output = DOC / "bao-cao-5ac.html"
+output.write_text(html, encoding="utf8")
+with sync_playwright() as p:
+    browser = p.chromium.launch(channel="chrome", headless=True)
+    view = browser.new_page()
+    view.goto(output.as_uri())
+    view.emulate_media(media="print")
+    gaps = view.locator("section").evaluate_all(
+        "els=>els.map(e=>Math.round(e.lastElementChild.getBoundingClientRect().top-e.lastElementChild.previousElementSibling.getBoundingClientRect().bottom))"
+    )
+    print("Footer clearances", gaps)
+    assert min(gaps) > 6
+    view.pdf(
+        path=str(DOC / "bao-cao-5ac.pdf"),
+        format="A4",
+        print_background=True,
+        prefer_css_page_size=True,
+    )
+    browser.close()

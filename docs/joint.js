@@ -13,7 +13,7 @@ function setupJoint(){
   $("work").hidden=false;
   $("work").value=d.mixed?"mixed":"pick";
   $("work").onchange=()=>{
-    const params=new URLSearchParams({stage:stage5ab?"5ab":stage5aa?"5aa":stage5z?"5z":stage5y?"5y":stage5x?"5x":stage5w?"5w":stage5v?"5v":stage5u?"5u":stage5t?"5t":stage5s?"5s":stage5r?"5r":stage5q?"5q":stage5p?"5p":stage5o?"5o":stage5n?"5n":stage5m?"5m":stage5l?"5l":stage5k?"5k":stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
+    const params=new URLSearchParams({stage:stage5ac?"5ac":stage5ab?"5ab":stage5aa?"5aa":stage5z?"5z":stage5y?"5y":stage5x?"5x":stage5w?"5w":stage5v?"5v":stage5u?"5u":stage5t?"5t":stage5s?"5s":stage5r?"5r":stage5q?"5q":stage5p?"5p":stage5o?"5o":stage5n?"5n":stage5m?"5m":stage5l?"5l":stage5k?"5k":stage5j?"5j":stage5i?"5i":stage5h?"5h":stage5g?"5g":"5f",mode:$("work").value});
     for(const id of ["size","seed","fire","count","scope"])params.set(id,$(id).value);
     params.set("policy",$("policy").value);
     if(!stage5h&&$("policy").value===fixed)params.set("policy",d.mixed?"5E Double-DQN":"5E + Fill");

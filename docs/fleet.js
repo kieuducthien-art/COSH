@@ -81,6 +81,7 @@ function canvas(id){
 function draw(){
   const [c,w,h]=canvas("floor"),t=tick();
   const active=run.robots.flatMap(r=>r.frames.slice(t,t+2).map(f=>f[0]).filter(Boolean));
+  if(stage5ac)active.push(...scenario.goods);
   if(stage5p)active.push(...scenario.people[t]);
   if(stage5v){
     const forecast=criticalPassage((run.deadlines||[]).filter(e=>e[0]===t));
@@ -146,12 +147,15 @@ function draw(){
     c.beginPath();c.moveTo(x+.24,y+.67);c.lineTo(x+.56,y+.1);c.lineTo(x+.76,y+.66);
     c.closePath();c.fillStyle="#ffdc69";c.fill();
   }
+  if(stage5ac)drawHazards(c,t,s,rect,text);
   const [ey,ex]=map.exit;
   const charger=stage5e&&(stage5f||run.metrics.policy!==fixed);
   rect(ex,ey,1,1,charger?"#6850b7":"#173c44");text(charger?"⚡":"⚑",ex+.5,ey+.5,.8,"white");
   if($("trails").checked)run.robots.forEach((r,i)=>{
     c.beginPath();let pen=false;
-    for(const [p] of r.frames.slice(Math.max(0,t-23),t+1)){
+    for(let u=Math.max(0,t-23);u<=t;u++){
+      const [p]=r.frames[u],sub=stage5ac&&run.sprints?.find(b=>b[0]===u&&b[1]===i);
+      if(sub&&pen)c.lineTo(sub[2][1]+.44+i*.06,sub[2][0]+.44+i*.06);
       if(p){c[pen?"lineTo":"moveTo"](p[1]+.44+i*.06,p[0]+.44+i*.06);pen=true;}
       else pen=false;
     }
@@ -170,7 +174,10 @@ function draw(){
     const [pos,phase]=r.frames[t];
     if(!pos)return;
     const next=r.frames[t+1]?.[0];
-    const [y,x]=interpolate(pos,next);
+    const burst=stage5ac&&run.sprints?.find(b=>b[0]===t+1&&b[1]===i);
+    const f=progress-t;
+    const [y,x]=burst?pos.map((v,j)=>.5+(f<.5?v+(burst[2][j]-v)*2*f:burst[2][j]+(burst[3][j]-burst[2][j])*(2*f-1))):interpolate(pos,next);
+    if(burst)dot(x,y,.75,"#08adbc77");
     c.save();c.translate(x,y);
     const k=Math.max(1,12/s);c.scale(k,k);
     if(phase==="yield")dot(0,0,.68,"#a64eab85");

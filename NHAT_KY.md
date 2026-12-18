@@ -310,3 +310,9 @@ Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so vớ
 - Thêm phân tích từng khoản chi phí, nút xem đề nghị bị loại, biểu đồ theo khoảng cách lửa, notebook và cây thuật toán. 365 kiểm thử cũ và 17 kiểm thử 5AB đều đạt. Kiểm tra phát, dừng, đổi phiên bản và điều hướng trên Chrome ở hai cỡ màn hình.
 
 [Dashboard 5AB](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab#handoff) · [Giải phẫu](GIAI_PHAU.md#tang-5ab) · [Tái lập](ARCHITECTURE.md#tai-lap-5ab) · [Dữ liệu độc lập](results/p5ab_holdout.csv)
+
+## 18-12-2026 · 5AC, lửa dây chuyền và xuất xe
+
+Thêm kích hoạt Manhattan 1 → 2, giữ chỗ khi tăng tốc 1,5×, tính mana từng lần xoay và phát lại hai bước. Huấn luyện tiếp ba mạng từ 5AB trên 128 tập. Hai lượt thử phát hiện xe cháy và cạn pin khi lửa cắt hành lang sát biên. Siết điều kiện đi sâu, kiểm tra lại 600 ca hồi quy rồi đánh giá 200 ca mới với năm người và lửa cách cửa 13–18 ô.
+
+So với 5AB, 5AC giảm 12 chuyến rỗng, giảm 345,5 mana, thêm 4 kiện fill và giảm 189 điểm giao. Không ghi nhận cháy, cạn pin hoặc va chạm trong 200 ca cuối. Chưa vượt 5O về giao và 5S về fill. Đã bổ sung [mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ac#cascade), [đối chiếu](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5ac), [hướng dẫn](ARCHITECTURE.md#tai-lap-5ac) và [báo cáo 14 trang](docs/bao-cao-5ac.pdf).

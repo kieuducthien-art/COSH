@@ -82,10 +82,10 @@ def build():
         data[key] = comparison(cases(file, before), cases(file, after), fields, labels, [file])
 
     previous = "5E"
-    for letter in (*"fghijklmnopqrstuvwxyz", "aa", "ab"):
+    for letter in (*"fghijklmnopqrstuvwxyz", "aa", "ab", "ac"):
         stage = "5" + letter
         current = stage.upper()
-        suffix = "joint" if letter == "f" else "unseen" if letter not in ("aa","ab") and letter < "n" else "holdout"
+        suffix = "joint" if letter == "f" else "unseen" if letter not in ("aa","ab","ac") and letter < "n" else "holdout"
         file = "p" + stage + "_" + suffix
         data[stage] = {}
         for mixed in (True, False):
@@ -96,9 +96,9 @@ def build():
             if letter == "g":
                 before = "5F DDQN + dự phòng"
             fields = "total delivered " + ("fills " if mixed else "") + "mana_used burned zero"
-            if letter >= "p" or letter in ("aa","ab"):
+            if letter >= "p" or letter in ("aa","ab","ac"):
                 fields += " close"
-            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa", "ab"):
+            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa", "ab", "ac"):
                 fields += " empty_returns"
             labels = ["5E + Fill" if before == "5E + Fill" else previous, current]
             mode = "mixed" if mixed else "pick"
@@ -118,7 +118,7 @@ def build():
                     result["bands"].append(dict(count=len(keys), **changes))
                 assert sum(b["count"] for b in result["bands"]) == len(new)
             data[stage][mode] = result
-            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa", "ab"):
+            if letter in ("s", "t", "u", "v", "w", "x", "y", "z", "aa", "ab", "ac"):
                 # These four policies share the exact same holdout. 5Q was not run here.
                 key = "matched" if letter == "s" else "matched"+letter.upper()
                 shared = data.setdefault(key, {}).setdefault(mode, {})
@@ -131,7 +131,8 @@ def build():
                             "y": ("5O", "5S", "5X", "5Y"),
                             "z": ("5O", "5S", "5Y", "5Z"),
                             "aa": ("5O", "5S", "5Z", "5AA"),
-                            "ab": ("5O", "5S", "5AA", "5AB")}[letter]
+                            "ab": ("5O", "5S", "5AA", "5AB"),
+                            "ac": ("5O","5S","5AB","5AC")}[letter]
                 for version in versions:
                     group = cases(file, version + " Double-DQN", mixed=mixed)
                     if group.keys() != new.keys():

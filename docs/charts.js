@@ -30,7 +30,7 @@ const fleetNames={
   "5b":"Ba xe","5c":"Ghép việc","5d":"Giới hạn xe","5e":"Sạc","5f":"Phối hợp","5g":"Dự phòng",
   "5h":"Giao an toàn","5i":"Gom hàng","5j":"Cân bằng Fill","5k":"Hai lối về","5l":"Pin cả giỏ",
   "5m":"Tách ba xe","5n":"Phí xoay","5o":"Lửa gần cửa","5p":"Né người","5q":"Ghé thêm kệ",
-  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về","5u":"Phí xoay cục bộ","5v":"Dự báo lối về","5w":"Kiểm tra trước khi thu xe","5x":"Nhận và ghép đơn","5y":"Xác suất hoàn tất","5z":"Hoàn thành chuỗi","5aa":"Chuyển giao","5ab":"Lợi ích ròng"
+  "5r":"Đổi mặt kệ","5s":"Ghép đơn","5t":"Chọn lối về","5u":"Phí xoay cục bộ","5v":"Dự báo lối về","5w":"Kiểm tra trước khi thu xe","5x":"Nhận và ghép đơn","5y":"Xác suất hoàn tất","5z":"Hoàn thành chuỗi","5aa":"Chuyển giao","5ab":"Lợi ích ròng","5ac":"Lửa dây chuyền"
 };
 const lowerIsBetter=new Set(["mana_used","burned","zero","close"]);
 const insights={
@@ -87,7 +87,7 @@ byId("metric").onchange=fleetChart;
 fleetChart();
 
 function matchedChart(mode,stage="5s"){
-  const latest=stage==="5t",suffix=stage==="5ab"?"AB":stage==="5aa"?"AA":stage==="5z"?"Z":stage==="5y"?"Y":stage==="5x"?"X":stage==="5w"?"W":stage==="5v"?"V":stage==="5u"?"U":latest?"T":"",target="matched"+suffix;
+  const latest=stage==="5t",suffix=stage==="5ac"?"AC":stage==="5ab"?"AB":stage==="5aa"?"AA":stage==="5z"?"Z":stage==="5y"?"Y":stage==="5x"?"X":stage==="5w"?"W":stage==="5v"?"V":stage==="5u"?"U":latest?"T":"",target="matched"+suffix;
   const entries=Object.entries(comparisons[target][mode]);
   const series=fn=>entries.map(([key,r])=>[key,fn(r)]);
   const mixed=mode==="mixed";
@@ -99,7 +99,15 @@ function matchedChart(mode,stage="5s"){
   bars(target,"Tỷ lệ về tay không",series(r=>100*r.empty_returns/r.returns),{lower:true,unit:"%"});
   if(mixed)bars(target,"Tổng kiện Fill",series(r=>r.fills));
   else bars(target,"Tổng lượt sát người",series(r=>r.close),{lower:true});
-  if(stage==="5ab"){
+  if(stage==="5ac"){
+    const {"5O":o,"5S":s,"5AB":w,"5AC":x}=comparisons[target][mode];
+    const delta=n=>(n>0?"+":"")+fmt(n,3);
+    byId("conclusionAC").textContent="So với 5O, giá trị giao của 5AC thay đổi "+delta(x.delivered-o.delivered)+" điểm/ca. "+
+      (mixed?"So với 5S, số kiện fill thay đổi "+delta(x.fills-s.fills)+". ":"")+
+      "So với 5AB, giá trị giao thay đổi "+delta(x.delivered-w.delivered)+" điểm/ca, số chuyến tay không "+delta(x.empty_returns-w.empty_returns)+
+      ", tiêu hao "+delta(x.mana_used-w.mana_used)+" mana/ca. 5AC có "+x.burned+" xe cháy và "+x.zero+" xe chạm 0 mana.";
+  }
+  else if(stage==="5ab"){
     const {"5O":o,"5S":s,"5AA":w,"5AB":x}=comparisons[target][mode];
     const delta=n=>(n>0?"+":"")+fmt(n,3);
     const bands=byId("bandsAB");
@@ -215,3 +223,6 @@ const variants=["A* gốc","Cắt nhánh","Phá hòa","Tra + phá hòa"];
 for(const [key,title] of [["Trap","Chữ U"],["Corridor","Hành lang"],["Open","Sàn mở"]]){
   bars("astar",title+" · đỉnh mở",Object.values(comparisons.benchmarks).map((v,i)=>[variants[i],v[key][1]]),{lower:true,scale:126});
 }
+
+for(const button of byId("modeAC").children)button.onclick=()=>matchedChart(button.dataset.mode,"5ac");
+matchedChart("pick","5ac");

@@ -42,13 +42,14 @@ def evaluate(case, zone, count, name):
 
 def replay(case, row, agent, fleet):
     station = agent.station
+    boosts = sum(len(getattr(r, "boosts", ())) for r in fleet)
     turns = sum(getattr(r, "turn_cost", 0) for r in fleet)
     if hasattr(fleet[0], "turns"):
         row["turn_cost"] = turns
         row["net"] = round(row["delivered"] - 100 * row["burned"]
-                           - (row["active_ticks"] + turns) * case.cfg["time_cost"], 4)
+                           - (row["active_ticks"] + turns + boosts) * case.cfg["time_cost"], 4)
         row["total"] = round(row["net"] + row["fill_value"], 4)
-    row.update(mana_used=row["active_ticks"] + turns, clearance=len(getattr(agent,"clearances",[])),
+    row.update(mana_used=row["active_ticks"] + turns + boosts, clearance=len(getattr(agent,"clearances",[])),
                full=sum(e[2]=="full" for e in station.events),
                charge_ticks=sum(f[1]=="charge" for r in fleet for f in r.frames[:-1]),
                idle=row["active_ticks"] == 0, mean_cap=sum(s[1] for s in agent.trace)/case.limit)

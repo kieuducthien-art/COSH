@@ -1507,3 +1507,16 @@ Các số là tổng 5AB trừ 5AA trong từng nhóm, gộp hai chế độ. �
 
 - [Ca 510000, tick 12](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab&mode=mixed&seed=510000&tick=12&robot=0#handoff) cho thấy R1 có phương án khác trị giá 64,92. Lợi ích nhận việc từ R3 là −71,94 nên đề nghị bị loại. Ở tick 18, R1 nhận một việc khác từ R2 với lợi ích +4,12 nhưng không giao được. R3 nhận lại ở tick 25 với lợi ích +12,26 và giao 31 điểm ở tick 58. Chỉ lần sau được ghi điểm.
 - [Ca 510002, tick 18](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab&mode=mixed&seed=510002&tick=18&robot=2#handoff) cho thấy R3 nhận từ R2 với lợi ích dự báo +8,41. R3 giao 16 điểm tại tick 40. Toàn đội giao 102 thay vì 56 điểm nhưng dùng 164 thay vì 117 mana. Chênh lệch toàn ca bao gồm các quyết định khác.
+
+<a id="tang-5ac"></a>
+## 5AC · Từ quyết định xuất xe đến hai bước liên tiếp
+
+[Trình sinh ca](src/simulation/cascade.py) đặt nguồn lửa ở khoảng cách Manhattan 13 + (seed mod 6) đến cửa. Tối đa ba kệ có hàng dễ cháy nằm cách nguồn 5–11 ô, tách khỏi vị trí lấy và fill. Các kiện này nằm cố định để mọi chính sách gặp cùng lịch lửa. Một ô cháy mới cách kiện tối đa 1 kích hoạt các ô được phép cháy trong hình thoi bán kính 2 quanh kiện. Tính cả tâm có tối đa 13 ô. Mỗi kiện chỉ bùng một lần. Sau mỗi đợt, chỉ xét vùng cháy mới đến khi hết kích hoạt cùng nhịp. Cửa và tường không cháy.
+
+[Ba mạng Double-DQN](experiments/train_p5ac.py) kế thừa trọng số 5AB. Mạng phân công thêm tám biến vào 180 biến cũ, gồm khoảng cách tới hàng dễ cháy, cờ nguy hiểm, khoảng cách lửa tới cửa và biên, thời lượng, độ tin cậy khi xuất xe, tương tác chuyển việc và ưu tiên fill gần. Lúc khởi tạo trọng số tám biến mới bằng 0. Xe nhận phải đủ điều kiện và lợi ích ròng dự báo phải dương. Điểm chọn việc còn tính sản lượng trên thời gian tăng thêm và rủi ro khởi hành. Đây là kết hợp học và luật. Hàm thưởng học cộng thêm 12 lần giá trị giao và 24 lần biến filled, trừ 110 mỗi chuyến rỗng và 4,2 mỗi lần tăng tốc, so với hàm của 5AB. Điểm báo cáo dùng cùng thước đo cho bốn thuật toán.
+
+[Chốt an toàn](src/planners/rl_dqn/sprint.py) ước lượng thời gian tới kệ, thao tác và về cửa. Nếu lửa sắp chặn biên bắc hoặc đông, xe từ chối việc đi sâu. A* tăng chi phí gần lửa và vùng sắp bùng khi tìm lối về. Xe cảm nhận người trong ba ô. [Bộ giữ chỗ](src/simulation/fleet.py) kiểm tra bước đầu rồi mới xét bước thứ hai. Đi liên tục 1 rồi 2 ô cho tốc độ trung bình 1,5 ô/nhịp. Nhịp đi hai ô tốn tổng 2 mana di chuyển, mỗi lần xoay 90° cộng 0,5 mana. Thiếu dự trữ, sát người, gặp ô bị chiếm hoặc vùng nguy hiểm thì bỏ bước thêm.
+
+Trong [200 ca độc lập](results/p5ac_audit.csv), 50 trong 59 lượt chuyển giao có hàng giao thành công. 1.538 điểm này đã nằm trong tổng giao. Ở chế độ chỉ lấy, 5AC tốn thêm 222 mana và 5 chuyến rỗng so với 5AB. Ở chế độ hỗn hợp, đội tiết kiệm 567,5 mana và 17 chuyến rỗng. Trên 60 ca phát triển, bật tăng tốc tăng 270 điểm giao và 5 kiện fill, đồng thời tốn thêm 306 mana. Giữ trọng số 5AB với luật mới cho cùng giá trị giao và hơn một kiện fill so với mô hình đã học tiếp. Chưa tách được lợi thế riêng của việc huấn luyện tiếp.
+
+[Báo cáo](docs/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#tai-lap-5ac) · [Nhật ký chuyển việc](results/p5ac_transfers.csv)

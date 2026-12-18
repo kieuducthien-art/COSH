@@ -56,7 +56,20 @@ def audit(case, fleet):
                 assert p == r.exit
             else:
                 assert (p, prev) not in edges
-                assert p == prev or p in r.grid.get_neighbors(prev)
+                boost = getattr(r, "boosts", {}).get(t)
+                if boost:
+                    mid, end = boost
+                    assert mid in r.grid.get_neighbors(prev) and end in r.grid.get_neighbors(mid)
+                    assert end == p and mid not in case.frame(t)
+                    for k in (t-1,t):
+                        assert mid not in pedestrians(case,k) and end not in pedestrians(case,k)
+                        assert all(b is r or b.frames[k][0] != end or (k==t-1 and b.frames[k][1]=="drop") for b in fleet)
+                    assert all(b is r or b.frames[t][0] != mid for b in fleet)
+                    assert all(b is r or b.frames[t-1][0] != mid or
+                               getattr(b,"boosts",{}).get(t,(b.frames[t][0],))[0] != prev for b in fleet)
+                    assert all(b is r or getattr(b,"boosts",{}).get(t,(None,))[0] not in (mid,end) for b in fleet)
+                else:
+                    assert p == prev or p in r.grid.get_neighbors(prev)
                 assert not any(p == a and prev == b for a, b in zip(
                     pedestrians(case, t-1), pedestrians(case, t)))
                 edges.add((prev, p))

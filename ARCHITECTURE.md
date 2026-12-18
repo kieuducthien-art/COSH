@@ -506,3 +506,25 @@ python -m pytest -q tests
 2. [Huấn luyện](experiments/train_p5ab.py) tạo ba tệp `data/checkpoints/net_handoff_*.npz`. Giữ 172 hàng đầu của ma trận đầu vào mạng phân công, khởi tạo tám hàng mới bằng 0 và đồng bộ mạng đích. Các ca học bắt đầu từ 530000, xác thực từ 531000. [Chọn cấu hình](experiments/tune_p5ab.py) dùng bộ phát triển 510000–510099. Cặp chỉ số trong [JSON](configs/p5ab_net_handoff.json) lần lượt áp dụng cho chỉ lấy và lấy + fill.
 3. [Thực nghiệm](experiments/run_p5ab.py) có các chế độ `stress`, `recheck`, `dev`, `test`, `publish`, `all`. [Thử nghiệm ban đầu](experiments/pilot_p5ab.py) lưu cả ca lỗi 550047. Lệnh `recheck` chạy lại seed 550000–550099 với kiểm tra bổ sung trước khi xuất xe. Bước kiểm tra độc lập dùng seed 570000–570099. Chạy riêng `publish` khi đã có các CSV để dựng lại các tệp `docs/net-handoff-*.js`. [Thử loại bỏ](experiments/ablate_p5ab.py) giữ mạng, bỏ bộ lọc và điểm cộng trực tiếp của lợi ích ròng.
 4. [Điều phối](src/planners/rl_dqn/net_handoff.py) lưu mỗi báo giá theo thứ tự `gain, extra_mana, energy, risk, retained, alternative, net, eligible`. Trong bản phát lại, `prices[k]` đi với `handoffs[k]`. Mỗi phần tử `rejected` gồm tick, xe giao, xe nhận, ngăn và tám giá trị trên. [CSV](results/p5ab_transfers.csv) dùng chỉ số xe từ 0. [Notebook](notebooks/05ab_loi_ich_rong.ipynb) và [kiểm thử](tests/test_net_handoff.py) đối chiếu công thức, giao thật và an toàn.
+
+<a id="tai-lap-5ac"></a>
+## Tái lập 5AC
+
+Chạy từ thư mục gốc sau khi cài môi trường của dự án. Bước xuất PDF cần thêm gói Python playwright và Google Chrome. Các lệnh dưới đây ghi lại kết quả và trọng số 5AC. Giữ các trọng số tiền nhiệm, dữ liệu lịch sử và bản đồ trong repo.
+
+```powershell
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:OMP_NUM_THREADS = "1"
+python -m experiments.controls_p5ac
+python -m experiments.train_p5ac
+python -m experiments.tune_p5ac
+python -m experiments.run_p5ac all
+python -m experiments.build_tree
+python -m experiments.report_p5ac
+python -m pytest -q
+```
+
+- [Cấu hình](configs/p5ac_sprint.json) đặt 128 tập học từ seed 600000, kiểm định mỗi 64 tập trên 16 seed từ 610000 và hai chế độ. So sánh 10 cấu hình trên 620000–620059. Chọn cấu hình 2 cho chỉ lấy và 6 cho hỗn hợp, đánh số từ 0.
+- Bật chốt an toàn bổ sung khi triển khai. Dải 630000, 640000, 660000 dùng 100 seed mỗi dải để hồi quy. Hai tệp [pilot](results/p5ac_pilot.csv) và [second_trial](results/p5ac_second_trial.csv) lưu lỗi trước khi sửa, không tạo lại bằng phiên bản cuối.
+- Kiểm tra cuối trên 680000–680099. Ghép theo seed và chế độ. Tệp [holdout](results/p5ac_holdout.csv) gồm 800 lượt. Kiểm tra [chênh lệch ghép cặp](results/p5ac_paired.csv), [từng đơn](results/p5ac_orders.csv) và [chuyển giao](results/p5ac_transfers.csv).
+- Nếu chỉ cần dựng lại dữ liệu phát từ kết quả đã có, chạy `python -m experiments.run_p5ac publish`. Trang [mô phỏng](docs/fleet.html) đọc các tệp sprint trong docs. Mẫu phát lấy từ 20 seed đầu tập phát triển. [Báo cáo HTML](docs/bao-cao-5ac.html) và [PDF](docs/bao-cao-5ac.pdf) dùng kết quả lưu trong repo.

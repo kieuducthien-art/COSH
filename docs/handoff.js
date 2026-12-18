@@ -25,6 +25,7 @@ function setupHandoff(section,info,guide){
       <p>Điểm kỳ vọng là tổng giá trị từng việc nhân với xác suất làm đến việc đó. Với chuỗi ba việc, xác suất làm được hai việc đầu được ước lượng bằng căn bậc hai của tích xác suất việc đầu và xác suất cả chuỗi. Đây là phép nội suy. Các thanh khả thi đo thời gian dự phòng.</p>
     </details>`);
   if(stage5ab)setupNet(panel,section,info,guide);
+  if(stage5ac)setupCascade(panel,section,info,guide);
   $("nextTransfer").onclick=()=>{
     const list=run.handoffs||[];
     const e=list.find(h=>h[0]>tick())||list[0];
@@ -35,6 +36,7 @@ function setupHandoff(section,info,guide){
 function showHandoff(t){
   showAccept(t);
   if(stage5ab)showNet(t);
+  if(stage5ac)showCascade(t);
   const list=run.handoffs||[], box=$("transferNow");
   const track=$("handoffTimeline");
   if(track.currentRun!==run){
@@ -107,6 +109,10 @@ function handoffReport(panel){
       <p>Ở đợt thử đầu, R3 cháy sau khi fill trong ca 550047. Bản sửa kiểm tra thời gian vượt qua hàng có lửa khi lối về còn tối đa sáu ô. Ca này giảm từ ba xuống hai kiện fill và cả đội về cửa. Bảng độc lập dùng 100 seed mới.</p>
       <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ab_no_net.csv">Thử bỏ điều kiện và điểm cộng lợi ích ròng, giữ cùng mạng 5AB ↗</a>`;
   }
+  if(stage5ac){
+    el.querySelector("a").href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_transfers.csv";
+    el.querySelector("details").innerHTML="<summary>Điều kiện đối chiếu</summary><p>Cùng 100 seed mới mỗi chế độ. Cả bốn bản gặp cùng lịch lửa dây chuyền và năm người. Chỉ 5AC dùng tăng tốc. Đối chiếu thêm khi tắt tăng tốc trong báo cáo.</p>";
+  }
   const select=el.querySelector("select");
   function render(){
     const mode=select.value;
@@ -119,15 +125,15 @@ function handoffReport(panel){
     if(stage5ab){
       const before=[d.before,d.completed,d.points];
       Array.from(totals.children).forEach((card,i)=>{
-        card.querySelector("b").before(" · 5AB");
-        card.insertAdjacentHTML("beforeend","<small>5AA · "+before[i]+"</small>");
+        card.querySelector("b").before(stage5ac?" · 5AC":" · 5AB");
+        card.insertAdjacentHTML("beforeend","<small>"+(stage5ac?"5AB":"5AA")+" · "+before[i]+"</small>");
       });
-      totals.insertAdjacentHTML("beforeend",`<div style="padding:12px;background:white;border-radius:8px">Lượt loại · 5AB<b style="display:block;font-size:23px;color:#9a4114">${d.rejected}</b><small>Có thể xét lại cùng việc</small></div>`);
+      totals.insertAdjacentHTML("beforeend",`<div style="padding:12px;background:white;border-radius:8px">Lượt loại · ${stage5ac?"5AC":"5AB"}<b style="display:block;font-size:23px;color:#9a4114">${d.rejected}</b><small>Có thể xét lại cùng việc</small></div>`);
     }
     if(stage5ab){
       const fraction=(ok,n)=>n?(100*ok/n).toLocaleString("vi-VN",{maximumFractionDigits:1})+"%":"—";
       const note=totals.nextElementSibling;
-      note.textContent="Tỷ lệ chuyển xong trong cùng chuyến · 5AA "+fraction(d.completed,d.before)+" → 5AB "+fraction(d.fulfilled,d.transfers);
+      note.textContent="Tỷ lệ chuyển xong trong cùng chuyến · "+(stage5ac?"5AB ":"5AA ")+fraction(d.completed,d.before)+(stage5ac?" → 5AC ":" → 5AB ")+fraction(d.fulfilled,d.transfers);
     }
     const tbody=el.querySelector("tbody");
     tbody.replaceChildren();
@@ -140,7 +146,7 @@ function handoffReport(panel){
   select.onchange=render;
   render();
   panel.append(el);
-  pairedTable(panel,handoffStats,stage5ab?"5AB":"5AA",stage5ab?"5AA":"5Z");
+  pairedTable(panel,handoffStats,stage5ac?"5AC":stage5ab?"5AB":"5AA",stage5ac?"5AB":stage5ab?"5AA":"5Z");
 }
 
 function priceLine(q){
@@ -172,7 +178,7 @@ function setupNet(panel,section,info,guide){
     if(!r)continue;
     const [t,,robot]=r[key].find(e=>!accepted||e[7]>0);
     const url=new URL(location.href);
-    url.search=new URLSearchParams({stage:"5ab",mode:r.metrics.mixed?"mixed":"pick",seed:r.metrics.seed,tick:t,robot});
+    url.search=new URLSearchParams({stage:stage5ac?"5ac":"5ab",mode:r.metrics.mixed?"mixed":"pick",seed:r.metrics.seed,tick:t,robot});
     url.hash="handoff";
     const a=document.createElement("a");
     a.href=url;

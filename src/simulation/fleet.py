@@ -248,6 +248,18 @@ def simulate(case, policy, model, count, *, dispatcher=None, station=None, vehic
                               p not in next_people and (p not in current_people or p == pos)))
         positions = {r: r.position for r in live}
         assigned = reserve_moves(positions, options, priority)
+        # The optional second substep cannot enter another vehicle's start,
+        # intermediate or final cell, or either end of a pedestrian move.
+        fast = {}
+        if live and hasattr(live[0], "extra_step"):
+            blocked = forbidden | set(positions.values()) | set(assigned.values())
+            for r, mid in assigned.items():
+                target, mode = wanted[r]
+                end = r.extra_step(mid, mode if mid == target else "yield", blocked)
+                if end is not None and end not in burning and end not in blocked:
+                    assert end in r.grid.get_neighbors(mid)
+                    fast[r] = end
+                    blocked.add(end)
         for r, dest in assigned.items():
             r.run.tick = t+1
             r.busy += 1
@@ -258,4 +270,8 @@ def simulate(case, policy, model, count, *, dispatcher=None, station=None, vehic
             r.age = r.age+1 if mode == "yield" else 0
             r.waits += mode == "yield"
             r.commit(dest, mode)
+            if r in fast:
+                r.mana -= TICK_COST
+                r.boosts[t+1] = (dest, fast[r])
+                r.commit(fast[r], mode)
     return fleet
