@@ -1,6 +1,7 @@
 """Compact matched 5AB and 5AC.2 traces. Regenerate from the locked test cases."""
 
 import json
+from functools import partial
 from concurrent.futures import ProcessPoolExecutor
 import pandas as pd
 
@@ -46,13 +47,13 @@ def pack(data):
     )
 
 
-def replay(seed):
+def replay(seed, algorithm=candidate, label="5AC.2"):
     c = make_case(seed)
     cases = {}
     for key in ("mixed", "pick"):
         if key == "pick":
             c.incoming = {}
-        cases[key] = {"5AB": pack(prev.evaluate(c)), "5AC.2": pack(candidate(c))}
+        cases[key] = {"5AB": pack(prev.evaluate(c)), label: pack(algorithm(c))}
     stop = max(
         len(r["pos"]) for scene in cases.values() for arm in scene.values() for r in arm["robots"]
     )
@@ -69,20 +70,25 @@ def replay(seed):
     return seed, cases
 
 
-if __name__ == "__main__":
-    expected = pd.read_csv(TEST).set_index(["seed", "mixed", "policy"])
+def export(test, seeds, label, algorithm, destination):
+    job = partial(replay, algorithm=algorithm, label=label.split()[0])
+    expected = pd.read_csv(test).set_index(["seed", "mixed", "policy"])
     with ProcessPoolExecutor(8) as pool:
         runs = {}
-        for seed, scene in pool.map(replay, FRESH):
+        for seed, scene in pool.map(job, seeds):
             for mixed in (True, False):
                 for name, item in scene["mixed" if mixed else "pick"].items():
-                    ref = expected.loc[(seed, mixed, LABEL if name == "5AC.2" else prev.POLICY)]
+                    ref = expected.loc[(seed, mixed, name + " Double-DQN")]
                     assert all(abs(ref[k] - v) < 1e-6 for k, v in item["results"].items())
             runs[seed] = scene
-    floor = make_case(FRESH[0]).layout.floor
+    floor = make_case(seeds[0]).layout.floor
     data = dict(shelves=sorted(floor.shelves), runs=runs)
-    REPLAY.write_text(
+    destination.write_text(
         "const cadenceRuns = " + json.dumps(data, allow_nan=False, separators=(",", ":")) + ";\n",
         encoding="utf8",
     )
-    print(len(runs), REPLAY.stat().st_size)
+    print(len(runs), destination.stat().st_size)
+
+
+if __name__ == "__main__":
+    export(TEST, FRESH, LABEL, candidate, REPLAY)

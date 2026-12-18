@@ -1526,3 +1526,15 @@ Trong [200 ca độc lập](results/p5ac_audit.csv), 50 trong 59 lượt chuyể
 Trên lối trống cần ⌈2d/3⌉ nhịp để đi d ô. Thao tác nâng giữ nguyên số nhịp. Bộ điều phối trừ 0,74 lần mana tăng thêm khi xuất xe và 0,6 lần mana tăng thêm khi đã rời cửa. Q có hệ số 0,45 và phần chuyển giao được cộng một phần tư lợi ích ròng nếu vượt điều kiện của 5AB. Giá ưu tiên fill nội bộ 39 không thay đổi điểm fill thực 20. Bộ dự báo giữ chốt cũ ở hành lang bắc hẹp. Khi lửa áp sát phía đông và tiến ít nhất hai ô trong sáu nhịp, thu hẹp thời gian cho phép xe vượt vùng này.
 
 Đợt hai có [40 lần chuyển](results/p5ac_cadence_events.csv), trong đó 36 lần giao được tổng cộng 1.048 điểm. Số điểm này đã nằm trong tổng 5.605. [Phụ lục 5AC.2](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=15) · [Tái lập](ARCHITECTURE.md#nhip-5ac)
+
+<a id="ghep-5ac"></a>
+## 5AC.3 · Tính lợi ích theo cả chuyến
+
+Một xe đang cách cửa 12 ô có thể ghé kệ cách nó ba ô rồi về cửa qua chín ô. Nếu nâng hàng mất hai nhịp và xoay thêm hai góc vuông, phần tăng thêm là 3 + 9 + 2 + 1 − 12 = **3 mana**. Trên đường trống, thời gian đi giảm nhờ nhịp 1 rồi 2 ô. Mỗi bước vẫn trừ một mana. Nếu cử xe mới, riêng đi và về từ cửa đã mất 18 mana.
+
+1. [PackingVehicle](src/planners/rl_dqn/packing.py) lọc mặt kệ theo năng lượng, cửa, lửa, kệ dễ cháy và hướng về. Lúc ở cửa, xe có thể chờ cập nhật tồn cho đơn lẻ gần. Xe chưa biết trước ô nào hết hàng.
+2. [PackingDispatch](src/planners/rl_dqn/packing.py) xét tối đa hai điểm lấy sau điểm đầu. Mỗi đoạn dùng đường ngắn nhất ít xoay để ước lượng mana. Bộ xếp hạng thử thêm điểm khi mỗi chặng ghép cách nhau tối đa 19 ô Manhattan, phần tăng không vượt 40 mana, còn ít nhất hai nhịp dự phòng và đủ chỗ trong giỏ. Xe ở cửa tạm nhường những đơn đồng đội có thể ghé với ước lượng đi thêm và nâng tối đa tám đơn vị. Lượt sau xét lại.
+3. Điểm xếp hạng cộng 0,16 × Q, giá trị nhóm việc sau khi trừ phần mana tăng thêm và 0,18 × lợi ích ròng khi nhận việc. Điều chỉnh theo rủi ro, giữ việc và chi phí mất phương án khác. Với việc chuyển giao, giữ điều kiện lợi ích ròng của 5AB. Giá trị ưu tiên một kiện fill là 40 khi xếp hạng và 20 khi ghi điểm. Ba mạng dùng lại trọng số 5AC.
+4. Lúc thực thi, xe xét lại đích sau khi lấy hoặc fill. Hai điểm dự kiến chưa trở thành cam kết cứng. Tại lối phía bắc có người chặn, xe xét đi hoặc chờ trong năm nhịp dựa trên quan sát và ý định bước kế. Khi phải đi vòng tránh lửa, xe tạm dừng tăng tốc để tránh quay ngược về ô cũ.
+
+[Đối chiếu năm chính sách](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-ghep) · [Dữ liệu từng lần chuyển việc](results/p5ac_packing_events.csv) · [Tái lập](ARCHITECTURE.md#ghep-5ac)

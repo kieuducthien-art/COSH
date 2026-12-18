@@ -4,7 +4,21 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC · Đợt 2** · [Phát song song 5AB và 5AC.2](https://kieuducthien-art.github.io/COSH/cadence.html?seed=690082&tick=9) · [Đối chiếu năm chính sách](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhip) · [Báo cáo 16 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=15) · [Tái lập](ARCHITECTURE.md#nhip-5ac)
+**5AC · Đợt 3** · [Phát đồng bộ 5AB và 5AC.3](https://kieuducthien-art.github.io/COSH/cadence.html?version=3&seed=710006&tick=17) · [Biểu đồ năm chính sách](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-ghep) · [Báo cáo 19 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=17) · [Chi phí cả chuyến](GIAI_PHAU.md#ghep-5ac) · [Tái lập](ARCHITECTURE.md#ghep-5ac)
+
+Trên [1.000 lượt độc lập](results/p5ac_packing_test.csv) từ 710000 đến 710099, mỗi chính sách chạy 200 lượt. 5AC.3 dùng lại ba mạng của 5AC, điều chỉnh thứ tự ghé kệ và đường về khi lửa hoặc người chắn lối.
+
+| Bản | Giá trị giao | Fill | Tay không | Mana | Xe cháy | Xe cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 8.780 | 277 | 137 | 21.997 | 39 | 0 | 8.220,30 |
+| 5S | 6.528 | 271 | 128 | 17.846,5 | 30 | 0 | 7.163,35 |
+| 5AB | 6.323 | 264 | 38 | 13.991 | 9 | 0 | 9.303,90 |
+| 5AC.2 | 6.336 | 254 | 27 | 12.345 | 0 | 0 | 10.181,50 |
+| 5AC.3 | 6.502 | 262 | 36 | 12.571 | 0 | 0 | 10.484,90 |
+
+5AC.3 tiết kiệm 1.420 mana và giảm hai chuyến tay không so với 5AB. Còn kém 5O 2.278 điểm giao và kém 5S chín kiện fill. [Khoảng 95%](results/p5ac_packing_paired.csv) của chênh lệch điểm tổng với 5AB chứa 0. Xe nhận hoàn thành 49/56 lần chuyển việc. Không ghi nhận va chạm, xe cháy hay cạn pin ở 5AC.3.
+
+**5AC · Đợt 2** · [Phát song song 5AB và 5AC.2](https://kieuducthien-art.github.io/COSH/cadence.html?seed=690082&tick=9) · [Đối chiếu năm chính sách](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhip) · [Phụ lục đợt 2](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=15) · [Tái lập](ARCHITECTURE.md#nhip-5ac)
 
 **Tầng 5AC** · [Mô phỏng lửa dây chuyền và tăng tốc](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ac&mode=mixed&seed=620000&tick=0#cascade) · [So sánh độc lập](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5ac) · [Báo cáo PDF](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Giải phẫu](GIAI_PHAU.md#tang-5ac) · [Tái lập](ARCHITECTURE.md#tai-lap-5ac)
 

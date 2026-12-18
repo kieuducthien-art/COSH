@@ -21,11 +21,11 @@ METRICS = [
 ]
 
 
-def summary(data):
+def summary(data, label=LABEL, order=ORDER):
     output = {}
     for mode, frame in (("both", data), ("pick", data[~data.mixed]), ("mixed", data[data.mixed])):
-        totals = frame.groupby(frame.policy.str.split().str[0])[METRICS].sum().loc[ORDER]
-        candidate = frame[frame.policy == LABEL]
+        totals = frame.groupby(frame.policy.str.split().str[0])[METRICS].sum().loc[order]
+        candidate = frame[frame.policy == label]
         output[mode] = dict(
             rows=totals.to_dict("index"),
             n=len(candidate),

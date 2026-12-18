@@ -83,7 +83,7 @@ page(
 {bars(keys, scores.delivered.tolist())}
 <aside>So với 5AB, giá trị giao thay đổi {num(a.delivered - b.delivered)} điểm, số kiện fill {num(a.fills - b.fills)}, số chuyến tay không {num(a.empty_returns - b.empty_returns)} và mức tiêu hao {num(a.mana_used - b.mana_used)} mana. Dấu âm ở hai chỉ số cuối biểu thị cải thiện.</aside>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–3 định nghĩa kho và luật. Trang 4–6 giải thích thuật toán và kết quả từ lưới tĩnh đến đội xe. Trang 7–8 trình bày phương pháp 5AC. Trang 9–14 trình bày đợt 1 và hướng phát triển. Trang 15–16 cập nhật 5AC.2 với 1.000 lượt mới.</p>
+<p>Trang 2–3 định nghĩa kho và luật. Trang 4–6 giải thích thuật toán và kết quả từ lưới tĩnh đến đội xe. Trang 7–8 trình bày phương pháp 5AC. Trang 9–14 trình bày đợt 1 và hướng phát triển. Trang 15–16 trình bày 5AC.2. Trang 17–19 phân tích 5AC.3 và 1.000 lượt mới.</p>
 <p><a href="{BASE}fleet.html?stage=5ac#cascade">Mở mô phỏng</a> &nbsp; / &nbsp; <a href="{BASE}charts.html#kiem-tra-5ac">Biểu đồ</a> &nbsp; / &nbsp; {link("results/p5ac_holdout.csv", "Bảng dữ liệu gốc")}</p>""",
 )
 page(
@@ -507,6 +507,103 @@ page(
 <aside>Mục tiêu còn lại là tăng giá trị giao. Nên thử chọn đồng thời các điểm lấy có chung lối về trước khi xuất xe, với giới hạn mana cho toàn nhóm đơn.</aside>
 <p><a href="{BASE}charts.html#kiem-tra-nhip">Biểu đồ</a> · {link("results/p5ac_cadence_test.csv", "1.000 lượt")} · {link("results/p5ac_cadence_paired.csv", "Khoảng tin cậy")} · {link("results/p5ac_cadence_events.csv", "40 lần chuyển")}</p>""",
 )
+packed = ac("packing_test")
+packed["v"] = packed.policy.str.split().str[0]
+labels3 = ["5O", "5S", "5AB", "5AC.2", "5AC.3"]
+batch = packed.groupby("v")[fields].sum().loc[labels3]
+trial3 = packed[packed.v == "5AC.3"]
+pairs3 = ac("packing_paired")
+hist3 = ac("packing_check")
+pilot3 = ac("packing_pilot")
+assert set(trial3.seed) == set(range(710000, 710100)) and len(trial3) == 200
+assert set(hist3.seed).isdisjoint(trial3.seed)
+assert len(hist3) == 1320 and len(pilot3) == 1000
+assert (
+    not pd.concat([trial3, hist3])[["conflicts", "swaps", "burned", "zero", "unfinished"]]
+    .to_numpy()
+    .any()
+)
+events3 = ac("packing_events")
+
+
+def example3(success):
+    r = events3[events3.mixed & (events3.delivered.gt(0) == success)].iloc[0]
+    outcome = f"giao {int(r.delivered)} điểm" if success else "không giao được hàng"
+    return f'<a href="{BASE}cadence.html?version=3&amp;seed={r.seed}&amp;tick={r.tick}">Ca {r.seed}</a> · R{r.donor + 1} → R{r.receiver + 1} ở nhịp {r.tick}. Lợi ích dự báo +{num(r.net)}. Đến nhịp {r.end}, xe nhận {outcome}.'
+
+
+def confidence3():
+    for mode, metric, ref, title in (
+        ("both", "delivered", "5O", "Giao so với 5O"),
+        ("mixed", "fills", "5S", "Fill so với 5S¹"),
+        ("both", "empty_returns", "5AB", "Tay không so với 5AB"),
+        ("both", "mana_used", "5AB", "Mana so với 5AB"),
+        ("both", "total", "5AB", "Điểm so với 5AB"),
+    ):
+        r = pairs3[
+            (pairs3["mode"] == mode) & (pairs3.metric == metric) & (pairs3.reference == ref)
+        ].iloc[0]
+        yield [title, r.delta, r.lo, r.hi, r.better, r.equal, r.worse]
+
+
+def difference3(frame):
+    b = frame.groupby("v")[fields].sum()
+    return [
+        b.at["5AC.3", k] - b.at[ref, k] for k, ref in zip(fields, ["5O", "5S", "5AB", "5AB", "5AB"])
+    ]
+
+
+def gains3(reference):
+    g = batch.loc["5AC.3"] - batch.loc[reference]
+    return [reference, g.delivered, g.fills, g.empty_returns, g.mana_used, g.total]
+
+
+page(
+    "Phụ lục 3 · Điều phối 5AC.3",
+    "Khi nào nên để xe đang chạy ghé thêm kệ?",
+    f"""
+<p class="lead">Một xe đang về có thể ghé lấy món thứ hai. Nếu xuất thêm xe, đội phải trả cả chi phí đi và về, đồng thời hai xe có thể chặn nhau ở cửa.</p>
+<h2>Lập danh sách điểm ghé</h2>
+<p>Với mỗi điểm đầu hợp lệ, tìm kiếm theo chiều sâu thử thêm tối đa hai điểm lấy. Thứ tự ghé làm thay đổi hướng xe, phí xoay và thời gian còn lại khi tới kệ. Sức chứa vẫn là ba. Mỗi lượt xuất xe được mang tối đa một kiện fill. Các điểm sau là dự kiến và có thể chuyển giao. Chỉ ghi điểm giao khi hàng thật sự về cửa.</p>
+<aside>U = giá trị các điểm lấy + 40 nếu có fill − λ × ΔE<br>ΔE là phần mana tăng thêm so với về cửa ngay, gồm đi, xoay và nâng. λ = 0,94 ở cửa khi chỉ lấy, 1,02 ở cửa khi có fill và 0,69 khi đã đi.</aside>
+<p>Đội dùng lại ba mạng của 5AC. Điểm xếp hạng gồm 0,16 × Q, U và 0,18 × lợi ích ròng khi nhận việc. Xe ở cửa còn trừ 30% tổng lợi ích bị mất của các phương án fill bị trùng điểm lấy. Các điều chỉnh khác xét khoảng cách, khả năng hoàn thành và việc đi tay không. Chuyển giao phải qua kiểm tra lợi ích ròng của 5AB. Điểm fill khi chấm kết quả vẫn là 20.</p>
+<h2>Vì sao đổi cách đi vòng?</h2>
+<p>Trong đợt thử 700000–700099, R1 ở ca 700069 chỉ lấy đã gom 33 điểm nhưng dao động giữa hai ô. Tìm đường tránh lửa muốn đi vòng, còn quy tắc đi thẳng kéo xe ngược lại. Xe cháy ở nhịp 41. Khi phải đi xa cửa để vòng qua lửa, bản sửa ưu tiên đường tránh trong năm nhịp và ngắt bước phụ. Ca 640028 cho thấy xe còn có thể mắc kẹt khi vượt cả hai trục lửa. Xe từ chối đi sâu qua cả hai trục nếu lối đông còn tối đa bảy ô.</p>
+<p>Ở lối bắc, xe xét những người trong bán kính ba ô, thử bước đi và chờ trong năm nhịp. Ca 660075 từng cạn pin vì phải lùi liên tục. Sau sửa, cả {num(len(hist3))} lượt hồi quy đều kết thúc an toàn.</p>
+<p>{link("src/planners/rl_dqn/packing.py", "Mã điều phối")} · {link("results/p5ac_packing_pilot.csv", "Đợt thử có lỗi")} · {link("results/p5ac_packing_check.csv", "Hồi quy")}</p>""",
+)
+
+page(
+    "Phụ lục 4 · Đối chiếu 5AC.3",
+    "Kết quả trên 100 kịch bản mới",
+    f"""
+<p>Kho 120 × 60, lửa cách cửa 13–18 ô, ba xe và năm người. Dùng seed 710000–710099, mỗi seed chạy cả hai chế độ với năm chính sách. Mọi tổng đều tính cả lượt không xuất xe.</p>
+{table("Bản|Giao|Fill|Tay không|Mana|Điểm tổng|Cháy|Cạn", batch.reset_index().values.tolist())}
+<h2>5AC.3 trừ từng bản đối chiếu, gộp hai chế độ</h2>
+{table("Mốc|Giao|Fill|Tay không|Mana|Điểm tổng", [gains3(v) for v in labels3[:-1]])}
+<h2>Đạt mục tiêu nào trong từng chế độ?</h2>
+{table("Chế độ|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB|Điểm − 5AB", [[label, *difference3(frame)] for label, frame in (("Chỉ lấy", packed[~packed.mixed]), ("Lấy + fill", packed[packed.mixed]), ("Cả hai", packed))])}
+<p>5AC.3 còn thiếu 2.278 điểm giao để bằng 5O và 9 kiện fill để bằng 5S. So với 5AB, chế độ chỉ lấy phát sinh thêm 6 chuyến rỗng. Chế độ hỗn hợp giảm 8 chuyến rỗng và tạo toàn bộ mức tăng 179 điểm giao.</p>
+<aside>5AC.3 ghi nhận {num(trial3.boosts.sum())} nhịp tăng tốc và {num(trial3.reroutes.sum())} lần đổi đường né người. Mức pin thấp nhất còn {num(trial3.minimum.min())}/200 mana. Không ghi nhận va chạm, đổi chỗ trực diện, cháy hoặc cạn pin trong 200 lượt của bản này.</aside>
+<p><a href="{BASE}charts.html#kiem-tra-ghep">Đổi chế độ trên biểu đồ</a> · {link("results/p5ac_packing_test.csv", "Tải 1.000 lượt")}</p>""",
+)
+
+page(
+    "Phụ lục 5 · Độ tin cậy",
+    "Chênh lệch nào nhất quán qua nhiều ca?",
+    f"""
+<p class="lead">Mỗi seed tạo một cặp kịch bản dùng chung kho và lửa. Lấy mẫu lại 10.000 lần theo seed để tránh xem hai chế độ là độc lập.</p>
+{table("Chỉ số|Δ/ca|Cận 2,5%|Cận 97,5%|Hơn|Hòa|Kém", list(confidence3()))}
+<p>¹ Fill xét chế độ hỗn hợp. Ba cột cuối đếm seed. Khoảng 95% cho thấy 5AC.3 tốn ít mana hơn 5AB và giao thấp hơn 5O. Chênh lệch về fill, tay không và điểm tổng vẫn có thể bằng 0.</p>
+<h2>Chuyển giao</h2>
+<p>Trong {num(len(events3))} lần chuyển giữa hai xe, {num(trial3.fulfilled.sum())} lần giao được hàng. Tổng {num(events3.delivered.sum())} điểm của các món đó đã nằm trong giá trị giao. Đây là giá trị hàng do xe nhận mang về, không thể quy toàn bộ thành phần tăng nhờ chuyển giao.</p>
+<p>{example3(True)}</p><p>{example3(False)}</p>
+<h2>Giới hạn và bước thử kế tiếp</h2>
+<p>Thay đổi lần này đồng thời tác động đến xuất xe, dự kiến điểm ghé và đường về. Muốn biết từng phần đóng góp bao nhiêu, cần tắt riêng từng phần và chạy lại trên cùng các seed. Chưa thể suy ra hiệu quả ở kho thật hoặc xác suất sự cố bằng không từ tập mô phỏng.</p>
+<aside>Ưu tiên tiếp theo là dự báo chi phí chờ thực tế tại cửa và xác suất mất hàng khi ghé kệ kế tiếp. Dùng các dự báo để so các tập đơn không trùng nhau của cả ba xe ở cùng một thời điểm.</aside>
+<p>{link("results/p5ac_packing_paired.csv", "Các khoảng 95%")} · {link("results/p5ac_packing_events.csv", "Từng lần chuyển")} · <a href="{BASE}cadence.html?version=3">Phát song song</a></p>""",
+)
+
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e7efef;font:15px/1.52 'Segoe UI',Arial;color:#19394a}section{width:210mm;height:296.7mm;background:white;margin:0 auto 18px;padding:14mm 16mm 18mm;position:relative;break-after:page}

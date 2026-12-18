@@ -22,7 +22,7 @@
     <a href="charts-5o.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">Gốc → 5O · So sánh riêng ↗</a>
     <a href="charts-5y.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">5P → 5AA · Phân tích đánh đổi ↗</a>
     <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
-    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
+    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
   </nav>
   <noscript>Bật JavaScript để xem biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc kết quả thí nghiệm</a>.</noscript>
   <section id="doi">
@@ -58,6 +58,20 @@
       <p>Điểm ròng tính hàng đã giao trừ phạt cháy và thời gian hoặc năng lượng. Từ 5F, mỗi kiện bổ sung lên kệ (Fill) cộng 20 điểm. Mỗi lượt sát người là một xe trong một tick cách người tối đa một ô. Số lượt còn phụ thuộc vào thời gian hoạt động của xe.</p>
     </details>
     <a class="more" href="tree.html#doi-xe">Xem số liệu từng phiên bản và số cặp ca →</a>
+  </section>
+  <section id="kiem-tra-ghep">
+    <div class="heading">
+      <div><span class="tag">5AC · Đợt 3</span><h2>Ghép đơn theo chi phí của cả chuyến</h2></div>
+      <div class="switch" id="packingMode" role="group" aria-label="Chế độ so sánh đợt ba"><button data-mode="both" aria-pressed="true">Cả hai</button><button data-mode="pick" aria-pressed="false">Chỉ lấy</button><button data-mode="mixed" aria-pressed="false">Lấy + fill</button></div>
+    </div>
+    <p>5AC.3 dùng lại ba mạng của 5AC. Mỗi xe so sánh các thứ tự lấy hàng với phương án về ngay. Xe ở cửa nhường việc cho đồng đội nếu họ có thể ghé kệ trên đường về. Năm chính sách cùng chạy trên 100 seed mới từ 700000 đến 700099. Các biểu đồ cộng toàn bộ ca đã chọn, kể cả ca xe không xuất phát.</p>
+    <p id="packingVerdict" class="callout" aria-live="polite"></p>
+    <div class="grid" id="packingBars"></div>
+    <div class="notes two">
+      <div><h3>Xe nhận việc có giao được hàng?</h3><p id="packingRelay"></p></div>
+      <div><h3>Giới hạn an toàn</h3><p id="packingSafety"></p></div>
+    </div>
+    <a class="more" href="cadence.html?version=3">Phát song song 5AB và 5AC.3 →</a> · <a class="more" href="bao-cao-5ac.pdf#page=17">Đọc phụ lục đợt 3 →</a> · <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_packing_test.csv">Dữ liệu 1.000 lượt</a> · <a href="#kiem-tra-5ac">Đợt 1 và mô phỏng 5AC</a>
   </section>
   <section id="kiem-tra-nhip">
     <div class="heading">
@@ -260,7 +274,8 @@
 </main>
 <footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5AC →</a></footer>
 <script src="tree-data.js?v=5ac"></script>
+<script src="packing-data.js"></script>
 <script src="cadence-data.js"></script>
-<script src="charts.js?v=5ac2"></script>
+<script src="charts.js?v=5ac3"></script>
 </body>
 </html>

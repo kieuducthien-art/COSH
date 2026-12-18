@@ -543,3 +543,17 @@ python -m pytest -q -p no:cacheprovider
 ```
 
 [CadenceVehicle và CadenceDispatch](src/planners/rl_dqn/cadence.py) dùng trọng số 5AC cùng tham số trong [settings](experiments/cadence_p5ac.py). [Dashboard](docs/charts.html#kiem-tra-nhip) lấy tổng từ cadence-data.js. [Màn hình phát song song](docs/cadence.html) dùng cadence-runs.js. Trình tạo phát lại kiểm tra từng kết quả với CSV trước khi xuất. Trường bổ sung về chuyển việc và kiểm toán trong CSV chỉ có dữ liệu cho 5AC.2.
+
+<a id="ghep-5ac"></a>
+## Tái lập đợt ba của 5AC
+
+Giữ nguyên ba mạng của 5AC. [Cấu hình](experiments/packing_p5ac.py) chọn đơn theo [chi phí của cả chuyến](src/planners/rl_dqn/packing.py). Chạy lại [1.320 lượt đã biết](results/p5ac_packing_check.csv) rồi so sánh trên [1.000 lượt mới](results/p5ac_packing_test.csv). Mỗi seed từ 710000 tới 710099 có hai chế độ và năm chính sách. Chỉ 5AC.3 có thêm các trường kiểm toán và chuyển việc. Các ô trống của chính sách khác là dữ liệu chưa thu thập.
+
+```powershell
+python -m experiments.packing_p5ac all
+python -m experiments.publish_packing_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```
+
+Lệnh xuất tạo [chênh lệch ghép cặp](results/p5ac_packing_paired.csv), tổng cho [biểu đồ](docs/charts.html#kiem-tra-ghep) và quỹ đạo cho [trình phát](docs/cadence.html?version=3). Từng quỹ đạo 5AB và 5AC.3 được đối chiếu với kết quả ghi trong CSV. Dùng tham số `version=3` để tải dữ liệu đợt ba.

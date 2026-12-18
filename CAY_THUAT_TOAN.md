@@ -624,3 +624,16 @@ docs/fleet.js + gate.js     → điều khiển phát lại và bộ lọc trên
 ```
 
 [Thuật toán](src/planners/rl_dqn/cadence.py) · [Tái lập](ARCHITECTURE.md#nhip-5ac) · [Phát song song](https://kieuducthien-art.github.io/COSH/cadence.html)
+
+### Nhánh 5AC.3 · Ghép theo chi phí của cả chuyến
+
+```text
+5AC.2 · Thời gian tăng tốc và chi phí từng bước
+└── 5AC.3 · Chọn thứ tự ghé kệ
+    ├── Cửa kho → nhường các đơn tiện đường cho xe đang chạy
+    ├── Mỗi mặt kệ → thử thêm tối đa hai điểm lấy bằng tìm kiếm sâu
+    ├── Xếp hạng → Q + lợi ích ròng − chi phí cơ hội của xe khác
+    └── Đường về → dự báo người trong năm nhịp và kiểm tra lối thoát
+```
+
+[Xem thuật toán](src/planners/rl_dqn/packing.py) · [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=3) · [Đối chiếu](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-ghep)

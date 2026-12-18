@@ -1,10 +1,23 @@
 "use strict";
 const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString("vi-VN");
 const colors=["#1c5fa4","#8832a6","#007366"], params=new URLSearchParams(location.search);
-const arms=["5AB","5AC.2"], panels=[];
+const sample=Object.values(cadenceRuns.runs)[0].mixed;
+const arms=Object.keys(sample), panels=[];
+// Resolve links from actual outcomes so examples cannot drift when data changes.
+if(arms[1]==="5AC.3"){
+  for(const [i,link] of document.querySelectorAll("small a").entries()){
+    const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
+    const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));
+    if(!entry){link.hidden=true;continue;}
+    const [seed,scene]=entry;
+    const tick=scene.mixed[arms[1]].transfers.find(ok)[0];
+    if(!i){document.body.dataset.seed=seed;document.body.dataset.tick=tick;}
+    link.href="?version=3&seed="+seed+"&tick="+tick;
+  }
+}
 let scene,pair,clock=0,timer=null,w,h;
 for(const seed of Object.keys(cadenceRuns.runs))el("seed").add(new Option(seed,seed));
-el("seed").value=Object.hasOwn(cadenceRuns.runs,params.get("seed"))?params.get("seed"):"690082";
+el("seed").value=Object.hasOwn(cadenceRuns.runs,params.get("seed"))?params.get("seed"):document.body.dataset.seed||"690082";
 el("mode").value=params.get("mode")==="pick"?"pick":"mixed";
 for(const name of arms){
   const box=document.createElement("article");
@@ -70,7 +83,7 @@ function load(t){
   const points=paths.concat(scene.goods);
   w=Math.max(24,...points.map(p=>122-p[1]));h=Math.max(17,...points.map(p=>p[0]+3));
   el("clock").max=scene.fire.length-1;
-  const jumps={relay:arms.flatMap(k=>pair[k].transfers.flatMap(e=>[e[0],e[3]])),boost:pair["5AC.2"].boost.map(e=>e[0]),burn:scene.blasts.map(e=>e[0])};
+  const jumps={relay:arms.flatMap(k=>pair[k].transfers.flatMap(e=>[e[0],e[3]])),boost:pair[arms[1]].boost.map(e=>e[0]),burn:scene.blasts.map(e=>e[0])};
   for(const [id,list] of Object.entries(jumps)){
     list.sort((a,b)=>a-b);
     el(id).disabled=!list.length;
@@ -87,4 +100,4 @@ el("stop").onclick=stop;
 el("clock").oninput=e=>{stop();seek(Number(e.target.value));};
 el("next").onclick=()=>{stop();seek(clock+1);};
 el("seed").onchange=el("mode").onchange=()=>load(0);
-load(Number(params.get("tick")??9));
+load(Number(params.get("tick")??(params.has("seed")?0:document.body.dataset.tick??9)));

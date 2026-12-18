@@ -32,6 +32,24 @@ h2{font-size:22px}canvas{width:100%;display:block;margin:10px 0;background:#f1f6
 <div class="legend"><b style="--key:#94a7b2">Kệ</b><b style="--key:#ffcc54">Dễ cháy</b><b style="--key:#e46637">Lửa</b><b style="--key:#283142">Người</b><b style="--key:#09baca">Ô trung gian</b><b style="--key:#006e52">Cửa</b></div>
 <p><small>Mỗi xe có 200 mana. Nhịp đi hai ô tốn 2 mana, mỗi góc 90° cộng 0,5. Dấu vết hiển thị sáu nhịp gần nhất. Đoạn phát kết thúc sau khi hai đội ngừng chạy và các đợt bùng kết thúc. Các chỉ số tổng kết dùng đủ 360 nhịp. <a href="?seed=690082&tick=9">Xem lần chuyển thành công</a> · <a href="?seed=690051&tick=7">Xem lần chuyển không giao được hàng</a></small></p>
 </main>
-<script src="cadence-runs.js"></script><script src="cadence.js"></script>
+<script>
+const packing=new URLSearchParams(location.search).get("version")==="3";
+const source=document.createElement("script");
+source.src=packing?"packing-runs.js":"cadence-runs.js";
+source.onload=()=>{
+  const player=document.createElement("script");
+  player.src="cadence.js?v=3";
+  document.body.append(player);
+};
+if(packing){
+  document.title="COSH · So sánh 5AB và 5AC.3";
+  document.querySelector("nav a").href="charts.html#kiem-tra-ghep";
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page=17";
+  const intro=document.querySelector("main p");
+  intro.textContent=intro.textContent.replace("5AC.2","5AC.3");
+
+}
+document.body.append(source);
+</script>
 </body>
 </html>

@@ -19,6 +19,7 @@ from experiments.cadence_p5ac import (
 )
 from experiments.publish_cadence_p5ac import PAIRS, SCRIPT, summary, compare, ORDER
 from src.planners.rl_dqn.cadence import travel_ticks
+from experiments import packing_p5ac as pack, publish_packing_p5ac as publication
 
 
 def test_uninterrupted_movement_and_service():
@@ -96,15 +97,13 @@ def test_reproduce_followup():
 
 
 def test_matched_browser_replays():
-    data = json.loads(
-        (SCRIPT.parent / "cadence-runs.js")
-        .read_text(encoding="utf8")
-        .split("=", 1)[1]
-        .strip()
-        .rstrip(";")
-    )["runs"]
-    rows = pd.read_csv(TEST).set_index(["seed", "mixed", "policy"])
-    assert set(map(int, data)) == set(FRESH)
+    check_replays(SCRIPT.parent / "cadence-runs.js", TEST, FRESH)
+
+
+def check_replays(path, test, seeds):
+    data = json.loads(path.read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";"))["runs"]
+    rows = pd.read_csv(test).set_index(["seed", "mixed", "policy"])
+    assert set(map(int, data)) == set(seeds)
     for seed, scene in data.items():
         for mixed in (False, True):
             for label, run in scene["mixed" if mixed else "pick"].items():
@@ -119,6 +118,8 @@ def test_matched_browser_replays():
                     sum(e[1] == "fill" for bot in run["robots"] for e in bot["events"]) == row.fills
                 )
                 assert sum(len(bot["burns"]) for bot in run["robots"]) == row.burned
+                if label == "5AC.3":
+                    check_substeps(scene, run)
                 for t, i, mid in run["boost"]:
                     assert mid not in scene["people"][t]
                     r = run["robots"][i]
@@ -126,3 +127,115 @@ def test_matched_browser_replays():
                 assert all(
                     0 <= t <= end < len(scene["fire"]) for t, _, _, end, *_ in run["transfers"]
                 )
+
+
+def test_packing_coverage():
+    check = pd.read_csv(pack.SAFETY)
+    test = pd.read_csv(pack.TEST)
+    assert set(check.seed) == set(DEV) | set(STRESS) | set(HOLDOUT) | set(FRESH) | set(pack.PILOT)
+    assert set(test.seed) == set(pack.FRESH) and set(test.seed).isdisjoint(check.seed)
+    assert len(test) == 1000 and len(check) == 1320
+    assert set(test.policy.str.split().str[0]) == set(publication.ORDER)
+    assert test.groupby("seed")[["distance", "blasts", "chain"]].nunique().eq(1).all().all()
+    df = pd.concat([check, test[test.policy == pack.LABEL]])
+    assert not df.duplicated(["seed", "mixed"]).any() and df.distance.between(13, 18).all()
+    assert np.allclose(df.mana_used, df.turn_cost + df.active_ticks + df.boosts)
+    assert np.allclose(
+        df.total, df.delivered + 20 * df.fills - 100 * df.burned - 0.1 * df.mana_used
+    )
+    assert df[["swaps", "conflicts", "zero", "burned", "unfinished"]].eq(0).all().all()
+    assert df.minimum.min() > 0 and df.reroutes.sum() > 0
+
+
+def test_packing_publication():
+    test = pd.read_csv(pack.TEST)
+    x = test[test.policy == pack.LABEL]
+    logs = pd.read_csv(pack.EVENTS)
+    assert logs.net.gt(0).all() and logs.donor.ne(logs.receiver).all()
+    assert not logs[logs.delivered > 0].duplicated(["seed", "mixed", "slot"]).any()
+    assert x.recovered.sum() == logs.delivered.sum()
+    assert x.transfers.sum() == len(logs) and x.fulfilled.sum() == logs.delivered.gt(0).sum()
+    pd.testing.assert_frame_equal(
+        publication.compare(test), pd.read_csv(publication.PAIRS), check_dtype=False
+    )
+    web = json.loads(
+        publication.SCRIPT.read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";")
+    )
+    assert publication.summary(test) == web
+    check_replays(publication.SCRIPT.parent / "packing-runs.js", pack.TEST, pack.FRESH)
+
+
+@pytest.mark.parametrize(
+    "seed,mixed",
+    [(640028, False), (700069, False), (690058, False), (660075, False), (640050, True)],
+)
+def test_packing_return(seed, mixed):
+    data = pack.candidate(make_case(seed, mixed))
+    row = data["metrics"]
+    assert not (row["unfinished"] or row["zero"] or row["burned"])
+    assert all(
+        v == 0
+        for k, v in pack.verify(make_case(seed, mixed), data).items()
+        if k in ("conflicts", "swaps")
+    )
+
+
+def test_packing_reproduces_live_case():
+    test = pd.read_csv(pack.TEST)
+    seed = int(test.loc[test[test.policy == pack.LABEL].boosts.idxmax(), "seed"])
+    actual = pd.DataFrame(pack.trial(seed)[0])
+    keys = ["mixed", "policy"]
+    pd.testing.assert_frame_equal(
+        actual.set_index(keys)[pack.FEATURES].sort_index(),
+        test[test.seed == seed].set_index(keys)[pack.FEATURES].sort_index(),
+        check_dtype=False,
+    )
+
+
+def check_substeps(scene, run):
+    # Independent replay audit, including the intermediate cells omitted from
+    # the final frame on a two-cell tick.
+    from src.core.heuristics import manhattan
+
+    robots = run["robots"]
+    extra = {(t, i): tuple(mid) for t, i, mid in run["boost"]}
+    fire = set()
+    starts = {}
+    for t, wave in enumerate(scene["fire"]):
+        fire.update(map(tuple, wave))
+        people = set(map(tuple, scene["people"][t]))
+        if t:
+            people.update(map(tuple, scene["people"][t - 1]))
+        ends = {
+            i: tuple(r["pos"][t]) for i, r in enumerate(robots) if t < len(r["pos"]) and r["pos"][t]
+        }
+        # Empty returns immediately leave the floor. Reconstruct the final
+        # substep to the dock before clearing them from the next frame.
+        # A queued launch at t is recorded after arrivals at t, including
+        # vehicles already unloaded at t-1. It does not occupy a substep.
+        active = {
+            i: q
+            for i, q in ends.items()
+            if q != (0, 119) or not any(e[0] == t and e[1] == "drop" for e in robots[i]["events"])
+        }
+        for i in list(ends):
+            if ends[i] == (0, 119) and i not in starts:
+                del ends[i]
+        for i in starts.keys() - ends.keys():
+            if starts[i] != (0, 119):
+                ends[i] = (0, 119)
+        mids = {i: extra.get((t, i), p) for i, p in ends.items()}
+        for positions in (mids, ends):
+            assert len(set(positions.values())) == len(positions)
+            assert people.isdisjoint(positions.values())
+            assert fire.isdisjoint(positions.values())
+        for i, mid in mids.items():
+            if i in starts:
+                assert manhattan(starts[i], mid) <= 1
+                assert all(
+                    j == i or starts.get(j) != mid or q != starts[i] for j, q in mids.items()
+                )
+            if (t, i) in extra:
+                assert manhattan(starts[i], mid) == manhattan(mid, ends[i]) == 1
+                assert ends[i] not in starts.values() and ends[i] not in mids.values()
+        starts = active
