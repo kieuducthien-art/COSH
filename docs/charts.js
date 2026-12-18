@@ -357,10 +357,16 @@ function startFilteredComparison(id, data, label, prior){
         ? "Lượt chạy trước sửa giúp xác định nguyên nhân xe mắc kẹt. Tập này không cộng vào kết quả sau sửa."
         : "Đội dùng lại chính sách 5AC.9 trong "+fmt(sample.fallback)+" trên "+fmt(sample.n)+" lượt theo vị trí ban đầu của lửa, kệ và số đơn gần cửa. "+(split.value==="fresh"?"Đây là lần đầu trên 200 kho mới. Hai xe cháy ở kho 840116 và 840150.":split.value==="retest"?"Đã chạy lại 200 kho sau khi sửa điều kiện gần lửa. Kết quả này không còn độc lập.":"Có thêm 400 kho kiểm tra an toàn riêng. Chọn Lần đầu để xem 200 kho mới.");
     }
-    if(["escape","boundary","lane","crossing","window"].includes(id)){
+    if(id==="slack"){
+      byId("slackStudy").textContent=split.value==="fresh"
+        ? "Đây là lần chạy đầu trên các kho 870000–870199. Một xe cháy khi chỉ lấy ở kho 870115, lửa cách cửa 14 ô."
+        : split.value==="retest" ? "Đã kiểm tra lại cùng 200 kho sau khi điều chỉnh cách xuất xe gần kệ dễ cháy. Kết quả này không còn độc lập."
+        : "Các kho đã dùng để chỉnh thuật toán được tính một lần mỗi chế độ. Tách riêng 400 kho chỉ dùng để kiểm tra an toàn. Chọn nhóm 200 kho mới để xem kết quả độc lập.";
+    }
+    if(["slack","escape","boundary","lane","crossing","window"].includes(id)){
       const version=label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
-      watch.hidden=split.value!==(id==="boundary"||id==="escape"?"retest":"fresh");
+      watch.hidden=split.value!==(id==="boundary"||id==="escape"||id==="slack"?"retest":"fresh");
       if(!watch.hidden){
         const previous=seeds.value;
         seeds.replaceChildren(...cohort.seeds.map(seed=>new Option(seed,seed)));
@@ -394,3 +400,5 @@ startFilteredComparison("lane",laneData,"5AC.8","5AC.7");
 startFilteredComparison("boundary",boundaryData,"5AC.9","5AC.8");
 
 startFilteredComparison("escape",escapeData,"5AC.10","5AC.9");
+
+startFilteredComparison("slack",slackData,"5AC.11","5AC.10");

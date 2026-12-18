@@ -22,7 +22,7 @@
     <a href="charts-5o.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">Gốc → 5O · So sánh riêng ↗</a>
     <a href="charts-5y.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">5P → 5AA · Phân tích đánh đổi ↗</a>
     <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
-    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-thoat">5AC.10 · Đường về</a><a href="#kiem-tra-bien">5AC.9 · Đường biên</a><a href="#kiem-tra-hanh-lang">5AC.8 · Học thêm</a><a href="#kiem-tra-thoi-gian">5AC.7 · Thời gian</a><a href="#kiem-tra-loi-ve">5AC.6 · Lối về</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
+    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-du-phong">5AC.11 · Biên thời gian</a><a href="#kiem-tra-thoat">5AC.10 · Đường về</a><a href="#kiem-tra-bien">5AC.9 · Đường biên</a><a href="#kiem-tra-hanh-lang">5AC.8 · Học thêm</a><a href="#kiem-tra-thoi-gian">5AC.7 · Thời gian</a><a href="#kiem-tra-loi-ve">5AC.6 · Lối về</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
   </nav>
   <noscript>Bật JavaScript để xem biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc kết quả thí nghiệm</a>.</noscript>
   <section id="doi">
@@ -59,6 +59,44 @@
     </details>
     <a class="more" href="tree.html#doi-xe">Xem số liệu từng phiên bản và số cặp ca →</a>
   </section>
+    <section id="kiem-tra-du-phong">
+      <div class="heading">
+        <div><span class="tag">5AC.11 · Ba xe · Lửa cách cửa 13–18 ô</span><h2>Lối về nào còn đủ thời gian?</h2></div>
+        <div class="switch" id="slackMode" role="group" aria-label="Chế độ đợt mười một">
+          <button data-mode="both" aria-pressed="true">Cả hai</button>
+          <button data-mode="pick" aria-pressed="false">Chỉ lấy</button>
+          <button data-mode="mixed" aria-pressed="false">Lấy + fill</button>
+        </div>
+      </div>
+
+      <p>Ở chế độ chỉ lấy, đội so sánh thời gian còn lại trên các lối ngắn nhất về cửa, ưu tiên ghép đơn ít đi vòng. Chế độ lấy + fill giữ nguyên 5AC.10. Chọn nhóm 200 kho sau sửa để phát lại từng ca.</p>
+      <div class="shortFilters">
+        <label>Bộ kịch bản
+          <select id="slackSplit">
+            <option value="all">Đối chiếu cùng 5AC.10 · 2.760 kho</option>
+            <option value="fresh">Lần đầu · 200 kho mới</option>
+            <option value="retest">Sau sửa và phát lại · 200 kho</option>
+            <option value="combined">Gộp hai nhóm · 2.960 kho</option>
+          </select>
+        </label>
+        <label>Lửa cách cửa lúc đầu
+          <select id="slackGap"><option value="all">Tất cả · 13–18 ô</option></select>
+        </label>
+      </div>
+      <div id="slackWatch"><label>Kho <select id="slackSeed"></select></label> <a id="slackLink" href="cadence.html?version=11">Xem hai đội cùng nhịp →</a></div>
+      <p id="slackVerdict" class="callout" aria-live="polite"></p>
+      <div class="grid" id="slackBars"></div>
+      <div class="notes two">
+        <div><h3>Thay đổi so với 5AC.10</h3><p id="slackChange"></p><p id="slackRate"></p></div>
+        <div><h3>Tránh người và bảo vệ xe</h3><p id="slackSafety"></p><p id="slackRelay"></p></div>
+      </div>
+      <p id="slackStudy" class="callout"></p>
+      <a class="more" href="bao-cao-5ac.pdf#page=48">Báo cáo 5AC.11 →</a> ·
+      <a href="cadence.html?version=11">Phát 5AB và 5AC.11</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_slack_summary.csv">Tổng hợp</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_slack_pick.csv">Chỉ lấy</a> · <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_slack_external.csv">200 kho mới</a>
+    </section>
+
     <section id="kiem-tra-thoat">
       <div class="heading">
         <div><span class="tag">5AC.10 · Ba xe · Lửa cách cửa 13–18 ô</span><h2>Xe có kịp quay về sau khi ghép đơn?</h2></div>
@@ -533,6 +571,7 @@
 </main>
 <footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5AC →</a></footer>
 <script src="tree-data.js?v=5ac"></script>
+<script src="slack-data.js"></script>
 <script src="escape-data.js"></script>
 <script src="boundary-data.js"></script>
 <script src="lane-data.js"></script>

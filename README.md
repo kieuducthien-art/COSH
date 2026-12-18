@@ -4,6 +4,22 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
+**5AC.11 · Thời gian qua lối về** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-du-phong) · [Phát cùng 5AB](https://kieuducthien-art.github.io/COSH/cadence.html?version=11) · [Báo cáo 51 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=48) · [Tái lập](ARCHITECTURE.md#slack-5ac)
+
+5AC.11 giữ ba mạng Double-DQN của 5AC.10. Trong chế độ chỉ lấy, xe xét các lối ngắn nhất về cửa, trừ thời gian nâng và kiểm tra lại trước khi nhận việc. Chế độ lấy + fill giữ nguyên, kể cả cơ chế chuyển giao theo lợi ích ròng.
+
+| Cùng 5.520 lượt sau sửa | Giao | Fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 253.417 | 7.651 | 3.429 | 587.701,5 | 796 | 4 | 268.066,85 |
+| 5S | 205.825 | 7.350 | 3.391 | 498.771 | 552 | 0 | 247.747,9 |
+| 5AB | 170.867 | 7.120 | 1.354 | 382.459 | 264 | 2 | 248.621,1 |
+| 5AC.10 | 217.991 | 7.394 | 1.150 | 381.365 | 0 | 0 | 327.734,5 |
+| **5AC.11** | **220.147** | **7.394** | **1.066** | **380.590** | **0** | **0** | **329.968** |
+
+Giao còn thiếu 33.270 điểm so với 5O. Fill vượt 5S 44 kiện. Đội giảm 288 chuyến rỗng và 1.869 mana so với 5AB. Riêng chỉ lấy có 354 chuyến rỗng, cao hơn 5AB một chuyến. Riêng lấy + fill vẫn dùng hơn 5AB 4.752 mana.
+
+[200 kho mới](results/p5ac_slack_external.csv) ghi nhận một xe cháy, hai xe nữa cháy trong nhóm kiểm tra an toàn riêng. [Sau sửa](results/p5ac_slack_summary.csv), gộp 2.960 kho có đối chứng được 5.920 lượt mỗi bản. Đội giao 236.083 điểm, fill 7.939 kiện, về rỗng 1.158 chuyến, dùng 408.156 mana. Tổng 6.720 lượt tính cả 400 kho an toàn không ghi nhận xe cháy, cạn pin hay xung đột. Pin thấp nhất giảm từ 99 xuống 45/200 so với đợt trước. Đánh giá sau sửa sử dụng lại các kho đã biết.
+
 **5AC.10 · Đường về sau khi ghép đơn** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-thoat) · [Phát 5AB và 5AC.10](https://kieuducthien-art.github.io/COSH/cadence.html?version=10) · [Báo cáo 47 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#escape-5ac)
 
 Ba xe, năm người, lửa cách cửa 13–18 ô. Mỗi kho chạy hai chế độ. Bảng cộng 2.760 kho sau sửa, mỗi kho chỉ xuất hiện một lần trong từng chế độ. Mỗi phiên bản có 5.520 lượt.

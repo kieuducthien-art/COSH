@@ -699,3 +699,20 @@ python -m experiments.report_p5ac
 - [Cách chọn nhánh](experiments/escape_p5ac.py) dùng thông tin ban đầu. Khi chỉ lấy, dùng 5AC.9 nếu góc cửa có kệ dễ cháy trong vùng y ≤ 4 và cách mép phải ≤ 8 ô hoặc lửa cách mép phải ≤ 6 ô. Khi lấy kèm fill, xem số kệ đích trong bán kính Manhattan 13. Nếu góc cửa có nguy cơ, cần ít nhất hai đơn gần để thử nhánh mới. Nếu không, thử khi có một hoặc hai đơn gần. Sau lần đầu trên 200 kho mới, giữ 5AC.9 ở chế độ fill khi điểm cháy có y ≤ 6 và cách cụm tối đa 5 ô.
 - [Đối chiếu](experiments/publish_escape_p5ac.py) kiểm tra đủ cặp, diễn biến lửa, chi phí, điểm số, giao hàng và từng đơn chuyển. Nhóm `all` cộng `combined` và `retest`. Nhóm `pilot` và `fresh` là các lượt trước sửa, không cộng vào `all`. Khoảng 95% chỉ tính từ `fresh`, lấy mẫu 5.000 lần theo kho. 400 kho kiểm tra riêng không tham gia tính điểm.
 - [Phát lại](docs/cadence.html?version=10) dùng dữ liệu đối chiếu sau sửa 840000–840199. Tạo PDF cần Playwright và Chrome. Kiểm thử bằng `python -m pytest -q tests/test_escape_p5ac.py`.
+
+<a id="slack-5ac"></a>
+## 5AC.11 · Tính thời gian dự phòng trên lối về
+
+`src/planners/rl_dqn/slack.py` kế thừa bộ lọc 5AC.10. Bảng hạn đi qua ô và thời gian còn lại về cửa chỉ có hiệu lực trong một nhịp. `depart` xét ô kề có mức BFS nhỏ hơn, lấy nhánh có hạn muộn nhất và chặn trên bằng hạn tại ô đang đứng. `margin` thử bổ sung lối này sau khi kiểm tra giờ vượt trục lửa, đợt nổ, nâng và quãng đường về. Hai bước tăng tốc vẫn qua bộ giữ chỗ và sổ năng lượng chung. Các hệ số thời gian trong báo cáo là dự báo thực nghiệm.
+
+Từ thư mục gốc, dùng lại checkpoint và các bảng đối chứng đã lưu của 5AC.10. Hai lệnh đầu tái tạo lần đo trước sửa. Lệnh thứ ba chạy lại 3.360 kho ở chế độ chỉ lấy. Chế độ hỗn hợp dùng y nguyên 5AC.10. Lệnh thứ tư kiểm tra sổ chuyển giao, ghép từng cặp theo kho và chế độ, kiểm tra môi trường và xuất dữ liệu phát lại. Lệnh cuối cần Playwright và Chrome.
+
+```powershell
+python -m experiments.slack_p5ac --initial
+python -m experiments.external_slack_p5ac
+python -m experiments.slack_p5ac
+python -m experiments.publish_slack_p5ac
+python -m experiments.report_p5ac
+```
+
+Trong [bảng tổng hợp](results/p5ac_slack_summary.csv), `all` chỉ 2.760 kho cũ, `fresh` là lần đầu trên 200 kho 870000–870199 và `retest` là cùng nhóm sau sửa. `combined` chỉ gộp `all` với `retest`. Khoảng tin cậy dùng 5.000 lần lấy mẫu lại từ `fresh`. Các kho 750000–750199 và 760000–760199 chỉ kiểm tra an toàn. Không cộng số điểm giao qua chuyển việc thêm lần nữa.

@@ -389,3 +389,10 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Bộ chọn dùng vị trí lửa, kệ dễ cháy và số đơn fill trong 13 ô. Ở [lần đầu trên 200 kho mới](results/p5ac_escape_external.csv), hai xe bị kẹt tại 840116 và 840150. Bổ sung điều kiện gần lửa ở lối trên, chạy lại toàn bộ 200 kho và tính lại 188 lượt bị thay đổi ở tập trước. Giữ nguyên các lượt có cùng chính sách. [Quy trình tái lập toàn bộ](ARCHITECTURE.md#escape-5ac).
 - Trên 5.520 lượt sau sửa có đủ đối chứng, xe giao thành công 1.193/1.350 lượt chuyển, đóng góp 37.666 điểm trong tổng giao. Có 3.628 lần đổi hướng tránh người, pin thấp nhất 99/200. So với 5AC.9, tăng 8.794 điểm giao và một kiện fill, giảm 22 chuyến tay không, tăng 6.960 mana. Khoảng thiếu giao so với 5O là 35.426 điểm.
 - 503 kiểm thử cũ và 17 kiểm thử mới đạt. Kiểm tra 105 tổ hợp bộ lọc, phát, dừng, chuyển đơn, cảm biến và tăng tốc trên trình duyệt. Cập nhật trang đầu và trang 42–47 trong báo cáo.
+
+## 19-12-2026 · 5AC.11 · Kiểm tra lối về khi ghép đơn
+
+- Giữ nguyên trọng số 5AC.10 và phần lấy + fill. Đổi cách tính giá cho chặng ghép và dùng quy hoạch động trên các lớp BFS để ước lượng thời điểm rời kệ. [Mã và quy trình tái lập](ARCHITECTURE.md#slack-5ac).
+- Trước sửa, 760141 đổi sang đơn xa khi kệ hết hàng, 760169 và 870115 mắc kẹt gần cụm kệ bùng cháy. Giữ cả [3.160 kho cũ](results/p5ac_slack_pick.csv) và [200 kho mới](results/p5ac_slack_external.csv) lần đầu. Trong 200 kho mới, đội dùng nhiều hơn 5AB 984,5 mana và giao ít hơn 5O 3.608 điểm.
+- Sau sửa, bộ chọn giữ 5AC.10 ở 1.061/3.360 ca chỉ lấy khi kệ gần lửa và một mép kho dễ bị chặn. Tại 2.760 kho cũ, so với 5AC.10, tăng 2.156 điểm giao, giảm 84 lượt về rỗng, giảm 775 mana. Pin thấp nhất còn 45 ở kho 820029.
+- Gộp 2.960 kho sau sửa, 1.268/1.430 lần chuyển giao thành công với 40.231 điểm đã tính trong 236.083 điểm giao. Còn thiếu 37.009 điểm so với 5O, vượt 5S 65 kiện fill. Ở riêng 200 kho chạy lại, mức tiêu hao vẫn cao hơn 5AB 827,5 mana. Phụ lục mới ở trang 48–51.
