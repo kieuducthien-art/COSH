@@ -1,0 +1,90 @@
+"use strict";
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString("vi-VN");
+const colors=["#1c5fa4","#8832a6","#007366"], params=new URLSearchParams(location.search);
+const arms=["5AB","5AC.2"], panels=[];
+let scene,pair,clock=0,timer=null,w,h;
+for(const seed of Object.keys(cadenceRuns.runs))el("seed").add(new Option(seed,seed));
+el("seed").value=Object.hasOwn(cadenceRuns.runs,params.get("seed"))?params.get("seed"):"690082";
+el("mode").value=params.get("mode")==="pick"?"pick":"mixed";
+for(const name of arms){
+  const box=document.createElement("article");
+  box.innerHTML='<h2>'+name+'</h2><div class="summary"></div><canvas role="img" aria-label="Khu vực cửa kho '+name+'"></canvas><div class="power"></div><div class="transfer"></div>';
+  el("panels").append(box);panels.push(box);
+}
+function draw(box,arm){
+  const canvas=box.querySelector("canvas"), c=canvas.getContext("2d"), size=34;
+  canvas.width=w*size;canvas.height=h*size;
+  const X=p=>(p[1]-120+w)*size,Y=p=>p[0]*size;
+  function tile(p,color,label="",ink="white",pad=1){
+    c.fillStyle=color;c.fillRect(X(p)+pad,Y(p)+pad,size-2*pad,size-2*pad);
+    if(label){
+      c.fillStyle=ink;c.font="bold 24px Segoe UI";c.textAlign="center";
+      c.fillText(label,X(p)+17,Y(p)+25);
+    }
+  }
+  for(const p of cadenceRuns.shelves)tile(p,"#94a7b2");
+  for(const p of scene.goods)tile(p,"#ffcc54","!","#48290e");
+  for(const wave of scene.fire.slice(0,clock+1))for(const p of wave)tile(p,"#e46637");
+  for(const [t,depth,p] of scene.blasts)if(t===clock)tile(p,"#922615",String(depth+1));
+  tile([0,119],"#006e52","C");
+  for(const p of scene.people[clock])tile(p,"#283142","●","white",3);
+  let total=0,fills=0,burns=0;
+  const power=box.querySelector(".power");
+  power.replaceChildren();
+  arm.robots.forEach((r,i)=>{
+    for(const [t,k,value] of r.events)if(t<=clock){
+      if(k==="drop")total+=value;
+      if(k==="fill")fills++;
+    }
+    const lost=r.burns.some(t=>t<=clock);
+    if(lost)burns++;
+    const charge=r.energy[Math.min(clock,r.energy.length-1)],info=document.createElement("div");
+    info.style.color=colors[i];info.style.setProperty("--color",colors[i]);
+    info.innerHTML="<b>R"+(i+1)+"</b> · "+(lost?"Cháy":fmt(charge))+'<progress max="200" value="'+charge+'"></progress>';
+    power.append(info);
+    for(let j=Math.max(0,clock-6);j<clock;j++)if(r.pos[j])tile(r.pos[j],colors[i]+"75","","white",11);
+  });
+  for(const [t,,p] of arm.boost)if(t===clock)tile(p,"#09baca","","white",5);
+  arm.robots.forEach((r,i)=>{if(r.pos[clock])tile(r.pos[clock],colors[i],String(i+1));});
+  box.querySelector(".summary").textContent=`Đã giao ${total} điểm · ${fills} fill · ${burns} xe cháy`;
+  const moves=arm.transfers.filter(e=>e[0]<=clock);
+  box.querySelector(".transfer").textContent=moves.length?moves.map(([t,a,b,end,value,net])=>
+    `Nhịp ${t} · R${a+1} → R${b+1} · Dự báo ròng +${fmt(net)} · `+
+    (clock<end?"Đang xử lý":value?`Giao ${value} điểm ở nhịp ${end}`:"Không giao được hàng")).join(" / "):"Chưa có lượt chuyển việc.";
+}
+function stop(){
+  clearInterval(timer);timer=null;el("play").disabled=false;el("stop").disabled=true;
+}
+function seek(t){
+  clock=Math.max(0,Math.min(Number(el("clock").max),Math.floor(t)||0));
+  el("clock").value=clock;
+  el("stamp").textContent="Nhịp "+clock+" / "+el("clock").max;
+  el("fire").textContent=scene.blasts.filter(b=>b[0]<=clock).length+" / "+scene.goods.length+" kệ bùng";
+  arms.forEach((name,i)=>draw(panels[i],pair[name]));
+  if(clock===Number(el("clock").max))stop();
+}
+function load(t){
+  stop();
+  scene=cadenceRuns.runs[el("seed").value];pair=scene[el("mode").value];
+  const paths=arms.flatMap(k=>pair[k].robots.flatMap(r=>r.pos.filter(Boolean)));
+  const points=paths.concat(scene.goods);
+  w=Math.max(24,...points.map(p=>122-p[1]));h=Math.max(17,...points.map(p=>p[0]+3));
+  el("clock").max=scene.fire.length-1;
+  const jumps={relay:arms.flatMap(k=>pair[k].transfers.flatMap(e=>[e[0],e[3]])),boost:pair["5AC.2"].boost.map(e=>e[0]),burn:scene.blasts.map(e=>e[0])};
+  for(const [id,list] of Object.entries(jumps)){
+    list.sort((a,b)=>a-b);
+    el(id).disabled=!list.length;
+    el(id).onclick=()=>{stop();seek(list.find(v=>v>clock)??list[0]);};
+  }
+  seek(t);
+}
+el("play").onclick=()=>{
+  if(clock>=Number(el("clock").max))seek(0);
+  if(timer===null)timer=setInterval(()=>seek(clock+1),280);
+  el("play").disabled=true;el("stop").disabled=false;
+};
+el("stop").onclick=stop;
+el("clock").oninput=e=>{stop();seek(Number(e.target.value));};
+el("next").onclick=()=>{stop();seek(clock+1);};
+el("seed").onchange=el("mode").onchange=()=>load(0);
+load(Number(params.get("tick")??9));

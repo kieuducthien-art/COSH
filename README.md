@@ -4,6 +4,8 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
+**5AC · Đợt 2** · [Phát song song 5AB và 5AC.2](https://kieuducthien-art.github.io/COSH/cadence.html?seed=690082&tick=9) · [Đối chiếu năm chính sách](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhip) · [Báo cáo 16 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=15) · [Tái lập](ARCHITECTURE.md#nhip-5ac)
+
 **Tầng 5AC** · [Mô phỏng lửa dây chuyền và tăng tốc](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ac&mode=mixed&seed=620000&tick=0#cascade) · [So sánh độc lập](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5ac) · [Báo cáo PDF](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Giải phẫu](GIAI_PHAU.md#tang-5ac) · [Tái lập](ARCHITECTURE.md#tai-lap-5ac)
 
 **Tầng 5AB** · [Chuyển việc theo lợi ích ròng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab#handoff) · [So sánh 5O, 5S, 5AA và 5AB](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab#objectives) · [Đối chiếu chuyển việc](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ab&subset=holdout#partial) · [Biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5ab) · [Giải phẫu](GIAI_PHAU.md#tang-5ab) · [Notebook 05AB](notebooks/05ab_loi_ich_rong.ipynb)
@@ -65,6 +67,20 @@
 **Tầng 4B** · [Đổi A* sang D* Lite cho Double-DQN](https://kieuducthien-art.github.io/COSH/simulation.html?study=hybrid&seed=15) · [Notebook thực nghiệm](notebooks/04b_dqn_dstar_lite.ipynb) · [200 dòng kết quả](results/p4_hybrid.csv)
 
 [**Mô hình kho 3D**](https://kieuducthien-art.github.io/COSH/) · [**Dashboard bốn thuật toán**](https://kieuducthien-art.github.io/COSH/simulation.html) · [Cây thư mục và đường dẫn import](ARCHITECTURE.md#don-ma)
+
+## 5AC.2 · Thời gian đi nhanh và giá của chuyến đi
+
+[Đợt kiểm tra thứ hai](results/p5ac_cadence_test.csv) dùng 100 seed mới, mỗi seed thử hai chế độ cho cả năm chính sách. 5AC.2 giữ ba mạng đã học ở 5AC. Xe xét chi phí tăng thêm khi nhận đơn, giữ đơn khi nhường người ở kệ và cập nhật thời gian qua lối hẹp theo tốc độ lửa.
+
+| Chính sách | Giá trị giao | Kiện fill | Về tay không | Mana dùng | Cháy | Cạn | Điểm tổng |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 7.068 | 273 | 135 | 19.183 | 33 | 0 | 7.309,70 |
+| 5S | 5.783 | 263 | 127 | 16.554,5 | 26 | 0 | 6.787,55 |
+| 5AB | 5.015 | 253 | 57 | 13.191,5 | 16 | 0 | 7.155,85 |
+| 5AC | 4.833 | 238 | 65 | 12.099 | 0 | 0 | 8.383,10 |
+| **5AC.2** | **5.605** | **267** | **32** | **12.632** | **0** | **0** | **9.681,80** |
+
+So với 5AB, 5AC.2 giao thêm 590 điểm, dùng ít hơn 559,5 mana và giảm 25 chuyến rỗng. So với 5AC trên cùng ca, đội dùng thêm 533 mana. Số kiện fill hơn 5S 4 kiện, [khoảng tin cậy 95%](results/p5ac_cadence_paired.csv) cho chênh lệch mỗi ca hỗn hợp vẫn bao gồm 0. Giá trị giao thấp hơn 5O 1.463 điểm. [Phát một lần chuyển thành công](https://kieuducthien-art.github.io/COSH/cadence.html?seed=690082&tick=9) · [Một lần dự báo dương nhưng không giao được](https://kieuducthien-art.github.io/COSH/cadence.html?seed=690051&tick=7)
 
 ## Tầng 5AC · Khi nào nên xuất xe nếu lửa có thể bùng qua nhiều kệ?
 

@@ -42,10 +42,9 @@ def models():
     return {k: train.DoubleDQN.load(v) for k, v in WEIGHTS.items()}
 
 
-def run(case, hp, nets=None, eps=0):
+def run(case, hp, nets=None, eps=0, *, dispatcher=SprintDispatch, vehicle=SprintVehicle):
     explore = (np.random.default_rng(case.seed), eps) if eps else None
-    agent = SprintDispatch(nets or models(), hp, train.Station(hp["rate"]), explore)
-    vehicle = SprintVehicle
+    agent = dispatcher(nets or models(), hp, train.Station(hp["rate"]), explore)
     row, fleet = train.rollout(case, "near", 3, POLICY, agent, vehicle)
     data = train.replay(case, row, agent, fleet)
     row.update(

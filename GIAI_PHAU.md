@@ -1520,3 +1520,9 @@ Các số là tổng 5AB trừ 5AA trong từng nhóm, gộp hai chế độ. �
 Trong [200 ca độc lập](results/p5ac_audit.csv), 50 trong 59 lượt chuyển giao có hàng giao thành công. 1.538 điểm này đã nằm trong tổng giao. Ở chế độ chỉ lấy, 5AC tốn thêm 222 mana và 5 chuyến rỗng so với 5AB. Ở chế độ hỗn hợp, đội tiết kiệm 567,5 mana và 17 chuyến rỗng. Trên 60 ca phát triển, bật tăng tốc tăng 270 điểm giao và 5 kiện fill, đồng thời tốn thêm 306 mana. Giữ trọng số 5AB với luật mới cho cùng giá trị giao và hơn một kiện fill so với mô hình đã học tiếp. Chưa tách được lợi thế riêng của việc huấn luyện tiếp.
 
 [Báo cáo](docs/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#tai-lap-5ac) · [Nhật ký chuyển việc](results/p5ac_transfers.csv)
+
+### 5AC.2 · Dự báo thời gian theo nhịp, tính mana theo từng bước
+
+Trên lối trống cần ⌈2d/3⌉ nhịp để đi d ô. Thao tác nâng giữ nguyên số nhịp. Bộ điều phối trừ 0,74 lần mana tăng thêm khi xuất xe và 0,6 lần mana tăng thêm khi đã rời cửa. Q có hệ số 0,45 và phần chuyển giao được cộng một phần tư lợi ích ròng nếu vượt điều kiện của 5AB. Giá ưu tiên fill nội bộ 39 không thay đổi điểm fill thực 20. Bộ dự báo giữ chốt cũ ở hành lang bắc hẹp. Khi lửa áp sát phía đông và tiến ít nhất hai ô trong sáu nhịp, thu hẹp thời gian cho phép xe vượt vùng này.
+
+Đợt hai có [40 lần chuyển](results/p5ac_cadence_events.csv), trong đó 36 lần giao được tổng cộng 1.048 điểm. Số điểm này đã nằm trong tổng 5.605. [Phụ lục 5AC.2](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=15) · [Tái lập](ARCHITECTURE.md#nhip-5ac)

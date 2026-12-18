@@ -1,0 +1,115 @@
+"""Matched follow-up to the published 5AC trial. Keep the original split intact."""
+
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+import pandas as pd
+
+from experiments.train_p5ac import ROOT, run, make_case
+from experiments.controls_p5ac import STRESS, HOLDOUT, DEV, references
+from experiments.run_p5ac import evaluate, variants, review, verify
+from src.planners.rl_dqn.cadence import CadenceDispatch, CadenceVehicle
+
+FRESH = range(690000, 690100)
+LABEL = "5AC.2 Double-DQN"
+OUT = ROOT / "results"
+SAFETY = OUT / "p5ac_cadence_check.csv"
+TEST = OUT / "p5ac_cadence_test.csv"
+EVENTS = OUT / "p5ac_cadence_events.csv"
+FEATURES = [
+    "delivered",
+    "fills",
+    "empty_returns",
+    "mana_used",
+    "burned",
+    "zero",
+    "unfinished",
+    "total",
+]
+
+
+def settings(mixed):
+    return dict(
+        variants(mixed)[6 if mixed else 2],
+        guard_ac=True,
+        parallel=2.2,
+        shuttle_x=0,
+        trigger_ac=4,
+        reach_x=36,
+        hold=40,
+        floor_x=0.3,
+        pace_v=9.5,
+        favor_v2=18,
+        q_v2=0.45,
+        personal_space=0.42,
+        credit_v2=39,
+        cost_v2=0.74,
+        guard_v2=4.45,
+        cap_v2=45,
+        tail_v2=0.6,
+        long_v2=16,
+    )
+
+
+def candidate(c):
+    return run(c, settings(bool(c.incoming)), dispatcher=CadenceDispatch, vehicle=CadenceVehicle)[0]
+
+
+def trial(seed):
+    fresh = seed in FRESH
+    rows = references(seed)[0] if fresh else []
+    events = []
+    c = make_case(seed)
+    for mixed in (True, False):
+        if not mixed:
+            c.incoming = {}
+        if fresh:
+            rows.append(evaluate(c)["metrics"])
+        data = candidate(c)
+        row = dict(data["metrics"], policy=LABEL)
+        safety = verify(c, data)
+        for key in ("conflicts", "swaps"):
+            row[key] = safety[key]
+        _, moves = review(data)
+        row.update(
+            transfers=len(moves),
+            fulfilled=sum(m["delivered"] > 0 for m in moves),
+            recovered=sum(m["delivered"] for m in moves),
+        )
+        events.extend(dict(move, policy=LABEL) for move in moves)
+        rows.append(row)
+    return rows, events
+
+
+def generate(seeds, output):
+    rows, events = [], []
+    with ProcessPoolExecutor(8) as pool:
+        for i, (batch, logs) in enumerate(pool.map(trial, seeds), 1):
+            rows.extend(batch)
+            events.extend(logs)
+            if i % 25 == 0:
+                print(output.name, i, flush=True)
+    df = pd.DataFrame(rows)
+    assert len(df) == len(seeds) * 2 * (5 if output == TEST else 1)
+    assert not df.duplicated(["seed", "mixed", "policy"]).any()
+    assert df.groupby("seed")[["distance", "blasts", "chain"]].nunique().eq(1).all().all()
+    df.to_csv(output, index=False)
+    if output == TEST:
+        pd.DataFrame(events).to_csv(EVENTS, index=False)
+    print(df.groupby("policy")[FEATURES].sum().to_string(), flush=True)
+    x = df[df.policy == LABEL]
+    print(
+        x.loc[
+            x[["unfinished", "zero", "burned", "conflicts", "swaps"]].gt(0).any(axis=1),
+            ["seed", "mixed", "unfinished", "burned", "zero", "conflicts", "swaps"],
+        ]
+    )
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("phase", choices=("check", "test", "all"))
+    phase = ap.parse_args().phase
+    if phase in ("check", "all"):
+        generate([*DEV, *STRESS, *HOLDOUT], SAFETY)
+    if phase in ("test", "all"):
+        generate(FRESH, TEST)

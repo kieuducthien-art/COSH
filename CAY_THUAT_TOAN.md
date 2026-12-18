@@ -612,3 +612,15 @@ docs/fleet.js + gate.js     → điều khiển phát lại và bộ lọc trên
 ```
 
 [Giải phẫu](GIAI_PHAU.md#tang-5ac) · [Mã điều phối](src/planners/rl_dqn/sprint.py) · [Đồ thị](https://kieuducthien-art.github.io/COSH/tree.html#5ac) · [Báo cáo](docs/bao-cao-5ac.pdf)
+
+### 5AC.2 · Chặng trở về có kịp không?
+
+```text
+5AC.2 · Dùng lại ba mạng Double-DQN của 5AC
+├── Cửa kho → xếp hạng theo Q, giá trị dự kiến và mana tăng thêm
+├── Hành lang → tính thời gian đi 1 rồi 2 ô, theo dõi biên lửa sáu nhịp
+├── Kệ hàng → nhường ô cho người, xét lại đơn khi ô trống
+└── Chuyển việc → giữ điều kiện lợi ích ròng dương, kiểm tra giao thực tế
+```
+
+[Thuật toán](src/planners/rl_dqn/cadence.py) · [Tái lập](ARCHITECTURE.md#nhip-5ac) · [Phát song song](https://kieuducthien-art.github.io/COSH/cadence.html)

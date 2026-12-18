@@ -226,3 +226,28 @@ for(const [key,title] of [["Trap","Chữ U"],["Corridor","Hành lang"],["Open","
 
 for(const button of byId("modeAC").children)button.onclick=()=>matchedChart(button.dataset.mode,"5ac");
 matchedChart("pick","5ac");
+
+function cadenceChart(mode) {
+  for(const button of byId("modeCadence").children) button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
+  const sample=cadenceData[mode], rows=sample.rows, current=rows["5AC.2"];
+  byId("cadenceBars").replaceChildren();
+  for(const [key,title,lower] of [
+    ["delivered","Giá trị giao",false],["fills","Số kiện fill",false],
+    ["empty_returns","Chuyến tay không",true],["mana_used","Mana tiêu hao",true],
+    ["total","Điểm tổng",false],["burned","Xe cháy",true]
+  ]) {
+    if(key==="fills" && mode==="pick") continue;
+    bars("cadenceBars",title,Object.entries(rows).map(([name,r])=>[name,r[key]]),{lower});
+  }
+  const delta=(key,reference)=>{
+    const diff=current[key]-rows[reference][key];
+    return (diff>0?"+":"")+fmt(diff);
+  };
+  byId("cadenceVerdict").textContent=`Tổng trên ${sample.n} ca mỗi bản · 5AC.2 so với 5O có chênh lệch ${delta("delivered","5O")} điểm giao. `+
+    (mode==="pick"?"":`So với 5S, chênh lệch ${delta("fills","5S")} kiện fill. `)+
+    `So với 5AB, chênh lệch ${delta("empty_returns","5AB")} chuyến rỗng và ${delta("mana_used","5AB")} mana.`;
+  byId("cadenceRelay").textContent=`Xe nhận giao thành công ${sample.fulfilled}/${sample.transfers} lượt chuyển việc. Giá trị ${fmt(sample.recovered)} điểm đã nằm trong tổng giao của 5AC.2.`;
+  byId("cadenceSafety").textContent=`5AC.2 ghi nhận ${current.burned} xe cháy, ${current.zero} xe cạn pin, ${sample.conflicts} xung đột và ${current.reroutes} lần đổi hướng tránh người. Pin thấp nhất còn ${fmt(sample.minimum)}/200 mana.`;
+}
+for(const button of byId("modeCadence").children)button.onclick=()=>cadenceChart(button.dataset.mode);
+cadenceChart("both");

@@ -13,7 +13,7 @@ function setupCascade(panel,section,info,guide){
     <strong>Hàng dễ cháy · Khoảng cách Manhattan</strong>
     <p style="margin:5px 0">Ô vàng có dấu ! là kệ nguy hiểm. Lửa trong 1 ô kích hoạt vùng 2 ô. Kệ khác có thể bùng ngay trong cùng tick.</p>
     <div class="line"><button id="nextBlast">Tới lúc bùng cháy</button><button id="nextBoost">Xem xe tăng tốc</button>
-      <a href="#handoff">Chuyển việc ↓</a> · <a href="bao-cao-5ac.pdf">Báo cáo PDF</a></div>
+      <a href="#handoff">Chuyển việc ↓</a> · <a href="cadence.html">Phát song song 5AB và 5AC.2</a> · <a href="bao-cao-5ac.pdf">Báo cáo PDF</a></div>
     <div id="blastNow" style="margin:8px 0;font-weight:600"></div>
     <div id="boostNow" style="color:#075a68"></div>
     <small>1,5× khi đường trống · 1 ô rồi 2 ô trong hai tick · tick đi 2 ô tốn 2 mana, cộng phí xoay.</small>

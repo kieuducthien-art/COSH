@@ -316,3 +316,7 @@ Trên **200 ca độc lập**, 5V dùng 77,405 mana/ca, giảm **9,22%** so vớ
 Thêm kích hoạt Manhattan 1 → 2, giữ chỗ khi tăng tốc 1,5×, tính mana từng lần xoay và phát lại hai bước. Huấn luyện tiếp ba mạng từ 5AB trên 128 tập. Hai lượt thử phát hiện xe cháy và cạn pin khi lửa cắt hành lang sát biên. Siết điều kiện đi sâu, kiểm tra lại 600 ca hồi quy rồi đánh giá 200 ca mới với năm người và lửa cách cửa 13–18 ô.
 
 So với 5AB, 5AC giảm 12 chuyến rỗng, giảm 345,5 mana, thêm 4 kiện fill và giảm 189 điểm giao. Không ghi nhận cháy, cạn pin hoặc va chạm trong 200 ca cuối. Chưa vượt 5O về giao và 5S về fill. Đã bổ sung [mô phỏng](https://kieuducthien-art.github.io/COSH/fleet.html?stage=5ac#cascade), [đối chiếu](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-5ac), [hướng dẫn](ARCHITECTURE.md#tai-lap-5ac) và [báo cáo 14 trang](docs/bao-cao-5ac.pdf).
+
+## 18-12-2026 · 5AC đợt hai
+
+Đổi cách chấm điểm xuất xe và chuyển việc, giữ đơn khi người sắp vào ô thao tác. Sau sự cố ở ca 660018, theo dõi biên lửa sáu nhịp trước khi cho qua lối hẹp. Bản 5AC.2 dùng ba mạng 5AC, không huấn luyện thêm. Kiểm tra lại 920 lượt đã biết và so sánh trên [1.000 lượt mới](results/p5ac_cadence_test.csv). Bản mới hơn 5S 4 kiện fill, thấp hơn 5O 1.463 điểm giao. So với 5AB, giảm 25 chuyến tay không và 559,5 mana. Tập mới không ghi nhận xe 5AC.2 cháy, cạn pin hay va chạm. Bổ sung [phát song song](https://kieuducthien-art.github.io/COSH/cadence.html), [biểu đồ](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhip) và phụ lục trang 15–16.

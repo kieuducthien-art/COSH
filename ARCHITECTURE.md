@@ -528,3 +528,18 @@ python -m pytest -q
 - Bật chốt an toàn bổ sung khi triển khai. Dải 630000, 640000, 660000 dùng 100 seed mỗi dải để hồi quy. Hai tệp [pilot](results/p5ac_pilot.csv) và [second_trial](results/p5ac_second_trial.csv) lưu lỗi trước khi sửa, không tạo lại bằng phiên bản cuối.
 - Kiểm tra cuối trên 680000–680099. Ghép theo seed và chế độ. Tệp [holdout](results/p5ac_holdout.csv) gồm 800 lượt. Kiểm tra [chênh lệch ghép cặp](results/p5ac_paired.csv), [từng đơn](results/p5ac_orders.csv) và [chuyển giao](results/p5ac_transfers.csv).
 - Nếu chỉ cần dựng lại dữ liệu phát từ kết quả đã có, chạy `python -m experiments.run_p5ac publish`. Trang [mô phỏng](docs/fleet.html) đọc các tệp sprint trong docs. Mẫu phát lấy từ 20 seed đầu tập phát triển. [Báo cáo HTML](docs/bao-cao-5ac.html) và [PDF](docs/bao-cao-5ac.pdf) dùng kết quả lưu trong repo.
+
+<a id="nhip-5ac"></a>
+## Tái lập đợt hai của 5AC
+
+Giữ nguyên các tệp trọng số và bộ so sánh đợt đầu. Bộ [kiểm tra 920 lượt](results/p5ac_cadence_check.csv) gộp ca phát triển, hồi quy và đối chiếu đợt trước. Bộ mới dùng 690000–690099 với hai chế độ và năm chính sách.
+
+```powershell
+python -m experiments.cadence_p5ac all
+python -m experiments.publish_cadence_p5ac
+python -m experiments.replay_cadence_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```
+
+[CadenceVehicle và CadenceDispatch](src/planners/rl_dqn/cadence.py) dùng trọng số 5AC cùng tham số trong [settings](experiments/cadence_p5ac.py). [Dashboard](docs/charts.html#kiem-tra-nhip) lấy tổng từ cadence-data.js. [Màn hình phát song song](docs/cadence.html) dùng cadence-runs.js. Trình tạo phát lại kiểm tra từng kết quả với CSV trước khi xuất. Trường bổ sung về chuyển việc và kiểm toán trong CSV chỉ có dữ liệu cho 5AC.2.

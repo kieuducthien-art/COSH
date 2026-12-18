@@ -79,11 +79,11 @@ page(
     f"""
 <p class="lead">Một ca kéo dài 360 tick. Ba xe dùng chung cửa, đi giữa năm người và phải tính đến khả năng nhiều kệ bùng cháy trong cùng một tick. Bản 5AC thử rút ngắn thời gian di chuyển bằng tăng tốc và chọn lại xe nhận việc.</p>
 <div class="kpi"><div><b>{num(a.delivered)}</b>điểm giao</div><div><b>{num(a.fills)}</b>kiện fill</div><div><b>{num(a.burned + a.zero)}</b>xe cháy hoặc cạn</div></div>
-<h2>Giá trị giao trên 200 ca mỗi phiên bản</h2>
+<h2>Đợt 1 · Giá trị giao trên 200 ca mỗi phiên bản</h2>
 {bars(keys, scores.delivered.tolist())}
 <aside>So với 5AB, giá trị giao thay đổi {num(a.delivered - b.delivered)} điểm, số kiện fill {num(a.fills - b.fills)}, số chuyến tay không {num(a.empty_returns - b.empty_returns)} và mức tiêu hao {num(a.mana_used - b.mana_used)} mana. Dấu âm ở hai chỉ số cuối biểu thị cải thiện.</aside>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–3 định nghĩa kho và luật. Trang 4–6 giải thích thuật toán và kết quả từ lưới tĩnh đến đội xe. Trang 7–8 trình bày phương pháp 5AC. Trang 9 trở đi đối chiếu thực nghiệm, giới hạn và hướng phát triển.</p>
+<p>Trang 2–3 định nghĩa kho và luật. Trang 4–6 giải thích thuật toán và kết quả từ lưới tĩnh đến đội xe. Trang 7–8 trình bày phương pháp 5AC. Trang 9–14 trình bày đợt 1 và hướng phát triển. Trang 15–16 cập nhật 5AC.2 với 1.000 lượt mới.</p>
 <p><a href="{BASE}fleet.html?stage=5ac#cascade">Mở mô phỏng</a> &nbsp; / &nbsp; <a href="{BASE}charts.html#kiem-tra-5ac">Biểu đồ</a> &nbsp; / &nbsp; {link("results/p5ac_holdout.csv", "Bảng dữ liệu gốc")}</p>""",
 )
 page(
@@ -470,6 +470,42 @@ page(
 <h2>Tra cứu và tái lập</h2>
 <p>{link("ARCHITECTURE.md#tai-lap-5ac", "Các lệnh tái lập")} · {link("CAY_THUAT_TOAN.md", "Cây thuật toán")} · {link("GIAI_PHAU.md#tang-5ac", "Phân tích 5AC")} · <a href="{BASE}fleet.html?stage=5ac&amp;seed=620000&amp;mode=mixed&amp;tick=41#cascade">Ca 620000 ở tick 41</a></p>
 <p class="fine">Tham khảo cho hướng mở rộng · McMahan và cộng sự (2017), <a href="https://proceedings.mlr.press/v54/mcmahan17a.html">Communication-Efficient Learning of Deep Networks from Decentralized Data</a>, AISTATS, PMLR 54, 1273–1282. Số liệu thực nghiệm còn lại do COSH mô phỏng, xem các CSV liên kết trong báo cáo.</p>""",
+)
+fresh = ac("cadence_test")
+fresh["v"] = fresh.policy.str.split().str[0]
+new_keys = [*keys, "5AC.2"]
+fresh_scores = fresh.groupby("v")[fields].sum().loc[new_keys]
+new = fresh[fresh.v == "5AC.2"]
+page(
+    "Phụ lục 1 · Điều phối 5AC.2",
+    "Xe có thể đi nhanh ở đoạn nào?",
+    f"""
+<p class="lead">5AC.2 giữ ba mạng Double-DQN của 5AC. Đợt hai thay cách ước tính thời gian và xếp hạng đơn khi chạy. Không huấn luyện lại mạng cho đợt này.</p>
+<h2>Tách thời gian khỏi năng lượng</h2>
+<p>Ở lối trống, quãng đường d ô cần ⌈2d/3⌉ nhịp với chu kỳ 1 rồi 2 ô. Chặng 9 ô đi và 9 ô về, nâng tầng 2, cần ít nhất 14 nhịp và 20 mana trước phí xoay. Khi người hoặc xe chắn lối, bước phụ có thể bị bỏ. Bộ điều phối chỉ cộng lại 0,27 nhịp mỗi ô vào dự phòng trên lối đủ thoáng. Đường phía bắc hẹp vẫn dùng chốt an toàn cũ.</p>
+<h2>Đơn đầu và đơn ghép</h2>
+<p>Điểm xếp hạng cơ sở gồm 0,45 × Q và một phần tư lợi ích ròng của lần chuyển hợp lệ. Gọi ΔE là mana tăng thêm so với về cửa ngay, B là lợi ích phần đuôi sau khi giảm trọng số cho fill. Ở cửa, cộng (V + 0,6B) × (0,72 + 0,28p) − 0,74ΔE với p là xác suất hoàn thành việc đầu. V dùng giá trị hàng hoặc ưu tiên fill 39 khi xếp hạng. Fill thực tế vẫn chỉ ghi 20 điểm.</p>
+<p>Xe xét thêm chi phí trùng việc, khả năng lấy hàng sau fill và quãng đi xa. Khi xe đã rời cửa, phần tăng là giá trị món + 0,4B − 0,6ΔE. Nếu người sắp đi vào ô thao tác, xe nhường ô và giữ nhiệm vụ để xét lại ở nhịp sau.</p>
+<h2>Ca 660018 · Lửa tiến sát cạnh đông</h2>
+<p>Một bản thử mất xe ở nhịp 63. Xe về quá muộn dù mặt kệ ban đầu còn trống. Bản sửa theo dõi biên lửa sáu nhịp gần nhất. Khi hành lang chỉ còn tối đa sáu ô và lửa tiến ít nhất hai ô, xe phải qua điểm nghẽn trong ba nhịp trên mỗi ô còn lại. Lệnh thu xe chuyển từ nhịp 14 về nhịp 11.</p>
+<aside>Kiểm tra lại 920 lượt đã biết gồm 120 lượt phát triển, 600 lượt hồi quy và 200 lượt độc lập của đợt trước. Không có xe cháy, cạn pin, xung đột hoặc chuyến dang dở. Tất cả các lượt này đều tách khỏi đợt hai ở trang sau.</aside>
+<p>{link("src/planners/rl_dqn/cadence.py", "Mã điều phối")} · {link("results/p5ac_cadence_check.csv", "920 lượt kiểm tra")} · <a href="{BASE}cadence.html">Phát song song</a></p>""",
+)
+page(
+    "Phụ lục 2 · Kiểm tra độc lập",
+    "Fill vượt 5S, giá trị giao vẫn thấp hơn 5O",
+    f"""
+<p class="lead">Năm chính sách, mỗi bản chạy 100 seed mới từ 690000 đến 690099 ở cả hai chế độ. Chỉ đối chiếu các bản trên cùng tập. Bảng dùng tổng trên 200 lượt mỗi bản.</p>
+{table("Bản|Giao|Fill|Tay không|Mana|Điểm tổng|Cháy|Cạn", fresh_scores.reset_index().values.tolist())}
+<h2>5AC.2 so với 5AB</h2>
+<p>Tăng 590 điểm giao và 14 kiện fill, giảm 25 chuyến rỗng và tiết kiệm 559,5 mana. Riêng chế độ chỉ lấy dùng thêm 7,5 mana. Chế độ hỗn hợp tiết kiệm 567 mana. Điểm tổng tăng 2.525,95, trong đó 1.600 điểm đến từ tránh phạt cháy.</p>
+<p>So với 5AC trên chính bộ mới, 5AC.2 giao thêm 772 điểm, thêm 29 kiện fill, giảm 33 chuyến tay không nhưng dùng thêm 533 mana. Đội đổi hướng tránh người {num(new.reroutes.sum())} lần. Không có xung đột và pin thấp nhất còn {num(new.minimum.min())}/200.</p>
+<h2>Khoảng tin cậy 95% của chênh lệch mỗi ca</h2>
+<p>Bootstrap 10.000 lần theo seed, giữ cặp hai chế độ. Số kiện fill hơn 5S trung bình 0,04 trong chế độ hỗn hợp, khoảng từ −0,15 đến +0,23. Mức hơn 4 kiện trên mẫu này chưa đủ để khẳng định ưu thế ổn định. Giao thấp hơn 5O trung bình 7,315 điểm mỗi ca, khoảng từ −12,58 đến −2,14. Thiếu 584 điểm khi chỉ lấy và 879 khi lấy kèm fill.</p>
+<h2>36 trong 40 lần chuyển việc giao được hàng</h2>
+<p>1.048 điểm chuyển việc đã tính trong tổng giao. Ở <a href="{BASE}cadence.html?seed=690082&amp;tick=9">ca 690082</a>, R1 chuyển cho R2 ở nhịp 9, R2 giao 30 điểm ở nhịp 26. Ở <a href="{BASE}cadence.html?seed=690051&amp;tick=7">ca 690051</a>, lợi ích ròng dự báo +21,62 nhưng R3 không giao được món đã nhận. Đây là hai ví dụ được chọn để minh họa.</p>
+<aside>Mục tiêu còn lại là tăng giá trị giao. Nên thử chọn đồng thời các điểm lấy có chung lối về trước khi xuất xe, với giới hạn mana cho toàn nhóm đơn.</aside>
+<p><a href="{BASE}charts.html#kiem-tra-nhip">Biểu đồ</a> · {link("results/p5ac_cadence_test.csv", "1.000 lượt")} · {link("results/p5ac_cadence_paired.csv", "Khoảng tin cậy")} · {link("results/p5ac_cadence_events.csv", "40 lần chuyển")}</p>""",
 )
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
