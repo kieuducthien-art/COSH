@@ -575,3 +575,21 @@ python -m pytest -q -p no:cacheprovider
 - Hồi quy dùng các tập cũ trong danh sách `KNOWN`, gồm cả [200 kịch bản thử](results/p5ac_group_pilot.csv) từ 730000 đến 730199. Hai xe cháy trong đợt thử này. Giữ lại [đối chứng](results/p5ac_group_pilot_ablation.csv) và [lịch sử chuyển việc](results/p5ac_group_pilot_events.csv) trước khi bổ sung kiểm tra lối phía đông. Lỗi sẽ dừng lệnh `all`. Chỉ sau khi qua hồi quy mới chạy bộ 740000–740199.
 - [Bảng chính](results/p5ac_group_test.csv) gồm 2.000 lượt của 5O, 5S, 5AB, 5AC.3 và 5AC.4. [Bảng đối chứng](results/p5ac_group_ablation.csv) ghép 400 lượt 5AC.4 đã có với 400 lượt bổ sung từ trọng số đóng băng. Tổng số lượt chạy mới của hai bảng là 2.400.
 - [Trình phát](docs/cadence.html?version=4) tải group-runs.js. [Bảng tra theo ca](docs/charts.html#kiem-tra-nhom) tải group-data.js. Lệnh xuất đối chiếu từng quỹ đạo với CSV và tính khoảng 95% bằng 10.000 lần lấy mẫu lại theo seed.
+
+<a id="short-5ac"></a>
+## Tái lập kiểm tra chuyến ngắn 5AC.5
+
+```powershell
+python -m experiments.short_p5ac
+python -m experiments.short_p5ac --extended
+python -m experiments.short_events_p5ac
+python -m experiments.publish_short_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider tests/test_short_p5ac.py tests/test_cadence.py
+```
+
+- Lệnh đầu chạy [920 lượt](results/p5ac_short_check.csv), trong đó 120 kịch bản chọn cấu hình và 340 kịch bản hồi quy. Lệnh thứ hai chạy [1.400 lượt](results/p5ac_short_extended.csv) của 700 kịch bản còn lại. Mỗi kịch bản có hai chế độ. Không chạy lại huấn luyện.
+- [Bộ điều phối](src/planners/rl_dqn/short_route.py) giữ các kiểm tra pin, nhường đường và chuyển giao của 5AC.4. Lúc kiểm tra lối thay thế, xe chỉ dùng hình học kho, lửa đã quan sát và vị trí hàng dễ cháy. Chuyến bị loại nếu phải đồng thời vượt hai trục của điểm phát lửa. Chốt 15 bước áp dụng cho đường từ mặt kệ về cửa.
+- [Sổ chuyển việc](experiments/short_events_p5ac.py) mô phỏng lại những ca có chuyển, đối chiếu với bảng đã đo và kiểm tra mỗi món chỉ giao một lần. Chỉ cộng giá trị đã về tới cửa. Các lượt tái lập không tính thêm vào cỡ mẫu.
+- [Lệnh tổng hợp](experiments/publish_short_p5ac.py) ghép từng cặp seed và chế độ. Các mốc 5O, 5S và 5AB lấy từ sáu bảng lịch sử. 5AC.4 dùng bản đã sửa trong `group_check` và `group_test`, tránh lấy bản thử cũ ở 730000–730199. Lệnh kiểm tra đủ năm chính sách, số kệ bùng, số lần lan dây chuyền và khoảng cách lửa trước khi xuất bảng, không chọn chính sách theo kết quả từng seed.
+- [Dashboard](docs/charts.html#kiem-tra-ngan) cho phép lọc theo chế độ, khoảng cách và bộ kịch bản. Toàn bộ kịch bản từng dùng trước đó nên kết quả chỉ phản ánh kiểm tra hồi quy. Báo cáo được tạo bằng lệnh trong thư mục gốc repo, cần Playwright và Chrome.

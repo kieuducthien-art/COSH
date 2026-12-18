@@ -243,7 +243,7 @@ function followUpChart(mode, id, data, label) {
     const diff=current[key]-rows[reference][key];
     return (diff>0?"+":"")+fmt(diff);
   };
-  byId(id+"Verdict").textContent=`Tổng trên ${sample.n} ca mỗi bản · ${label} so với 5O có chênh lệch ${delta("delivered","5O")} điểm giao. `+
+  byId(id+"Verdict").textContent=`Tổng trên ${fmt(sample.n)} ca mỗi bản · ${label} so với 5O có chênh lệch ${delta("delivered","5O")} điểm giao. `+
     (mode==="pick"?"":`So với 5S, chênh lệch ${delta("fills","5S")} kiện fill. `)+
     `So với 5AB, chênh lệch ${delta("empty_returns","5AB")} chuyến rỗng và ${delta("mana_used","5AB")} mana.`;
   byId(id+"Relay").textContent=`Xe nhận giao thành công ${sample.fulfilled}/${sample.transfers} lượt chuyển việc. Giá trị ${fmt(sample.recovered)} điểm đã nằm trong tổng giao của ${label}.`;
@@ -258,7 +258,7 @@ function followUpChart(mode, id, data, label) {
     byId("groupEffect").textContent="Giữ nguyên quy tắc phân công và đường về, so với ba mạng trước huấn luyện, 5AC.4 thay đổi "+
       change("delivered")+" điểm giao, "+change("fills")+" kiện fill, "+change("empty_returns")+" chuyến tay không và "+change("mana_used")+" mana.";
   }
-  byId(id+"Safety").textContent=`${label} ghi nhận ${current.burned} xe cháy, ${current.zero} xe cạn pin, ${sample.conflicts} xung đột và ${current.reroutes} lần đổi hướng tránh người. Pin thấp nhất còn ${fmt(sample.minimum)}/200 mana.`;
+  byId(id+"Safety").textContent=`${label} ghi nhận ${current.burned} xe cháy, ${current.zero} xe cạn pin, ${sample.conflicts} xung đột và ${fmt(current.reroutes)} lần đổi hướng tránh người. Pin thấp nhất còn ${fmt(sample.minimum)}/200 mana.`;
 }
 for(const [id, data, label] of [["cadence",cadenceData,"5AC.2"],["packing",packingData,"5AC.3"]]) {
   const render=mode=>followUpChart(mode,id,data,label);
@@ -314,3 +314,27 @@ for(const button of byId("groupMode").children)button.onclick=()=>{
 };
 groupRange.onchange=renderGroup;
 renderGroup();
+
+// The development cohort is included in "all". Never pool its totals twice.
+function startShortComparison(){
+  const split=byId("shortSplit"), gap=byId("shortGap");
+  for(let d=13; d<=18; d++) gap.add(new Option(d+" ô",String(d)));
+  let mode="both";
+  const render=()=>{
+    const cohort=shortData[split.value][gap.value];
+    followUpChart(mode,"short",cohort,"5AC.5");
+    const {rows}=cohort[mode];
+    const change=key=>{
+      const value=rows["5AC.5"][key]-rows["5AC.4"][key];
+      return (value>0?"+":"")+fmt(value);
+    };
+    const pieces=[change("delivered")+" điểm giao"];
+    if(mode!=="pick") pieces.push(change("fills")+" kiện fill");
+    pieces.push(change("empty_returns")+" chuyến rỗng",change("mana_used")+" mana",change("total")+" điểm tổng");
+    byId("shortChange").textContent=pieces.join(" · ")+".";
+  };
+  for(const b of byId("shortMode").children)b.onclick=()=>{mode=b.dataset.mode;render();};
+  gap.onchange=split.onchange=render;
+  render();
+}
+startShortComparison();

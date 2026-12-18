@@ -341,3 +341,11 @@ So với 5AB, giá trị giao tăng 2.646 điểm, fill tăng 21 kiện, số ch
 [Đối chứng thêm 400 lượt](results/p5ac_group_ablation.csv) cho thấy khi giữ cách điều phối và thay ba mạng cũ bằng mạng học tiếp, giá trị giao giảm 293 điểm, fill giảm 16 kiện, số chuyến rỗng tăng 1 và tiêu hao giảm 1.221 mana. [Lịch sử chuyển việc](results/p5ac_group_events.csv) ghi nhận 82 lần giao được hàng trên 92 lần chuyển. So sánh [chuyển thành công](https://kieuducthien-art.github.io/COSH/cadence.html?version=4&seed=740001&tick=6) với [chuyển không giao được hàng](https://kieuducthien-art.github.io/COSH/cadence.html?version=4&seed=740014&tick=12). [Báo cáo trang 20–23](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=20) kèm [ước lượng ghép cặp](results/p5ac_group_paired.csv).
 
 Kiểm thử đạt 399 bài ngoài nhóm điều phối và 33 bài trong nhóm. Đã đối chiếu từng cặp phát lại với CSV và kiểm tra trên Chrome ở chiều rộng 1.280 và 390 px.
+
+## 18-12-2026 · 5AC.5 · Đường về cho chuyến ngắn
+
+Thử bỏ chờ ở cửa, tăng ưu tiên nhóm đơn, điều chỉnh thời điểm xuất xe và giảm xoay khi gặp người. Phương án giảm xoay cả hai chặng gây chậm giao. Cấu hình giữ lại dùng [kiểm tra đường về](src/planners/rl_dqn/short_route.py) cho mục tiêu cách cửa tối đa 15 bước. Khi chỉ lấy, dùng lại ba trọng số 5AC với giá mana 0,78 tại cửa và 0,46 trên sàn. Chế độ hỗn hợp giữ trọng số 5AC.4.
+
+[2.320 lượt mỗi chính sách](results/p5ac_short_pooled.csv) gồm 240 lượt chọn cấu hình và 2.080 lượt hồi quy khác. 5AC.5 đạt 129.413,7 điểm tổng. So với 5AC.4 trên cùng bộ, giao tăng 2.817 điểm và fill tăng tám kiện. Riêng nhóm 18 ô, giá trị giao tăng 651 điểm, vượt 5AB 146 điểm, còn kém 5O 6.938 điểm. Trong toàn bộ bộ thử, 5AC.5 dùng thêm 4.635 mana và 12 chuyến rỗng so với 5AC.4. So với 5AB, giảm 5.078,5 mana và 97 chuyến rỗng. Chưa vượt 5O về giao và 5S về fill.
+
+[Sổ 553 lần chuyển](results/p5ac_short_events.csv) có 499 lần giao thành công, tổng 15.778 điểm đã nằm trong doanh số. Kiểm tra 2.196 lần đổi hướng tránh người, không ghi nhận xung đột, xe cháy hoặc cạn pin. Pin thấp nhất còn 112/200. [Phụ lục trang 24–25](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=24) dùng dữ liệu hồi quy. [Đánh giá độc lập 5AC.4](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhom) giữ riêng.

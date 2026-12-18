@@ -4,7 +4,13 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC · Đợt 4** · [Dashboard và bảng từng ca](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhom) · [Phát lại hai đội](https://kieuducthien-art.github.io/COSH/cadence.html?version=4&seed=740001&tick=6) · [Báo cáo 23 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Thuật toán](GIAI_PHAU.md#nhom-5ac) · [Tái lập](ARCHITECTURE.md#nhom-5ac)
+**5AC.5 · Kiểm tra hồi quy** · [Dashboard 1.160 kịch bản](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-ngan) · [Báo cáo trang 24–25](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=24) · [Đối chiếu theo khoảng cách](results/p5ac_short_pooled.csv) · [Cách chạy](ARCHITECTURE.md#short-5ac)
+
+5AC.5 xét hai đường ngắn khi một chuyến gần cửa bị từ chối. Đội dùng trọng số gốc 5AC khi chỉ lấy, trọng số 5AC.4 khi lấy và fill. Trên 2.320 lượt cũ mỗi bản, 5AC.5 giao 83.385 điểm, fill 3.072 kiện, về tay không 471 chuyến và dùng 154.113 mana. So với 5AB, đội tăng 14.524 điểm giao, tăng 63 kiện fill và giảm 97 chuyến tay không, 5.078,5 mana. Không có xe 5AC.5 cháy, cạn pin hay va chạm trong bộ này.
+
+So với 5AC.4 trên đúng các ca đó, 5AC.5 giao thêm 2.817 điểm và thêm tám kiện fill, dùng thêm 4.635 mana và tăng 12 chuyến rỗng. Để ngang 5O còn thiếu 19.840 điểm giao, để ngang 5S còn thiếu 65 kiện fill. Phần dưới giữ kết quả độc lập đợt bốn để đọc riêng với bộ hồi quy.
+
+**5AC · Đợt 4** · [Dashboard và bảng từng ca](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-nhom) · [Phát lại hai đội](https://kieuducthien-art.github.io/COSH/cadence.html?version=4&seed=740001&tick=6) · [Báo cáo 25 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Thuật toán](GIAI_PHAU.md#nhom-5ac) · [Tái lập](ARCHITECTURE.md#nhom-5ac)
 
 Ba xe cùng dùng một cửa, năm người di chuyển và lửa khởi phát cách cửa 13–18 ô. Kệ dễ cháy ở cách lửa tối đa một ô bùng trong bán kính hai ô Manhattan. Xe có thể đi ba ô trong hai nhịp. Nhịp đi hai ô dùng 2 mana, thêm 0,5 cho mỗi góc xoay 90°. Có thể bật vùng nhận biết người và vùng bùng cháy trên bản phát lại.
 

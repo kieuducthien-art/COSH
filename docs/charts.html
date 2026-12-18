@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COSH · Biểu đồ hiệu quả từ bài toán gốc đến 5AC</title>
 <link rel="stylesheet" href="guide.css">
-<link rel="stylesheet" href="charts.css?v=5ac4">
+<link rel="stylesheet" href="charts.css?v=5ac5">
 </head>
 <body>
 <header>
@@ -22,7 +22,7 @@
     <a href="charts-5o.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">Gốc → 5O · So sánh riêng ↗</a>
     <a href="charts-5y.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">5P → 5AA · Phân tích đánh đổi ↗</a>
     <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
-    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
+    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
   </nav>
   <noscript>Bật JavaScript để xem biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc kết quả thí nghiệm</a>.</noscript>
   <section id="doi">
@@ -59,6 +59,40 @@
     </details>
     <a class="more" href="tree.html#doi-xe">Xem số liệu từng phiên bản và số cặp ca →</a>
   </section>
+    <section id="kiem-tra-ngan">
+      <div class="heading">
+        <div><span class="tag">5AC.5 · Thử nghiệm trên các ca cũ</span><h2>Có nên cho xe hoàn tất chuyến ngắn?</h2></div>
+        <div class="switch" id="shortMode" role="group" aria-label="Chế độ đợt năm">
+          <button data-mode="both" aria-pressed="true">Cả hai</button>
+          <button data-mode="pick" aria-pressed="false">Chỉ lấy</button>
+          <button data-mode="mixed" aria-pressed="false">Lấy + fill</button>
+        </div>
+      </div>
+      <p>5AC.5 kiểm tra từng ô trên cả hai chặng khi kệ cách cửa tối đa 15 bước. Xe có thể hoàn thành việc đang nhận nếu lửa còn cách cửa ít nhất 8 ô và đường về vẫn đạt điều kiện an toàn. Khi chỉ lấy, xe dùng trọng số 5AC gốc và điều chỉnh chi phí nhận việc. Khi lấy và fill, xe dùng trọng số 5AC.4.</p>
+      <p>1.160 kịch bản đã từng chạy ở các đợt trước. Mỗi bản có hai lượt trên mỗi kịch bản. Bộ này dùng để tìm điểm yếu và kiểm tra lại các lỗi đã biết. Xem <a href="#kiem-tra-nhom">đánh giá độc lập của 5AC.4</a>.</p>
+      <div class="shortFilters">
+        <label>Bộ kịch bản
+          <select id="shortSplit">
+            <option value="all">Tất cả · 1.160</option>
+            <option value="development">Chọn cấu hình · 120</option>
+            <option value="rest">Hồi quy còn lại · 1.040</option>
+          </select>
+        </label>
+        <label>Lửa cách cửa lúc đầu
+          <select id="shortGap"><option value="all">Tất cả · 13–18 ô</option></select>
+        </label>
+      </div>
+      <p id="shortVerdict" class="callout" aria-live="polite"></p>
+      <div class="grid" id="shortBars"></div>
+      <div class="notes two">
+        <div><h3>Thay đổi so với 5AC.4</h3><p id="shortChange"></p></div>
+        <div><h3>Tránh người và bảo vệ xe</h3><p id="shortSafety"></p></div>
+      </div>
+      <p id="shortRelay"></p>
+      <a class="more" href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_short_pooled.csv">Bảng tổng hợp theo bộ và khoảng cách →</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/experiments/short_p5ac.py">Cấu hình chạy thử</a> ·
+      <a href="bao-cao-5ac.pdf#page=24">Phụ lục 5AC.5</a>
+    </section>
   <section id="kiem-tra-nhom">
     <div class="heading">
       <div><span class="tag">5AC · Đợt 4</span><h2>Phân nhóm đơn và chọn lúc xuất xe</h2></div>
@@ -309,9 +343,10 @@
 </main>
 <footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5AC →</a></footer>
 <script src="tree-data.js?v=5ac"></script>
+<script src="short-data.js"></script>
 <script src="group-data.js"></script>
 <script src="packing-data.js"></script>
 <script src="cadence-data.js"></script>
-<script src="charts.js?v=5ac4"></script>
+<script src="charts.js?v=5ac5"></script>
 </body>
 </html>

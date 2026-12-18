@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import pandas as pd
 from playwright.sync_api import sync_playwright
+from experiments.publish_short_p5ac import combined, ORDER as short_names
 
 ROOT = Path(__file__).resolve().parents[1]
 DOC = ROOT / "docs"
@@ -89,7 +90,7 @@ page(
 {bars(labels4, totals4.delivered.tolist())}
 <aside>So với 5AB, 5AC.4 thay đổi {num(latest.delivered - base4.delivered)} điểm giao, {num(latest.fills - base4.fills)} kiện fill, {num(latest.empty_returns - base4.empty_returns)} chuyến rỗng và {num(latest.mana_used - base4.mana_used)} mana. Với hai chỉ số cuối, số âm là cải thiện.</aside>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–3 định nghĩa kho và luật. Trang 4–6 giải thích thuật toán và kết quả từ lưới tĩnh đến đội xe. Trang 7–8 trình bày phương pháp 5AC. Trang 9–14 trình bày đợt 1 và hướng phát triển. Trang 15–16 trình bày 5AC.2. Trang 17–19 phân tích 5AC.3. Trang 20–23 trình bày 5AC.4 và 2.000 lượt mới.</p>
+<p>Trang 2–3 định nghĩa kho và luật. Trang 4–6 giải thích thuật toán và kết quả từ lưới tĩnh đến đội xe. Trang 7–8 trình bày phương pháp 5AC. Trang 9–14 trình bày đợt 1 và hướng phát triển. Trang 15–16 trình bày 5AC.2. Trang 17–19 phân tích 5AC.3. Trang 20–23 trình bày 5AC.4 và 2.000 lượt mới. Trang 24–25 phân tích 5AC.5 trên các kịch bản cũ.</p>
 <p><a href="{BASE}cadence.html?version=4">Phát 5AC.4</a> &nbsp; / &nbsp; <a href="{BASE}charts.html#kiem-tra-nhom">Biểu đồ 5AC.4</a> &nbsp; / &nbsp; {link("results/p5ac_group_test.csv", "Dữ liệu đợt 4")}</p>""",
 )
 page(
@@ -729,6 +730,7 @@ page(
 <p>{link("results/p5ac_group_paired.csv", "Ước lượng ghép cặp")} · {link("results/p5ac_group_events.csv", "Nhật ký chuyển giao")} · <a href="{BASE}cadence.html?version=4">Phát lại</a></p>""",
 )
 
+
 def efficiency4():
     for name in labels4:
         sample = group_df[group_df.v == name]
@@ -778,6 +780,60 @@ page(
 <aside>So với 5AB, thay đổi tổng điểm là {num(delta4.total)}. Trong đó giao đóng góp {num(delta4.delivered)}, fill {num(20 * delta4.fills)}, tổn thất cháy {num(-100 * delta4.burned)}, tiêu hao mana {num(-0.1 * delta4.mana_used)} điểm.</aside>
 <p>Đóng góp của ba mạng học tiếp cần đọc riêng. Giữ nguyên cách xét đường và điều phối, thay trọng số làm giá trị giao thay đổi {num(difference4.delivered)} điểm, fill {num(difference4.fills)} kiện và điểm tổng {num(difference4.total)}. Học tiếp tiết kiệm 1.221 mana nhưng mất 16 kiện fill. Chưa thể quy cải thiện so với 5AB cho việc huấn luyện thêm.</p>
 <p><a href="{BASE}charts.html#kiem-tra-nhom">Lọc theo chế độ và khoảng cách</a> · {link("src/planners/rl_dqn/bundles.py", "Cách đếm chuyến")} · {link("results/p5ac_group_test.csv", "Bảng số liệu gốc")}</p>""",
+)
+
+
+# These cases have all been seen in earlier rounds. Keep the fresh 5AC.4
+# comparison on the cover and display the new regression separately.
+
+short = combined()
+short_current = short[short.name == "5AC.5"]
+assert len(short_current) == 2320 and len(short) == 11600
+short_total = short.groupby("name")[fields].sum().loc[short_names]
+
+
+def short_gaps():
+    for gap, frame in short.groupby("distance"):
+        sums = frame.groupby("name")[fields].sum()
+        new = sums.loc["5AC.5"]
+        yield [
+            gap,
+            len(frame) // 5,
+            new.delivered - sums.at["5O", "delivered"],
+            new.fills - sums.at["5S", "fills"],
+            new.empty_returns - sums.at["5AB", "empty_returns"],
+            new.mana_used - sums.at["5AB", "mana_used"],
+            new.delivered - sums.at["5AC.4", "delivered"],
+        ]
+
+
+page(
+    "Phụ lục 10 · 5AC.5",
+    "Khi nào nên tiếp tục chuyến ngắn?",
+    f"""
+<p class="lead">Một vùng nguy hiểm bao quanh toàn bộ đám cháy có thể che mất lối đi vẫn thông. 5AC.5 xét lại từng ô cho các kệ cách cửa tối đa 15 bước khi phương án ban đầu bị từ chối.</p>
+<h2>Thử hai đường ngắn</h2>
+<p>Với từng chặng, xét đường ít xoay nhất trong số đường ngắn nhất và một đường tìm từ đầu đối diện. Chặng đi lẫn chặng về đều phải có một đường đạt yêu cầu trên tất cả các ô. Không ghép các phần rời nhau của hai đường.</p>
+<aside>Gọi d là khoảng cách Manhattan từ ô đang xét tới lửa quan sát được, i là số bước từ đầu chặng. Từ chối đường nếu d &lt; 3, nếu ô nằm trong vùng bùng nguy hiểm hoặc nếu 4,85 × (d − 1) &lt; thời gian đã dùng + ⌈2i/3⌉ + 1.</aside>
+<p>Trên chặng về, thời gian đã dùng gồm số nhịp đi và nâng. Hệ số 4,85 là ước lượng. Khi có người hoặc xe chắn đường, tăng tốc có thể bị ngắt. Hệ thống kiểm tra lại ở nhịp tiếp theo. Nếu lửa cách cửa ít nhất tám ô, bộ điều phối ưu tiên giữ số xe đang làm việc. Kiểm tra riêng về lửa và pin vẫn có thể thu xe.</p>
+<h2>Chọn trọng số theo chế độ</h2>
+<p>Chỉ lấy dùng bộ trọng số gốc 5AC với tám đầu vào mới có trọng số bằng 0. Hệ số chi phí khi xuất xe giảm từ 0,86 xuống 0,78 và khi đang trên sàn từ 0,61 xuống 0,46. Mốc ưu tiên chờ cho đơn gần giảm từ 10 xuống 9 nhịp. Khi có fill, giữ ba mạng đã học tiếp của 5AC.4. Đợt này không huấn luyện lại.</p>
+<h2>Phạm vi kiểm tra</h2>
+<p>Dùng 120 kịch bản chọn cấu hình và 1.040 kịch bản cũ còn lại để kiểm tra hồi quy. Mỗi bản chạy hai chế độ cho từng kịch bản. Ba bản đối chứng lịch sử giữ tốc độ gốc. Những bộ này đã xuất hiện trong nghiên cứu, vì vậy chỉ dùng để chẩn đoán. Đánh giá độc lập đợt bốn giữ riêng ở trang 21.</p>
+<p>{link("src/planners/rl_dqn/short_route.py", "Kiểm tra đường")} · {link("experiments/short_p5ac.py", "Cấu hình")} · {link("experiments/publish_short_p5ac.py", "Ghép dữ liệu")}</p>""",
+)
+page(
+    "Phụ lục 11 · 5AC.5",
+    "So sánh trên 2.320 lượt mỗi chính sách",
+    f"""
+{table("Bản|Giao|Fill|Rỗng|Mana|Tổng điểm|Cháy|Cạn", short_total.reset_index().values.tolist())}
+<p>5AC.5 giao hơn 5AB 14.524 điểm và thêm 63 kiện fill, giảm 97 chuyến tay không và 5.078,5 mana. So với 5AC.4, đội giao thêm 2.817 điểm và tám kiện fill, đồng thời tăng 12 chuyến rỗng và 4.635 mana.</p>
+<h2>Lửa cách cửa bao xa lúc xuất phát?</h2>
+{table("Ô|Lượt|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB|Giao − 5AC.4", list(short_gaps()))}
+<p>Trong nhóm 18 ô, 5AC.5 giao thêm 651 điểm so với 5AC.4 và hơn 5AB 146 điểm. Tuy vậy, riêng nhóm này vẫn còn thiếu 6.938 điểm giao so với 5O. Ở nhóm 13 ô, 5AC.5 hơn 5S 12 kiện fill nhưng tiêu hao nhiều hơn 5AB 1.749,5 mana.</p>
+<aside>Gộp cả sáu khoảng cách, 5AC.5 còn thiếu 19.840 điểm để ngang 5O và 65 kiện fill để ngang 5S. Chưa đạt hai mục tiêu vượt mốc. Cần thử trên bộ mới sau khi điều chỉnh chính sách.</aside>
+<p>Giao thành công {num(short_current.fulfilled.sum())} trong {num(short_current.transfers.sum())} lần chuyển việc. Số hàng này trị giá {num(short_current.recovered.sum())} điểm, đã tính trong tổng giao. Xe đổi hướng tránh người {num(short_current.reroutes.sum())} lần. Pin thấp nhất còn {num(short_current.minimum.min())}/200. Không ghi nhận va chạm, cháy hay cạn pin trong các lượt của 5AC.5.</p>
+<p><a href="{BASE}charts.html#kiem-tra-ngan">Bộ lọc đợt năm</a> · {link("results/p5ac_short_pooled.csv", "Bảng kết quả")} · {link("results/p5ac_short_events.csv", "Từng lượt chuyển")}</p>""",
 )
 
 

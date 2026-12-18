@@ -100,3 +100,5 @@ figure small{display:block;margin-top:14px}
 .casePages{display:flex;align-items:center;justify-content:center;gap:15px;margin:15px 0 26px;font-size:14px}
 .casePages button:disabled{opacity:.5;cursor:default}
 @media(max-width:540px){.casePages{gap:7px}.casePages button{padding:7px}#kiem-tra-nhom label{flex-wrap:wrap}}
+.shortFilters{display:flex;flex-wrap:wrap;gap:12px 24px}
+.shortFilters label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
