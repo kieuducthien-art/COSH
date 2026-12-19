@@ -458,3 +458,11 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Trên 120 kho độc lập, 5AC.18 đạt 10.191 điểm giao, 338 fill, 37 chuyến rỗng và 16.866 mana. Cả 479 chuyến về cửa, không cháy, cạn pin hay xung đột. Hoàn tất 44/56 lần chuyển việc. So với 5AC.17, 624 trong 625 điểm giao tăng thêm đến từ chế độ chỉ lấy.
 - So với 5AB, tổng điểm tăng 4.465,7 nhưng mana tăng 623. Vượt 5S 10 kiện fill, kém 5O 1.464 điểm giao. Cần xem lại quyết định giữ xe ở cửa khi lửa cách 18 ô và chi phí đi fill ở 14 ô.
 - Báo cáo 83 trang, phụ lục 65–69. Đối chiếu dữ liệu phát lại với CSV và kiểm tra 168 tổ hợp bộ lọc trên Chrome. 654 kiểm thử Python đạt.
+
+## 19-12-2026 · 5AC.19 · Dự báo tay không khi xuất xe đi fill
+
+- Sửa bộ ghi dữ liệu học để không tính xe đứng nhường tại ô cửa là đã rời kho. Khớp bộ đếm từng ca của 5AC.18. Có 4.514 chuyến học, 901 chuyến xác thực. Brier 0,0615 so với 0,0900 nếu luôn dùng tỷ lệ chung.
+- Thử ba cách lọc trên 240 kho phát triển. Khi chỉ lọc ca có fill, tăng 68 điểm giao, giảm 6 kiện fill, 27 chuyến rỗng và 630 mana so với 5AC.18 trước khi sửa lối về.
+- Kho 933067, xe đổi sang đơn phía tây rồi cháy ở hàng 0 vào nhịp 25. Giữ bộ điều phối cũ khi cả hai hành lang đều hẹp. Trên 1.920 kho đã biết, 7.122 chuyến về cửa, tăng 178 điểm giao và 7 fill, giảm 180 chuyến rỗng và 2.218 mana so với 5AC.18.
+- Trên 120 kho mới, 5AC.19 đạt 8.388 điểm giao, 313 kiện fill, 30 chuyến rỗng, 15.211 mana. Cả 427 chuyến về cửa, 0 xe cháy, cạn pin hoặc xung đột. Tiết kiệm 848 mana so với 5AB. Còn kém 5O 1.926 điểm và 5S 2 kiện. Riêng nhóm 16 ô kém 844 điểm và 13 kiện.
+- Báo cáo 87 trang, phụ lục 70–73. Kiểm tra 661 bài Python, 1.200 lượt phát lại và 21 tổ hợp bộ lọc 5AC.19 trên Chrome.

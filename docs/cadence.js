@@ -14,7 +14,7 @@ if(reference){
 }
 // Resolve links from actual outcomes so examples cannot drift when data changes.
 const isIncident=arms[0].endsWith("-pilot");
-if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17","5AC.18"].includes(arms[1])){
+if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17","5AC.18","5AC.19"].includes(arms[1])){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));

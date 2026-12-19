@@ -61,7 +61,9 @@ def screened(vehicle, local):
     return Screened
 
 
-def rollout(c, nets, eps=0, *, exchange=True, reserve=False):
+def rollout(
+    c, nets, eps=0, *, exchange=True, reserve=False, dispatchers=(PeerDispatch, EastPeerDispatch)
+):
     cfg = settings(bool(c.incoming))
     (pt,) = c.frame(0)
     dock = c.layout.floor.exit
@@ -96,9 +98,7 @@ def rollout(c, nets, eps=0, *, exchange=True, reserve=False):
         vehicle = previous.ScreenedNarrow if exposed else previous.ScreenedDock
     if reserve:
         vehicle = screened(vehicle, reserve == "local")
-    data, agent = run(
-        c, cfg, nets, eps, vehicle=vehicle, dispatcher=EastPeerDispatch if east else PeerDispatch
-    )
+    data, agent = run(c, cfg, nets, eps, vehicle=vehicle, dispatcher=dispatchers[int(east)])
     data["metrics"]["policy"] = LABEL
     return data, agent
 

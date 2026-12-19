@@ -4,7 +4,25 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.18 · Khi nào nên chuyển đơn cho xe sắp rảnh?** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#chi-phi-chuyen-viec) · [Phát lại cùng 5AB](https://kieuducthien-art.github.io/COSH/cadence.html?version=18&seed=993006&tick=15) · [Báo cáo PDF 83 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#peer-cost-5ac)
+**5AC.19 · Dự báo chuyến tay không** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#du-bao-tay-khong) · [Mô phỏng 3 xe](https://kieuducthien-art.github.io/COSH/cadence.html?version=19) · [Báo cáo PDF 87 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#departure-5ac)
+
+Giữ ba mạng Double-DQN của 5AC.18, thêm mô hình dự báo khả năng xe quay lại mà chưa giao hoặc fill. Khi xác suất từ 44% trở lên, bộ điều phối giảm điểm xuất xe cho đơn fill đó. Đội giữ cách phân công cũ ở ca chỉ lấy và khi cả hai lối về đều hẹp.
+
+Trên **120 kho mới** (1003000–1003119), mỗi bản chạy 240 ca. Mỗi khoảng cách lửa 13–18 ô có 20 kho. Năm đội dùng cùng bản đồ, đơn hàng, năm người di chuyển và kệ dễ cháy. Robot 5AC có thể đi ba ô trong hai nhịp, nhịp tăng tốc tốn 2 mana trước phí xoay.
+
+| Bản | Điểm giao | Kiện fill | Chuyến rỗng | Mana | Xe cháy | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|
+| 5O | 10.314 | 317 | 165 | 25.548 | 31 | 10.999,2 |
+| 5S | 7.499 | 315 | 163 | 21.022 | 22 | 9.496,8 |
+| 5AB | 6.725 | 295 | 66 | 16.059 | 6 | 10.419,1 |
+| 5AC.18 | 8.389 | 311 | 39 | 15.333 | 0 | 13.075,7 |
+| **5AC.19** | **8.388** | **313** | **30** | **15.211** | **0** | **13.126,9** |
+
+Cả 427 chuyến 5AC.19 về cửa. Xe đổi hướng tránh người 126 lần, pin thấp nhất 107/200 mana, không ghi nhận cháy, cạn pin hoặc xung đột. Hoàn thành 44/48 lượt chuyển việc. So với 5AB, đội giao thêm 1.663 điểm, tăng 18 kiện fill, giảm 36 chuyến rỗng và tiết kiệm 848 mana. Khoảng tin cậy 95% của chênh lệch mana theo kho còn chứa 0. Đội cần thêm 1.927 điểm giao để vượt 5O và 3 kiện fill để vượt 5S.
+
+So với 5AC.18 trên **cùng bộ thử**, đội giảm 9 chuyến rỗng và 122 mana, tăng 2 fill và mất 1 điểm giao. Xem [hai chuyến rỗng tránh được](https://kieuducthien-art.github.io/COSH/cadence.html?version=19&seed=1003021&ref=5AC.18&tick=8), [24 điểm tăng thêm](https://kieuducthien-art.github.io/COSH/cadence.html?version=19&seed=1003053&ref=5AC.18&tick=8) và [25 điểm bỏ lỡ](https://kieuducthien-art.github.io/COSH/cadence.html?version=19&seed=1003084&ref=5AC.18&tick=8). [Từng ca](results/p5ac_departure_fresh.csv) · [Khoảng tin cậy](results/p5ac_departure_paired.csv)
+
+**5AC.18 · Khi nào nên chuyển đơn cho xe sắp rảnh?** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#chi-phi-chuyen-viec) · [Phát lại cùng 5AB](https://kieuducthien-art.github.io/COSH/cadence.html?version=18&seed=993006&tick=15) · [Báo cáo · trang 79–83](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#peer-cost-5ac)
 
 Ba xe cùng dùng một cửa. Double-DQN ước lượng chi phí nhận thêm kiện từ vị trí xe sắp xong việc. Trước khi xuất xe hoặc ghép đơn, đội kiểm tra thời gian qua cụm kệ dễ cháy. [Xem R2 trả hai kiện trước khi lửa chặn lối](https://kieuducthien-art.github.io/COSH/cadence.html?version=reserve&seed=903034&mode=pick&tick=23).
 

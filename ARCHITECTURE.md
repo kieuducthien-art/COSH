@@ -891,3 +891,24 @@ python -m experiments.publish_peer_p5ac
 python -m experiments.report_p5ac
 python -m pytest -q -p no:cacheprovider
 ```
+
+<a id="departure-5ac"></a>
+## 5AC.19 · Dự báo tay không trước khi xuất xe
+
+1. [Ghi nhận](experiments/label_departures_p5ac.py) 31 trường tại thời điểm báo giá, trước khi xe rời cửa. Chỉ tính chuyến khi xe đi ra ngoài ô cửa. Nối quyết định ở cửa với kết quả sau khi trở về, kể cả khi xe phải nhường đường trước lúc đi. Đối chiếu chuyến và nhãn với bộ đếm 5AC.18 trên từng cặp kho và chế độ.
+2. [Học](experiments/fit_departures_p5ac.py) trên 1.200 kho, xác thực trên 240 kho riêng, giữ cả hai chế độ trong cùng nhóm. Mô hình gồm 72 cây gradient boosting, độ sâu 3, tối thiểu 18 mẫu mỗi lá. Khi chạy, [bộ điều phối](src/planners/rl_dqn/departure.py) đọc JSON và tính trực tiếp xác suất. Mã kho, nhãn và diễn biến tương lai không phải đầu vào. Tập học chỉ chứa những chuyến đã xuất theo 5AC.18, nên dự báo cho những chuyến khác có thể kém chính xác hơn.
+3. [Thử ba cấu hình](experiments/departures_p5ac.py) ở 820000–820239. Giữ nguyên cả ba mạng Double-DQN và trọng số. Khi dùng dự báo cho ca có fill, nếu xác suất tay không từ 44%, hạ điểm đơn fill xuống tối đa −120. Có thể chọn đơn khác hoặc chờ. Xe đã ra khỏi cửa vẫn dùng cơ chế phân công và chuyển việc theo lợi ích ròng của 5AC.18.
+4. [Kiểm tra hồi quy](experiments/check_departures_p5ac.py) 1.920 kho đã biết. Sau sự cố 933067, nếu điểm cháy ban đầu cách mép bắc tối đa 6 ô và mép đông tối đa 8 ô, dùng lại 5AC.18 cho cả ca. Chọn từ các lượt chạy đã lưu theo vị trí ban đầu. Không tra cứu kết quả để ra quyết định.
+5. [Chạy kiểm tra độc lập](experiments/publish_departures_p5ac.py) 1003000–1003119. Giữ nguyên 5O, 5S và 5AB, gồm cả quy tắc di chuyển cũ. 5AC.18 và 5AC.19 đều có tăng tốc. So sánh hai bản này để tách thay đổi do chính sách xuất xe. Lấy mẫu lại 5.000 lần theo kho.
+
+Chạy từ gốc dự án với các trọng số đã lưu. Hai lệnh đầu chỉ cần khi tạo lại dữ liệu học và mô hình. Bước huấn luyện dùng scikit-learn 1.9.0. Việc phát lại và dự báo không cần thư viện này.
+
+```bash
+python -m experiments.label_departures_p5ac
+python -m experiments.fit_departures_p5ac
+python -m experiments.departures_p5ac
+python -m experiments.check_departures_p5ac
+python -m experiments.publish_departures_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```

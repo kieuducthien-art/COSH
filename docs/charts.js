@@ -461,7 +461,7 @@ function startFilteredComparison(id, data, label, prior){
         ? count+" Khi giữ nguyên cách chọn tuyến và chỉ đổi trọng số Double-DQN, chênh lệch là "+diff("delivered")+" điểm giao, "+diff("fills")+" kiện fill, "+diff("empty_returns")+" chuyến rỗng và "+diff("mana_used")+" mana."
         : count+(split.value==="fresh"?" Lần đầu trên 120 kho mới. Ở kho 890096, cả hai bản 5AC mất một xe trong chế độ chỉ lấy.":split.value==="recheck"?" Cùng 120 kho sau khi chặn đơn nối dài qua cụm kệ sát lối phải. Nhóm này đã được dùng để sửa luật.":split.value==="confirm"?" Giữ nguyên luật và trọng số sau sửa, chạy trên 120 kho khác, 20 kho mỗi khoảng cách.":split.value==="all"?" Kết quả sau sửa dùng lại các kho đã biết. Có thêm 400 kho riêng để kiểm tra an toàn. Chọn nhóm 200 kho để phát lại từng ca.":split.value==="pilot"?" Bản thử đầu có thể lặp lại hai ô khi kệ sắp cháy. Các sự cố vẫn được tính trong điểm.":" Lượt kiểm tra sau khi bỏ quy tắc chọn ô ít nguy hiểm nhất trong từng bước. Nhóm này được giữ riêng để so sánh.");
     }
-    if(["peer","tour","east","dock","passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
+    if(["departure","peer","tour","east","dock","passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
       const version=id==="horizon"&&split.value==="independent"?"13test":label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
       watch.hidden=id==="horizon" ? !["retest","independent"].includes(split.value) : split.value!==(id==="boundary"||id==="escape"||id==="slack"||id==="balance"?"retest":"fresh");
@@ -505,6 +505,7 @@ startFilteredComparison("balance",balanceData,"5AC.12","5AC.11");
 
 startFilteredComparison("horizon",horizonData,"5AC.13","5AC.12");
 
+startFilteredComparison("departure",departureData,"5AC.19","5AC.18");
 startFilteredComparison("peer",peerCostData,"5AC.18","5AC.17");
 startFilteredComparison("tour",tourCostData,"5AC.17","5AC.16");
 startFilteredComparison("east",eastReturnData,"5AC.16","5AC.15");

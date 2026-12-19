@@ -102,6 +102,6 @@ figure small{display:block;margin-top:14px}
 @media(max-width:540px){.casePages{gap:7px}.casePages button{padding:7px}#kiem-tra-nhom label{flex-wrap:wrap}}
 .shortFilters{display:flex;flex-wrap:wrap;gap:12px 24px}
 .shortFilters label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:100%}
-#peerWatch:not([hidden]),#tourWatch:not([hidden]),#eastWatch:not([hidden]),#dockWatch:not([hidden]),#passageWatch:not([hidden]),#horizonWatch:not([hidden]),#balanceWatch:not([hidden]),#slackWatch:not([hidden]),#escapeWatch:not([hidden]),#boundaryWatch:not([hidden]),#laneWatch:not([hidden]),#windowWatch:not([hidden]),#crossingWatch:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin:12px 0}
+#departureWatch:not([hidden]),#peerWatch:not([hidden]),#tourWatch:not([hidden]),#eastWatch:not([hidden]),#dockWatch:not([hidden]),#passageWatch:not([hidden]),#horizonWatch:not([hidden]),#balanceWatch:not([hidden]),#slackWatch:not([hidden]),#escapeWatch:not([hidden]),#boundaryWatch:not([hidden]),#laneWatch:not([hidden]),#windowWatch:not([hidden]),#crossingWatch:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;margin:12px 0}
 #kiem-tra-loi-ve details{margin:16px 0;color:var(--muted);max-width:95ch}
 #kiem-tra-loi-ve summary{cursor:pointer;font-weight:600;color:var(--green)}
