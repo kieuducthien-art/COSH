@@ -14,7 +14,7 @@ if(reference){
 }
 // Resolve links from actual outcomes so examples cannot drift when data changes.
 const isIncident=arms[0].endsWith("-pilot");
-if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17"].includes(arms[1])){
+if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17","5AC.18"].includes(arms[1])){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));
@@ -28,7 +28,7 @@ if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC
 let scene,pair,clock=0,timer=null,w,h;
 for(const seed of Object.keys(cadenceRuns.runs))el("seed").add(new Option(seed,seed));
 el("seed").value=Object.hasOwn(cadenceRuns.runs,params.get("seed"))?params.get("seed"):document.body.dataset.seed||"690082";
-el("mode").value=(params.get("mode")==="pick"|| (isIncident&&!params.has("mode")&&["750183","890096","894031"].includes(el("seed").value)))?"pick":"mixed";
+el("mode").value=(params.get("mode")==="pick"|| (isIncident&&!params.has("mode")&&["750183","890096","894031","903034"].includes(el("seed").value)))?"pick":"mixed";
 for(const name of arms){
   const box=document.createElement("article");
   const title=isIncident?(name===arms[0]?'Trước sửa':'Sau sửa'):name;
@@ -118,6 +118,18 @@ function seek(t){
 }
 function load(t){
   stop();
+  if(params.get("version")==="reserve"){
+    const info={
+      "903034":"Ca chỉ lấy · Nhịp 23, R2 đã có hai kiện trị giá 62 điểm. Nhận thêm kiện thứ ba làm xe về muộn và bị chặn ở lối phía đông.",
+      "973045":"Lấy + fill · Nhịp 12, cả ba kệ cùng bùng. Bản cũ lại xuất R1 đi xa cửa, bản mới giữ xe ở cửa.",
+      "992063":"Lấy + fill · Nhịp 7, R1 vừa fill xong. Xe có thể lấy kiện 42 điểm phía nam, nhưng lối về đi qua cụm kệ bùng ở nhịp 33."
+    };
+    const id=el("seed").value;
+    const originalMode=id==="903034"?"pick":"mixed";
+    const description=el("mode").value===originalMode?info[id]:
+      "Cùng kho ở chế độ đối chiếu. Để xem sự cố, chọn "+(originalMode==="pick"?"Chỉ lấy.":"Lấy + fill.");
+    document.querySelector("main p").textContent=description+" Bên trái là bản trước sửa. Bên phải là bản đã kiểm tra lối về.";
+  }
   scene=cadenceRuns.runs[el("seed").value];pair=scene[el("mode").value];
   const paths=arms.flatMap(k=>pair[k].robots.flatMap(r=>r.pos.filter(Boolean)));
   const points=paths.concat(scene.goods);
@@ -148,7 +160,7 @@ el("clock").oninput=e=>{stop();seek(Number(e.target.value));};
 el("next").onclick=()=>{stop();seek(clock+1);};
 el("mode").onchange=()=>load(0);
 el("seed").onchange=()=>{
-  if(isIncident)el("mode").value=["750183","890096","894031"].includes(el("seed").value)?"pick":"mixed";
+  if(isIncident)el("mode").value=["750183","890096","894031","903034"].includes(el("seed").value)?"pick":"mixed";
   load(0);
 };
 if(reference){

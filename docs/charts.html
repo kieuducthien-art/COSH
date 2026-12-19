@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>COSH · Biểu đồ hiệu quả từ bài toán gốc đến 5AC</title>
 <link rel="stylesheet" href="guide.css">
-<link rel="stylesheet" href="charts.css?v=5ac17">
+<link rel="stylesheet" href="charts.css?v=5ac18">
 </head>
 <body>
 <header>
@@ -22,7 +22,7 @@
     <a href="charts-5o.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">Gốc → 5O · So sánh riêng ↗</a>
     <a href="charts-5y.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">5P → 5AA · Phân tích đánh đổi ↗</a>
     <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
-    <a href="#doi">5B – 5AC · Đội xe</a><a href="#chi-phi-ghep-don">5AC.17 · Ghép sau fill</a><a href="#kiem-tra-loi-dong">5AC.16 · Lối phía đông</a><a href="#kiem-tra-cua-kho">5AC.15 · Cửa kho</a><a href="#kiem-tra-giao-diem">5AC.14 · Giao điểm</a><a href="#kiem-tra-du-bao">5AC.13 · Dự báo xuất xe</a><a href="#kiem-tra-chi-phi">5AC.12 · Chi phí ghép đơn</a><a href="#kiem-tra-du-phong">5AC.11 · Biên thời gian</a><a href="#kiem-tra-thoat">5AC.10 · Đường về</a><a href="#kiem-tra-bien">5AC.9 · Đường biên</a><a href="#kiem-tra-hanh-lang">5AC.8 · Học thêm</a><a href="#kiem-tra-thoi-gian">5AC.7 · Thời gian</a><a href="#kiem-tra-loi-ve">5AC.6 · Lối về</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
+    <a href="#doi">5B – 5AC · Đội xe</a><a href="#chi-phi-chuyen-viec">5AC.18 · Chuyển việc</a><a href="#chi-phi-ghep-don">5AC.17 · Ghép sau fill</a><a href="#kiem-tra-loi-dong">5AC.16 · Lối phía đông</a><a href="#kiem-tra-cua-kho">5AC.15 · Cửa kho</a><a href="#kiem-tra-giao-diem">5AC.14 · Giao điểm</a><a href="#kiem-tra-du-bao">5AC.13 · Dự báo xuất xe</a><a href="#kiem-tra-chi-phi">5AC.12 · Chi phí ghép đơn</a><a href="#kiem-tra-du-phong">5AC.11 · Biên thời gian</a><a href="#kiem-tra-thoat">5AC.10 · Đường về</a><a href="#kiem-tra-bien">5AC.9 · Đường biên</a><a href="#kiem-tra-hanh-lang">5AC.8 · Học thêm</a><a href="#kiem-tra-thoi-gian">5AC.7 · Thời gian</a><a href="#kiem-tra-loi-ve">5AC.6 · Lối về</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
   </nav>
   <noscript>Bật JavaScript để xem biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc kết quả thí nghiệm</a>.</noscript>
   <section id="doi">
@@ -58,6 +58,50 @@
       <p>Điểm ròng tính hàng đã giao trừ phạt cháy và thời gian hoặc năng lượng. Từ 5F, mỗi kiện bổ sung lên kệ (Fill) cộng 20 điểm. Mỗi lượt sát người là một xe trong một tick cách người tối đa một ô. Số lượt còn phụ thuộc vào thời gian hoạt động của xe.</p>
     </details>
     <a class="more" href="tree.html#doi-xe">Xem số liệu từng phiên bản và số cặp ca →</a>
+  </section>
+    <section id="chi-phi-chuyen-viec">
+      <div class="heading">
+        <div><span class="tag">5AC.18 · Thử nghiệm ba xe · Lửa cách cửa 13–18 ô</span><h2>Xe nào tốn ít mana hơn để lấy cùng một kiện?</h2></div>
+        <div class="switch" id="peerMode" role="group" aria-label="Chế độ đợt mười tám">
+          <button data-mode="both" aria-pressed="true">Cả hai</button>
+          <button data-mode="pick" aria-pressed="false">Chỉ lấy</button>
+          <button data-mode="mixed" aria-pressed="false">Lấy + fill</button>
+        </div>
+      </div>
+
+      <p>Đội so sánh chi phí lấy thêm hàng của xe đang rảnh và xe sắp xong việc. Nếu xe thứ hai tiết kiệm được hơn 5 mana và vẫn đủ thời gian, xe thứ nhất có thể nhường đơn. Chọn nhóm bật và tắt dự báo để đo riêng tác động này.</p>
+      <div class="shortFilters">
+        <label>Bộ kịch bản
+          <select id="peerSplit">
+            <option value="fresh">Độc lập · 120 kho mới</option>
+            <option value="release">Kiểm tra theo vị trí · 1.800 kho</option>
+            <option value="reserve">Kiểm tra rộng · 1.800 kho</option>
+            <option value="known">Trước sửa · 1.800 kho</option>
+            <option value="regression">Hồi quy trước sửa · 1.560 kho</option>
+            <option value="after">Bật dự báo · 240 kho</option>
+            <option value="solo">Tắt dự báo · 240 kho</option>
+            <option value="warm">Trước học · 240 kho</option>
+          </select>
+        </label>
+        <label>Lửa cách cửa lúc đầu
+          <select id="peerGap"><option value="all">Tất cả · 13–18 ô</option></select>
+        </label>
+      </div>
+      <div id="peerWatch"><label>Kho <select id="peerSeed"></select></label> <a id="peerLink" href="cadence.html?version=18">Xem hai đội cùng nhịp →</a></div>
+      <p id="peerVerdict" class="callout" aria-live="polite"></p>
+      <div class="grid" id="peerBars"></div>
+      <div class="notes two">
+        <div><h3>Thay đổi so với 5AC.17</h3><p id="peerChange"></p><p id="peerRate"></p></div>
+        <div><h3>Tránh người và bảo vệ xe</h3><p id="peerSafety"></p><p id="peerRelay"></p></div>
+      </div>
+      <p id="peerStudy" class="callout"></p>
+      <p>Phát lại ba ca từng cháy trước và sau sửa · <a href="cadence.html?version=reserve&amp;mode=pick&amp;seed=903034&amp;tick=23">Kiện thứ ba</a> · <a href="cadence.html?version=reserve&amp;mode=mixed&amp;seed=973045&amp;tick=12">Xuất lại khi kệ bùng</a> · <a href="cadence.html?version=reserve&amp;mode=mixed&amp;seed=992063&amp;tick=7">Lối về cạnh cụm kệ</a>.</p>
+      <p><a class="more" href="bao-cao-5ac.pdf#page=79">Báo cáo 5AC.18</a> ·
+      <a href="cadence.html?version=18">Phát 5AB và 5AC.18</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_peer_comparison.csv">Bảng tổng hợp</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_peer_paired.csv">Khoảng tin cậy</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_peer_fresh.csv">Dữ liệu từng lượt</a></p>
+      <p>Trên 120 kho mới, lửa cách cửa 18 ô chiếm 70,4% phần điểm giao còn thiếu so với 5O. Xem hai ca chỉ lấy ở <a href="cadence.html?version=18&amp;seed=993053&amp;mode=pick&amp;ref=5O">kho 993053</a> và <a href="cadence.html?version=18&amp;seed=993095&amp;mode=pick&amp;ref=5O">kho 993095</a> để so sánh quyết định xuất xe.</p>
   </section>
     <section id="chi-phi-ghep-don">
       <div class="heading">
@@ -837,6 +881,7 @@
 </main>
 <footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5AC →</a></footer>
 <script src="tree-data.js?v=5ac"></script>
+<script src="peer-cost-data.js"></script>
 <script src="tour-cost-data.js"></script>
 <script src="east-return-data.js"></script>
 <script src="return-window-data.js"></script>
@@ -853,6 +898,6 @@
 <script src="group-data.js"></script>
 <script src="packing-data.js"></script>
 <script src="cadence-data.js"></script>
-<script src="charts.js?v=5ac17"></script>
+<script src="charts.js?v=5ac18"></script>
 </body>
 </html>

@@ -4,7 +4,25 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.17 · Ghép đơn và điều phối ba xe khi có lửa dây chuyền** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#chi-phi-ghep-don) · [Phát cùng 5AB, 5O, 5S hoặc 5AC.16](https://kieuducthien-art.github.io/COSH/cadence.html?version=17) · [Báo cáo PDF 78 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#tour-cost-5ac)
+**5AC.18 · Khi nào nên chuyển đơn cho xe sắp rảnh?** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#chi-phi-chuyen-viec) · [Phát lại cùng 5AB](https://kieuducthien-art.github.io/COSH/cadence.html?version=18&seed=993006&tick=15) · [Báo cáo PDF 83 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#peer-cost-5ac)
+
+Ba xe cùng dùng một cửa. Double-DQN ước lượng chi phí nhận thêm kiện từ vị trí xe sắp xong việc. Trước khi xuất xe hoặc ghép đơn, đội kiểm tra thời gian qua cụm kệ dễ cháy. [Xem R2 trả hai kiện trước khi lửa chặn lối](https://kieuducthien-art.github.io/COSH/cadence.html?version=reserve&seed=903034&mode=pick&tick=23).
+
+Trên **120 kho mới** (993000–993119), mỗi bản chạy 240 ca, gồm cả chỉ lấy và lấy kèm fill. Cứ mỗi khoảng cách lửa 13–18 ô có 20 kho. Năm bản dùng cùng luật cháy dây chuyền Manhattan 1 → 2 và tăng tốc 1,5× giá 2 mana.
+
+| Bản | Điểm giao | Kiện fill | Chuyến tay không | Mana | Xe cháy | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|
+| 5O | 11.655 | 327 | 146 | 24.974 | 48 | 10.897,6 |
+| 5S | 9.239 | 328 | 142 | 21.259,5 | 32 | 10.473,05 |
+| 5AB | 7.963 | 313 | 57 | 16.243 | 18 | 10.798,7 |
+| 5AC.17 | 9.566 | 335 | 42 | 16.713 | 0 | 14.594,7 |
+| **5AC.18** | **10.191** | **338** | **37** | **16.866** | **0** | **15.264,4** |
+
+Cả 479 chuyến 5AC.18 về cửa. Xe đổi hướng tránh người 135 lần, không ghi nhận xung đột hoặc cạn pin. Mức thấp nhất là 114/200 mana. Đội giao thêm 2.228 điểm và giảm 20 chuyến rỗng so với 5AB, dùng thêm 623 mana. Riêng ca chỉ lấy tiết kiệm 11,5 mana. Ca lấy kèm fill dùng thêm 634,5 mana.
+
+Đội vượt 5S 10 kiện fill trên mẫu này. Khoảng tin cậy 95% của chênh lệch fill và mana theo kho đều chứa 0. Còn thiếu 1.465 điểm để vượt 5O. Riêng nhóm 18 ô chiếm 70,4% phần hụt, nổi bật là [kho 993053](https://kieuducthien-art.github.io/COSH/cadence.html?version=18&seed=993053&mode=pick&ref=5O) và [kho 993095](https://kieuducthien-art.github.io/COSH/cadence.html?version=18&seed=993095&mode=pick&ref=5O). [Số liệu từng ca](results/p5ac_peer_fresh.csv) · [Khoảng tin cậy](results/p5ac_peer_paired.csv)
+
+**5AC.17 · Ghép đơn và điều phối ba xe khi có lửa dây chuyền** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#chi-phi-ghep-don) · [Phát cùng 5AB, 5O, 5S hoặc 5AC.16](https://kieuducthien-art.github.io/COSH/cadence.html?version=17) · [Báo cáo · trang 74–78](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#tour-cost-5ac)
 
 Mỗi xe có 200 mana. Tăng tốc 1,5× cho phép đi ba ô trong hai nhịp thông thoáng. Nhịp đi hai ô tốn 2 mana, xoay 90° cộng 0,5. Lửa cách kệ dễ cháy một ô Manhattan kích hoạt vùng cháy bán kính hai ô, có thể kích hoạt tiếp trong cùng nhịp. Đội tránh năm người di chuyển và dùng chung một cửa.
 

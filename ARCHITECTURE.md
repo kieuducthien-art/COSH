@@ -873,3 +873,21 @@ python -m experiments.publish_tour_p5ac
 python -m experiments.report_p5ac
 python -m pytest -q -p no:cacheprovider
 ```
+
+<a id="peer-cost-5ac"></a>
+## 5AC.18 · Ước lượng chi phí chuyển đơn và kiểm tra lối về
+
+- [Bộ phân công](src/planners/rl_dqn/peer_cost.py) bổ sung tám đặc trưng cho mạng phân công 252 đặc trưng của 5AC.15. Xe i kết thúc việc ở A, lấy ở B và về cửa C. Chi phí thêm bằng E(A,B) + thời gian nâng + E(B,C) − E(A,C), có tính hướng khi xoay. Xét xe dự kiến rảnh trong sáu nhịp, có chỗ và còn đủ pin. Với ca hỗn hợp, nếu xe đang xét tốn thêm từ 7 mana và xe khác tiết kiệm trên 5 mana, xét cả biên thời gian và khoảng cách đến lửa trước khi giảm điểm nhận ngay. Việc đã lấy vẫn do xe đang chở trả ở cửa.
+- [Huấn luyện](experiments/train_peer_p5ac.py) cập nhật ba mạng qua 512 tập trên 991000–991511. So bốn mốc cách nhau 128 tập ở cả hai chế độ trên 64 kho 992000–992063. Cả bốn đều gặp sự cố 992063. Chọn mốc 128 theo điểm giao + 40 × fill − 0,87 × mana − 17 × chuyến rỗng. Kiểm tra lại lối về sau khi chọn mạng.
+- [Đánh giá](experiments/peer_p5ac.py) tách 240 kho phát triển khỏi 1.560 kho hồi quy. Nhóm warm dùng mạng trước học, solo tắt ước lượng chi phí xe khác, after bật lại với cùng trọng số. Các nhóm reserve và release áp dụng hai cách kiểm tra thời điểm băng qua vùng lửa trên 1.800 kho đã biết. Nhóm fresh dùng 120 kho mới, ghép cặp theo kho và chế độ với 5O, 5S, 5AB, 5AC.17. Không dùng fresh để chọn trọng số hoặc hiệu chỉnh luật.
+- [Tổng hợp](experiments/publish_peer_p5ac.py) xuất CSV, dữ liệu biểu đồ, 1.200 lượt phát lại và ba ca trước/sau sửa. Lấy mẫu lại 5.000 lần theo kho, giữ hai chế độ trong một cụm. Số điểm khi chuyển việc đã nằm trong điểm giao.
+
+Chạy từ thư mục gốc với môi trường Python của dự án. Có thể bỏ lệnh đầu để dùng ba tệp trọng số có sẵn.
+
+```bash
+python -m experiments.train_peer_p5ac
+python -m experiments.peer_p5ac warm solo after regression validation_guard local_validation reserve release fresh
+python -m experiments.publish_peer_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```

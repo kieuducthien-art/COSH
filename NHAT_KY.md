@@ -450,3 +450,11 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Trên 120 kho độc lập, 5AC.17 đạt 8.624 điểm giao, 325 fill, 35 chuyến rỗng và 15.423 mana. Chênh lệch với 5AC.16 là +43 điểm giao, −2 fill, −2 chuyến rỗng và −102 mana. Còn kém 5O 2.497 điểm và 5S 7 fill. Cả 439 chuyến về cửa, không cháy, không cạn pin và không xung đột.
 - Mở rộng dashboard và trình phát đồng bộ 1.200 lượt của năm chính sách. Báo cáo 78 trang, phụ lục 60–64. Kiểm tra 147 tổ hợp bộ lọc và đổi đối chứng ở cùng nhịp trên Chrome.
 - Đã chạy lại 641 kiểm thử Python trong sáu nhóm tệp độc lập, tất cả đều đạt. Đã đối chiếu năm phương án theo từng kho và từng chế độ với CSV.
+
+## 19-12-2026 · 5AC.18 · Chọn xe theo chi phí nhận thêm hàng
+
+- Học tiếp Double-DQN qua 512 tập. Trên 240 kho phát triển, so với trước học, bản sau học giảm 205 điểm giao, tăng 6 fill, tăng 2 chuyến tay không và tốn thêm 144 mana. Giữ trọng số sau học và bật dự báo chi phí xe khác giúp tăng 13 điểm giao, tăng 3 fill và tiết kiệm 249 mana, đổi lại tăng 2 chuyến rỗng.
+- Phân tích ba sự cố ở 903034, 973045 và 992063. Giới hạn lệnh xuất sau khi kệ bùng cháy và kiểm tra thời điểm xe có hàng đi qua lối phía đông. Cả 6.816 chuyến trên 1.800 kho đã biết về cửa, pin thấp nhất còn 104 mana.
+- Trên 120 kho độc lập, 5AC.18 đạt 10.191 điểm giao, 338 fill, 37 chuyến rỗng và 16.866 mana. Cả 479 chuyến về cửa, không cháy, cạn pin hay xung đột. Hoàn tất 44/56 lần chuyển việc. So với 5AC.17, 624 trong 625 điểm giao tăng thêm đến từ chế độ chỉ lấy.
+- So với 5AB, tổng điểm tăng 4.465,7 nhưng mana tăng 623. Vượt 5S 10 kiện fill, kém 5O 1.464 điểm giao. Cần xem lại quyết định giữ xe ở cửa khi lửa cách 18 ô và chi phí đi fill ở 14 ô.
+- Báo cáo 83 trang, phụ lục 65–69. Đối chiếu dữ liệu phát lại với CSV và kiểm tra 168 tổ hợp bộ lọc trên Chrome. 654 kiểm thử Python đạt.
