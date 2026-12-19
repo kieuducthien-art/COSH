@@ -26,6 +26,15 @@ section{padding:22px 0}h2{font-size:24px;margin:0 0 12px}
 #bench tr.chosen .plot{background-image:linear-gradient(to right,#91d6bd var(--v),transparent var(--v))}
 details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 @media(max-width:800px){.tiles{grid-template-columns:repeat(2,1fr)}.controls{gap:8px}.tiles article{padding:10px}label{width:100%;justify-content:space-between}select{max-width:62%}.hero p{font-size:15px}}
+#byDistance[hidden]{display:none}
+#byDistance table{width:100%;min-width:600px;border-collapse:collapse;font-size:14px}
+#byDistance td,#byDistance th{padding:9px 12px;text-align:right;border-bottom:2px solid white}
+#byDistance th:first-child{text-align:left}
+#byDistance button{font:inherit;font-weight:700;background:transparent;color:#155477;padding:3px 8px;border:1px solid #afcbd5;border-radius:6px;cursor:pointer}
+#byDistance button[aria-pressed=true]{background:#155477;color:white}
+#byDistance td.good{background:#e0f4ec;color:#086046}
+#byDistance td.bad{background:#fbeae2;color:#8d3219}
+#byDistance h2{margin-top:6px}
 </style>
 </head>
 <body>
@@ -51,6 +60,14 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 <p id="relay"></p>
 <details><summary id="how"></summary><p id="method"></p><p id="incidents"></p></details>
 </section>
+<section id="byDistance" hidden>
+<h2>Khoảng cách nào đạt mục tiêu?</h2>
+<p id="gapHint"></p>
+<div class="scroll">
+<table aria-describedby="gapHint">
+<thead><tr><th scope="col">Cách cửa</th><th scope="col">Giao − 5O</th><th scope="col">Fill − 5S</th><th scope="col">Về rỗng − 5AB</th><th scope="col">Mana − 5AB</th><th scope="col">Xe cháy</th></tr></thead>
+<tbody id="gapRows"></tbody></table></div>
+</section>
 <section>
 <h2>Đọc kết quả</h2>
 <p>Thanh ngang biểu thị giá trị giao. Điểm tổng còn tính cả fill, chi phí và thiệt hại. Đánh giá từng mục tiêu riêng, kể cả khi điểm tổng cao. Mỗi lần về cửa được tính là rỗng nếu xe không giao hàng và không hoàn thành lượt fill nào trong chuyến.</p>
@@ -61,5 +78,7 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 <script src="rolling-data.js"></script>
 <script src="tour-value-data.js"></script>
 <script src="remaining-data.js"></script>
-<script src="rolling.js?v=25t"></script>
+<script src="quote-data.js"></script>
+<script src="quote-revision.js"></script>
+<script src="rolling.js?v=26"></script>
 </body></html>

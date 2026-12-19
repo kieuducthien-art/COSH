@@ -1066,3 +1066,22 @@ Mỗi kho có hai chế độ. Đối chiếu cùng kho và chế độ, kiểm 
 - `remaining_trip.py` điều chỉnh điểm Double-DQN theo mana đi thêm, xác suất về rỗng, giá trị hàng ghép và chi phí mà xe khác tiết kiệm được. Xe xem xét lại đơn gần hoàn tất dựa trên lửa hiện tại.
 - Bản R dự phòng lối bắc và siết ngưỡng chuyến fill lẻ. Bản S giữ dự phòng này, trở về ngưỡng fill ban đầu và theo dõi tốc độ lửa tiến gần kệ. Bản T kiểm tra lối đông cả khi xe đã xuất phát.
 - Bản T chỉ có đánh giá hồi quy trên 1.680 kho. Dashboard cộng các nhóm rời nhau cho những bản chạy đủ cả bốn nhóm. Phát lại B và C có toàn bộ 240 kho mỗi nhóm, kèm ca hồi quy. Phát lại T chỉ có hai ca lối đông. Trang mô phỏng chính giữ 5AC.22.
+
+<a id="quote-5ac"></a>
+## 5AC.26 · Giá nhận đơn và thời gian còn lại
+
+- `src/planners/rl_dqn/fleet_quote.py` định giá chuyến lấy hàng, phần ghép sau fill và chi phí chờ xe đang bận. Quyết định tạm nhường không khóa đơn. Bộ lọc chuyển giao theo lợi ích ròng của 5AB vẫn xét tính hợp lệ.
+- `experiments/fleet_quote_p5ac.py` dùng ba mạng đã chọn ở 5AC.24, xét lại lối về sau mỗi nhịp và chạy lại 1.680 kho. Hàm dự báo lửa chỉ dùng bản đồ kệ, vị trí lửa đã quan sát và vị trí hiện tại. Mô hình không đọc mã kho để chọn hành động.
+- `experiments/publish_quote_p5ac.py` kiểm tra tập D tách biệt, chạy năm phương án trên cùng 240 kho và ghép lại từng cặp. Để tái lập từ thư mục gốc với các trọng số và dữ liệu đối chứng có sẵn, chạy lần lượt các lệnh dưới đây.
+
+```powershell
+python -m experiments.fleet_quote_p5ac
+python -m experiments.publish_quote_p5ac
+python -m experiments.deadline_quote_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```
+
+`results/p5ac_quote_dev.csv` chứa 3.360 lượt 5AC.26. Các mốc dùng lại số liệu cùng mã kho từ đợt 25. `results/p5ac_quote_independent.csv` chứa 2.400 lượt độc lập. `docs/quote-data.js` phục vụ dashboard và `docs/quote-runs.js` lưu phát lại cả nhóm D. Tài liệu PDF cần Playwright và Chrome. Các khoảng 95% lấy mẫu lại 5.000 lần theo kho trong từng khoảng cách, bảo toàn hai chế độ và tất cả các phương án.
+
+Bước `deadline_quote_p5ac` lưu riêng 3.840 lượt sau sửa và dữ liệu phát lại kho 1143102. Tệp `p5ac_quote_revised.csv` có hai nhóm lồng nhau. Nhóm `review` là phần D của `retest`, không cộng hai nhóm.

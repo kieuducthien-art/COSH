@@ -61,13 +61,13 @@ const timing=version==="7";
 const crossing=version==="6";
 const current=version==="4";
 const packing=version==="3";
-source.src=version==="25t"?"remaining-east.js":version==="25r"?"remaining-b-runs.js":version==="25"?"remaining-runs.js":outerRun?"clearance-incident.js":clearanceRun?"clearance-runs.js":recallRun?"recovery-incident.js":recoveryRun?"recovery-runs.js":northRun?"launch-incident.js":launchRun?"launch-runs.js":departureRun?"departure-runs.js":reserveRun?"peer-cost-incident.js":peerRun?"peer-cost-runs.js":tourRun?"tour-cost-runs.js":narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
+source.src=version==="26r"?"quote-incident.js":version==="26"?"quote-runs.js":version==="25t"?"remaining-east.js":version==="25r"?"remaining-b-runs.js":version==="25"?"remaining-runs.js":outerRun?"clearance-incident.js":clearanceRun?"clearance-runs.js":recallRun?"recovery-incident.js":recoveryRun?"recovery-runs.js":northRun?"launch-incident.js":launchRun?"launch-runs.js":departureRun?"departure-runs.js":reserveRun?"peer-cost-incident.js":peerRun?"peer-cost-runs.js":tourRun?"tour-cost-runs.js":narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
-  player.src="cadence.js?v=25t";
+  player.src="cadence.js?v=26";
   document.body.append(player);
 };
-if(["25","25r","25t"].includes(version)){
+if(["25","25r","25t","26","26r"].includes(version)){
   document.title="COSH · Phát lại 5AC.25";
   const [chart,report]=document.querySelectorAll("nav a");
   chart.href="rolling.html?stage=25";
@@ -78,6 +78,27 @@ if(["25","25r","25t"].includes(version)){
   label.innerHTML='Đối chứng <select id="reference"></select>';
   document.getElementById("seed").parentElement.after(label);
   document.body.dataset.seed="1123000";
+  if(version==="26r"){
+    document.title="COSH · 5AC.26R";
+    chart.href="rolling.html?stage=26";
+    chart.textContent="Kết quả 5AC.26R";
+    chart.href="rolling.html?stage=26&sample=retest";
+    report.href="bao-cao-5ac.pdf#page=112";
+    document.querySelector("main p").textContent="Kho 1143102 · Chỉ lấy. Xe R1 đã có 73 điểm ở nhịp 16. Bên trái 5AC.26 nhận thêm đơn rồi bị chặn. Bên phải 5AC.26R từ chối đi xa. Chọn Lấy + fill để xem cùng kho với loại nhiệm vụ khác.";
+    document.body.dataset.seed="1143102";
+    document.body.dataset.tick="16";
+    const [a,b]=document.querySelectorAll("small a");
+    a.href="?version=26r&mode=pick&tick=16";a.textContent="Lúc nhận đơn";
+    b.href="?version=26r&mode=pick&tick=47";b.textContent="Lúc cháy";
+  }
+  if(version==="26"){
+    document.title="COSH · Phát lại 5AC.26";
+    chart.href="rolling.html?stage=26";
+    chart.textContent="Kết quả 5AC.26";
+    report.href="bao-cao-5ac.pdf#page=109";
+    document.querySelector("main p").textContent="Nhóm D gồm 240 kho mới, từ 1143000 đến 1143239. Chọn đối chứng bên trái để so với 5AC.26 bên phải. Hai đội gặp cùng người đi bộ và cùng đám cháy.";
+    document.body.dataset.seed="1143000";
+  }
   if(version==="25t"){
     report.href="bao-cao-5ac.pdf#page=108";
     document.querySelector("main p").textContent="Lửa cách cửa 13 ô. Kho 1133064 gặp sự cố khi chỉ lấy, kho 1133166 gặp sự cố khi lấy và fill. Chọn 5AC.25S bên trái để xem kết quả trước khi kiểm tra lại lối đông.";

@@ -509,3 +509,11 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Phân tích kho 1113170, 1123068, 1133064 và 1133166. Bổ sung dự phòng lối bắc, cảnh báo kệ bùng nhanh và kiểm tra lối đông trong khi làm việc.
 - 5AC.25T về cửa 6.244/6.244 chuyến, không cháy, không cạn pin và không xung đột trên 3.360 lượt chạy lại. So với 5AB, giảm 377 chuyến rỗng, tiết kiệm 2.276 mana. Fill hơn 5S 40 kiện, giao kém 5O 7.136 điểm. Chưa có kiểm tra độc lập cho bản T.
 - [Dashboard](docs/rolling.html?stage=25) và [báo cáo trang 104–108](docs/bao-cao-5ac.pdf#page=104) tách từng lần đánh giá. Giữ 5AC.22 làm bản mô phỏng chính.
+
+## 5AC.26 · Phân công sau khi nâng hàng và thử nghiệm nhóm D
+
+- Điều chỉnh chi phí nhận thêm đơn, xét cơ hội của đồng đội trong 14 nhịp và dự báo khi nào phải rời từng ô. Kiểm tra lại kệ dễ cháy tại 1123068, thời gian qua lối đông tại 1133151 và lối bắc tại 1083096.
+- Chạy lại 1.680 kho. Giao -812 điểm so với 5O, fill +11 kiện so với 5S. So với 5AB, số chuyến về rỗng chênh -340, năng lượng chênh -1.928 mana. Đội hoàn thành 474/522 lượt chuyển việc, về cửa 6.340/6.340 chuyến, có 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- Đánh giá độc lập trên 240 kho nhóm D. Giao -1.257 điểm so với 5O, fill -8 kiện so với 5S. So với 5AB, số chuyến về rỗng chênh -40, năng lượng chênh +10,5 mana. Đội hoàn thành 75/86 lượt chuyển việc, về cửa 917/918 chuyến, có 1 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- Thêm [dashboard](https://kieuducthien-art.github.io/COSH/rolling.html?stage=26), [phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=26), [dữ liệu ghép cặp](results/p5ac_quote_independent.csv) và [trang 109–111](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=109).
+- 5AC.26R kiểm tra thêm đơn đi xa trên xe đã có hàng. [So sánh kho 1143102](https://kieuducthien-art.github.io/COSH/cadence.html?version=26r&mode=pick&tick=16). Trên 1.920 kho đã biết, 7.287/7.287 chuyến về cửa, không sự cố. Giao kém 5O 1.456 điểm, fill hơn 5S 23 kiện, giảm 384 lượt về rỗng và 707 mana so với 5AB. Xem [bảng sau sửa](results/p5ac_quote_revised.csv).
