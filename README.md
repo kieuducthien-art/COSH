@@ -4,7 +4,21 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.12 · Chi phí ghép đơn và đường về** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-chi-phi) · [Đối chiếu 5AB](https://kieuducthien-art.github.io/COSH/cadence.html?version=12) · [Sự cố ở kho 890096](https://kieuducthien-art.github.io/COSH/cadence.html?version=edge) · [Báo cáo 56 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#balance-5ac)
+**5AC.13 · Dự báo trước khi xuất xe** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-du-bao) · [Phát 120 kho độc lập](https://kieuducthien-art.github.io/COSH/cadence.html?version=13test) · [Kho 892009 trước và sau sửa](https://kieuducthien-art.github.io/COSH/cadence.html?version=convoy) · [Báo cáo PDF 60 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#horizon-5ac)
+
+Trước khi ba xe rời cửa, bộ điều phối thử ba phương án trên hai diễn biến giả lập. Khi nhận thêm đơn, xe tính cả thời gian nhường đường cho xe cùng lối. Các mạng Double-DQN giữ trọng số 5AC.12. Nhóm dưới đây gồm 120 kho mới, mỗi khoảng cách lửa ban đầu 13–18 ô có 20 kho. Mỗi kho chạy cả chỉ lấy và lấy + fill.
+
+| 240 lượt mỗi bản | Giao | Fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 10.969 | 311 | 134 | 24.652,5 | 52 | 0 | 9.523,75 |
+| 5S | 8.759 | 306 | 151 | 20.775 | 28 | 0 | 10.001,5 |
+| 5AB | 7.648 | 295 | 52 | 16.871,5 | 24 | 0 | 9.460,85 |
+| 5AC.12 | 9.593 | 292 | 43 | 15.438 | 0 | 0 | 13.889,2 |
+| **5AC.13** | **9.455** | **291** | **38** | **14.924** | **0** | **0** | **13.782,6** |
+
+5AC.13 giảm 14 chuyến rỗng và 1.947,5 mana so với 5AB. Cả 414 chuyến đã về cửa. Đội đổi hướng tránh người 102 lần, hoàn tất 57/66 lượt chuyển việc và còn ít nhất 119/200 mana. Kết quả vẫn thiếu 1.514 điểm giao so với 5O và 15 kiện fill so với 5S. 5AC.12 có tổng điểm cao hơn 106,6, nên giữ 5AC.13 ở nhánh thử nghiệm. [Dữ liệu từng lượt](results/p5ac_horizon_holdout.csv) · [Khoảng tin cậy theo kho](results/p5ac_horizon_intervals.csv)
+
+**5AC.12 · Chi phí ghép đơn và đường về** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-chi-phi) · [Đối chiếu 5AB](https://kieuducthien-art.github.io/COSH/cadence.html?version=12) · [Sự cố ở kho 890096](https://kieuducthien-art.github.io/COSH/cadence.html?version=edge) · [Báo cáo · trang 52–56](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#balance-5ac)
 
 Ba xe dùng Double-DQN để điều phối xuất xe, ghép đơn và xét chuyển giao theo lợi ích ròng. Mạng phân công có thêm 12 đầu vào về chi phí, lối về và xe lân cận. Khi hàng dễ cháy ở cách lửa tối đa một ô Manhattan, vùng bùng cháy lan hai ô Manhattan và có thể kích hoạt kệ tiếp theo ngay trong cùng nhịp. Tăng tốc 1,5× cho phép đi ba ô trong hai nhịp. Nhịp đi hai ô tốn 2 mana, cộng 0,5 mana cho mỗi góc xoay 90°.
 

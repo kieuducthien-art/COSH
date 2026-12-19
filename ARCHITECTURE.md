@@ -746,3 +746,40 @@ Bảng [tổng hợp](results/p5ac_balance_summary.csv) có bảy nhóm. Mỗi k
 - `pilot`, `review` và `all` là ba phiên bản trên cùng 2.960 kho. Tách thêm 400 kho kiểm tra an toàn. Sổ cuối ghép nguyên lượt theo lựa chọn trước khi chạy, gồm cả các sự kiện của đúng lượt đó. Nhánh lối phải chạy lại 266 lượt, ghi vào `p5ac_balance_edge.csv`.
 - `retest` là 200 kho 870000–870199 thuộc nhóm đã biết. Xuất 400 cặp phát lại 5AB và 5AC.12, đối chiếu từng kết quả với CSV. Giữ nguyên luật và thay trọng số trước học để tách ảnh hưởng huấn luyện.
 - `fresh` và `recheck` dùng kho 890000–890119 trước và sau sửa. `confirm` dùng 891000–891119, không thay luật sau khi đánh giá. Mỗi nhóm có 20 kho mỗi khoảng cách và 240 lượt mỗi bản. Không cộng dồn các nhóm trùng kho.
+
+<a id="horizon-5ac"></a>
+## 5AC.13 · Dự báo trước khi xuất xe và kiểm tra lối về
+
+[Horizon](src/planners/rl_dqn/horizon.py) kế thừa cách ghép đơn của 5AC.12. [Bộ chọn](experiments/horizon_p5ac.py) dùng bản đồ, đơn, kệ và báo động ở nhịp 0. Hai diễn biến giả lập dài 76 nhịp có chung thông tin ban đầu. Mỗi diễn biến lấy mẫu lại thời điểm và mặt hàng hết, lửa và hành trình năm người. Cả ba phương án A, C, O dùng chung hai diễn biến để so sánh. Ca đánh giá chạy 360 nhịp với dữ liệu riêng. Chi phí mô phỏng tính vào thời gian xử lý của máy, tách khỏi mana của xe.
+
+- A kiểm tra hạn đi qua từng ô khi tới kệ và quay về, xét đường ngắn nhất khác nếu cần. C xét thêm chuyến ghép, kể cả lấy tiếp sau khi fill. O chạy 5AC.12. Ba mạng giữ trọng số đã học, bộ điều phối vẫn chấm lợi ích ròng của chuyển giao.
+- Mỗi diễn biến cho điểm `giao + 43 × fill − 0,91 × mana − 5 × rỗng − 90 × dở − 1000 × cháy`. Lấy trung bình rồi cộng 6 cho C, 2 cho O. Lọc theo hình học hai hành lang trước khi lấy phương án có điểm cao nhất. Điểm báo cáo giữ nguyên `giao + 20 × fill − 0,1 × mana − 100 × cháy`.
+- Với A và C, khi xe đang chạy nhận thêm đơn xa từ nhịp 10, dự phòng hai nhịp cho mỗi xe khác tới cùng giao điểm. Khi có nguy cơ cả hai lối bị chặn hoặc kệ có thể bùng tới hàng 0 sát cửa, dùng CompactGuard giới hạn chuyến qua kệ và xuất xe nối tiếp. Trong thử nghiệm vẫn ghi dự báo của những ca này để đối soát. Khi dùng trực tiếp, `evaluate` bỏ qua sáu lượt dự báo nếu đã chọn CompactGuard.
+
+### Tái lập từ trọng số 5AC.12 và kết quả đối chứng đã lưu
+
+```powershell
+python -m experiments.horizon_p5ac development
+python -m experiments.horizon_p5ac external
+python -m experiments.recheck_horizon_p5ac
+python -m experiments.horizon_p5ac confirm
+python -m experiments.recheck_horizon_p5ac --convoy
+python -m experiments.horizon_p5ac independent
+python -m experiments.corner_horizon_p5ac
+python -m experiments.horizon_p5ac holdout
+python -m experiments.publish_horizon_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider tests
+```
+
+Mỗi kho có hai chế độ. Đối chiếu [phương án](results/p5ac_horizon_choices.csv), [lượt cuối](results/p5ac_horizon_release.csv) và [chuyển giao](results/p5ac_horizon_release_events.csv) bằng seed và mixed. Mỗi sổ kết quả cuối chỉ tính một lần cho mỗi cặp kho và chế độ. [Bảng tổng hợp](results/p5ac_horizon_summary.csv) tách các lần thử khác nhau trên cùng kho.
+
+| Kho | Lần chạy trên dashboard | Vai trò |
+|---|---|---|
+| 820000–820239 | pilot, timing, development | Điều chỉnh phương án |
+| 892000–892119 | fresh, retry, retest | Lỗi nhường đường ở kho 892009. Phát lại với `version=13` |
+| 893000–893119 | confirm, convoy, validated | Lỗi hai mép cùng bị chặn ở kho 893064 |
+| 894000–894119 | first_edge, repaired | Lệnh independent gặp sự cố ở 894086. Đã dùng để sửa |
+| 895000–895119 | independent | Lệnh holdout, 120 kho độc lập sau sửa. Phát lại với `version=13test` |
+
+Mỗi bản phát lại được so với sổ kết quả trước khi ghi ra web. Kho 892009 có thêm `version=convoy` để so sánh trực tiếp sự cố ở nhịp 72 với bản sửa. Khoảng tin cậy lấy mẫu lại 5.000 lần theo kho, giữ hai chế độ và năm bản cùng nhau.

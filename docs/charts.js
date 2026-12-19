@@ -363,6 +363,26 @@ function startFilteredComparison(id, data, label, prior){
         : split.value==="retest" ? "Đã kiểm tra lại cùng 200 kho sau khi điều chỉnh cách xuất xe gần kệ dễ cháy. Kết quả này không còn độc lập."
         : "Các kho đã dùng để chỉnh thuật toán được tính một lần mỗi chế độ. Tách riêng 400 kho chỉ dùng để kiểm tra an toàn. Chọn nhóm 200 kho mới để xem kết quả độc lập.";
     }
+    if(id==="horizon"){
+      const counts=cohort[mode].choices;
+      const stage={
+        pilot:"Dùng 240 kho để chỉnh điểm chọn phương án.",
+        fresh:"Lần đầu gặp sự cố ở kho 892009, trước khi đặt hạn về.",
+        timing:"Áp dụng hạn về cho đơn nối dài ở 240 kho phát triển.",
+        retry:"Đổi đơn sang tầng kệ khác vẫn không giúp xe thoát ở kho 892009.",
+        confirm:"Nhóm 120 kho dùng để kiểm tra riêng quy tắc hạn về.",
+        development:"Kiểm tra lại 240 kho với thời gian nhường đường.",
+        retest:"Chạy lại 120 kho từng phát hiện sự cố, có thể phát lại từng nhịp.",
+        convoy:"Dành hai nhịp cho mỗi xe đi cùng lối. Kho 893064 còn hai lượt mất xe.",
+        validated:"Giới hạn chuyến đi xa khi cả hai lối có nguy cơ bị chặn. Kiểm tra lại nhóm 120 kho từng thử hạn về.",
+        first_edge:"Kệ gần cửa ở kho 894086 bùng cháy ở nhịp 19, làm mất xe trong cả hai chế độ.",
+        repaired:"Chạy lại nhóm 894000–894119 sau khi giới hạn các chuyến cùng qua cụm kệ sát cửa.",
+        independent:"120 kho mới, mỗi khoảng cách có 20 kho. So sánh cả các lượt không xuất xe."
+      };
+      const insight=byId("horizonInsight");
+      insight.hidden=split.value!=="independent"||gap.value!=="all"||mode!=="both";
+      byId("horizonStudy").textContent=stage[split.value]+" Số lượt theo phương án đã chọn · Giới hạn chi phí "+counts.a+" · Mở rộng ghép đơn "+counts.c+" · Giữ 5AC.12 "+counts.o+" · Lối hẹp "+counts.compact+".";
+    }
     if(id==="balance"){
       const sample=cohort[mode], before=sample.untrained;
       const count=fmt(sample.fallback)+" trong "+fmt(sample.n)+" lượt dùng 5AC.11.";
@@ -374,10 +394,10 @@ function startFilteredComparison(id, data, label, prior){
         ? count+" Khi giữ nguyên cách chọn tuyến và chỉ đổi trọng số Double-DQN, chênh lệch là "+diff("delivered")+" điểm giao, "+diff("fills")+" kiện fill, "+diff("empty_returns")+" chuyến rỗng và "+diff("mana_used")+" mana."
         : count+(split.value==="fresh"?" Lần đầu trên 120 kho mới. Ở kho 890096, cả hai bản 5AC mất một xe trong chế độ chỉ lấy.":split.value==="recheck"?" Cùng 120 kho sau khi chặn đơn nối dài qua cụm kệ sát lối phải. Nhóm này đã được dùng để sửa luật.":split.value==="confirm"?" Giữ nguyên luật và trọng số sau sửa, chạy trên 120 kho khác, 20 kho mỗi khoảng cách.":split.value==="all"?" Kết quả sau sửa dùng lại các kho đã biết. Có thêm 400 kho riêng để kiểm tra an toàn. Chọn nhóm 200 kho để phát lại từng ca.":split.value==="pilot"?" Bản thử đầu có thể lặp lại hai ô khi kệ sắp cháy. Các sự cố vẫn được tính trong điểm.":" Lượt kiểm tra sau khi bỏ quy tắc chọn ô ít nguy hiểm nhất trong từng bước. Nhóm này được giữ riêng để so sánh.");
     }
-    if(["balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
-      const version=label.split(".")[1];
+    if(["horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
+      const version=id==="horizon"&&split.value==="independent"?"13test":label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
-      watch.hidden=split.value!==(id==="boundary"||id==="escape"||id==="slack"||id==="balance"?"retest":"fresh");
+      watch.hidden=id==="horizon" ? !["retest","independent"].includes(split.value) : split.value!==(id==="boundary"||id==="escape"||id==="slack"||id==="balance"?"retest":"fresh");
       if(!watch.hidden){
         const previous=seeds.value;
         seeds.replaceChildren(...cohort.seeds.map(seed=>new Option(seed,seed)));
@@ -415,3 +435,5 @@ startFilteredComparison("escape",escapeData,"5AC.10","5AC.9");
 startFilteredComparison("slack",slackData,"5AC.11","5AC.10");
 
 startFilteredComparison("balance",balanceData,"5AC.12","5AC.11");
+
+startFilteredComparison("horizon",horizonData,"5AC.13","5AC.12");

@@ -22,7 +22,7 @@
     <a href="charts-5o.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">Gốc → 5O · So sánh riêng ↗</a>
     <a href="charts-5y.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">5P → 5AA · Phân tích đánh đổi ↗</a>
     <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
-    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-chi-phi">5AC.12 · Chi phí ghép đơn</a><a href="#kiem-tra-du-phong">5AC.11 · Biên thời gian</a><a href="#kiem-tra-thoat">5AC.10 · Đường về</a><a href="#kiem-tra-bien">5AC.9 · Đường biên</a><a href="#kiem-tra-hanh-lang">5AC.8 · Học thêm</a><a href="#kiem-tra-thoi-gian">5AC.7 · Thời gian</a><a href="#kiem-tra-loi-ve">5AC.6 · Lối về</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
+    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-du-bao">5AC.13 · Dự báo xuất xe</a><a href="#kiem-tra-chi-phi">5AC.12 · Chi phí ghép đơn</a><a href="#kiem-tra-du-phong">5AC.11 · Biên thời gian</a><a href="#kiem-tra-thoat">5AC.10 · Đường về</a><a href="#kiem-tra-bien">5AC.9 · Đường biên</a><a href="#kiem-tra-hanh-lang">5AC.8 · Học thêm</a><a href="#kiem-tra-thoi-gian">5AC.7 · Thời gian</a><a href="#kiem-tra-loi-ve">5AC.6 · Lối về</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
   </nav>
   <noscript>Bật JavaScript để xem biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc kết quả thí nghiệm</a>.</noscript>
   <section id="doi">
@@ -59,6 +59,54 @@
     </details>
     <a class="more" href="tree.html#doi-xe">Xem số liệu từng phiên bản và số cặp ca →</a>
   </section>
+    <section id="kiem-tra-du-bao">
+      <div class="heading">
+        <div><span class="tag">5AC.13 · Thử nghiệm ba xe · Lửa cách cửa 13–18 ô</span><h2>Dự báo trước khi xuất xe giúp được bao nhiêu?</h2></div>
+        <div class="switch" id="horizonMode" role="group" aria-label="Chế độ đợt mười ba">
+          <button data-mode="both" aria-pressed="true">Cả hai</button>
+          <button data-mode="pick" aria-pressed="false">Chỉ lấy</button>
+          <button data-mode="mixed" aria-pressed="false">Lấy + fill</button>
+        </div>
+      </div>
+
+      <p>Ngoài nhóm lối hẹp, đội thử ba cách điều phối trên hai kịch bản giả lập rồi chọn một cách cho ca thật. Mỗi kịch bản có người, lửa và sự cố hết hàng riêng. Khi nhận thêm đơn, xe xét cả thời gian nhường đường ở lối về.</p>
+      <div class="shortFilters">
+        <label>Bộ kịch bản
+          <select id="horizonSplit">
+            <option value="independent">Độc lập sau sửa · 120 kho mới</option>
+            <option value="development">Sau sửa · 240 kho phát triển</option>
+            <option value="retest">Sau sửa · 120 kho phát lại</option>
+            <option value="validated">Sau sửa · 120 kho kiểm tra lại</option>
+            <option value="repaired">Sau sửa · nhóm 120 kho 894000–894119</option>
+            <option value="first_edge">Trước sửa · nhóm 120 kho 894000–894119</option>
+            <option value="pilot">Ban đầu · 240 kho phát triển</option>
+            <option value="fresh">Ban đầu · 120 kho phát hiện sự cố</option>
+            <option value="timing">Giới hạn giờ về · 240 kho phát triển</option>
+            <option value="retry">Giới hạn giờ về · 120 kho có sự cố</option>
+            <option value="confirm">Giới hạn giờ về · 120 kho khác</option>
+            <option value="convoy">Thêm nhường đường · 120 kho khác</option>
+          </select>
+        </label>
+        <label>Lửa cách cửa lúc đầu
+          <select id="horizonGap"><option value="all">Tất cả · 13–18 ô</option></select>
+        </label>
+      </div>
+      <div id="horizonWatch"><label>Kho <select id="horizonSeed"></select></label> <a id="horizonLink" href="cadence.html?version=13">Xem hai đội cùng nhịp →</a></div>
+      <p id="horizonVerdict" class="callout" aria-live="polite"></p>
+      <div class="grid" id="horizonBars"></div>
+      <div class="notes two">
+        <div><h3>Thay đổi so với 5AC.12</h3><p id="horizonChange"></p><p id="horizonRate"></p></div>
+        <div><h3>Tránh người và bảo vệ xe</h3><p id="horizonSafety"></p><p id="horizonRelay"></p></div>
+      </div>
+      <a href="cadence.html?version=convoy&amp;mode=mixed&amp;tick=16">Kho 892009 · Ba xe cùng phía đám cháy, xe nào nên quay về trước? →</a>
+      <p id="horizonStudy" class="callout"></p>
+      <p id="horizonInsight" hidden>Chỉ lấy chiếm 1.032 trong 1.514 điểm giao còn thiếu so với 5O. Khi lấy + fill, 14 kho có lối hẹp hụt 18 kiện so với 5S, còn 106 kho khác vượt 3 kiện. <a href="cadence.html?version=13test&amp;seed=895036&amp;mode=mixed&amp;tick=0">Xem kho 895036 · 5AB fill 3 kiện, 5AC.13 fill 1 kiện →</a></p>
+      <a class="more" href="bao-cao-5ac.pdf#page=57">Báo cáo 5AC.13 →</a> ·
+      <a href="cadence.html?version=13">Phát 120 kho chạy lại</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_horizon_summary.csv">Bảng tổng hợp</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_horizon_holdout.csv">120 kho độc lập</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_horizon_choices.csv">Quyết định xuất xe</a>
+    </section>
     <section id="kiem-tra-chi-phi">
       <div class="heading">
         <div><span class="tag">5AC.12 · Ba xe · Lửa cách cửa 13–18 ô</span><h2>Ghép thêm đơn có đáng tốn mana?</h2></div>
@@ -616,6 +664,7 @@
 </main>
 <footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5AC →</a></footer>
 <script src="tree-data.js?v=5ac"></script>
+<script src="horizon-data.js?v=2"></script>
 <script src="balance-data.js"></script>
 <script src="slack-data.js"></script>
 <script src="escape-data.js"></script>
@@ -627,6 +676,6 @@
 <script src="group-data.js"></script>
 <script src="packing-data.js"></script>
 <script src="cadence-data.js"></script>
-<script src="charts.js?v=5ac12"></script>
+<script src="charts.js?v=5ac13b"></script>
 </body>
 </html>
