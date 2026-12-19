@@ -35,6 +35,11 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 #byDistance td.good{background:#e0f4ec;color:#086046}
 #byDistance td.bad{background:#fbeae2;color:#8d3219}
 #byDistance h2{margin-top:6px}
+#efficiency table{border-collapse:collapse;width:100%;min-width:645px;font-size:14px}
+#efficiency :is(td,th){text-align:right;padding:10px 14px;border-bottom:1px solid var(--line)}
+#efficiency th:first-child{text-align:left}
+#efficiency tr.selected{background:var(--mint);font-weight:bold}
+#outcome{margin:0 0 14px}
 </style>
 </head>
 <body>
@@ -60,6 +65,13 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 <p id="relay"></p>
 <details><summary id="how"></summary><p id="method"></p><p id="incidents"></p></details>
 </section>
+<section id="efficiency" hidden>
+<h2>Hiệu suất theo năng lượng</h2>
+<p id="outcome"></p>
+<div class="scroll" tabindex="0" aria-label="Hiệu suất từng phương án">
+<table><thead><tr><th>Phương án</th><th>Giao / 100 mana</th><th>Fill / 100 mana</th><th>Về rỗng / xuất xe</th><th>Chi phí xoay</th></tr></thead>
+<tbody id="effRows"></tbody></table></div>
+</section>
 <section id="byDistance" hidden>
 <h2>Khoảng cách nào đạt mục tiêu?</h2>
 <p id="gapHint"></p>
@@ -80,5 +92,7 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 <script src="remaining-data.js"></script>
 <script src="quote-data.js"></script>
 <script src="quote-revision.js"></script>
-<script src="rolling.js?v=26"></script>
+<script src="timed-data.js"></script>
+<script src="timed-revision.js"></script>
+<script src="rolling.js?v=27r"></script>
 </body></html>

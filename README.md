@@ -4,11 +4,27 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
+**5AC.27 · Ghép đơn khi còn đủ thời gian về cửa** · [Dashboard](https://kieuducthien-art.github.io/COSH/rolling.html?stage=27) · [Phát lại 3 xe](https://kieuducthien-art.github.io/COSH/cadence.html?version=27) · [Báo cáo PDF](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#timed-5ac)
+
+Bản này giữ các trọng số Double-DQN đã học ở 5AC.24. Xe kiểm tra thời hạn qua vùng kệ, có thể chờ một nhịp để tránh lùi và cân nhắc chi phí của cả chuyến khi nhận thêm đơn. Năm phương án cùng gặp lửa dây chuyền và năm người đi bộ. Hai phiên bản 5AC có thể tăng tốc.
+
+- [240 kho mới, nhóm E](results/p5ac_timed_independent.csv) · Đội giao 22.380 điểm (-2.149 so với 5O), fill 628 kiện (-4 so với 5S). So với 5AB, chênh -30 chuyến rỗng và -2.052,5 mana. Xe về cửa 890/896 chuyến, hoàn tất 77/91 lượt chuyển việc. Ghi nhận 6 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- [1.920 kho đã dùng để phát triển](results/p5ac_timed_dev.csv) · Đội giao 179.231 điểm (+661 so với 5O), fill 5.138 kiện (+9 so với 5S). So với 5AB, chênh -408 chuyến rỗng và -1.339 mana. Xe về cửa 7.254/7.254 chuyến, hoàn tất 561/616 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+
+Xem [bảng theo khoảng cách và công việc](results/p5ac_timed_panel.csv) và [khoảng 95% trên nhóm E](results/p5ac_timed_intervals.csv). Hai chế độ của cùng một kho được ghép cặp khi tính độ bất định.
+
+**5AC.27R · Thu xe khi lửa lan nhanh** · [Nhóm E sau sửa](https://kieuducthien-art.github.io/COSH/rolling.html?stage=27&sample=review) · [Đối chiếu trước và sau](https://kieuducthien-art.github.io/COSH/cadence.html?version=27r&ref=5AC.27&seed=1153150&mode=mixed&tick=12) · [Phân tích sự cố](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=116)
+
+Bốn kho thuộc nhóm E có xe cháy với 5AC.27. Bản sửa dùng kết quả quan sát tại các kho này nên cả hai bảng dưới đây đều là kết quả chạy lại.
+
+- 240 kho nhóm E · Đội giao 21.907 điểm (-2.622 so với 5O), fill 627 kiện (-5 so với 5S). So với 5AB, chênh -27 chuyến rỗng và -2.292,5 mana. Xe về cửa 896/896 chuyến, hoàn tất 74/89 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- 1.920 kho ban đầu · Đội giao 172.437 điểm (-6.133 so với 5O), fill 5.108 kiện (-21 so với 5S). So với 5AB, chênh -348 chuyến rỗng và -3.574 mana. Xe về cửa 7.254/7.254 chuyến, hoàn tất 553/614 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+
 **5AC.26R · Chạy lại sau sửa** · [Dashboard 1.920 kho](https://kieuducthien-art.github.io/COSH/rolling.html?stage=26&sample=retest) · [Phát lại trước và sau](https://kieuducthien-art.github.io/COSH/cadence.html?version=26r&mode=pick&tick=16) · [Báo cáo trang 112](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=112)
 
-Ở kho 1143102, xe đã lấy hàng trị giá 73 điểm ở nhịp 16. Bản sửa từ chối chuyến đi xa kế tiếp khi lối về thu hẹp. Trên [3.840 lượt chạy lại](results/p5ac_quote_retest.csv), 7.287/7.287 chuyến về cửa, 558/618 lượt chuyển việc hoàn tất, không ghi nhận cháy, cạn pin hoặc xung đột. Giao 177.114 điểm, thấp hơn 5O 1.456. Fill 5.152 kiện, hơn 5S 23. So với 5AB, giảm 384 chuyến rỗng và tiết kiệm 707 mana. Bản sửa chưa có đánh giá độc lập.
+Ở kho 1143102, xe đã lấy hàng trị giá 73 điểm ở nhịp 16. Bản sửa từ chối chuyến đi xa kế tiếp khi lối về thu hẹp. Trên [3.840 lượt chạy lại](results/p5ac_quote_retest.csv), 7.287/7.287 chuyến về cửa, 558/618 lượt chuyển việc hoàn tất, không ghi nhận cháy, cạn pin hoặc xung đột. Giao 177.114 điểm, thấp hơn 5O 1.456. Fill 5.152 kiện, hơn 5S 23. So với 5AB, giảm 384 chuyến rỗng và tiết kiệm 707 mana. Bản sửa được đánh giá độc lập cùng 5AC.27 trên nhóm E.
 
-**5AC.26 · Xuất xe và chuyển đơn cho xe sắp rảnh** · [Dashboard](https://kieuducthien-art.github.io/COSH/rolling.html?stage=26) · [Phát lại 3 xe](https://kieuducthien-art.github.io/COSH/cadence.html?version=26) · [Báo cáo 112 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bảng số liệu](results/p5ac_quote_panel.csv) · [Tái lập](ARCHITECTURE.md#quote-5ac)
+**5AC.26 · Xuất xe và chuyển đơn cho xe sắp rảnh** · [Dashboard](https://kieuducthien-art.github.io/COSH/rolling.html?stage=26) · [Phát lại 3 xe](https://kieuducthien-art.github.io/COSH/cadence.html?version=26) · [Báo cáo 5AC](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bảng số liệu](results/p5ac_quote_panel.csv) · [Tái lập](ARCHITECTURE.md#quote-5ac)
 
 Ba mạng Double-DQN giữ trọng số từ 5AC.24. Bản này điều chỉnh giá nhận đơn và kiểm tra thời gian quay về qua các lối hẹp. Nhóm D gồm 240 kho mới, 40 kho ở mỗi khoảng cách 13–18 ô, chạy hai chế độ với cùng lịch người và lửa giữa các phương án. 5AC có tăng tốc, các mốc cũ giữ cơ chế di chuyển gốc.
 

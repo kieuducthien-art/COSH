@@ -517,3 +517,16 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Đánh giá độc lập trên 240 kho nhóm D. Giao -1.257 điểm so với 5O, fill -8 kiện so với 5S. So với 5AB, số chuyến về rỗng chênh -40, năng lượng chênh +10,5 mana. Đội hoàn thành 75/86 lượt chuyển việc, về cửa 917/918 chuyến, có 1 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
 - Thêm [dashboard](https://kieuducthien-art.github.io/COSH/rolling.html?stage=26), [phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=26), [dữ liệu ghép cặp](results/p5ac_quote_independent.csv) và [trang 109–111](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=109).
 - 5AC.26R kiểm tra thêm đơn đi xa trên xe đã có hàng. [So sánh kho 1143102](https://kieuducthien-art.github.io/COSH/cadence.html?version=26r&mode=pick&tick=16). Trên 1.920 kho đã biết, 7.287/7.287 chuyến về cửa, không sự cố. Giao kém 5O 1.456 điểm, fill hơn 5S 23 kiện, giảm 384 lượt về rỗng và 707 mana so với 5AB. Xem [bảng sau sửa](results/p5ac_quote_revised.csv).
+
+## 5AC.27 · Dự phòng lối thoát và chi phí nhận đơn
+
+- Giữ trọng số từ 5AC.24, thay cách sàng lọc chuyến fill, thời gian chờ khi gặp người và giới hạn ghép việc gần hàng dễ cháy. Các bản thử mắc kẹt ở 1073164, 1133064 và 1113238. Thêm ca hồi quy trước khi kiểm tra trên kho mới.
+- [Chạy lại 1.920 kho](https://kieuducthien-art.github.io/COSH/rolling.html?stage=27&sample=known) · Đội giao 179.231 điểm (+661 so với 5O), fill 5.138 kiện (+9 so với 5S). So với 5AB, chênh -408 chuyến rỗng và -1.339 mana. Xe về cửa 7.254/7.254 chuyến, hoàn tất 561/616 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- [Nhóm E độc lập](https://kieuducthien-art.github.io/COSH/rolling.html?stage=27) · Đội giao 22.380 điểm (-2.149 so với 5O), fill 628 kiện (-4 so với 5S). So với 5AB, chênh -30 chuyến rỗng và -2.052,5 mana. Xe về cửa 890/896 chuyến, hoàn tất 77/91 lượt chuyển việc. Ghi nhận 6 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=27) có 240 kho và hai chế độ. [Báo cáo trang 113–115](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=113) trình bày quy tắc, sản lượng trên 100 mana và chênh lệch theo từng khoảng cách.
+
+## 5AC.27R · Sau khi xem bốn sự cố nhóm E
+
+- Thử lại trên 240 kho nhóm E. Đội giao 21.907 điểm (-2.622 so với 5O), fill 627 kiện (-5 so với 5S). So với 5AB, chênh -27 chuyến rỗng và -2.292,5 mana. Xe về cửa 896/896 chuyến, hoàn tất 74/89 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- Thử lại trên 1.920 kho ban đầu. Đội giao 172.437 điểm (-6.133 so với 5O), fill 5.108 kiện (-21 so với 5S). So với 5AB, chênh -348 chuyến rỗng và -3.574 mana. Xe về cửa 7.254/7.254 chuyến, hoàn tất 553/614 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- [Quy tắc thu xe](experiments/rapid_front_p5ac.py) · [Từng lượt](results/p5ac_timed_retest.csv) · [Tổng hợp](results/p5ac_timed_revised.csv). Cả hai mẫu đã dùng trong phát triển. Giữ riêng số liệu độc lập của 5AC.27.

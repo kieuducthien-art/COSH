@@ -137,8 +137,14 @@ class FleetQuote:
         return scores
 
 
+def near_dock_stock(dock, goods):
+    """A short ignition chain can sever the shared last stretch of the return route."""
+    return any(manhattan(dock, g) <= 9 for g in goods)
+
+
 def opportunity(r, face, lift):
     """Latest safe departure at a pickup along any decreasing BFS route to the dock."""
+    wide = getattr(r, "extended_window", False) and not (r.top <= 3 and r.gap <= 7)
     if (
         r.mode == "queue"
         or r.parcel
@@ -146,7 +152,7 @@ def opportunity(r, face, lift):
         or r.tick < 3
         or r.tick > 42
         or (r.door < 8 and (r.door < 6 or r.home[face] > 10))
-        or r.home[face] > 24
+        or r.home[face] > (28 if wide else 24)
     ):
         return -1000
     if (
@@ -178,7 +184,22 @@ def opportunity(r, face, lift):
     leg = straight(r.grid, r.position, face, r.heading)[2]
     length = lift + len(leg)
     extra = length + r.home[face] - r.home[r.position]
-    if extra > 26 or length > 20:
+    if extra > (28 if wide else 26) or length > (21 if wide else 20):
+        return -1000
+    if extra > 26 and (
+        near_dock_stock(r.exit, r.case.goods)
+        or (r.top <= 5 and face[1] < r.origin[1] and r.rack_gap <= 5)
+    ):
+        return -1000
+    # Do not extend the eastern crossing late in a loaded trip.
+    if (
+        wide
+        and r.home[face] > 24
+        and r.value
+        and r.tick >= 22
+        and r.gap <= 6
+        and face[0] > r.origin[0]
+    ):
         return -1000
     if r.gap <= 5 and face[0] > r.origin[0] and r.home[face] >= 16:
         return -1000

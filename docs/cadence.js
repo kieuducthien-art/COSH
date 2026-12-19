@@ -8,7 +8,7 @@ if(reference){
   for(const name of Object.keys(sample)){
     if(name!==arms[1])reference.add(new Option(name,name));
   }
-  const requested=params.get("ref")||(version==="26r"?"5AC.26":null)||(params.get("version")==="25t"?"5AC.25S":null);
+  const requested=params.get("ref")||(version==="27r"?"5AC.27":null)||(version==="26r"?"5AC.26":null)||(params.get("version")==="25t"?"5AC.25S":null);
   if([...reference.options].some(o=>o.value===requested))reference.value=requested;
   arms[0]=reference.value;
 }
@@ -19,7 +19,7 @@ function incidentPick(){
   return mode ? mode==="pick" : ["750183","890096","894031","903034","1013067"].includes(id);
 }
 const isIncident=arms[0].endsWith("-pilot");
-if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17","5AC.18","5AC.19","5AC.20","5AC.21","5AC.22","5AC.25R","5AC.25S","5AC.26"].includes(arms[1])){
+if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17","5AC.18","5AC.19","5AC.20","5AC.21","5AC.22","5AC.25R","5AC.25S","5AC.26","5AC.27"].includes(arms[1])){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([id,scene])=>(arms[1]!=="5AC.25R"||id!=="1113170")&&(arms[1]!=="5AC.25S"||Number(id)>=1133000)&&scene.mixed[arms[1]].transfers.some(ok));

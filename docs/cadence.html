@@ -61,13 +61,13 @@ const timing=version==="7";
 const crossing=version==="6";
 const current=version==="4";
 const packing=version==="3";
-source.src=version==="26r"?"quote-incident.js":version==="26"?"quote-runs.js":version==="25t"?"remaining-east.js":version==="25r"?"remaining-b-runs.js":version==="25"?"remaining-runs.js":outerRun?"clearance-incident.js":clearanceRun?"clearance-runs.js":recallRun?"recovery-incident.js":recoveryRun?"recovery-runs.js":northRun?"launch-incident.js":launchRun?"launch-runs.js":departureRun?"departure-runs.js":reserveRun?"peer-cost-incident.js":peerRun?"peer-cost-runs.js":tourRun?"tour-cost-runs.js":narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
+source.src=version==="27r"?"timed-incident.js":version==="27"?"timed-runs.js":version==="26r"?"quote-incident.js":version==="26"?"quote-runs.js":version==="25t"?"remaining-east.js":version==="25r"?"remaining-b-runs.js":version==="25"?"remaining-runs.js":outerRun?"clearance-incident.js":clearanceRun?"clearance-runs.js":recallRun?"recovery-incident.js":recoveryRun?"recovery-runs.js":northRun?"launch-incident.js":launchRun?"launch-runs.js":departureRun?"departure-runs.js":reserveRun?"peer-cost-incident.js":peerRun?"peer-cost-runs.js":tourRun?"tour-cost-runs.js":narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
-  player.src="cadence.js?v=26";
+  player.src="cadence.js?v=27r";
   document.body.append(player);
 };
-if(["25","25r","25t","26","26r"].includes(version)){
+if(["25","25r","25t","26","26r","27","27r"].includes(version)){
   document.title="COSH · Phát lại 5AC.25";
   const [chart,report]=document.querySelectorAll("nav a");
   chart.href="rolling.html?stage=25";
@@ -90,6 +90,27 @@ if(["25","25r","25t","26","26r"].includes(version)){
     const [a,b]=document.querySelectorAll("small a");
     a.href="?version=26r&mode=pick&tick=16";a.textContent="Lúc nhận đơn";
     b.href="?version=26r&mode=pick&tick=47";b.textContent="Lúc cháy";
+  }
+  if(version==="27r"){
+    document.title="COSH · 5AC.27R";
+    chart.href="rolling.html?stage=27&sample=review";
+    chart.textContent="Kết quả sau sửa";
+    report.href="bao-cao-5ac.pdf#page=116";
+    document.querySelector("main p").textContent="Bốn kho ở nhóm E từng có xe cháy. So sánh 5AC.27 với 5AC.27R sau khi bổ sung điều kiện thu xe. Chọn cùng chế độ và nhịp để đối chiếu.";
+    document.body.dataset.seed="1153150";
+    const [a,b]=document.querySelectorAll("small a");
+    a.href="?version=27r&seed=1153104&mode=pick&tick=9";
+    a.textContent="Lối bắc · nhịp 9";
+    b.href="?version=27r&seed=1153150&mode=mixed&tick=12";
+    b.textContent="Lối đông · nhịp 12";
+  }
+  if(version==="27"){
+    document.title="COSH · Phát lại 5AC.27";
+    chart.href="rolling.html?stage=27";
+    chart.textContent="Kết quả 5AC.27";
+    report.href="bao-cao-5ac.pdf#page=113";
+    document.querySelector("main p").textContent="Nhóm E gồm 240 kho mới, từ 1153000 đến 1153239. Chọn đối chứng bên trái để so với 5AC.27 bên phải. Hai đội gặp cùng người đi bộ và cùng đám cháy.";
+    document.body.dataset.seed="1153000";
   }
   if(version==="26"){
     document.title="COSH · Phát lại 5AC.26";

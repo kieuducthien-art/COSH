@@ -1085,3 +1085,24 @@ python -m pytest -q -p no:cacheprovider
 `results/p5ac_quote_dev.csv` chứa 3.360 lượt 5AC.26. Các mốc dùng lại số liệu cùng mã kho từ đợt 25. `results/p5ac_quote_independent.csv` chứa 2.400 lượt độc lập. `docs/quote-data.js` phục vụ dashboard và `docs/quote-runs.js` lưu phát lại cả nhóm D. Tài liệu PDF cần Playwright và Chrome. Các khoảng 95% lấy mẫu lại 5.000 lần theo kho trong từng khoảng cách, bảo toàn hai chế độ và tất cả các phương án.
 
 Bước `deadline_quote_p5ac` lưu riêng 3.840 lượt sau sửa và dữ liệu phát lại kho 1143102. Tệp `p5ac_quote_revised.csv` có hai nhóm lồng nhau. Nhóm `review` là phần D của `retest`, không cộng hai nhóm.
+
+<a id="timed-5ac"></a>
+## 5AC.27 · Kiểm tra thời gian quay về
+
+[TimedRoute và TimedPrice](src/planners/rl_dqn/timed_route.py) kế thừa 5AC.26R, dùng ba mạng đã lưu của 5AC.24. [FleetQuote](src/planners/rl_dqn/fleet_quote.py) so chi phí với phương án để xe khác tiếp nhận sau khi nâng xong. Xe có thể nhận thêm việc nếu còn chỗ, đủ mana và có đường về. Mỗi ô trên đường ngắn nhất có một thời hạn ước tính từ lửa hiện tại và cụm kệ. Xe có thể chờ trước khi đi vòng, trừ lúc đang thoát hiểm. Quy tắc mở rộng chỉ bật cho 5AC.27.
+
+Chạy từ thư mục gốc của repo với môi trường kiểm thử của dự án. Bước tạo PDF cần Playwright và Chrome.
+
+```powershell
+python -m experiments.timed_route_p5ac
+python -m experiments.publish_timed_p5ac
+python -m experiments.rapid_front_p5ac
+python -m pytest -q -p no:cacheprovider
+python -m experiments.report_p5ac
+```
+
+Lệnh đầu tạo 3.840 kết quả trên kho đã biết. Lệnh thứ hai chạy 5O, 5S, 5AB, 5AC.26R và 5AC.27 trên nhóm E từ 1153000 đến 1153239, độc lập với mẫu huấn luyện, chọn trọng số và phát triển. Kho có khoảng cách 13 + (mã kho mod 6) ô. Bộ điều khiển không dùng mã kho để ra quyết định. Mỗi kho chạy cả hai chế độ. Khoảng 95% lấy mẫu lại theo kho trong từng khoảng cách.
+
+Dữ liệu nằm trong `results/p5ac_timed_*.csv`. Mở [dashboard](docs/rolling.html?stage=27) để đổi mẫu và xem số liệu. [Phát lại](docs/cadence.html?version=27) dùng `docs/timed-runs.js`. [Kiểm thử](tests/test_timed_route_p5ac.py) so từng bản ghi với bảng tổng hợp và kiểm tra bước tăng tốc trên đường đi.
+
+Bước thứ ba chạy lại cả 2.160 kho sau khi xem sự cố nhóm E. [Shield](experiments/rapid_front_p5ac.py) kiểm tra mức thu hẹp ở lối bắc và lối đông, các kệ cách cửa tối đa chín ô và số ô đang cháy. Dữ liệu 5AC.27R ghi trong `p5ac_timed_retest.csv` và `p5ac_timed_revised.csv`. Bốn kho gặp sự cố có bản phát lại trước và sau sửa tại [5AC.27R](docs/cadence.html?version=27r).
