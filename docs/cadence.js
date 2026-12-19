@@ -19,7 +19,7 @@ function incidentPick(){
   return mode ? mode==="pick" : ["750183","890096","894031","903034","1013067"].includes(id);
 }
 const isIncident=arms[0].endsWith("-pilot");
-if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17","5AC.18","5AC.19","5AC.20","5AC.21"].includes(arms[1])){
+if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17","5AC.18","5AC.19","5AC.20","5AC.21","5AC.22"].includes(arms[1])){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));
@@ -36,7 +36,7 @@ el("seed").value=Object.hasOwn(cadenceRuns.runs,params.get("seed"))?params.get("
 el("mode").value=(params.get("mode")==="pick"|| (isIncident&&!params.has("mode")&&incidentPick()))?"pick":"mixed";
 for(const name of arms){
   const box=document.createElement("article");
-  const title=isIncident?(name===arms[0]?'Trước sửa':'Sau sửa'):name;
+  const title=params.get("version")==="outer"?(name===arms[0]?"5AC.21 · Trước sửa":"5AC.22 · Sau sửa"):isIncident?(name===arms[0]?'Trước sửa':'Sau sửa'):name;
   box.innerHTML='<h2>'+title+'</h2><div class="summary"></div><canvas role="img" aria-label="Khu vực cửa kho '+name+'"></canvas><div class="power"></div><div class="transfer"></div>';
   el("panels").append(box);panels.push(box);
 }
@@ -123,6 +123,21 @@ function seek(t){
 }
 function load(t){
   stop();
+  if(params.get("version")==="outer"){
+    document.querySelector("main p").textContent=el("seed").value==="1083063"
+      ? (el("mode").value==="pick" ? "Kho 1083063. Bên trái, R1 lấy kiện 50 điểm ở nhịp 25 nhưng bị kẹt phía đông. Bên phải, đội dự phòng thời gian qua lối trước khi nhận việc." : "Chọn Chỉ lấy để xem chuyến xa bị kẹt.")
+      : el("mode").value==="mixed"
+      ? el("seed").value==="1103023"
+        ? "Kho 1103023. R3 được gọi về ở nhịp 14 nhưng bị kẹt ở làn phía đông. Sau sửa, xe không đi fill xa về phía nam khi lửa sát mép đông."
+        : el("seed").value==="1103213"
+        ? "Kho 1103213. R2 vừa fill ở nhịp 13 thì kệ bên cạnh bùng ở nhịp 14. Sau sửa, đội kiểm tra cả phạm vi cháy của hàng dễ bắt lửa."
+        : el("seed").value==="1093041"
+        ? "Kho 1093041. R1 nhận thêm đơn ở nhịp 7 sau khi fill. Hai làn phía bắc có người qua lại làm chậm đường về. Bên phải, xe bỏ qua đơn này."
+        : el("seed").value==="1073028"
+        ? "Kho 1073028. Ở nhịp 26 lửa chặn đường về sau khi R2 fill ở nhịp 16. Bên phải, đội từ chối đơn fill xa vì không đủ thời gian qua làn trên."
+        : "Ca xác thực 1072059. Bên trái, R1 đi lên sau khi lấy kiện 27 điểm và gặp lửa ở nhịp 26. Bên phải, R1 lùi một ô rồi vòng sang làn phía đông để giao hàng."
+      : "Đây là ca chỉ lấy của cùng kho. Chọn Lấy + fill để xem sự cố và cách xử lý.";
+  }
   if(params.get("version")==="recall"){
     const notes={
       "894028":"Xe đã lấy kiện 46 điểm ở nhịp 26. Lửa dây chuyền bùng ở nhịp 28, trước khi xe kịp qua làn trên.",

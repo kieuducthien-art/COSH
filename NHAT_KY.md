@@ -481,3 +481,11 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Trên 240 kho độc lập, đội giao 16.823 điểm, fill 594 kiện, dùng 29.069 mana, 71 chuyến rỗng. Không xe cháy, cạn pin hoặc xung đột. So với 5AC.20, giảm 2.164 mana nhưng mất 1.529 điểm giao, giảm 51 fill và tăng 7 chuyến rỗng. Mục tiêu vượt 5O về giao và 5S về fill còn mở.
 - Bỏ riêng kiểm tra lối đông trên cùng bộ độc lập đạt 19.499 điểm, 643 kiện fill và 32.436 mana. Cần phân biệt kệ thực sự chặn tuyến với kệ ở ngoài đường về.
 - Báo cáo 95 trang, phụ lục 78–81. Kiểm tra 672 bài Python, 2.400 lượt phát lại, 10 cặp sự cố và 231 tổ hợp lọc trên Chrome.
+
+## 19-12-2026 · 5AC.22 · Tính thời điểm qua lối và giới hạn bước lùi
+
+- Huấn luyện ba mạng Double-DQN trong 512 ca. Chọn mốc 256 từ bốn lần đánh giá trên cùng 64 kho xác thực. Cả bốn lần mất xe ở kho 1072059.
+- Cho phép đi vòng qua đầu kệ để tránh tiến về phía lửa. Ở 893005 và 895098, xe lặp lại bước lùi khi có người. Giới hạn bước lùi, kiểm tra lại 6.368 ca. Trên 240 kho thử tiếp theo, R2 cháy sau khi fill ở 1073028. Hạn chế đơn fill xa ở góc hẹp và kiểm tra lại 6.848 ca, gồm cả 240 kho này. Cả 12.172 chuyến trở về. Trên 240 kho thử kế tiếp, xe bị kẹt sau khi lấy kiện xa ở 1083063. Thêm dự phòng cho đường về phía đông và kiểm tra lại 7.328 ca, cả 12.986 chuyến trở về. Sau sự cố ghép muộn ở 1093041, giới hạn đơn qua làn bắc và kiểm tra lại 7.808 ca, gồm cả ba đợt thử. Cả 13.831 chuyến trở về.
+- Trên 240 kho độc lập, hai xe cháy ở 1103023 và 1103213. Khi chạy lại cùng kho sau sửa, 5AC.22 giao 17.226 điểm, fill 614 kiện, 52 chuyến rỗng và dùng 30.221 mana. So với 5AB, thay đổi là +2.422 điểm giao, -23 kiện fill, -59 chuyến rỗng và -4.319 mana. Chênh lệch giao so với 5O là **-4.908 điểm**. Chênh lệch fill so với 5S là **-49 kiện**.
+- Cập nhật mô phỏng, dashboard và phụ lục 82–85 của báo cáo 99 trang.
+- Sau sửa cuối, 14.594 chuyến trên 8.288 ca đã biết đều về cửa. Kiểm tra 684 bài Python, 2.400 lượt phát lại, 126 tổ hợp bộ lọc và sáu kho có sự cố. Chưa xác nhận bản sửa cuối trên bộ kho độc lập mới.

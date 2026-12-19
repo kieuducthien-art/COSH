@@ -4,6 +4,26 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
+**5AC.22 · Xuất xe, chuyển đơn và đi vòng qua đầu kệ** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#vong-dau-ke) · [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=22) · [Báo cáo PDF 99 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#clearance-5ac)
+
+Huấn luyện lại ba mạng Double-DQN trên 512 ca. Thêm thời điểm qua lối hẹp và lợi ích giao việc cho xe khác vào đầu vào mạng phân công. Khi đường về đi sát lửa, xe có thể lùi một ô để vòng qua đầu kệ. [Xem R1 giữ được kiện 27 điểm](https://kieuducthien-art.github.io/COSH/cadence.html?version=outer&tick=20).
+
+**240 kho độc lập trước lần sửa cuối**. 5AC.22 giao 17.226 điểm, fill 620 kiện, có 55 chuyến rỗng, dùng 30.448,5 mana, hai xe cháy, không xe cạn pin. [Kết quả độc lập](results/p5ac_clearance_blind.csv) · [Khoảng tin cậy](results/p5ac_clearance_blind_paired.csv) · [Lối đông bị chặn](https://kieuducthien-art.github.io/COSH/cadence.html?version=outer&seed=1103023&tick=21) · [Kệ bùng sát R2](https://kieuducthien-art.github.io/COSH/cadence.html?version=outer&seed=1103213&tick=14)
+
+**Bảng sau sửa chạy lại chính 240 kho trên**, mỗi kho hai chế độ, năm đội với ba xe mỗi đội. Đây là dữ liệu đã biết. Mỗi khoảng cách từ 13 đến 18 ô có 40 kho. Các đội gặp cùng năm người và lửa dây chuyền Manhattan 1 → 2. Hai bản 5AC có tăng tốc 1,5× giá 2 mana mỗi nhịp tăng tốc trước phí xoay.
+
+| Bản | Điểm giao | Kiện fill | Chuyến rỗng | Mana | Cháy | Cạn pin | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 22.134 | 659 | 314 | 52.072 | 84 | 0 | 21.706,8 |
+| 5S | 17.440 | 663 | 279 | 44.027 | 72 | 0 | 19.097,3 |
+| 5AB | 14.804 | 637 | 111 | 34.540 | 39 | 0 | 20.190 |
+| 5AC.21 | 16.669 | 592 | 60 | 29.067,5 | 2 | 0 | 25.402,25 |
+| 5AC.22 | 17.226 | 614 | 52 | 30.221 | 0 | 0 | 26.483,9 |
+
+So với 5AB, 5AC.22 có +2.422 điểm giao, -23 kiện fill, -59 chuyến rỗng và -4.319 mana. So với 5AC.21, thay đổi là +557 điểm giao, +22 kiện fill, -8 chuyến rỗng và +1.153,5 mana. Chênh lệch giao so với 5O là **-4.908 điểm**. Chênh lệch fill so với 5S là **-49 kiện**.
+
+Đội về cửa 844/844 chuyến, đổi hướng tránh người 318 lần, hoàn thành 104/114 lượt chuyển việc và còn tối thiểu 112/200 mana. Không ghi nhận cháy, cạn pin hay xung đột trên bộ này. Ba đợt thử trước đó đều có xe cháy và đã được đưa vào nhóm phát triển. Xem [fill xa](results/p5ac_clearance_pilot.csv), [lấy xa](results/p5ac_clearance_review.csv) và [ghép sau fill](results/p5ac_clearance_delay.csv). [Từng ca](results/p5ac_clearance_fresh.csv) · [Khoảng tin cậy](results/p5ac_clearance_paired.csv) · [Tổng hợp theo khoảng cách và chế độ](results/p5ac_clearance_comparison.csv)
+
 **5AC.21 · Thử nghiệm bảo vệ lối thoát** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#thu-hoi-don) · [Mô phỏng ba xe](https://kieuducthien-art.github.io/COSH/cadence.html?version=21) · [Báo cáo PDF 95 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#recovery-5ac)
 
 Giữ trọng số Double-DQN của 5AC.20. Trước khi mở lại đơn, kiểm tra thời hạn qua các ô trên đường đi và lối thoát. Ở góc hẹp, đơn vừa thu hồi do lửa được khóa đến hết ca. [Xem một đơn được giao lại ngay nhịp 4](https://kieuducthien-art.github.io/COSH/cadence.html?version=recall&seed=1043149&tick=4) và [lửa chặn ba xe cùng lúc](https://kieuducthien-art.github.io/COSH/cadence.html?version=recall&seed=1053045&tick=24).

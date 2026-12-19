@@ -966,3 +966,31 @@ python -m experiments.publish_recovery_p5ac
 python -m experiments.report_p5ac
 python -m pytest -q -p no:cacheprovider
 ```
+
+<a id="clearance-5ac"></a>
+## 5AC.22 · Thời gian qua lối hẹp và đường vòng
+
+- [Huấn luyện](experiments/train_clearance_p5ac.py) bắt đầu từ 5AC.20, thêm tám đầu vào mạng phân công với trọng số ban đầu bằng 0. Ba mạng cập nhật trên 512 ca 1071000–1071511. Chọn mốc 256 trên 64 kho 1072000–1072063 ở cả hai chế độ. Xếp theo tổng lỗi trước rồi tối đa hóa giao + 39 × fill − 0,77 × mana − 22 × số chuyến rỗng. Một xe cháy chưa trở về được tính vào cả cháy và dở dang trong hàm chọn.
+- [Định giá](src/planners/rl_dqn/clearance_price.py) dùng vị trí xuất phát, mặt kệ, độ dài đường đi và về, thời gian nâng, tiến độ lửa, giá trị chuỗi, nguy cơ tay không và chi phí nếu giao việc cho xe khác. Dữ liệu dự báo không đọc lịch lửa tương lai.
+- [Điều phối](experiments/clearance_p5ac.py) giữ các nhánh cũ cho góc hẹp và hành lang phía bắc dễ kẹt. Tất cả nhánh kiểm tra lối đông bằng thời điểm qua vùng ảnh hưởng, phân biệt hướng tiếp cận và xét cả khoảng cách lửa tới kệ hiện tại. Đây là ước lượng thực nghiệm.
+- Trên đường về phía đông nam của điểm cháy, nếu một trong tám ô đầu của tuyến ngắn cách lửa tối đa hai ô, kiểm tra lối ngang sang cột cách mép đông ba ô. Chỉ đổi hướng khi còn dự phòng mana, có lối cách lửa ít nhất bốn ô, bước đầu chưa bị giữ và cảm biến bán kính ba ô không thấy người. Bỏ bước tăng tốc khi đổi hướng. Sau một lần lùi, không lùi theo quy tắc này nữa cho tới khi xe lại đi nhận hàng.
+- Ba tệp `audit`, `outer` và `safe` so sánh cách chọn đường trên cùng 3.120 kho đã biết và 64 kho xác thực. Trên 240 kho 1073000–1073239, đội mất một xe sau khi fill. [Bộ lọc đơn xa](experiments/putaway_clearance_p5ac.py) xét đơn phía tây có đường về ít nhất 17 ô khi lửa cách mép bắc tối đa 6 ô. Nếu thời gian qua lối có cộng 5 nhịp nhường người vượt 3,9 lần khoảng cách tới mép bắc, xe không nhận đơn ở cửa. Tệp `north` áp dụng trên cả hành lang rộng và hẹp. Tệp `selected` chỉ áp dụng cho góc hẹp cách mép đông tối đa 8 ô. Giữ nguyên số liệu các ca không đổi luật. Đợt thứ hai trên 1083000–1083239 gặp một ca cháy khi lấy đơn 50 điểm ở 1083063. [Bộ lọc chuyến xa](experiments/deep_clearance_p5ac.py) dự phòng bốn nhịp khi xuất xe đi lấy ở phía đông nam điểm cháy, đường về ≥ 27 ô và lửa cách mép đông ≤ 9 ô. Tệp `deep` kiểm tra lại cả hai nhóm trên 3.600 kho và 64 kho xác thực. Đợt thứ ba trên 1093000–1093239 gặp xe cháy khi ghép sau fill ở 1093041. [Bộ lọc ghép muộn](experiments/north_clearance_p5ac.py) chặn nhận thêm đơn phía tây từ nhịp 5 khi xe đang ở trong kho, đơn ở hàng 0–5 và cách mép đông 12–26 ô. Tệp `delay_guard` thử với lửa cách mép bắc tối đa 7 ô. Tệp `final` áp dụng cho tối đa 5 ô. Kết quả được dùng lại khi điều kiện kích hoạt không thay đổi. Tệp `blind` chứa 240 kho 1103000–1103239, chưa dùng để huấn luyện hay chọn luật khi chốt bản thử. Bản thử mất hai xe. [Kiểm tra bổ sung](experiments/blast_clearance_p5ac.py) loại đơn fill sát vùng nổ sớm và đơn xa về phía nam khi mép đông hẹp. Tệp `blast` cho thấy áp dụng rộng gây cháy ở 1033111. Tệp `retest` chỉ kích hoạt nếu kệ dễ cháy có thể lan đến mép bắc (hàng ≤ 2). Tệp `fresh` là tên kỹ thuật dùng cho trình phát, chứa lần chạy lại chính 240 kho sau sửa. Khi đánh giá khả năng khái quát, dùng `blind` và `blind_paired`. [Xuất dữ liệu](experiments/publish_clearance_p5ac.py) đối chiếu các lượt chuyển việc, tính khoảng tin cậy bằng lấy mẫu lại theo kho và ghi trang phát lại. So sánh với 5AC.21 bao gồm cả thay đổi trọng số và cách đi đường.
+
+Chạy từ thư mục gốc, theo thứ tự sau để tái lập các đợt thử và kiểm tra sau sửa.
+
+```bash
+python -m experiments.train_clearance_p5ac
+python -c "from experiments.clearance_p5ac import audit; audit('audit'); audit('outer')"
+python -m experiments.clearance_p5ac
+python -c "from experiments.publish_clearance_p5ac import pilot; pilot()"
+python -m experiments.putaway_clearance_p5ac
+python -c "from experiments.publish_clearance_p5ac import pilot; pilot('review')"
+python -m experiments.deep_clearance_p5ac
+python -c "from experiments.publish_clearance_p5ac import pilot; pilot('delay')"
+python -m experiments.north_clearance_p5ac
+python -c "from experiments.publish_clearance_p5ac import pilot; pilot('blind')"
+python -m experiments.blast_clearance_p5ac
+python -m experiments.publish_clearance_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```

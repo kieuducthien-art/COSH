@@ -363,6 +363,15 @@ function startFilteredComparison(id, data, label, prior){
         : split.value==="retest" ? "Đã kiểm tra lại cùng 200 kho sau khi điều chỉnh cách xuất xe gần kệ dễ cháy. Kết quả này không còn độc lập."
         : "Các kho đã dùng để chỉnh thuật toán được tính một lần mỗi chế độ. Tách riêng 400 kho chỉ dùng để kiểm tra an toàn. Chọn nhóm 200 kho mới để xem kết quả độc lập.";
     }
+    if(id==="clearance"){
+      byId("clearanceStudy").textContent=split.value==="fresh"
+        ? "Chạy lại kho 1103000–1103239. Mỗi khoảng cách có 40 kho và mỗi kho có hai chế độ. Đây là kiểm tra sau sửa trên dữ liệu đã biết."
+        : split.value==="blind" ? "Kho 1103000–1103239. Bản thử và 5AC.21 đều mất xe ở 1103023 và 1103213. Sau đợt này, đội xét thêm thời gian đi xa về phía nam và nguy cơ kệ bùng sát nơi fill."
+        : split.value==="pilot" ? "Kho 1073000–1073239. Cả 5AC.21 và bản thử 5AC.22 mất một xe ở kho 1073028. Lửa lan tới làn phía bắc ở nhịp 26. Nhóm này sau đó được đưa vào tập phát triển."
+        : split.value==="review" ? "Kho 1083000–1083239. R1 lấy kiện 50 điểm ở nhịp 25 nhưng không qua được lối đông ở kho 1083063. Bổ sung hạn qua lối trước khi xuất xe đi lấy xa."
+        : split.value==="delay" ? "Kho 1093000–1093239. Xe nhận đơn sau fill ở nhịp 7, chậm ở hai làn có người đi bộ và mất đường về tại kho 1093041."
+        : "Nhóm phát triển gồm 3.840 kho của các đợt trước, kể cả ba nhóm dùng để sửa quy tắc fill, lấy xa và ghép đơn muộn. Các kết quả này đã được dùng để điều chỉnh chính sách và được tách khỏi 240 kho độc lập.";
+    }
     if(id==="recovery"){
       byId("recoveryStudy").textContent={
         without:"Cùng 240 kho và cùng trọng số với bản độc lập. Chỉ tắt kiểm tra bổ sung ở lối đông. Tính trên cả hai chế độ và mọi khoảng cách, đội giao thêm 2.676 điểm và 49 kiện fill, giảm 15 chuyến rỗng nhưng dùng thêm 3.367 mana. Cấu hình này từng mất 8 xe ở đợt thử trước.",
@@ -489,7 +498,7 @@ function startFilteredComparison(id, data, label, prior){
         ? count+" Khi giữ nguyên cách chọn tuyến và chỉ đổi trọng số Double-DQN, chênh lệch là "+diff("delivered")+" điểm giao, "+diff("fills")+" kiện fill, "+diff("empty_returns")+" chuyến rỗng và "+diff("mana_used")+" mana."
         : count+(split.value==="fresh"?" Lần đầu trên 120 kho mới. Ở kho 890096, cả hai bản 5AC mất một xe trong chế độ chỉ lấy.":split.value==="recheck"?" Cùng 120 kho sau khi chặn đơn nối dài qua cụm kệ sát lối phải. Nhóm này đã được dùng để sửa luật.":split.value==="confirm"?" Giữ nguyên luật và trọng số sau sửa, chạy trên 120 kho khác, 20 kho mỗi khoảng cách.":split.value==="all"?" Kết quả sau sửa dùng lại các kho đã biết. Có thêm 400 kho riêng để kiểm tra an toàn. Chọn nhóm 200 kho để phát lại từng ca.":split.value==="pilot"?" Bản thử đầu có thể lặp lại hai ô khi kệ sắp cháy. Các sự cố vẫn được tính trong điểm.":" Lượt kiểm tra sau khi bỏ quy tắc chọn ô ít nguy hiểm nhất trong từng bước. Nhóm này được giữ riêng để so sánh.");
     }
-    if(["recovery","launch","departure","peer","tour","east","dock","passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
+    if(["clearance","recovery","launch","departure","peer","tour","east","dock","passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
       const version=id==="horizon"&&split.value==="independent"?"13test":label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
       watch.hidden=id==="horizon" ? !["retest","independent"].includes(split.value) : split.value!==(id==="boundary"||id==="escape"||id==="slack"||id==="balance"?"retest":"fresh");
@@ -533,6 +542,7 @@ startFilteredComparison("balance",balanceData,"5AC.12","5AC.11");
 
 startFilteredComparison("horizon",horizonData,"5AC.13","5AC.12");
 
+startFilteredComparison("clearance",clearanceData,"5AC.22","5AC.21");
 startFilteredComparison("recovery",recoveryData,"5AC.21","5AC.20");
 startFilteredComparison("launch",launchData,"5AC.20","5AC.19");
 startFilteredComparison("departure",departureData,"5AC.19","5AC.18");
