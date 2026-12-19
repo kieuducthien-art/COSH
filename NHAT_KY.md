@@ -422,3 +422,12 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - [120 kho độc lập](results/p5ac_passage_fresh.csv) ghi nhận 8.009 điểm giao, 286 fill, 58 chuyến tay không, 14.934 mana. Cả 425 chuyến về cửa, tránh người 160 lần, không cháy, cạn pin hoặc xung đột. 5AC.13 mất hai xe tại 903034. 5AC.14 giao thêm 326 điểm khi chỉ lấy, giảm 493 điểm khi lấy + fill so với 5AC.13. Trên nhóm này 5AC.14 còn kém 5O 1.693 điểm giao, kém 5S 5 fill và bằng 5AB về chuyến rỗng.
 - Xuất [báo cáo trang 61–64](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=61), biểu đồ và [phát lại từng kho](https://kieuducthien-art.github.io/COSH/cadence.html?version=14). Kiểm tra 147 tổ hợp bộ lọc và năm cảnh sự cố trong Chrome.
 - Đạt 579 kiểm thử Python, gồm 14 kiểm thử mới. Đối chiếu 500 kết quả phát lại với CSV. Nhóm lửa cách cửa 16–18 ô chiếm 1.609 trong 1.693 điểm giao còn thiếu trên 120 kho độc lập.
+
+## 19-12-2026 · 5AC.15 · Thời gian còn lại ở từng ô và cửa kho
+
+- Huấn luyện tiếp ba mạng Double-DQN trong 384 tập. Trên 240 kho phát triển, cùng luật, sau học tăng 6 fill nhưng giảm 16 điểm giao, tăng 7 chuyến rỗng và 366 mana.
+- Kho kiểm định 912009 mất một xe ở nhịp 31 sau khi ba kệ bùng ở nhịp 16. Bổ sung hạn qua cột kệ gần cửa. Chạy lại 48 kho, 189/189 chuyến trở về, giảm một fill. Giữ kết quả trước sửa trong tệp kiểm định.
+- Trên 840 kho đã biết sau sửa, 3.139/3.139 chuyến về cửa. Đội giao 62.251 điểm, fill 2.232 kiện, dùng 111.768 mana và có 307 chuyến rỗng. Không ghi nhận cháy, cạn pin hoặc xung đột.
+- [120 kho độc lập](results/p5ac_window_fresh.csv) có 463/463 chuyến về cửa, 9.187 điểm giao, 333 fill, 39 chuyến rỗng, 16.906 mana. So với 5AB, tăng 1.045 điểm giao, giảm 23 chuyến rỗng và 201,5 mana. Vượt 5S 17 fill. Thiếu 2.133 điểm so với 5O, trong đó 1.884 điểm thuộc nhóm 16–18 ô.
+- [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-cua-kho) · [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=15) · [Báo cáo, trang 65–68](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=65). Kiểm tra 105 tổ hợp bộ lọc và đối chiếu 480 kết quả phát lại với CSV.
+- Đạt 593 kiểm thử Python, gồm 579 kiểm thử cũ và 14 kiểm thử mới. Nhóm lửa cách cửa 16–18 ô hụt 437 điểm ở 18 lượt không xuất xe và 1.447 điểm ở 102 lượt có xuất xe.

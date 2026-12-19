@@ -813,3 +813,25 @@ python -m pytest -q -p no:cacheprovider tests
 | fresh | 903000–903119 | 120 kho độc lập sau sửa. Chạy lại 5O, 5S, 5AB, 5AC.13 và 5AC.14. Đối chiếu 5AB và 5AC.14 bằng `version=14` |
 
 [Chương trình công bố](experiments/publish_passage_p5ac.py) ghép theo kho, chế độ và thuật toán, kiểm tra lửa, số chuyến, sổ chuyển giao và năng lượng. Sử dụng 5.000 lần lấy mẫu lại theo kho cho [khoảng tin cậy](results/p5ac_passage_intervals.csv). Mỗi kho giữ cả hai chế độ và đủ năm phiên bản. [Kiểm thử](tests/test_passage_p5ac.py) tái hiện sự cố và đối chiếu 500 kết quả trong hai bộ phát lại.
+
+<a id="return-window-5ac"></a>
+## 5AC.15 · Ước tính hạn qua từng ô
+
+[ReturnWindow](src/planners/rl_dqn/return_window.py) tính ngược từ cửa theo khoảng cách BFS giảm dần. Với mỗi ô q, lấy hạn tốt nhất trong các ô kế tiếp, trừ thời gian đi và nhường đường, rồi giới hạn bởi dự báo lửa ở chính q. Mọi kệ dễ cháy còn lại được xét cùng đợt để dự phòng lửa dây chuyền. Xe kiểm tra tiếp hành trình tới kệ, thời gian nâng hàng và biên dự phòng. Bộ nhớ dự báo được làm mới mỗi nhịp. Các hạn là ước lượng theo quan sát hiện tại.
+
+DockWindow thêm hạn qua cột kệ gần cửa cả khi 5AC.14 đã cho phép nhận đơn. Mốc thời gian tính từ báo động đầu tiên. Luật này được thêm sau sự cố tại kho kiểm định 912009. Không dùng mã kho để ra quyết định. Mạng phân công 252 đầu vào giữ 244 biến cũ, thêm 8 biến về hạn, giá trị lấy thêm, chi phí và cơ hội chuyển việc. Ba mạng học từ trọng số 5AC.14. Xe nhận chỉ được chọn chuyển việc có giá trị ròng dương.
+
+Chạy từ gốc repo trong môi trường Python của dự án. Hai lệnh đầu huấn luyện và đo, ghi lại trọng số và kết quả tương ứng.
+
+```powershell
+python -m experiments.train_window_p5ac
+python -m experiments.return_window_p5ac before known validation_retest release fresh
+python -m experiments.publish_return_window_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```
+
+- Huấn luyện trên 911000–911383. Chọn mốc 384 qua 96 lượt kiểm định tại mỗi mốc 128, 256 và 384, mỗi lần dùng hai chế độ của 48 kho 912000–912047. Ưu tiên ít sự cố rồi xét điểm giao + 40 × fill − 0,9 × mana − 16 × chuyến rỗng. Xe cháy khi còn ngoài kho được đếm ở cả cột cháy và chưa về.
+- Nhóm `before` và `after` cùng dùng 240 kho 820000–820239, chỉ thay trọng số. Nhóm `after` được lọc từ `known`. Nhóm `known` và `release` chạy cùng 840 kho, lần lượt trước và sau khi bổ sung DockWindow. Đối chứng lấy từ cùng mã kho và chế độ của các lần đo trước. Không cộng dồn các nhóm chồng lặp.
+- Nhóm `fresh` chạy lại cả 5O, 5S, 5AB, 5AC.14 và 5AC.15 trên 913000–913119. Lấy mẫu lại 5.000 lần theo kho, giữ nguyên hai chế độ và năm phương án. [Bảng theo khoảng cách](results/p5ac_window_comparison.csv) và [khoảng tin cậy](results/p5ac_window_paired.csv).
+- Xuất bản dùng Chrome qua Playwright để in PDF. Trình phát tải riêng `return-window-runs.js` cho đợt 15. Bảng điều khiển dùng `return-window-data.js`. Phiên bản 5AC.7 tiếp tục dùng `window_p5ac.py` và dữ liệu cũ.

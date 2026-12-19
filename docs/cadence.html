@@ -44,7 +44,7 @@ h2{font-size:22px}canvas{width:100%;display:block;margin:10px 0;background:#f1f6
 const version=new URLSearchParams(location.search).get("version");
 const source=document.createElement("script");
 const incident=version==="incident";
-const passageRun=version==="14", aisleRun=version==="aisle";
+const dockRun=version==="15", passageRun=dockRun||version==="14", aisleRun=version==="aisle";
 const heldOut=version==="13test";
 const horizonRun=version==="13"||heldOut;
 const convoyRun=version==="convoy";
@@ -59,10 +59,10 @@ const timing=version==="7";
 const crossing=version==="6";
 const current=version==="4";
 const packing=version==="3";
-source.src=aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
+source.src=dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
-  player.src="cadence.js?v=14";
+  player.src="cadence.js?v=15";
   document.body.append(player);
 };
 if(aisleRun){
@@ -130,13 +130,14 @@ if(aisleRun){
   const label=horizonRun?"5AC.13":"5AC."+version;
   document.title="COSH · So sánh 5AB và "+label;
   const chart=document.querySelector("nav a");
-  chart.href=passageRun?"charts.html#kiem-tra-giao-diem":horizonRun?"charts.html#kiem-tra-du-bao":balanceRun?"charts.html#kiem-tra-chi-phi":slackRun?"charts.html#kiem-tra-du-phong":escapeRun?"charts.html#kiem-tra-thoat":boundary?"charts.html#kiem-tra-bien":lane?"charts.html#kiem-tra-hanh-lang":timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
+  chart.href=dockRun?"charts.html#kiem-tra-cua-kho":passageRun?"charts.html#kiem-tra-giao-diem":horizonRun?"charts.html#kiem-tra-du-bao":balanceRun?"charts.html#kiem-tra-chi-phi":slackRun?"charts.html#kiem-tra-du-phong":escapeRun?"charts.html#kiem-tra-thoat":boundary?"charts.html#kiem-tra-bien":lane?"charts.html#kiem-tra-hanh-lang":timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
   if(current||crossing||timing||lane||boundary||escapeRun||slackRun||balanceRun||horizonRun||passageRun)chart.textContent="Kết quả 2.000 lượt";
   if(lane||escapeRun||slackRun||balanceRun||horizonRun||passageRun)chart.textContent="Kết quả và đối chứng";
-  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(passageRun?"61":horizonRun?"57":balanceRun?"52":slackRun?"48":escapeRun?"42":boundary?"38":lane?"34":timing?"31":crossing?"26":current?"20":"17");
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(dockRun?"65":passageRun?"61":horizonRun?"57":balanceRun?"52":slackRun?"48":escapeRun?"42":boundary?"38":lane?"34":timing?"31":crossing?"26":current?"20":"17");
   const intro=document.querySelector("main p");
   intro.textContent=intro.textContent.replace("5AC.2",label);
-  if(passageRun)intro.prepend("120 kho độc lập · 903000–903119. ");
+  if(dockRun)intro.prepend("120 kho độc lập · 913000–913119. ");
+  else if(passageRun)intro.prepend("120 kho độc lập · 903000–903119. ");
   if(horizonRun)intro.prepend(heldOut?"120 kho độc lập · 895000–895119. ":"120 kho chạy lại sau sửa · 892000–892119. ");
 }
 document.body.append(source);

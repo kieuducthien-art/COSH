@@ -213,20 +213,41 @@ last14 = ac("passage_fresh")
 last14["name"] = last14.policy.str.split().str[0]
 selected14 = last14[last14.name == "5AC.14"]
 stats14 = ac("passage_intervals")
+names15 = ["5O", "5S", "5AB", "5AC.14", "5AC.15"]
+summary15 = ac("window_comparison")
+
+
+def rows15(key, mode="both"):
+    part = summary15[
+        (summary15.cohort == key) & (summary15.distance == "all") & (summary15["mode"] == mode)
+    ]
+    return part.set_index("policy").loc[names15, fields]
+
+
+totals15 = rows15("fresh")
+final15 = totals15.loc["5AC.15"]
+last15 = ac("window_fresh")
+last15["name"] = last15.policy.str.split().str[0]
+stats15 = ac("window_paired")
+far15 = last15[last15.distance >= 16].set_index(["seed", "mixed"])
+active15 = far15[far15.name == "5AC.15"].copy()
+active15["difference"] = active15.delivered - far15[far15.name == "5O"].delivered
+assert active15[active15.departures.gt(0)].difference.sum() == -1447
+assert active15[active15.departures.eq(0)].difference.sum() == -437
 page(
-    "Tổng quan · Đợt 14",
-    "Ba xe có thể giao được bao nhiêu hàng trước khi lửa chặn cửa?",
+    "Tổng quan · Đợt 15",
+    "Ba xe có kịp giao hàng trước khi lửa chặn cửa kho?",
     f"""
-<p class="lead">Mỗi xe có 200 mana. Đội dùng chung một cửa, tránh năm người và đối phó lửa dây chuyền. 5AC.14 học cách tính thời gian qua giao điểm và chọn đơn trên đường về.</p>
-<div class="kpi"><div><b>{num(final14.delivered)}</b>điểm giao</div><div><b>{num(final14.fills)}</b>kiện fill</div><div><b>{num(final14.empty_returns)}</b>chuyến rỗng</div></div>
-<h2>Giá trị giao trên cùng 240 lượt mỗi bản · 120 kho độc lập</h2>
-{bars(names14, totals14.delivered.tolist())}
-<aside>Trên 120 kho mới, cả 425 chuyến đều về cửa. So với 5AB, đội giao thêm 862 điểm và tiết kiệm 1.803,5 mana. Hai bên cùng có 58 chuyến tay không. Đội còn thiếu 1.693 điểm giao so với 5O và 5 kiện fill so với 5S.</aside>
-<h2>Kho nào còn hụt nhiều?</h2>
-<p>Nhóm lửa cách cửa 16–18 ô chiếm 1.609 trong 1.693 điểm giao còn thiếu so với 5O. Trong 6 kho lấy + fill không xuất xe, đội hụt 13 kiện so với 5S. 114 kho hỗn hợp còn lại vượt 8 kiện. So với 5AC.13, chế độ chỉ lấy tăng 326 điểm giao, còn lấy + fill giảm 493 điểm.</p>
+<p class="lead">Mỗi xe có 200 mana. Ba xe tránh năm người đi bộ và dùng chung một cửa. Khi lửa có thể lan qua cụm kệ, 5AC.15 tính thời gian còn lại để đi qua từng ô trên đường về.</p>
+<div class="kpi"><div><b>{num(final15.delivered)}</b>điểm giao</div><div><b>{num(final15.fills)}</b>kiện fill</div><div><b>{num(final15.empty_returns)}</b>chuyến rỗng</div></div>
+<h2>Giá trị giao trên 120 kho độc lập · 240 lượt mỗi bản</h2>
+{bars(names15, totals15.delivered.tolist())}
+<aside>Cả 463 chuyến đều về cửa. Đội giao thêm 1.045 điểm, giảm 23 chuyến rỗng và tiết kiệm 201,5 mana so với 5AB. Số kiện fill vượt 5S 17 kiện. Giá trị giao còn kém 5O 2.133 điểm.</aside>
+<h2>Đội bỏ lỡ đơn ở đâu?</h2>
+<p>Nhóm lửa cách cửa 16–18 ô chiếm 1.884 trong 2.133 điểm giao còn thiếu. So với 5AC.14, đội giảm 9 chuyến tay không và 261 mana nhưng giao ít hơn 105 điểm. Trang 68 phân tích độ bất định của các chênh lệch.</p>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–14 trình bày luật kho, chi phí, thuật toán và học liên kết. Trang 15–60 theo dõi các đợt 2–13. Trang 61–64 phân tích huấn luyện, năm kho xảy ra sự cố, kết quả sau sửa và kiểm tra độc lập 5AC.14.</p>
-<p><a href="{BASE}charts.html#kiem-tra-giao-diem">Dashboard 5AC.14</a> · <a href="{BASE}cadence.html?version=14">Phát cùng 5AB</a> · {link("results/p5ac_passage_summary.csv", "Bảng số liệu")}</p>""",
+<p>Trang 2–14 trình bày luật kho, thuật toán, chi phí và học liên kết. Trang 15–64 ghi lại các đợt 2–14. Trang 65–68 phân tích đường về, huấn luyện và kiểm tra độc lập 5AC.15.</p>
+<p><a href="{BASE}charts.html#kiem-tra-cua-kho">Dashboard 5AC.15</a> · <a href="{BASE}cadence.html?version=15">Phát cùng 5AB</a> · {link("results/p5ac_window_comparison.csv", "Bảng số liệu")}</p>""",
 )
 
 page(
@@ -1767,6 +1788,66 @@ page(
 <p>{link("results/p5ac_passage_fresh.csv", "120 kho cuối")} · {link("results/p5ac_passage_intervals.csv", "Khoảng tin cậy")} · <a href="{BASE}cadence.html?version=14">Phát lại cùng 5AB</a></p>""",
 )
 
+page(
+    "Phụ lục 51 · 5AC.15",
+    "Xe còn bao nhiêu thời gian để qua cửa?",
+    f"""
+<p class="lead">Tại kho 912009, xe lấy được kiện trị giá 45 điểm ở nhịp 16. Cũng ở nhịp này, ba kệ bùng cháy. Đến nhịp 31, xe mắc lửa tại ô (0, 115). Giá trị giao bằng 0 vì kiện chưa tới cửa.</p>
+<h2>Tính ngược từ cửa</h2>
+<p>Khi cách xét cũ loại một điểm dừng, xe kiểm tra các đường về ngắn nhất. Gọi D(q) là thời điểm ước tính ô q trở nên nguy hiểm, tính từ nhịp hiện tại. Mỗi ô u kế tiếp phải gần cửa hơn q theo số bước BFS. Thời điểm muộn nhất xe còn có thể ở q được ước tính bằng</p>
+<aside>L(q) = min[D(q), max L(u) − c(q)].<br>Đội chỉ xét thêm một đơn nếu L tại điểm lấy đủ bù thời gian đi tới, nâng hàng và dự phòng 2,5 nhịp. Đơn đang làm cần dự phòng một nhịp.</aside>
+<p>Ở hai lối trên và hàng sát hai lối này, c bằng 0,82 nhịp mỗi ô. Các ô khác dùng 0,75. Có xe khác chiếm ô, cộng một nhịp. Đây là ước lượng khi lập kế hoạch. Đồng hồ thật vẫn chạy theo chu kỳ đi một rồi hai ô, mỗi nhịp tăng tốc tốn 2 mana.</p>
+<h2>Nếu kệ bùng trước khi xe tới</h2>
+<p>Xe so sánh thời gian lửa lan trực tiếp với thời gian lửa chạm vùng kích hoạt cách kệ một ô rồi lan từ vùng bùng bán kính hai ô. Để dự phòng phản ứng dây chuyền, xe giả định mọi kệ dễ cháy còn lại có thể bùng cùng đợt.</p>
+<p>Khi kệ có chỉ số hàng y ≤ 4 và cách cột cửa tối đa bốn ô, xe còn phải qua cột kệ trước hạn tính từ báo động. Điều kiện áp dụng cả với đơn đã được bộ lọc cũ chấp nhận. Xe không biết trước diễn biến của lửa.</p>
+<h2>Hạn qua cột kệ</h2>
+<p>Gọi g là khoảng cách Manhattan ban đầu từ lửa tới kệ dễ cháy gần nhất và y là chỉ số hàng của kệ đang xét. Khi xe ở phía tây cột kệ tại điểm nhận đơn, hạn qua cột bằng 3,25 × (g − 1) + 3 × max(0, y − 2) nhịp. Ước lượng giờ qua cột cộng thêm hai nhịp cho mỗi xe khác đang ở phía tây cột đó. Các hệ số này là tham số điều phối thử nghiệm.</p>
+<p>{link("src/planners/rl_dqn/return_window.py", "Mã tính hạn về")} · {link("tests/test_return_window_p5ac.py", "Kiểm thử sự cố")}</p>""",
+)
+
+page(
+    "Phụ lục 52 · 5AC.15",
+    "Tác động của trọng số và luật bảo vệ cửa",
+    f"""
+<p class="lead">Khởi tạo ba mạng từ 5AC.14 rồi huấn luyện thêm 384 tập. Mạng phân công có 252 đầu vào, thêm 8 biến mô tả thời gian dự phòng, lợi ích đơn ghép, vị trí xe và cơ hội chuyển việc.</p>
+<h2>Chọn mốc học trên 48 kho × 2 chế độ</h2>
+{table("Mốc|Giao|Fill|Rỗng|Mana|Cháy|Chưa về", [[step,*part[["delivered","fills","empty_returns","mana_used","burned","unfinished"]].sum()] for step,part in ac("window_validation").groupby("episode")])}
+<p>Ở cả ba mốc, cùng một xe cháy ở kho 912009 và không về được. Đây là một sự cố được ghi ở hai cột. Khi số lỗi bằng nhau, nhóm chọn mốc 384 có điểm giao + 40 × fill − 0,9 × mana − 16 × chuyến rỗng cao nhất. Một xe cũng đã cháy trong giai đoạn học có thăm dò.</p>
+<h2>Giữ nguyên luật, chỉ đổi trọng số · 240 kho phát triển</h2>
+{table("Trọng số|Giao|Fill|Rỗng|Mana|Cháy", [[title,*rows15(k).loc["5AC.15",["delivered","fills","empty_returns","mana_used","burned"]]] for title,k in [("Trước học","before"),("Sau học","after")]])}
+<p>Mạng sau học thêm 6 kiện fill, giảm 16 điểm giao, tăng 7 chuyến rỗng và tốn thêm 366 mana. Hiệu quả phụ thuộc vào cả luật điều phối và mạng.</p>
+<aside>Sau khi bổ sung hạn qua cột kệ, kiểm tra lại 48 kho cho 3.868 điểm giao như trước, giảm một kiện fill, tốn ít hơn 86 mana và cả 189 chuyến về cửa. Nhóm này đã dùng để sửa luật.</aside>
+<p>{link("results/p5ac_window_training.csv","Lịch sử học")} · {link("results/p5ac_window_validation.csv","Ba mốc")} · {link("results/p5ac_window_validation_retest.csv","Chạy lại")}</p>""",
+)
+
+page(
+    "Phụ lục 53 · 5AC.15",
+    "Đối chiếu trên cùng kho, cùng đám cháy",
+    f"""
+<h2>840 kho đã biết · 1.680 lượt mỗi bản sau sửa</h2>
+{table6(rows15("release"))}
+<p>Ở các kho này, trước khi thêm hạn qua cột kệ, đội giao 63.187 điểm, fill 2.242 kiện và dùng 112.731 mana. Sau sửa, đội tiết kiệm 963 mana nhưng mất 936 điểm giao và 10 kiện fill. Cả hai lần đều không ghi nhận xe cháy.</p>
+<h2>120 kho độc lập · 240 lượt mỗi bản</h2>
+{table6(totals15)}
+<p>Đội giao thêm 487 điểm khi chỉ lấy và 558 điểm khi lấy kèm fill so với 5AB. Chế độ chỉ lấy tiết kiệm 314,5 mana. Chế độ hỗn hợp tốn thêm 113 mana. Hai chế độ gộp lại tiết kiệm 201,5 mana.</p>
+<aside>Xe tránh người 156 lần, không ghi nhận xung đột, cháy hoặc cạn pin. Mức pin thấp nhất là 124/200. Trong 70 lần chuyển giao, xe nhận hoàn tất 59 lần. Giá trị 1.877 điểm của các kiện này đã nằm trong tổng giao.</aside>
+<p>{link("results/p5ac_window_fresh_events.csv","Sổ chuyển việc")} · <a href="{BASE}cadence.html?version=15">Xem từng kho</a></p>""",
+)
+
+page(
+    "Phụ lục 54 · 5AC.15",
+    "Khoảng cách nào làm giảm giá trị giao?",
+    f"""
+<p class="lead">Mỗi khoảng cách gồm 20 kho mới với hai chế độ. Bảng ghi tổng của 5AC.15 trừ mốc so sánh. Số âm ở cột chuyến rỗng và mana là cải thiện.</p>
+{table("Ô|Lượt/bản|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB|Tổng − 5AB",list(gaps6(last15,"5AC.15")))}
+<h2>Chênh lệch trung bình mỗi kho và khoảng tin cậy 95%</h2>
+{table("Chỉ tiêu|Trung bình|Cận dưới|Cận trên|Cao|Bằng|Thấp",list(uncertainty6(stats15)))}
+<p>Lấy mẫu lại 5.000 lần theo kho, giữ cả hai chế độ và năm phương án trong cùng một cụm. Ba cột cuối đếm số kho có chỉ tiêu cao hơn, bằng hoặc thấp hơn mốc so sánh.</p>
+<aside>Số chuyến tay không giảm rõ so với 5AB. Khoảng tin cậy của chênh lệch fill so với 5S và mana so với 5AB vẫn chứa 0. Ở 17 ô, đội thiếu 736 điểm giao so với 5O, mức thiếu lớn nhất.</aside>
+<p>Ở nhóm 16–18 ô, trong 120 lượt có 18 lượt không xuất xe, đều ở chế độ chỉ lấy. Nhóm này hụt 437 điểm. 102 lượt đã xuất xe hụt 1.447 điểm, gồm 584 khi chỉ lấy và 863 khi lấy kèm fill. Cần kiểm tra khả năng ghép thêm đơn trên đường về.</p>
+<p>{link("results/p5ac_window_fresh.csv","Từng lượt")} · {link("results/p5ac_window_paired.csv","Khoảng tin cậy")} · <a href="{BASE}charts.html#kiem-tra-cua-kho">Dashboard</a></p>""",
+)
+
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e7efef;font:15px/1.52 'Segoe UI',Arial;color:#19394a}section{width:210mm;height:296.7mm;background:white;margin:0 auto 18px;padding:14mm 16mm 18mm;position:relative;break-after:page}
@@ -1781,7 +1862,7 @@ aside{margin:16px 0;padding:12px 16px;background:#ecf7f4;border-left:4px solid #
 .kpi,.split,.bar{display:flex;gap:14px;align-items:center}.kpi{margin:22px 0}.kpi>div{flex:1;background:#123e50;padding:14px;color:white;border-radius:8px}.kpi b{display:block;font-size:29px;color:#91ebcf}
 .bar{margin:10px 0}.bar b{width:54px}.bar strong{width:100px;text-align:right}.bar div{flex:1;background:#e4ecef;border-radius:4px}.bar i{display:block;height:15px;background:#436e8e;border-radius:4px}.bar:has(+aside) i{background:#00846e}
 .diamond{display:grid;grid-template-columns:repeat(7,23px);gap:2px;margin-right:14px}.diamond i{background:#f1f5f6;height:23px;text-align:center;font-weight:bold;font-style:normal}.diamond .d0{background:#9e3022;color:#fff}.diamond .d1{background:#f18335}.diamond .d2{background:#ffda89}
-.fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td,section:nth-child(60) td,section:nth-child(64) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
+.fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td,section:nth-child(60) td,section:nth-child(64) td,section:nth-child(68) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
 @media print{body{background:white}section{margin:0}*{print-color-adjust:exact}}
 </style><body>"""
     + "".join(pages)

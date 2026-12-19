@@ -363,6 +363,18 @@ function startFilteredComparison(id, data, label, prior){
         : split.value==="retest" ? "Đã kiểm tra lại cùng 200 kho sau khi điều chỉnh cách xuất xe gần kệ dễ cháy. Kết quả này không còn độc lập."
         : "Các kho đã dùng để chỉnh thuật toán được tính một lần mỗi chế độ. Tách riêng 400 kho chỉ dùng để kiểm tra an toàn. Chọn nhóm 200 kho mới để xem kết quả độc lập.";
     }
+    if(id==="dock"){
+      byId("dockStudy").textContent={
+        fresh:"Kho 913000–913119. Mỗi khoảng cách có 20 kho độc lập. Chọn một kho để xem 5AB và 5AC.15 cùng nhận một danh sách đơn và gặp cùng đám cháy.",
+        release:"Đội kiểm tra thời điểm đi qua cột kệ gần cửa kể cả khi luật cũ đã cho phép xuất xe. Đây là 840 kho đã biết, chưa bao gồm 48 kho kiểm định.",
+        known:"Trước khi bổ sung hạn qua cột kệ. Lỗi ở kho kiểm định 912009 được phân tích riêng trong báo cáo.",
+        before:"Cùng luật ban đầu, khởi tạo từ 5AC.14. Trọng số của tám đầu vào mới bằng 0.",
+        after:"Cùng 240 kho và cùng luật với lần đo trước học. Sau 384 tập, mạng tăng 6 kiện fill nhưng giảm 16 điểm giao, tăng 7 chuyến rỗng và 366 mana trên toàn nhóm."
+      }[split.value];
+      if(split.value==="fresh" && gap.value==="all" && mode==="both"){
+        byId("dockStudy").textContent+=" Nhóm 16–18 ô hụt 1.884 điểm giao so với 5O. Trong đó, 437 điểm thuộc 18 lượt giữ cả đội tại cửa và 1.447 điểm thuộc 102 lượt đã xuất xe.";
+      }
+    }
     if(id==="passage"){
       const note={
         fresh:"Kho 903000–903119. Mỗi khoảng cách có 20 kho mới. Có thể phát lại từng kho cùng 5AB.",
@@ -408,7 +420,7 @@ function startFilteredComparison(id, data, label, prior){
         ? count+" Khi giữ nguyên cách chọn tuyến và chỉ đổi trọng số Double-DQN, chênh lệch là "+diff("delivered")+" điểm giao, "+diff("fills")+" kiện fill, "+diff("empty_returns")+" chuyến rỗng và "+diff("mana_used")+" mana."
         : count+(split.value==="fresh"?" Lần đầu trên 120 kho mới. Ở kho 890096, cả hai bản 5AC mất một xe trong chế độ chỉ lấy.":split.value==="recheck"?" Cùng 120 kho sau khi chặn đơn nối dài qua cụm kệ sát lối phải. Nhóm này đã được dùng để sửa luật.":split.value==="confirm"?" Giữ nguyên luật và trọng số sau sửa, chạy trên 120 kho khác, 20 kho mỗi khoảng cách.":split.value==="all"?" Kết quả sau sửa dùng lại các kho đã biết. Có thêm 400 kho riêng để kiểm tra an toàn. Chọn nhóm 200 kho để phát lại từng ca.":split.value==="pilot"?" Bản thử đầu có thể lặp lại hai ô khi kệ sắp cháy. Các sự cố vẫn được tính trong điểm.":" Lượt kiểm tra sau khi bỏ quy tắc chọn ô ít nguy hiểm nhất trong từng bước. Nhóm này được giữ riêng để so sánh.");
     }
-    if(["passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
+    if(["dock","passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
       const version=id==="horizon"&&split.value==="independent"?"13test":label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
       watch.hidden=id==="horizon" ? !["retest","independent"].includes(split.value) : split.value!==(id==="boundary"||id==="escape"||id==="slack"||id==="balance"?"retest":"fresh");
@@ -452,4 +464,5 @@ startFilteredComparison("balance",balanceData,"5AC.12","5AC.11");
 
 startFilteredComparison("horizon",horizonData,"5AC.13","5AC.12");
 
+startFilteredComparison("dock",returnWindowData,"5AC.15","5AC.14");
 startFilteredComparison("passage",passageData,"5AC.14","5AC.13");

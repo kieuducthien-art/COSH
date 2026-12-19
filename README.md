@@ -4,6 +4,22 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
+**5AC.15 · Kiểm tra lối về trước khi nhận đơn** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-cua-kho) · [Phát 5AB và 5AC.15](https://kieuducthien-art.github.io/COSH/cadence.html?version=15) · [Báo cáo PDF 68 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#return-window-5ac)
+
+Ba xe dùng chung cửa, tránh năm người và tính thời gian còn lại để qua từng ô trên đường về khi lửa có thể kích hoạt cụm kệ. Kết quả dưới đây dùng 120 kho độc lập, mỗi khoảng cách ban đầu 13–18 ô có 20 kho. Mỗi kho chạy cả chế độ chỉ lấy và lấy kèm fill.
+
+| 240 lượt mỗi bản | Giao | Fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 11.320 | 318 | 158 | 25.827 | 29 | 0 | 12.197,30 |
+| 5S | 8.533 | 316 | 156 | 21.012 | 17 | 0 | 11.051,80 |
+| 5AB | 8.142 | 312 | 62 | 17.107,5 | 6 | 0 | 12.071,25 |
+| 5AC.14 | 9.292 | 331 | 48 | 17.167 | 0 | 0 | 14.195,30 |
+| **5AC.15** | **9.187** | **333** | **39** | **16.906** | **0** | **0** | **14.156,40** |
+
+5AC.15 vượt 5S 17 kiện fill nhưng còn thiếu 2.133 điểm giao so với 5O. Đội giảm 23 chuyến rỗng và 201,5 mana so với 5AB. So với 5AC.14 trên cùng mẫu, đội giảm 9 chuyến rỗng và 261 mana, tăng 2 fill, đồng thời giảm 105 điểm giao. [Khoảng tin cậy 95%](results/p5ac_window_paired.csv) của chênh lệch fill và mana so với các mốc mục tiêu đều chứa 0.
+
+Cả 463 chuyến về cửa, pin thấp nhất còn 124/200. Xe đổi hướng tránh người 156 lần. 59 trong 70 lần chuyển việc hoàn tất, đóng góp 1.877 điểm đã nằm trong tổng giao. [Dữ liệu gốc](results/p5ac_window_fresh.csv) · [Sổ chuyển việc](results/p5ac_window_fresh_events.csv) · [Báo cáo từ trang 65](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=65)
+
 **5AC.14 · Dự báo thời điểm qua giao điểm và né người** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-giao-diem) · [Phát lại 120 kho mới](https://kieuducthien-art.github.io/COSH/cadence.html?version=14) · [Năm kho trước và sau sửa](https://kieuducthien-art.github.io/COSH/cadence.html?version=aisle) · [Báo cáo PDF 64 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#passage-5ac)
 
 Đợt 14 huấn luyện tiếp ba mạng Double-DQN trong 384 tập. Xe dự báo giờ qua lối hẹp trên đường về, chỉ nhận chuyển giao có lợi ích ròng dương và có thể rẽ vào lối ngang khi hai người đi sát nhau. Kết quả dưới đây dùng cùng 120 kho độc lập, 20 kho cho mỗi khoảng cách lửa ban đầu 13–18 ô. Mỗi kho có ba xe, năm người và hai chế độ chỉ lấy hoặc lấy + fill.
