@@ -835,3 +835,20 @@ python -m pytest -q -p no:cacheprovider
 - Nhóm `before` và `after` cùng dùng 240 kho 820000–820239, chỉ thay trọng số. Nhóm `after` được lọc từ `known`. Nhóm `known` và `release` chạy cùng 840 kho, lần lượt trước và sau khi bổ sung DockWindow. Đối chứng lấy từ cùng mã kho và chế độ của các lần đo trước. Không cộng dồn các nhóm chồng lặp.
 - Nhóm `fresh` chạy lại cả 5O, 5S, 5AB, 5AC.14 và 5AC.15 trên 913000–913119. Lấy mẫu lại 5.000 lần theo kho, giữ nguyên hai chế độ và năm phương án. [Bảng theo khoảng cách](results/p5ac_window_comparison.csv) và [khoảng tin cậy](results/p5ac_window_paired.csv).
 - Xuất bản dùng Chrome qua Playwright để in PDF. Trình phát tải riêng `return-window-runs.js` cho đợt 15. Bảng điều khiển dùng `return-window-data.js`. Phiên bản 5AC.7 tiếp tục dùng `window_p5ac.py` và dữ liệu cũ.
+
+<a id="east-return-5ac"></a>
+## 5AC.16 · Điều phối theo thời gian qua lối phía đông
+
+- [EastReturn và EastAuction](src/planners/rl_dqn/east_return.py) mở rộng bộ dự báo đường về của 5AC.15 và dùng nguyên ba mạng Double-DQN đã học. Thời gian tới hàng phát lửa bằng thời gian hoàn tất trừ thời gian từ hàng đó về cửa. Xe dự phòng hai nhịp cho mỗi xe chung lối và xét khả năng lửa lan qua kệ. Điểm phân công tính thêm chi phí chạy riêng, quãng vòng khi ghép đơn và lợi ích ròng của việc đổi xe.
+- [Bộ chọn](experiments/east_return_p5ac.py) dùng vị trí báo động ban đầu. Mở rộng lối phía đông khi góc không hẹp, lửa cách mép phải từ 9 ô và ở hàng 6 trở xuống theo chiều tăng chỉ số. Nếu lửa ở hàng 0–5, cần ít nhất 11 ô phía đông và kệ cách lửa từ 7 ô. Ở lối hẹp, xe kiểm tra thêm thời gian qua hàng phát lửa trước khi đổi đơn xuống phía nam nếu có kệ ở hàng 0–4 và khoảng cách từ lửa đến kệ gần nhất tối đa 7 ô. Nhóm pilot thử chính sách mới trước khi áp dụng bộ chọn. `EastCrossing` kiểm tra thêm phương án đi xuống phía nam ở lối hẹp hoặc khi ghép việc sau nhịp 12. Từ nhịp 6, ô phục vụ trong phạm vi ba ô quanh kệ dễ cháy được kiểm tra khi lửa ban đầu cách kệ gần nhất tối đa bảy ô. Đây là biên dự phòng, lửa bùng trong hai ô.
+- 960 kho ban đầu dùng để so sánh trước và sau sửa. Bốn nhóm 120 kho bắt đầu từ 923000, 933000, 943000 và 953000 phục vụ kiểm tra thêm. Hai cấu hình `strict` và `flex` đối chiếu trên cùng 1.320 kho, sau đó ở `fourth` và `parallel` trên cùng 120 kho. Chạy lại toàn bộ 1.440 kho đã biết, tách riêng 960 kho để đối chiếu với trước sửa. 120 kho mới (963000–963119) chạy thêm 5O, 5S, 5AB và 5AC.15. Mỗi kho dùng cả hai chế độ. Không cộng nhóm cũ với nhóm mới để suy luận. Ở nhóm độc lập, lấy mẫu lại 5.000 lần theo kho.
+- [Bộ xuất](experiments/publish_east_return_p5ac.py) đối chiếu năng lượng, số chuyến, chuyển giao, khoảng cách và đợt cháy, xuất CSV cùng dữ liệu biểu đồ và phát lại.
+
+```powershell
+python -m experiments.east_return_p5ac pilot broad first retest second limited third strict flex fourth parallel release fresh
+python -m experiments.publish_east_return_p5ac
+python -m pytest -p no:cacheprovider -q
+python -m experiments.report_p5ac
+```
+
+[Dashboard](docs/charts.html#kiem-tra-loi-dong) · [Phát lại](docs/cadence.html?version=16) · [Báo cáo](docs/bao-cao-5ac.pdf#page=69)

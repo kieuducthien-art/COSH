@@ -4,7 +4,25 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.15 · Kiểm tra lối về trước khi nhận đơn** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-cua-kho) · [Phát 5AB và 5AC.15](https://kieuducthien-art.github.io/COSH/cadence.html?version=15) · [Báo cáo PDF 68 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#return-window-5ac)
+**5AC.16 · Có đủ thời gian ghép thêm đơn ở lối phía đông?** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-loi-dong) · [Phát 5AB và 5AC.16](https://kieuducthien-art.github.io/COSH/cadence.html?version=16) · [Báo cáo PDF 73 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#east-return-5ac)
+
+Ba xe dùng chung cửa và tránh năm người trong kho có kệ dễ cháy. Mỗi xe có 200 mana. Lửa tới cách kệ một ô Manhattan kích hoạt vùng cháy bán kính hai ô, có thể lan tiếp trong cùng nhịp. Tăng tốc đi ba ô trong hai nhịp thông thoáng, nhịp đi hai ô tốn 2 mana, chi phí xoay tính riêng.
+
+**120 kho mới** từ 963000 đến 963119, mỗi khoảng cách 13–18 ô có 20 kho. Tất cả phương án đều chạy cả hai chế độ ở từng kho.
+
+| 240 lượt mỗi bản | Giao | Fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 11.538 | 313 | 178 | 25.066,5 | 23 | 0 | 12.991,35 |
+| 5S | 8.877 | 312 | 159 | 21.078 | 16 | 0 | 11.409,2 |
+| 5AB | 7.524 | 290 | 53 | 15.616,5 | 6 | 0 | 11.162,35 |
+| 5AC.15 | 9.101 | 309 | 57 | 16.188 | 0 | 0 | 13.662,2 |
+| 5AC.16 | 9.156 | 306 | 47 | 15.601 | 0 | 0 | 13.715,9 |
+
+5AC.16 giao 9.156 điểm, fill 306 kiện, tổng 13.715,9 điểm. So với 5AB, tăng 1.632 điểm giao, giảm 6 chuyến rỗng và 15,5 mana. Cả 436 chuyến về cửa, không ghi nhận cháy, cạn pin hoặc xung đột. Đội hoàn tất 56/62 lần chuyển giao. Còn kém 5O 2.382 điểm giao và 5S 6 kiện fill. Khoảng tin cậy 95% của chênh lệch tổng điểm với 5AB là +10,48 đến +33,24 điểm mỗi kho. Khoảng của chênh lệch mana và số chuyến rỗng vẫn chứa 0.
+
+[So sánh theo khoảng cách](results/p5ac_east_comparison.csv) · [Từng lượt](results/p5ac_east_fresh.csv) · [Chuyển giao](results/p5ac_east_fresh_events.csv) · [Khoảng tin cậy](results/p5ac_east_paired.csv)
+
+**5AC.15 · Kiểm tra lối về trước khi nhận đơn** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-cua-kho) · [Phát 5AB và 5AC.15](https://kieuducthien-art.github.io/COSH/cadence.html?version=15) · [Báo cáo · trang 65–68](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#return-window-5ac)
 
 Ba xe dùng chung cửa, tránh năm người và tính thời gian còn lại để qua từng ô trên đường về khi lửa có thể kích hoạt cụm kệ. Kết quả dưới đây dùng 120 kho độc lập, mỗi khoảng cách ban đầu 13–18 ô có 20 kho. Mỗi kho chạy cả chế độ chỉ lấy và lấy kèm fill.
 

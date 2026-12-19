@@ -363,6 +363,24 @@ function startFilteredComparison(id, data, label, prior){
         : split.value==="retest" ? "Đã kiểm tra lại cùng 200 kho sau khi điều chỉnh cách xuất xe gần kệ dễ cháy. Kết quả này không còn độc lập."
         : "Các kho đã dùng để chỉnh thuật toán được tính một lần mỗi chế độ. Tách riêng 400 kho chỉ dùng để kiểm tra an toàn. Chọn nhóm 200 kho mới để xem kết quả độc lập.";
     }
+    if(id==="east"){
+      byId("eastStudy").textContent={
+        fresh:"Kho 963000–963119. Mỗi khoảng cách có 20 kho mới, mỗi kho chạy hai chế độ. Chọn mã kho để so sánh từng nhịp với 5AB.",
+        fourth:"Kho 953000–953119. Giới hạn thời gian với chuyến dài ngay từ khi xuất phát. Xe ở kho 953069 mất hàng khi kệ bùng cháy.",
+        parallel:"Cùng 120 kho lần bốn. Chỉ giới hạn chuyến dài từ nhịp 8. Kho 953069 vẫn mất một xe. Bản cuối kiểm tra cả ô phục vụ cạnh vùng cháy.",
+        strict:"Giới hạn chuyến dài ngay từ nhịp đầu. Ở 933094, xe đổi sang đơn phía tây rồi mất lối về.",
+        flex:"Cùng 1.320 kho với phương án chặn từ đầu. Xe kiểm tra chuyến từ 24 bước sau 8 nhịp và kiểm tra đơn kéo dài từ nhịp 12.",
+        third:"Kho 943000–943119. Ba lượt mất xe khi lửa cắt lối phía đông, gồm hai lượt 5AC.15 cũng mất xe. Các lỗi này dẫn tới việc kiểm tra chung trước khi nhận đơn.",
+        limited:"Chạy lại 1.200 kho với bộ lọc theo vị trí kệ. Nhóm này gồm 960 kho ban đầu và hai đợt kiểm tra đầu tiên.",
+        first:"Kho 923000–923119. Kho 923022 mất một xe sau khi đổi đơn ở nhịp 6. Từ lúc phát hiện lỗi, nhóm này được dùng để sửa thuật toán.",
+        retest:"Cùng 120 kho lần đầu. Đội kiểm tra thời gian qua lối phía đông trước khi đổi đơn xuống phía nam.",
+        second:"Kho 933000–933119. Kết quả dùng quy tắc kiểm tra mọi lối hẹp, trước khi giới hạn theo vị trí cụm kệ.",
+        broad:"Kiểm tra mọi lối hẹp giúp sửa sự cố ở kho 923022 nhưng dẫn tới hai lần cháy ở kho 820152 và 894013.",
+        matched:"Cùng 960 kho ban đầu để so sánh trực tiếp với bản thử. Chỉ kiểm tra thêm đơn qua lối hẹp khi có kệ gần lối bắc và nguy cơ kích hoạt sớm.",
+        release:"Dùng vị trí đám cháy và kệ lúc báo động để chọn cách xuất xe. Nhóm này đã được dùng để sửa luật.",
+        pilot:"Khi mở lối phía đông mà chưa phân loại góc hẹp, đội mất bốn xe ở ba kho 892071, 894031 và 894108. Chọn nhóm sau sửa để đối chiếu."
+      }[split.value];
+    }
     if(id==="dock"){
       byId("dockStudy").textContent={
         fresh:"Kho 913000–913119. Mỗi khoảng cách có 20 kho độc lập. Chọn một kho để xem 5AB và 5AC.15 cùng nhận một danh sách đơn và gặp cùng đám cháy.",
@@ -420,7 +438,7 @@ function startFilteredComparison(id, data, label, prior){
         ? count+" Khi giữ nguyên cách chọn tuyến và chỉ đổi trọng số Double-DQN, chênh lệch là "+diff("delivered")+" điểm giao, "+diff("fills")+" kiện fill, "+diff("empty_returns")+" chuyến rỗng và "+diff("mana_used")+" mana."
         : count+(split.value==="fresh"?" Lần đầu trên 120 kho mới. Ở kho 890096, cả hai bản 5AC mất một xe trong chế độ chỉ lấy.":split.value==="recheck"?" Cùng 120 kho sau khi chặn đơn nối dài qua cụm kệ sát lối phải. Nhóm này đã được dùng để sửa luật.":split.value==="confirm"?" Giữ nguyên luật và trọng số sau sửa, chạy trên 120 kho khác, 20 kho mỗi khoảng cách.":split.value==="all"?" Kết quả sau sửa dùng lại các kho đã biết. Có thêm 400 kho riêng để kiểm tra an toàn. Chọn nhóm 200 kho để phát lại từng ca.":split.value==="pilot"?" Bản thử đầu có thể lặp lại hai ô khi kệ sắp cháy. Các sự cố vẫn được tính trong điểm.":" Lượt kiểm tra sau khi bỏ quy tắc chọn ô ít nguy hiểm nhất trong từng bước. Nhóm này được giữ riêng để so sánh.");
     }
-    if(["dock","passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
+    if(["east","dock","passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
       const version=id==="horizon"&&split.value==="independent"?"13test":label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
       watch.hidden=id==="horizon" ? !["retest","independent"].includes(split.value) : split.value!==(id==="boundary"||id==="escape"||id==="slack"||id==="balance"?"retest":"fresh");
@@ -464,5 +482,6 @@ startFilteredComparison("balance",balanceData,"5AC.12","5AC.11");
 
 startFilteredComparison("horizon",horizonData,"5AC.13","5AC.12");
 
+startFilteredComparison("east",eastReturnData,"5AC.16","5AC.15");
 startFilteredComparison("dock",returnWindowData,"5AC.15","5AC.14");
 startFilteredComparison("passage",passageData,"5AC.14","5AC.13");
