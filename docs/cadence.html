@@ -61,13 +61,39 @@ const timing=version==="7";
 const crossing=version==="6";
 const current=version==="4";
 const packing=version==="3";
-source.src=outerRun?"clearance-incident.js":clearanceRun?"clearance-runs.js":recallRun?"recovery-incident.js":recoveryRun?"recovery-runs.js":northRun?"launch-incident.js":launchRun?"launch-runs.js":departureRun?"departure-runs.js":reserveRun?"peer-cost-incident.js":peerRun?"peer-cost-runs.js":tourRun?"tour-cost-runs.js":narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
+source.src=version==="25t"?"remaining-east.js":version==="25r"?"remaining-b-runs.js":version==="25"?"remaining-runs.js":outerRun?"clearance-incident.js":clearanceRun?"clearance-runs.js":recallRun?"recovery-incident.js":recoveryRun?"recovery-runs.js":northRun?"launch-incident.js":launchRun?"launch-runs.js":departureRun?"departure-runs.js":reserveRun?"peer-cost-incident.js":peerRun?"peer-cost-runs.js":tourRun?"tour-cost-runs.js":narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
-  player.src="cadence.js?v=18";
+  player.src="cadence.js?v=25t";
   document.body.append(player);
 };
-if(outerRun){
+if(["25","25r","25t"].includes(version)){
+  document.title="COSH · Phát lại 5AC.25";
+  const [chart,report]=document.querySelectorAll("nav a");
+  chart.href="rolling.html?stage=25";
+  chart.textContent="Kết quả 5AC.25";
+  report.href="bao-cao-5ac.pdf#page=104";
+  document.querySelector("main p").textContent="Nhóm B gồm 240 kho từ 1123000 đến 1123239, mỗi khoảng cách có 40 kho. Kho 1113170 thuộc nhóm A, dùng để đối chiếu sự cố trước và sau sửa. Chọn đối chứng để so sánh với 5AC.25R tại cùng thời điểm.";
+  const label=document.createElement("label");
+  label.innerHTML='Đối chứng <select id="reference"></select>';
+  document.getElementById("seed").parentElement.after(label);
+  document.body.dataset.seed="1123000";
+  if(version==="25t"){
+    report.href="bao-cao-5ac.pdf#page=108";
+    document.querySelector("main p").textContent="Lửa cách cửa 13 ô. Kho 1133064 gặp sự cố khi chỉ lấy, kho 1133166 gặp sự cố khi lấy và fill. Chọn 5AC.25S bên trái để xem kết quả trước khi kiểm tra lại lối đông.";
+    document.body.dataset.seed="1133064";
+    const links=document.querySelectorAll("small a");
+    links[0].href="?version=25t&ref=5AC.25S&seed=1133064&mode=pick&tick=18";
+    links[0].textContent="Kho 1133064 · Chỉ lấy";
+    links[1].href="?version=25t&ref=5AC.25S&seed=1133166&mode=mixed&tick=14";
+    links[1].textContent="Kho 1133166 · Lấy và fill";
+  }
+  if(version==="25"){
+    report.href="bao-cao-5ac.pdf#page=106";
+    document.querySelector("main p").textContent="Nhóm C gồm 240 kho từ 1133000 đến 1133239. Hai kho 1113170 và 1123068 dùng để kiểm tra lỗi cũ. Chọn đối chứng để so sánh với 5AC.25S tại cùng thời điểm.";
+    document.body.dataset.seed="1133000";
+  }
+}else if(outerRun){
   document.title="COSH · 5AC.22 vòng qua đầu kệ";
   const [chart,report]=document.querySelectorAll("nav a");
   chart.href="charts.html#vong-dau-ke";

@@ -1,0 +1,13 @@
+metric,control,delta,low,high,more,less,tie,cohort,name
+delivered,5O,592.0,-1102.12,2316.1,81,87,72,fresh,5AC.25
+fills,5S,15.0,-9.0,38.0,53,42,145,fresh,5AC.25
+mana_used,5AB,279.5,-1494.51,2107.2,120,119,1,fresh,5AC.25
+empty_returns,5AB,-69.0,-95.0,-43.0,28,79,133,fresh,5AC.25
+delivered,5O,-1086.0,-2816.02,541.0,74,85,81,blind,5AC.25R
+fills,5S,-3.0,-30.0,24.0,57,56,127,blind,5AC.25R
+mana_used,5AB,-551.0,-2281.04,1243.6,123,114,3,blind,5AC.25R
+empty_returns,5AB,-46.0,-69.0,-23.0,30,69,141,blind,5AC.25R
+delivered,5O,-261.0,-1952.0,1448.02,82,91,67,final,5AC.25S
+fills,5S,10.0,-12.0,31.0,54,43,143,final,5AC.25S
+mana_used,5AB,194.0,-1459.11,1874.1,112,124,4,final,5AC.25S
+empty_returns,5AB,-51.0,-75.0,-28.0,23,63,154,final,5AC.25S

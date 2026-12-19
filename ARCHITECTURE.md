@@ -1035,3 +1035,34 @@ Lệnh đầu huấn luyện lại các mạng. Có thể bỏ qua khi dùng tr�
 5AC.24R giữ trọng số sau huấn luyện. Khi xe đã chở hàng và nhận việc phía nam từ tick 12, kiểm tra bổ sung nếu khoảng cách BFS từ điểm phục vụ về cửa ít nhất 24 bước và ngắn hơn đường hiện tại tối đa hai bước. Ước lượng thời gian qua phía đông và kệ dễ cháy, giữ thêm ba tick cho chặng qua kệ. Bộ định giá cũng thay đổi ưu tiên fill và loại một số đơn đắt. Vì có nhiều thay đổi đồng thời, không thể quy toàn bộ chênh lệch cho riêng bộ kiểm tra lửa.
 
 Chạy `python -m pytest -q -p no:cacheprovider tests/test_tour_value_p5ac.py` để kiểm tra khởi tạo, dữ liệu, trọng số và hai ca hồi quy 1103062, 1083120.
+
+<a id="remaining-5ac"></a>
+## 5AC.25 · Xuất xe, chuyển việc và đường về
+
+Chạy từ thư mục gốc với ba tệp trọng số `tour_value_*.npz` và dữ liệu 5AC.24 trong repo. Mỗi lệnh ghi đè bảng kết quả tương ứng. Để chỉ dựng lại dashboard, dùng hai lệnh cuối trước phần kiểm thử.
+
+```bash
+python -m experiments.remaining_p5ac
+python -m experiments.publish_remaining_p5ac
+python -m experiments.north_remaining_p5ac
+python -m experiments.verify_remaining_p5ac
+python -m experiments.monitor_remaining_p5ac
+python -m experiments.final_remaining_p5ac
+python -m experiments.east_remaining_p5ac
+python -c "from experiments.east_remaining_p5ac import publish; publish()"
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider tests/test_remaining_p5ac.py
+```
+
+| Kho | Mã nhóm | Vai trò |
+| --- | --- | --- |
+| 960 kho của 5AC.24 | dev | Phát triển, gồm 240 kho thăm dò và 720 kho chạy lại |
+| 1113000–1113239 | fresh | Nhóm A kiểm tra 5AC.25 |
+| 1123000–1123239 | blind | Nhóm B kiểm tra 5AC.25R |
+| 1133000–1133239 | final | Nhóm C kiểm tra 5AC.25S |
+
+Mỗi kho có hai chế độ. Đối chiếu cùng kho và chế độ, kiểm tra số đợt bùng, số kích hoạt dây chuyền, khoảng cách và sổ năng lượng. Khoảng 95% lấy từ 5.000 lần lấy mẫu lại theo kho trong từng khoảng cách, giữ hai chế độ và các bản cùng kho đi chung. Tệp `p5ac_remaining_intervals.csv` chỉ tính cho bản được kiểm tra độc lập của từng nhóm.
+
+- `remaining_trip.py` điều chỉnh điểm Double-DQN theo mana đi thêm, xác suất về rỗng, giá trị hàng ghép và chi phí mà xe khác tiết kiệm được. Xe xem xét lại đơn gần hoàn tất dựa trên lửa hiện tại.
+- Bản R dự phòng lối bắc và siết ngưỡng chuyến fill lẻ. Bản S giữ dự phòng này, trở về ngưỡng fill ban đầu và theo dõi tốc độ lửa tiến gần kệ. Bản T kiểm tra lối đông cả khi xe đã xuất phát.
+- Bản T chỉ có đánh giá hồi quy trên 1.680 kho. Dashboard cộng các nhóm rời nhau cho những bản chạy đủ cả bốn nhóm. Phát lại B và C có toàn bộ 240 kho mỗi nhóm, kèm ca hồi quy. Phát lại T chỉ có hai ca lối đông. Trang mô phỏng chính giữ 5AC.22.

@@ -502,3 +502,10 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Huấn luyện 512 lượt, kiểm tra bốn lần trên 64 kho riêng. Chọn trọng số ở lượt 256. Trên 240 kho đã biết, cùng quy tắc, sau học giảm 609 mana, một chuyến rỗng, 274 điểm giao và một kiện fill.
 - Trên 960 kho phát triển, 5AC.24 giao 92.391 điểm nhưng có hai xe cháy. Bản sửa 5AC.24R giao 90.315 điểm và fill 2.600 kiện. Cả 3.641 chuyến về cửa. So với 5AB, giao tăng 29.441 điểm, fill tăng 106 kiện, giảm 145 chuyến rỗng và tăng 4.779,5 mana.
 - Thêm [dashboard](docs/rolling.html?stage=24), [bảng số liệu](results/p5ac_tour_value_panel.csv) và trang 102–103 của báo cáo. Chưa vượt đồng thời các mốc và chưa xác thực bản sửa trên kho mới.
+
+## 5AC.25 · Kiểm tra ba nhóm kho mới và chạy lại bốn sự cố
+
+- Định giá lại chuyến đơn và cơ hội chuyển việc trên cùng trọng số Double-DQN của 5AC.24. Kiểm tra độc lập 240 kho cho mỗi bản 5AC.25, 5AC.25R và 5AC.25S. Số xe cháy lần lượt là 1, 1 và 2. Lưu cả lượt thất bại và khoảng bất định của bốn chỉ số.
+- Phân tích kho 1113170, 1123068, 1133064 và 1133166. Bổ sung dự phòng lối bắc, cảnh báo kệ bùng nhanh và kiểm tra lối đông trong khi làm việc.
+- 5AC.25T về cửa 6.244/6.244 chuyến, không cháy, không cạn pin và không xung đột trên 3.360 lượt chạy lại. So với 5AB, giảm 377 chuyến rỗng, tiết kiệm 2.276 mana. Fill hơn 5S 40 kiện, giao kém 5O 7.136 điểm. Chưa có kiểm tra độc lập cho bản T.
+- [Dashboard](docs/rolling.html?stage=25) và [báo cáo trang 104–108](docs/bao-cao-5ac.pdf#page=104) tách từng lần đánh giá. Giữ 5AC.22 làm bản mô phỏng chính.

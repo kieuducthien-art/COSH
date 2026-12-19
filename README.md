@@ -4,7 +4,23 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.24 · Định giá đơn ghép trên đường về** · [Dashboard](https://kieuducthien-art.github.io/COSH/rolling.html?stage=24) · [Báo cáo 103 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=102) · [Số liệu](results/p5ac_tour_value_panel.csv) · [Tái lập](ARCHITECTURE.md#tour-value-5ac)
+**5AC.25 · Chi phí chuyển việc và dự phòng lối về** · [Dashboard](https://kieuducthien-art.github.io/COSH/rolling.html?stage=25) · [Báo cáo PDF 108 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Dữ liệu](results/p5ac_remaining_panel.csv) · [Tái lập](ARCHITECTURE.md#remaining-5ac)
+
+Bốn bản dùng lại ba mạng Double-DQN đã huấn luyện ở 5AC.24. Mỗi kho có ba xe, năm người đi bộ và lửa cách cửa 13–18 ô. Mỗi xe có 200 mana. Nhịp tăng tốc đi hai ô tốn 2 mana, mỗi góc 90° tốn thêm 0,5. Lửa trong bán kính Manhattan 1 kích hoạt hàng dễ cháy, gây cháy trong bán kính 2 và có thể kích hoạt kệ kế tiếp.
+
+| Chạy lại 1.680 kho × 2 chế độ | Điểm giao | Kiện fill | Về rỗng | Mana | Xe cháy | Pin về 0 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5O | 153.996 | 4.586 | 2.113 | 359.339,5 | 525 | 6 |
+| 5S | 123.664 | 4.471 | 2.109 | 300.113,5 | 371 | 0 |
+| 5AB | 104.369 | 4.339 | 851 | 231.976 | 169 | 2 |
+| 5AC.25S | 150.086 | 4.511 | 471 | 230.775 | 2 | 0 |
+| 5AC.25T | 146.860 | 4.511 | 474 | 229.700 | 0 | 0 |
+
+5AC.25T giao ít hơn 5O 7.136 điểm, vượt 5S 40 kiện fill và tiết kiệm 2.276 mana so với 5AB. Cả 6.244 chuyến về cửa, 661/732 lượt chuyển việc thành công. Bản T chỉ chạy trên các kho đã biết. Kết quả kiểm tra độc lập trước sửa ở trang 105–107 và kết quả chạy lại ở trang 108.
+
+Xem các ca [lấy thêm đơn ở lối bắc](https://kieuducthien-art.github.io/COSH/cadence.html?version=25r&ref=5AC.25&seed=1113170&tick=21), [ba kệ bùng](https://kieuducthien-art.github.io/COSH/cadence.html?version=25&ref=5AC.25R&seed=1123068&mode=pick&tick=6) và [lối đông thu hẹp](https://kieuducthien-art.github.io/COSH/cadence.html?version=25t&ref=5AC.25S&seed=1133064&mode=pick&tick=18).
+
+**5AC.24 · Định giá đơn ghép trên đường về** · [Dashboard](https://kieuducthien-art.github.io/COSH/rolling.html?stage=24) · [Báo cáo 108 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=102) · [Số liệu](results/p5ac_tour_value_panel.csv) · [Tái lập](ARCHITECTURE.md#tour-value-5ac)
 
 Huấn luyện tiếp ba mạng Double-DQN trên 512 kho, chọn trọng số ở lượt 256 bằng 64 kho riêng. Trên 960 kho phát triển khác, mỗi kho chạy hai chế độ, bản 5AC.24 vượt 5O 1.457 điểm giao nhưng có hai xe cháy. Bản 5AC.24R kiểm tra thời gian qua lối đông trước khi cho xe đã có hàng đi xa hơn và điều chỉnh cách chọn đơn. Các bản thử dùng cùng lịch lửa, kệ dễ cháy và người đi bộ với các mốc. Chưa đánh giá độc lập sau sửa.
 
@@ -18,7 +34,7 @@ Huấn luyện tiếp ba mạng Double-DQN trên 512 kho, chọn trọng số �
 
 Ở 5AC.24R, **3.641/3.641 chuyến về cửa**, 396/428 lượt chuyển giao hoàn tất, 1.218 lần đổi đường tránh người và 0 xung đột. Fill cao hơn 5S 29 kiện và số chuyến rỗng ít hơn 5AB 145 chuyến. Giao thấp hơn 5O 619 điểm, mana cao hơn 5AB 4.779,5. Phát lại mặc định vẫn dùng 5AC.22.
 
-**5AC.23 · Thử nghiệm thời hạn về cửa** · [Dashboard theo khoảng cách và chế độ](https://kieuducthien-art.github.io/COSH/rolling.html) · [Báo cáo 103 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=100) · [Dữ liệu](results/p5ac_rolling_comparison.csv) · [Tái lập](ARCHITECTURE.md#rolling-5ac)
+**5AC.23 · Thử nghiệm thời hạn về cửa** · [Dashboard theo khoảng cách và chế độ](https://kieuducthien-art.github.io/COSH/rolling.html) · [Báo cáo 108 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=100) · [Dữ liệu](results/p5ac_rolling_comparison.csv) · [Tái lập](ARCHITECTURE.md#rolling-5ac)
 
 Bốn phương án dùng lại trọng số Double-DQN của 5AC.22, thay cách kiểm tra đường về và định giá đơn. Trên **960 kho đã biết, mỗi kho chạy hai chế độ**, phương án dự phòng lối đông hoàn tất 406/439 lượt chuyển giao. Cả 3.652 chuyến đều về cửa. Ghi nhận 1.239 lần đổi đường tránh người, không có xung đột, xe cháy hoặc cạn pin.
 
@@ -32,7 +48,7 @@ Bốn phương án dùng lại trọng số Double-DQN của 5AC.22, thay cách 
 
 **Đã vượt 5S 14 kiện fill và giảm 135 chuyến rỗng so với 5AB.** Giá trị giao còn thấp hơn 5O 4.034 điểm và mana cao hơn 5AB 1.393,5. Riêng nhóm 18 ô hụt 4.406 điểm so với 5O. Kết quả có tính cả ca lỗi và chỉ dùng để phát triển. Bản phát lại mặc định vẫn là 5AC.22.
 
-**5AC.22 · Xuất xe, chuyển đơn và đi vòng qua đầu kệ** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#vong-dau-ke) · [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=22) · [Báo cáo PDF 103 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#clearance-5ac)
+**5AC.22 · Xuất xe, chuyển đơn và đi vòng qua đầu kệ** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#vong-dau-ke) · [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=22) · [Báo cáo PDF 108 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#clearance-5ac)
 
 Huấn luyện lại ba mạng Double-DQN trên 512 ca. Thêm thời điểm qua lối hẹp và lợi ích giao việc cho xe khác vào đầu vào mạng phân công. Khi đường về đi sát lửa, xe có thể lùi một ô để vòng qua đầu kệ. [Xem R1 giữ được kiện 27 điểm](https://kieuducthien-art.github.io/COSH/cadence.html?version=outer&tick=20).
 

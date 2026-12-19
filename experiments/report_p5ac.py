@@ -396,7 +396,7 @@ page(
 <h2>Hai mục tiêu riêng</h2>
 <p>So với 5O, chênh lệch giao là {delta22("5O", "delivered")} điểm. So với 5S, chênh lệch fill là {delta22("5S", "fills")} kiện. Mỗi mục tiêu cần hiệu số dương. Điểm tổng hợp không thay thế hai phép so sánh này.</p>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–14 trình bày bài toán, chi phí, thuật toán và học liên kết. Trang 15–95 ghi lại các đợt 2–21. Trang 96–99 phân tích huấn luyện, sự cố ở đầu kệ, hiệu quả và độ bất định của 5AC.22. Trang 100–101 so sánh bốn phương án 5AC.23. Xem huấn luyện và kết quả 5AC.24 ở trang 102–103.</p>
+<p>Trang 2–14 trình bày bài toán, chi phí, thuật toán và học liên kết. Trang 15–95 ghi lại các đợt 2–21. Trang 96–99 phân tích huấn luyện, sự cố ở đầu kệ, hiệu quả và độ bất định của 5AC.22. Trang 100–101 so sánh bốn phương án 5AC.23. Trang 102–103 trình bày 5AC.24. Trang 104–108 phân tích 5AC.25 và bản sửa lối đông.</p>
 <p><a href="{BASE}charts.html#vong-dau-ke">Dashboard 5AC.22</a> · <a href="{BASE}cadence.html?version=22">So sánh cùng nhịp</a> · {link("results/p5ac_clearance_comparison.csv", "Bảng số liệu")}</p>""",
 )
 page(
@@ -2565,6 +2565,167 @@ page(
 <aside>So với 5AB, đội giảm {num(d24.loc["5AB", "empty_returns"] - r24.empty_returns)} chuyến rỗng nhưng dùng thêm {num(r24.mana_used - d24.loc["5AB", "mana_used"])} mana. Fill vượt 5S {num(r24.fills - d24.loc["5S", "fills"])} kiện. Giao còn kém 5O {num(d24.loc["5O", "delivered"] - r24.delivered)} điểm.</aside>
 <p class="fine"><a href="{BASE}rolling.html?stage=24">Dashboard</a> · {link("results/p5ac_tour_value_panel.csv", "Bảng đối chiếu")} · {link("experiments/train_tour_value_p5ac.py", "Huấn luyện")}</p>""",
 )
+lab25 = ac("remaining_panel")
+bound25 = ac("remaining_intervals")
+
+
+def roll25(cohort, mode="both", distance="all"):
+    return lab25[
+        (lab25["mode"] == mode) & (lab25.distance == str(distance)) & (lab25.cohort == cohort)
+    ].set_index("name")
+
+
+def rows25(cohort, names):
+    block = roll25(cohort)
+    return [[n, *block.loc[n, keys23]] for n in names]
+
+
+def delta25(cohort, name, mode="both", distance="all"):
+    block = roll25(cohort, mode, distance)
+    row = block.loc[name]
+    return [
+        signed22(row[k] - block.loc[ref, k])
+        for k, ref in [
+            ("delivered", "5O"),
+            ("fills", "5S"),
+            ("empty_returns", "5AB"),
+            ("mana_used", "5AB"),
+        ]
+    ] + [row.burned, row.zero]
+
+
+names25 = ["5O", "5S", "5AB", "5AC.24R", "5AC.25", "5AC.25R", "5AC.25S"]
+fields25 = "Bản|Giao|Fill|Rỗng|Mana|Cháy|Pin 0|Tổng"
+diff25 = "Nhóm|Δ giao · 5O|Δ fill · 5S|Δ rỗng · 5AB|Δ mana · 5AB|Cháy|Pin 0"
+
+page(
+    "5AC.25 · 1/4",
+    "Khi nào nên nhường việc cho xe khác?",
+    f"""
+<p class="lead">Lấy thêm hàng có thể tăng điểm giao nhưng khiến xe lỡ thời điểm qua lối hẹp. Ba biến thể dùng cùng trọng số Double-DQN ở lượt 256 của 5AC.24. Khác biệt đến từ cách định giá và kiểm tra đường về sau khi mạng chấm điểm.</p>
+<h2>Từ dự báo đến quyết định</h2>
+<p><b>Ở cửa.</b> Gọi c là mana ước tính phải chi thêm so với về thẳng, p là xác suất về rỗng do mô hình ước tính và d là quãng đi thêm quy ra mana của các đơn sau. Với điểm fill đã được ưu tiên hơn chờ, 5AC.25 cộng 2,1 × (33 − c) − 32p − 0,5 × max(0, d − 7) vào điểm chọn, giữ trên mức chờ. Xe bỏ chuyến fill lẻ nếu c ≥ 39 và p &gt; 12%. Khi chỉ lấy, xe ưu tiên đơn đầu đủ giá trị gần cửa và hạn chế chuyến dài thiếu hàng ghép.</p>
+<p><b>Trên đường.</b> Nếu đồng đội sắp rảnh có thể tiết kiệm hơn 4,8 mana và còn đủ thời gian, điểm nhận của xe hiện tại giảm 8, hoặc giảm 18 ở chế độ hỗn hợp khi c &gt; 14. Chuyển giao là đổi xe phụ trách đơn chưa lấy. Chỉ tính thành công khi xe nhận đã giao được hàng.</p>
+<p><b>Sát kệ.</b> Trước khi hủy đơn còn tối đa sáu nhịp đến lúc phục vụ xong, kiểm tra cả lối về. Với mỗi ô cách lửa f và cách cụm kệ dễ cháy s, khi lửa cách kệ g, so thời gian đi tới ô đó với min(4,2 × (f − 1), 3,4 × (g − 1) + 3,7 × max(0, s − 3)). Đây là dự báo từ quan sát hiện tại. Lửa vẫn lan ngẫu nhiên.</p>
+<h2>960 kho phát triển · 1.920 lượt mỗi bản</h2>
+{table(fields25, rows25("dev", names25))}
+<aside>Δ dương có lợi cho giao và fill. Δ âm có lợi cho lượt về rỗng và mana. Không gộp nhóm phát triển với kiểm tra độc lập để tuyên bố vượt mốc.</aside>
+<p class="fine">{link("src/planners/rl_dqn/remaining_trip.py", "Mã định giá")} · {link("results/p5ac_remaining_dev.csv", "Chi tiết từng lượt")} · <a href="{BASE}rolling.html?stage=25">Dashboard</a></p>""",
+)
+
+page(
+    "5AC.25 · 2/4",
+    "Hai cách mất đường về",
+    f"""
+<p class="lead">Nhóm A kiểm tra 5AC.25 trước sửa, nhóm B kiểm tra 5AC.25R. Mỗi nhóm có 240 kho mới ở thời điểm kiểm tra. Những lần chạy lại chỉ dùng để đo tác động của bản sửa trên các ca đã biết.</p>
+<h2>A · Nhận thêm đơn khi đang có hàng</h2>
+<p>Kho 1113170, lửa cách cửa 15 ô. Xe thứ hai đã lấy hàng trị giá 23 điểm ở nhịp 21. Xe nhận thêm việc ở phía tây, phải chờ và nhường người, rồi quay về ở nhịp 33. Lửa cắt lối ở hàng 0, cột 113 tại nhịp 48. Xe cháy ở nhịp 83. Bản 5AC.25R dự phòng thêm bốn nhịp trước khi nhận việc xa hơn qua lối bắc. Xe từ chối việc ở nhịp 21. Đội giao 125 thay vì 102 điểm và tiêu hao 134 thay vì 202 mana. Bản R còn hạ ngưỡng dừng chuyến fill lẻ xuống 38 mana và rủi ro trên 7%.</p>
+{table(fields25, rows25("fresh", names25))}
+<h2>B · Lửa bùng sau khi nâng hàng</h2>
+<p>Kho 1123068, lửa cách cửa 13 ô. Xe lấy hàng ở nhịp 15, ba kệ bùng ở nhịp 16 và xe cháy ở nhịp 61. Bản 5AC.25S dùng lại ngưỡng fill của 5AC.25, giữ dự phòng lối bắc và kiểm tra tốc độ tiến của lửa mỗi nhịp. Khi lửa đã tiến ít nhất ba ô với tốc độ trung bình ít nhất một ô mỗi ba nhịp, còn cách kệ tối đa năm ô, xe kiểm tra xem có qua được lối hẹp trước khi kệ bùng, kể cả hai nhịp nhường đường. Xe về rỗng với 181 mana.</p>
+{table(fields25, rows25("blind", [n for n in names25 if n != "5AC.24R"]))}
+<p class="fine"><a href="{BASE}cadence.html?version=25r&amp;ref=5AC.25&amp;seed=1113170&amp;tick=21">Xem nhịp 21 ở nhóm A</a> · <a href="{BASE}cadence.html?version=25&amp;ref=5AC.25R&amp;seed=1123068&amp;mode=pick&amp;tick=6">Xem nhịp 6 ở nhóm B</a></p>""",
+)
+
+r25 = roll25("final").loc["5AC.25S"]
+h25 = roll25("final").loc["5AB"]
+
+
+def split25():
+    out = []
+    for g in range(13, 19):
+        row = roll25("final", distance=g).loc["5AC.25S"]
+        diff = delta25("final", "5AC.25S", distance=g)
+        out.append([g, row.delivered, diff[0], row.fills, diff[1], diff[2], diff[3], row.burned])
+    return out
+
+
+page(
+    "5AC.25 · 3/4",
+    "Nhóm C · Kiểm tra độc lập sau sửa",
+    f"""
+<p class="lead">Giữ nguyên 5AC.25S khi chạy 240 kho từ 1133000 đến 1133239. Mỗi khoảng cách có 40 kho. Mỗi kho chạy cả hai chế độ, mỗi chế độ có năm phương án, tức 2.400 lượt mô phỏng. Các nhóm dùng chung luật lửa dây chuyền và người di chuyển. Chỉ dòng 5AC có tăng tốc.</p>
+{table(fields25, rows25("final", ["5O", "5S", "5AB", "5AC.25R", "5AC.25S"]))}
+<h2>5AC.25S so với 5AB</h2>
+<p>Điểm giao chênh {signed22(r25.delivered - h25.delivered)}, số kiện fill chênh {signed22(r25.fills - h25.fills)}, số chuyến về rỗng chênh {signed22(r25.empty_returns - h25.empty_returns)}, tiêu hao chênh {signed22(r25.mana_used - h25.mana_used)} mana. Điểm tổng chênh {signed22(r25.total - h25.total)}.</p>
+<p>Đội hoàn tất {num(r25.fulfilled)}/{num(r25.transfers)} lượt chuyển việc và về cửa {num(r25.returns)}/{num(r25.departures)} chuyến. Có {num(r25.reroutes)} lần đổi đường tránh người, {num(r25.conflicts + r25.midpoint_conflicts + r25.swaps)} xung đột được ghi nhận, {num(r25.burned)} xe cháy và {num(r25.zero)} xe chạm 0 mana. Tổng mana bao gồm {num(r25.turn_cost)} mana khi xoay và {num(r25.boosts)} mana cho bước thứ hai lúc tăng tốc.</p>
+<h2>Khoảng cách ban đầu từ lửa đến cửa · 80 lượt mỗi dòng</h2>
+{table("Ô|Giao|Δ 5O|Fill|Δ 5S|Δ rỗng 5AB|Δ mana 5AB|Cháy", split25())}
+<h2>Chênh lệch theo chế độ</h2>
+{table(diff25, [[label, *delta25("final", "5AC.25S", mode)] for mode, label in [("pick", "Chỉ lấy"), ("mixed", "Lấy + fill"), ("both", "Cả hai")]])}
+<p class="fine">Chế độ chỉ lấy không có đơn fill. <a href="{BASE}cadence.html?version=25">Phát lại nhóm C</a> · {link("results/p5ac_remaining_final.csv", "Số liệu theo kho")}</p>""",
+)
+
+
+def uncertainty25():
+    titles = {"delivered": "Giao", "fills": "Fill", "mana_used": "Mana", "empty_returns": "Về rỗng"}
+    return [
+        [
+            titles[r.metric],
+            r.control,
+            signed22(r.delta),
+            signed22(r.low),
+            signed22(r.high),
+            r.more,
+            r.less,
+            r.tie,
+        ]
+        for r in bound25[bound25.cohort == "final"].itertuples()
+    ]
+
+
+page(
+    "5AC.25 · 4/4",
+    "Kết quả thay đổi thế nào giữa các kho?",
+    f"""
+<p class="lead">Ba lần đánh giá độc lập dùng ba bản khác nhau. Các kết quả ở nhóm A và B đã ảnh hưởng đến cách thiết kế bản tiếp theo. Chỉ nhóm C dùng để đánh giá độc lập bản 5AC.25S.</p>
+<h2>Đúng phiên bản tại mỗi lần kiểm tra</h2>
+{table(diff25, [[label, *delta25(cohort, k)] for label, cohort, k in [("A · 25", "fresh", "5AC.25"), ("B · 25R", "blind", "5AC.25R"), ("C · 25S", "final", "5AC.25S")]])}
+<h2>Khoảng 95% cho tổng chênh lệch ở nhóm C</h2>
+<p>Mỗi lần lấy mẫu lại chọn có hoàn lại 40 kho ở từng khoảng cách rồi cộng sáu nhóm. Giữ hai chế độ và các phương án cùng kho đi chung. Sau 5.000 lần, lấy phân vị 2,5% và 97,5%. Ba cột cuối đếm số kho mà chỉ số của 5AC.25S lớn hơn, nhỏ hơn hoặc bằng đối chứng. Giá trị thấp hơn có lợi khi xét mana và lượt về rỗng.</p>
+{table("Chỉ số|Mốc|Δ|Cận dưới|Cận trên|Lớn|Nhỏ|Bằng", uncertainty25())}
+<aside>Khoảng chứa 0 cho thấy chưa xác định chắc chiều chênh lệch. Số sự cố đã quan sát chỉ phản ánh các ca mô phỏng. Cần kiểm tra thêm khi mật độ người, tốc độ lan lửa hoặc vị trí cửa thay đổi.</aside>
+<h2>Bước tiếp theo</h2>
+<p>Ưu tiên dự báo thời điểm mất lối về khi nhiều kệ sát nhau. Khi so sánh các cách ghép đơn, ghi riêng chi phí những lần hủy do nhường người và do lửa. Với học liên kết, có thể thử cho từng xe học dự báo thời gian chờ từ quan sát tại chỗ, gộp cập nhật định kỳ và giữ kiểm tra xung đột tại bộ điều phối. Đo lưu lượng truyền, độ trễ và số chuyến rỗng trước khi quyết định mở rộng. Đây là đề xuất chưa triển khai.</p>
+<p class="fine">{link("results/p5ac_remaining_intervals.csv", "Khoảng 95%")} · {link("results/p5ac_remaining_panel.csv", "Bảng theo khoảng cách")} · {link("experiments/monitor_remaining_p5ac.py", "Quy tắc cảnh báo")}</p>""",
+)
+
+
+def east25():
+    rows = []
+    for tag, label in [("dev", "Phát triển"), ("fresh", "A"), ("blind", "B"), ("final", "C")]:
+        r = roll25(tag).loc["5AC.25T"]
+        rows.append(
+            [label, r.runs, r.delivered, r.fills, r.empty_returns, r.mana_used, r.burned, r.zero]
+        )
+    return rows
+
+
+def aggregate25(name):
+    return lab25[(lab25["mode"] == "both") & (lab25.distance == "all") & (lab25.name == name)].sum(
+        numeric_only=True
+    )
+
+
+t25 = aggregate25("5AC.25T")
+g25 = aggregate25("5O")
+f25 = aggregate25("5S")
+m25 = aggregate25("5AB")
+page(
+    "5AC.25T · Kiểm tra hồi quy",
+    "Khi cả hai lối cùng thu hẹp",
+    f"""
+<p class="lead">Trong nhóm C, xe cháy ở hai kho có lửa cách cửa 13 ô. Ở kho 1133064, xe đã lấy hai kiện rồi gặp lửa trên đường về. Ở kho 1133166, xe đi xa sau khi fill. Bản T kiểm tra lại cả đơn đang làm khi lối bắc và lối đông cùng thu hẹp.</p>
+<h2>Điều kiện quay về sớm</h2>
+<p>Từ nhịp 7, nếu lối bắc còn tối đa ba ô, lối đông đã hẹp đi ít nhất hai ô và còn tối đa bảy ô, xe kiểm tra các điểm phục vụ ở phía nam nguồn lửa cách cửa ít nhất 22 bước. Xe cộng dự phòng bốn nhịp vào thời gian đến điểm lấy, nâng hàng và trở lại lối đông. Khi thời gian này vượt 3,2 lần bề rộng lối đông, xe bỏ việc để quay về.</p>
+<h2>1.680 kho đã biết · 3.360 lượt mỗi phương án</h2>
+{table("Nhóm|Lượt|Giao|Fill|Rỗng|Mana|Cháy|Pin 0", east25())}
+{table(diff25, [[title, *delta25(k, "5AC.25T")] for title, k in [("Phát triển", "dev"), ("A", "fresh"), ("B", "blind"), ("C", "final")]])}
+<p>Trên bốn nhóm, 5AC.25T có {num(t25.returns)}/{num(t25.departures)} chuyến về cửa, hoàn tất {num(t25.fulfilled)}/{num(t25.transfers)} lượt chuyển việc, đổi đường tránh người {num(t25.reroutes)} lần. Số xung đột ghi nhận là {num(t25.conflicts + t25.midpoint_conflicts + t25.swaps)}. So với 5AB, giao chênh {signed22(t25.delivered - m25.delivered)} điểm, fill chênh {signed22(t25.fills - m25.fills)} kiện, số chuyến rỗng chênh {signed22(t25.empty_returns - m25.empty_returns)} và năng lượng chênh {signed22(t25.mana_used - m25.mana_used)} mana.</p>
+<aside>So với 5O, giao chênh {signed22(t25.delivered - g25.delivered)} điểm. So với 5S, fill chênh {signed22(t25.fills - f25.fills)} kiện. Bản T giao {num(t25.delivered)} điểm, fill {num(t25.fills)} kiện, có {num(t25.empty_returns)} chuyến rỗng và dùng {num(t25.mana_used)} mana. Bản T chưa qua kiểm tra độc lập. Các mốc này đo hiệu quả trên chính các kho đã dùng để tìm lỗi.</aside>
+<p class="fine"><a href="{BASE}cadence.html?version=25t&amp;ref=5AC.25S&amp;seed=1133064&amp;mode=pick&amp;tick=18">Phát lại hai ca</a> · {link("results/p5ac_remaining_east.csv", "Dữ liệu 5AC.25T")} · <a href="{BASE}rolling.html?stage=25">Dashboard</a></p>""",
+)
+
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e7efef;font:15px/1.52 'Segoe UI',Arial;color:#19394a}section{width:210mm;height:296.7mm;background:white;margin:0 auto 18px;padding:14mm 16mm 18mm;position:relative;break-after:page}
@@ -2579,7 +2740,7 @@ aside{margin:16px 0;padding:12px 16px;background:#ecf7f4;border-left:4px solid #
 .kpi,.split,.bar{display:flex;gap:14px;align-items:center}.kpi{margin:22px 0}.kpi>div{flex:1;background:#123e50;padding:14px;color:white;border-radius:8px}.kpi b{display:block;font-size:29px;color:#91ebcf}
 .bar{margin:10px 0}.bar b{width:54px}.bar strong{width:100px;text-align:right}.bar div{flex:1;background:#e4ecef;border-radius:4px}.bar i{display:block;height:15px;background:#436e8e;border-radius:4px}.bar:has(+aside) i{background:#00846e}
 .diamond{display:grid;grid-template-columns:repeat(7,23px);gap:2px;margin-right:14px}.diamond i{background:#f1f5f6;height:23px;text-align:center;font-weight:bold;font-style:normal}.diamond .d0{background:#9e3022;color:#fff}.diamond .d1{background:#f18335}.diamond .d2{background:#ffda89}
-.fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td,section:nth-child(60) td,section:nth-child(64) td,section:nth-child(68) td,section:nth-child(70) td,section:nth-child(71) td,section:nth-child(72) td,section:nth-child(75) td,section:nth-child(77) td,section:nth-child(78) td,section:nth-child(79) td,section:nth-child(81) td,section:nth-child(82) td,section:nth-child(83) td,section:nth-child(84) td,section:nth-child(85) td,section:nth-child(86) td,section:nth-child(87) td,section:nth-child(88) td,section:nth-child(89) td,section:nth-child(90) td,section:nth-child(91) td,section:nth-child(92) td,section:nth-child(93) td,section:nth-child(94) td,section:nth-child(95) td,section:nth-child(96) td,section:nth-child(97) td,section:nth-child(98) td,section:nth-child(99) td,section:nth-child(100) td,section:nth-child(101) td,section:nth-child(102) td,section:nth-child(103) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
+.fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td,section:nth-child(60) td,section:nth-child(64) td,section:nth-child(68) td,section:nth-child(70) td,section:nth-child(71) td,section:nth-child(72) td,section:nth-child(75) td,section:nth-child(77) td,section:nth-child(78) td,section:nth-child(79) td,section:nth-child(81) td,section:nth-child(82) td,section:nth-child(83) td,section:nth-child(84) td,section:nth-child(85) td,section:nth-child(86) td,section:nth-child(87) td,section:nth-child(88) td,section:nth-child(89) td,section:nth-child(90) td,section:nth-child(91) td,section:nth-child(92) td,section:nth-child(93) td,section:nth-child(94) td,section:nth-child(95) td,section:nth-child(96) td,section:nth-child(97) td,section:nth-child(98) td,section:nth-child(99) td,section:nth-child(100) td,section:nth-child(101) td,section:nth-child(102) td,section:nth-child(103) td,section:nth-child(n+104) td{padding:4px 6px}section:nth-child(n+104) td{padding:2.5px 5px}section:nth-child(n+104) p{margin:8px 0}section:nth-child(9) td:nth-child(2){text-align:left}
 @media print{body{background:white}section{margin:0}*{print-color-adjust:exact}}
 </style><body>"""
     + "".join(pages)
