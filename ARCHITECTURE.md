@@ -939,3 +939,30 @@ python -m experiments.publish_launch_p5ac
 python -m experiments.report_p5ac
 python -m pytest -q -p no:cacheprovider
 ```
+
+<a id="recovery-5ac"></a>
+## 5AC.21 · Mở tuyến, khóa đơn thu hồi và dự phòng lửa chặn cửa
+
+1. Từ trọng số 5AC.20, [đánh giá lại](src/planners/rl_dqn/passage_recovery.py) đơn bị loại. Ước lượng bước đi T(d) = ⌈2d/3⌉. Kiểm tra từng ô trên đường đi và tính ngược thời hạn về qua các đường ngắn theo lớp BFS. Ở cửa, cân nhắc xác suất rỗng và giá trị ghép sau khi trừ chi phí. Khi đang về, xét giá trị đơn mới cộng 35% phần ghép trừ 64% chi phí tăng thêm. Vẫn dùng bộ lọc chuyển việc theo lợi ích ròng.
+2. Trên 2.280 kho đã biết, [siết hạn qua lối bắc và đông](experiments/limit_recovery_p5ac.py), giảm từ 14 xuống 2 xe cháy. [Giữ phân công cũ](experiments/select_recovery_p5ac.py) cho 252 ca chỉ lấy có đơn xa hàng 0–4 cần dự phòng năm nhịp. Chọn từ dữ liệu đã chạy theo hình học đầu ca, không dùng kết quả để chọn bản cho từng kho.
+3. Ở 1033000–1033119, một xe mắc kẹt sau khi chậm ở làn bắc. [Giữ 5AC.20](experiments/detour_recovery_p5ac.py) cho ca chỉ lấy nếu mép đông cách lửa tối đa 6 ô và có việc phía tây ở hàng 0–4, cách cửa 19–33 bước.
+4. Ở 1043000–1043239, cả hai bản 5AC mất xe ở ba ca. Khi lửa cách mép bắc tối đa 7 ô và mép đông tối đa 8 ô, [khóa ngay đơn bị thu hồi](experiments/lock_recovery_p5ac.py) trong cùng nhịp và đến hết ca. Kiểm tra thêm việc nhận đơn phía tây sau khi đã đi.
+5. Ở 1053000–1053239, tám xe cháy trong sáu ca. Với kệ ở hàng 0–6 cách mép đông tối đa 4 ô, [kiểm tra lại hạn đi qua lối đông](experiments/approach_recovery_p5ac.py) theo khoảng cách lửa ban đầu đến kệ gần nhất. Với nguồn lửa cách mép đông tối đa 6 ô, dự phòng ba nhịp khi phải về từ phía tây. Các nhóm phát hiện sự cố đều được giữ trong dữ liệu phát triển. Chỉ chạy lại ca thuộc phạm vi thay đổi.
+6. [Đánh giá độc lập](experiments/publish_recovery_p5ac.py) trên 1063000–1063239, rồi bỏ riêng kiểm tra bổ sung ở bước 5 trên cùng 240 kho. Dashboard có 11 nhóm chồng lặp. Chỉ nhóm độc lập có đầy đủ 2.400 lượt phát lại. Trình phát sự cố sử dụng bản tương ứng từng đợt trước sửa, chính sách điều phối chỉ đọc trạng thái và hình học.
+
+Chạy từ gốc dự án theo thứ tự dưới đây. Nếu đã có các bảng phát triển đi kèm đến bước 5, có thể bắt đầu từ lệnh xuất kết quả độc lập.
+
+```bash
+python -m experiments.passage_recovery_p5ac
+python -m experiments.limit_recovery_p5ac
+python -m experiments.select_recovery_p5ac
+python -c "from experiments.publish_recovery_p5ac import pilot; pilot()"
+python -m experiments.detour_recovery_p5ac
+python -c "from experiments.publish_recovery_p5ac import review; review()"
+python -m experiments.lock_recovery_p5ac
+python -c "from experiments.publish_recovery_p5ac import stress; stress()"
+python -m experiments.approach_recovery_p5ac
+python -m experiments.publish_recovery_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```

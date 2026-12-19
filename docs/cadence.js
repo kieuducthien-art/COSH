@@ -13,8 +13,13 @@ if(reference){
   arms[0]=reference.value;
 }
 // Resolve links from actual outcomes so examples cannot drift when data changes.
+function incidentPick(){
+  const id=el("seed").value;
+  const mode=cadenceRuns.runs[id]?.incidentMode;
+  return mode ? mode==="pick" : ["750183","890096","894031","903034","1013067"].includes(id);
+}
 const isIncident=arms[0].endsWith("-pilot");
-if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17","5AC.18","5AC.19","5AC.20"].includes(arms[1])){
+if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17","5AC.18","5AC.19","5AC.20","5AC.21"].includes(arms[1])){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));
@@ -28,7 +33,7 @@ if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC
 let scene,pair,clock=0,timer=null,w,h;
 for(const seed of Object.keys(cadenceRuns.runs))el("seed").add(new Option(seed,seed));
 el("seed").value=Object.hasOwn(cadenceRuns.runs,params.get("seed"))?params.get("seed"):document.body.dataset.seed||"690082";
-el("mode").value=(params.get("mode")==="pick"|| (isIncident&&!params.has("mode")&&["750183","890096","894031","903034","1013067"].includes(el("seed").value)))?"pick":"mixed";
+el("mode").value=(params.get("mode")==="pick"|| (isIncident&&!params.has("mode")&&incidentPick()))?"pick":"mixed";
 for(const name of arms){
   const box=document.createElement("article");
   const title=isIncident?(name===arms[0]?'Trước sửa':'Sau sửa'):name;
@@ -118,6 +123,23 @@ function seek(t){
 }
 function load(t){
   stop();
+  if(params.get("version")==="recall"){
+    const notes={
+      "894028":"Xe đã lấy kiện 46 điểm ở nhịp 26. Lửa dây chuyền bùng ở nhịp 28, trước khi xe kịp qua làn trên.",
+      "903034":"Sau khi fill và lấy một kiện, R3 nhận thêm đơn ở nhịp 17. Lửa tiến tới lối phía đông khi xe trở về.",
+      "933094":"R2 xuất xe ở nhịp 1. Dù được gọi về ở nhịp 22, xe không kịp qua làn phía bắc.",
+      "1033003":"R1 bị chậm ở hai làn người đi bộ. Xe lấy kiện đầu ở nhịp 29 rồi nhận thêm đơn.",
+      "1043143":"Sau khi fill ở nhịp 11, R1 định lấy thêm hàng phía tây. Đội kiểm tra lại thời gian về cửa trước khi quyết định.",
+      "1043149":"R1 được gọi về ở nhịp 4. R2 nhận lại đúng đơn đó trong cùng nhịp. Sau sửa, đơn bị khóa ngay.",
+      "1053045":"Ba xe cùng về qua lối đông. Lửa từ kệ bùng ở nhịp 24 và chặn cả ba xe.",
+      "1053061":"R2 đi xa về phía tây khi lửa sát mép đông. Lối về bị chặn sau khi xe lấy được hàng.",
+      "1053114":"Kệ bùng ở nhịp 9. R2 quay về ngay nhưng không kịp qua lối đông.",
+      "1053132":"Cụm kệ sát cửa bùng ở nhịp 13, ngay khi R1 qua làn phía bắc."
+    };
+    const id=el("seed").value, mode=cadenceRuns.runs[id].incidentMode;
+    document.querySelector("main p").textContent=(el("mode").value===mode ? notes[id] :
+      "Để xem sự cố, chọn "+(mode==="pick"?"Chỉ lấy.":"Lấy + fill."))+" Bên trái là bản thử gặp sự cố. Bên phải là bản sau sửa.";
+  }
   if(params.get("version")==="north"){
     const id=el("seed").value;
     const notes={
@@ -173,7 +195,7 @@ el("clock").oninput=e=>{stop();seek(Number(e.target.value));};
 el("next").onclick=()=>{stop();seek(clock+1);};
 el("mode").onchange=()=>load(0);
 el("seed").onchange=()=>{
-  if(isIncident)el("mode").value=["750183","890096","894031","903034","1013067"].includes(el("seed").value)?"pick":"mixed";
+  if(isIncident)el("mode").value=incidentPick()?"pick":"mixed";
   load(0);
 };
 if(reference){

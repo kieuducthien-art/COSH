@@ -45,7 +45,7 @@ const version=new URLSearchParams(location.search).get("version");
 const source=document.createElement("script");
 const incident=version==="incident";
 const narrowRun=version==="narrow";
-const northRun=version==="north", launchRun=version==="20", departureRun=launchRun||version==="19", peerRun=departureRun||version==="18", reserveRun=version==="reserve";
+const recallRun=version==="recall", recoveryRun=version==="21", northRun=version==="north", launchRun=recoveryRun||version==="20", departureRun=launchRun||version==="19", peerRun=departureRun||version==="18", reserveRun=version==="reserve";
 const tourRun=peerRun||version==="17", eastRun=tourRun||version==="16", dockRun=eastRun||version==="15", passageRun=dockRun||version==="14", aisleRun=version==="aisle";
 const heldOut=version==="13test";
 const horizonRun=version==="13"||heldOut;
@@ -61,13 +61,26 @@ const timing=version==="7";
 const crossing=version==="6";
 const current=version==="4";
 const packing=version==="3";
-source.src=northRun?"launch-incident.js":launchRun?"launch-runs.js":departureRun?"departure-runs.js":reserveRun?"peer-cost-incident.js":peerRun?"peer-cost-runs.js":tourRun?"tour-cost-runs.js":narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
+source.src=recallRun?"recovery-incident.js":recoveryRun?"recovery-runs.js":northRun?"launch-incident.js":launchRun?"launch-runs.js":departureRun?"departure-runs.js":reserveRun?"peer-cost-incident.js":peerRun?"peer-cost-runs.js":tourRun?"tour-cost-runs.js":narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
   player.src="cadence.js?v=18";
   document.body.append(player);
 };
-if(northRun){
+if(recallRun){
+  document.title="COSH · 5AC.21 trước và sau sửa";
+  const [chart,report]=document.querySelectorAll("nav a");
+  chart.href="charts.html#thu-hoi-don";
+  chart.textContent="Kết quả 5AC.21";
+  report.href="bao-cao-5ac.pdf#page=93";
+  const [a,b]=document.querySelectorAll("small a");
+  a.href="?version=recall&seed=1043149&tick=4";
+  a.textContent="Chuyển việc sau thu hồi";
+  b.href="?version=recall&seed=1053045&tick=24";
+  b.textContent="Lửa chặn ba xe";
+  document.body.dataset.seed="1043149";
+  document.body.dataset.tick="4";
+}else if(northRun){
   document.title="COSH · 5AC.20 trước và sau khi kiểm tra lối bắc";
   document.querySelector("nav a").href="charts.html#xuat-xe-ghep-don";
   document.querySelector("nav a").textContent="Kết quả 5AC.20";
@@ -169,14 +182,14 @@ if(northRun){
   const label=horizonRun?"5AC.13":"5AC."+version;
   document.title="COSH · So sánh 5AB và "+label;
   const chart=document.querySelector("nav a");
-  chart.href=launchRun?"charts.html#xuat-xe-ghep-don":departureRun?"charts.html#du-bao-tay-khong":peerRun?"charts.html#chi-phi-chuyen-viec":tourRun?"charts.html#chi-phi-ghep-don":eastRun?"charts.html#kiem-tra-loi-dong":dockRun?"charts.html#kiem-tra-cua-kho":passageRun?"charts.html#kiem-tra-giao-diem":horizonRun?"charts.html#kiem-tra-du-bao":balanceRun?"charts.html#kiem-tra-chi-phi":slackRun?"charts.html#kiem-tra-du-phong":escapeRun?"charts.html#kiem-tra-thoat":boundary?"charts.html#kiem-tra-bien":lane?"charts.html#kiem-tra-hanh-lang":timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
+  chart.href=recoveryRun?"charts.html#thu-hoi-don":launchRun?"charts.html#xuat-xe-ghep-don":departureRun?"charts.html#du-bao-tay-khong":peerRun?"charts.html#chi-phi-chuyen-viec":tourRun?"charts.html#chi-phi-ghep-don":eastRun?"charts.html#kiem-tra-loi-dong":dockRun?"charts.html#kiem-tra-cua-kho":passageRun?"charts.html#kiem-tra-giao-diem":horizonRun?"charts.html#kiem-tra-du-bao":balanceRun?"charts.html#kiem-tra-chi-phi":slackRun?"charts.html#kiem-tra-du-phong":escapeRun?"charts.html#kiem-tra-thoat":boundary?"charts.html#kiem-tra-bien":lane?"charts.html#kiem-tra-hanh-lang":timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
   if(current||crossing||timing||lane||boundary||escapeRun||slackRun||balanceRun||horizonRun||passageRun)chart.textContent="Kết quả 2.000 lượt";
   if(lane||escapeRun||slackRun||balanceRun||horizonRun||passageRun)chart.textContent="Kết quả và đối chứng";
-  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(launchRun?"88":departureRun?"84":peerRun?"79":tourRun?"74":eastRun?"69":dockRun?"65":passageRun?"61":horizonRun?"57":balanceRun?"52":slackRun?"48":escapeRun?"42":boundary?"38":lane?"34":timing?"31":crossing?"26":current?"20":"17");
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(recoveryRun?"92":launchRun?"88":departureRun?"84":peerRun?"79":tourRun?"74":eastRun?"69":dockRun?"65":passageRun?"61":horizonRun?"57":balanceRun?"52":slackRun?"48":escapeRun?"42":boundary?"38":lane?"34":timing?"31":crossing?"26":current?"20":"17");
   const intro=document.querySelector("main p");
   intro.textContent=intro.textContent.replace("5AC.2",label);
   if(tourRun){
-    intro.textContent="120 kho độc lập · "+(launchRun?"1023000–1023119":departureRun?"1003000–1003119":peerRun?"993000–993119":"983000–983119")+". Đổi đối chứng để xem cùng vị trí người và lửa tại nhịp đang chọn.";
+    intro.textContent=(recoveryRun?"240 kho độc lập · ":"120 kho độc lập · ")+(recoveryRun?"1063000–1063239":launchRun?"1023000–1023119":departureRun?"1003000–1003119":peerRun?"993000–993119":"983000–983119")+". Đổi đối chứng để xem cùng vị trí người và lửa tại nhịp đang chọn.";
     const label=document.createElement("label");
     label.innerHTML='Đối chứng <select id="reference"></select>';
     document.getElementById("seed").parentElement.after(label);

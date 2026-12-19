@@ -473,3 +473,11 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Hai sự cố 894013 và 933067 dẫn đến giữ cách phân công 5AC.19 ở góc hẹp. Hai sự cố 1013067 và 1013101 khiến 120 kho thử đầu được đưa vào phát triển. Lọc rộng làm mất xe ở 923114. Thu hẹp kiểm tra vào hàng 0–3. Trên 2.160 kho đã biết, cả 8.060 chuyến trở về.
 - Trên 120 kho mới, cả 433 chuyến về cửa, chưa thấy cháy, cạn pin hoặc xung đột. Đội giao 7.998 điểm, fill 313 kiện, 36 chuyến rỗng, dùng 15.769 mana. Giảm 31 chuyến rỗng và 354,5 mana so với 5AB. Còn kém 5O 1.705 điểm và 5S 3 kiện. Riêng nhóm 15 ô kém 498 điểm và 6 kiện.
 - Báo cáo 91 trang, phụ lục 74–77. Đã kiểm tra 667 bài Python, 1.200 lượt phát lại, năm cặp sự cố và 189 tổ hợp bộ lọc trên Chrome.
+
+## 19-12-2026 · 5AC.21 · Kiểm tra đường thoát, khóa thu hồi và lửa sát mép đông
+
+- Giữ trọng số 5AC.20. Mở lại các tuyến có đường về theo thời hạn từng ô. Trên 2.280 kho, 14 xe cháy trước sửa, 2 sau khi siết thời hạn, 0 sau dự phòng làn bắc.
+- Ghi nhận lần lượt 1, 3 và 8 xe cháy ở ba nhóm thử tiếp. Đưa cả ba nhóm vào phát triển. Sửa nhường đường, khóa đơn khi thu hồi trong cùng nhịp và kiểm tra lối đông. Trên 2.880 kho đã biết, 9.952 chuyến về cửa.
+- Trên 240 kho độc lập, đội giao 16.823 điểm, fill 594 kiện, dùng 29.069 mana, 71 chuyến rỗng. Không xe cháy, cạn pin hoặc xung đột. So với 5AC.20, giảm 2.164 mana nhưng mất 1.529 điểm giao, giảm 51 fill và tăng 7 chuyến rỗng. Mục tiêu vượt 5O về giao và 5S về fill còn mở.
+- Bỏ riêng kiểm tra lối đông trên cùng bộ độc lập đạt 19.499 điểm, 643 kiện fill và 32.436 mana. Cần phân biệt kệ thực sự chặn tuyến với kệ ở ngoài đường về.
+- Báo cáo 95 trang, phụ lục 78–81. Kiểm tra 672 bài Python, 2.400 lượt phát lại, 10 cặp sự cố và 231 tổ hợp lọc trên Chrome.

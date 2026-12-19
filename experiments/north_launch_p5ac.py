@@ -35,7 +35,7 @@ def focused(vehicle):
     return guarded(vehicle, True)
 
 
-def evaluate(c, *, broad=False):
+def options(c):
     if first.retain(c):
         nets = base.training.models()
         dispatchers = (
@@ -44,6 +44,11 @@ def evaluate(c, *, broad=False):
     else:
         nets = first.test.heads(bool(c.incoming))
         dispatchers = (ServiceDock, ServiceEast)
+    return nets, dispatchers
+
+
+def evaluate(c, *, broad=False):
+    nets, dispatchers = options(c)
     d, _ = base.training.rollout(
         c, nets, reserve="local", dispatchers=dispatchers, guard=guarded if broad else focused
     )
