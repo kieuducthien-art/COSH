@@ -218,7 +218,9 @@ def simulate(case, policy, model, count, *, dispatcher=None, station=None, vehic
                 r.run.tick = t+1
                 if r.mode in ("burn", "off"):
                     r.mode = "off"
-                elif r.mode not in ("charge", "plug_wait"):
+                # Exhaustion away from the dock is terminal, even with an
+                # outstanding charge request or a fractional mana balance.
+                elif r.mode not in ("charge", "plug_wait", "empty"):
                     r.mode = "queue" if r.mana or (station and r in station.inbound) else "empty"
         if station:
             station.advance(t+1)

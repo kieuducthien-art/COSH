@@ -53,7 +53,16 @@ def use_east(origin, dock, initial_gap, compact):
     return not compact and east >= 9 and (y >= 6 or (east >= 11 and initial_gap >= 7))
 
 
-def evaluate(c, *, pilot=False, original=False, broad=False, limited=False, screen="local"):
+def evaluate(
+    c,
+    *,
+    pilot=False,
+    original=False,
+    broad=False,
+    limited=False,
+    screen="local",
+    dock_types=(ScreenedNarrow, ScreenedDock),
+):
     m = bool(c.incoming)
     cfg = training.settings(m)
     cfg["screen"] = screen
@@ -74,7 +83,7 @@ def evaluate(c, *, pilot=False, original=False, broad=False, limited=False, scre
                 c,
                 cfg,
                 training.models(),
-                vehicle=ScreenedNarrow if exposed else ScreenedDock,
+                vehicle=dock_types[0] if exposed else dock_types[1],
                 dispatcher=training.WindowDispatch,
             )
         elif original or not (broad or exposed):

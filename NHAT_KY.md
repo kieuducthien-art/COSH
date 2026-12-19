@@ -441,3 +441,12 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - [120 kho độc lập](results/p5ac_east_fresh.csv). 5AC.16 giao 9.156 điểm, fill 306 kiện, tổng 13.715,9 điểm. So với 5AB, tăng 1.632 điểm giao, giảm 6 chuyến rỗng và 15,5 mana. Cả 436 chuyến về cửa, không ghi nhận cháy, cạn pin hoặc xung đột. Đội hoàn tất 56/62 lần chuyển giao. Còn kém 5O 2.382 điểm giao và 5S 6 kiện fill. Khoảng tin cậy 95% của chênh lệch tổng điểm với 5AB là +10,48 đến +33,24 điểm mỗi kho. Khoảng của chênh lệch mana và số chuyến rỗng vẫn chứa 0.
 - [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-loi-dong) · [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=16) · [Báo cáo, trang 69–73](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=69).
 - Đạt 593 kiểm thử hồi quy và 29 kiểm thử 5AC.16. Đã kiểm tra 294 tổ hợp bộ lọc, 480 kết quả phát lại đối chiếu với CSV, nút phát và dừng, hiển thị điện thoại và bản PDF 73 trang.
+
+## 19-12-2026 · 5AC.17 · Ghép đơn theo chi phí cả hành trình
+
+- Học tiếp ba mạng Double-DQN trong 384 tập. Ở 240 kho phát triển, sau học tăng 32 điểm giao, giảm 7 fill, tăng một chuyến rỗng và giảm 242 mana so với cùng kiến trúc trước học. Cận trên của bộ chọn bốn chính sách là 21.857 điểm, thấp hơn yêu cầu 22.558.
+- Giữ lại tám sự cố khi chạy mạng mới trên 1.320 kho hồi quy. Trong nhóm hiệu chỉnh 973000–973119, cả hai bản gặp cháy ở 973045 và 973094. Thêm kiểm tra đơn mới gần cụm kệ phía đông rồi chạy lại 192 ca chỉ lấy. Trong 1.680 kho đã biết, 6.159 chuyến về cửa, không cháy hay cạn pin.
+- Sửa trạng thái xe hết khả năng đi tiếp ngoài cửa khi có yêu cầu sạc. Ở 983011, một xe 5O dừng ở 0,5 mana. Giữ nguyên kho và phân biệt số xe dừng với số lần chạm 0.
+- Trên 120 kho độc lập, 5AC.17 đạt 8.624 điểm giao, 325 fill, 35 chuyến rỗng và 15.423 mana. Chênh lệch với 5AC.16 là +43 điểm giao, −2 fill, −2 chuyến rỗng và −102 mana. Còn kém 5O 2.497 điểm và 5S 7 fill. Cả 439 chuyến về cửa, không cháy, không cạn pin và không xung đột.
+- Mở rộng dashboard và trình phát đồng bộ 1.200 lượt của năm chính sách. Báo cáo 78 trang, phụ lục 60–64. Kiểm tra 147 tổ hợp bộ lọc và đổi đối chứng ở cùng nhịp trên Chrome.
+- Đã chạy lại 641 kiểm thử Python trong sáu nhóm tệp độc lập, tất cả đều đạt. Đã đối chiếu năm phương án theo từng kho và từng chế độ với CSV.

@@ -38,14 +38,14 @@ h2{font-size:22px}canvas{width:100%;display:block;margin:10px 0;background:#f1f6
 <div id="waves"></div>
 <div id="panels"></div>
 <div class="legend"><b style="--key:#94a7b2">Kệ</b><b style="--key:#ffcc54">Dễ cháy</b><b style="--key:#e46637">Lửa</b><b style="--key:#283142">Người</b><b style="--key:#09baca">Ô trung gian</b><b style="--key:#006e52">Cửa</b><b style="--key:#762317">× Xe cháy</b></div>
-<p><small>Mỗi xe có 200 mana. Tăng tốc 1,5× cho phép đi ba ô trong hai nhịp. Nhịp đi hai ô tốn 2 mana, mỗi góc 90° cộng 0,5. Dấu vết hiển thị sáu nhịp gần nhất. Đoạn phát kết thúc sau khi hai đội ngừng chạy và các đợt bùng kết thúc. Các chỉ số tổng kết dùng đủ 360 nhịp. <a href="?seed=690082&tick=9">Xem lần chuyển thành công</a> · <a href="?seed=690051&tick=7">Xem lần chuyển không giao được hàng</a></small></p>
+<p><small>Mỗi xe có 200 mana. Tăng tốc 1,5× cho phép đi ba ô trong hai nhịp. Nhịp đi hai ô tốn 2 mana, mỗi góc 90° cộng 0,5. Dấu vết hiển thị sáu nhịp gần nhất. Đoạn phát bao gồm đường đi của các đội và các đợt bùng của kệ. Các chỉ số tổng kết dùng đủ 360 nhịp. <a href="?seed=690082&tick=9">Xem lần chuyển thành công</a> · <a href="?seed=690051&tick=7">Xem lần chuyển không giao được hàng</a></small></p>
 </main>
 <script>
 const version=new URLSearchParams(location.search).get("version");
 const source=document.createElement("script");
 const incident=version==="incident";
 const narrowRun=version==="narrow";
-const eastRun=version==="16", dockRun=eastRun||version==="15", passageRun=dockRun||version==="14", aisleRun=version==="aisle";
+const tourRun=version==="17", eastRun=tourRun||version==="16", dockRun=eastRun||version==="15", passageRun=dockRun||version==="14", aisleRun=version==="aisle";
 const heldOut=version==="13test";
 const horizonRun=version==="13"||heldOut;
 const convoyRun=version==="convoy";
@@ -60,10 +60,10 @@ const timing=version==="7";
 const crossing=version==="6";
 const current=version==="4";
 const packing=version==="3";
-source.src=narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
+source.src=tourRun?"tour-cost-runs.js":narrowRun?"east-return-incident.js":eastRun?"east-return-runs.js":dockRun?"return-window-runs.js":aisleRun?"passage-incident.js":passageRun?"passage-runs.js":heldOut?"horizon-holdout.js":convoyRun?"horizon-incident.js":horizonRun?"horizon-runs.js":edgeRun?"balance-incident.js":balanceRun?"balance-runs.js":slackRun?"slack-runs.js":escapeRun?"escape-runs.js":buffer?"boundary-incident.js":boundary?"boundary-runs.js":lane?"lane-runs.js":timing?"window-runs.js":incident?"crossing-incidents.js":crossing?"crossing-runs.js":current?"group-runs.js":packing?"packing-runs.js":"cadence-runs.js";
 source.onload=()=>{
   const player=document.createElement("script");
-  player.src="cadence.js?v=16";
+  player.src="cadence.js?v=17";
   document.body.append(player);
 };
 if(narrowRun){
@@ -144,13 +144,19 @@ if(narrowRun){
   const label=horizonRun?"5AC.13":"5AC."+version;
   document.title="COSH · So sánh 5AB và "+label;
   const chart=document.querySelector("nav a");
-  chart.href=eastRun?"charts.html#kiem-tra-loi-dong":dockRun?"charts.html#kiem-tra-cua-kho":passageRun?"charts.html#kiem-tra-giao-diem":horizonRun?"charts.html#kiem-tra-du-bao":balanceRun?"charts.html#kiem-tra-chi-phi":slackRun?"charts.html#kiem-tra-du-phong":escapeRun?"charts.html#kiem-tra-thoat":boundary?"charts.html#kiem-tra-bien":lane?"charts.html#kiem-tra-hanh-lang":timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
+  chart.href=tourRun?"charts.html#chi-phi-ghep-don":eastRun?"charts.html#kiem-tra-loi-dong":dockRun?"charts.html#kiem-tra-cua-kho":passageRun?"charts.html#kiem-tra-giao-diem":horizonRun?"charts.html#kiem-tra-du-bao":balanceRun?"charts.html#kiem-tra-chi-phi":slackRun?"charts.html#kiem-tra-du-phong":escapeRun?"charts.html#kiem-tra-thoat":boundary?"charts.html#kiem-tra-bien":lane?"charts.html#kiem-tra-hanh-lang":timing?"charts.html#kiem-tra-thoi-gian":crossing?"charts.html#kiem-tra-loi-ve":current?"charts.html#kiem-tra-nhom":"charts.html#kiem-tra-ghep";
   if(current||crossing||timing||lane||boundary||escapeRun||slackRun||balanceRun||horizonRun||passageRun)chart.textContent="Kết quả 2.000 lượt";
   if(lane||escapeRun||slackRun||balanceRun||horizonRun||passageRun)chart.textContent="Kết quả và đối chứng";
-  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(eastRun?"69":dockRun?"65":passageRun?"61":horizonRun?"57":balanceRun?"52":slackRun?"48":escapeRun?"42":boundary?"38":lane?"34":timing?"31":crossing?"26":current?"20":"17");
+  document.querySelectorAll("nav a")[1].href="bao-cao-5ac.pdf#page="+(tourRun?"74":eastRun?"69":dockRun?"65":passageRun?"61":horizonRun?"57":balanceRun?"52":slackRun?"48":escapeRun?"42":boundary?"38":lane?"34":timing?"31":crossing?"26":current?"20":"17");
   const intro=document.querySelector("main p");
   intro.textContent=intro.textContent.replace("5AC.2",label);
-  if(eastRun)intro.prepend("120 kho độc lập · 963000–963119. ");
+  if(tourRun){
+    intro.textContent="120 kho độc lập · 983000–983119. Đổi đối chứng để xem cùng vị trí người và lửa tại nhịp đang chọn.";
+    const label=document.createElement("label");
+    label.innerHTML='Đối chứng <select id="reference"></select>';
+    document.getElementById("seed").parentElement.after(label);
+  }
+  else if(eastRun)intro.prepend("120 kho độc lập · 963000–963119. ");
   else if(dockRun)intro.prepend("120 kho độc lập · 913000–913119. ");
   else if(passageRun)intro.prepend("120 kho độc lập · 903000–903119. ");
   if(horizonRun)intro.prepend(heldOut?"120 kho độc lập · 895000–895119. ":"120 kho chạy lại sau sửa · 892000–892119. ");

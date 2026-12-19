@@ -2,10 +2,19 @@
 const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString("vi-VN");
 const colors=["#1c5fa4","#8832a6","#007366"], params=new URLSearchParams(location.search);
 const sample=Object.values(cadenceRuns.runs)[0].mixed;
-const arms=Object.keys(sample), panels=[];
+const arms=Object.keys(sample).slice(0,2), panels=[];
+const reference=el("reference");
+if(reference){
+  for(const name of Object.keys(sample)){
+    if(name!==arms[1])reference.add(new Option(name,name));
+  }
+  const requested=params.get("ref");
+  if([...reference.options].some(o=>o.value===requested))reference.value=requested;
+  arms[0]=reference.value;
+}
 // Resolve links from actual outcomes so examples cannot drift when data changes.
 const isIncident=arms[0].endsWith("-pilot");
-if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16"].includes(arms[1])){
+if(!isIncident && ["5AC.3","5AC.4","5AC.6","5AC.7","5AC.8","5AC.9","5AC.10","5AC.11","5AC.12","5AC.13","5AC.14","5AC.15","5AC.16","5AC.17"].includes(arms[1])){
   for(const [i,link] of document.querySelectorAll("small a").entries()){
     const ok=move=>move[0]>0 && (move[4]>0)===(i===0);
     const entry=Object.entries(cadenceRuns.runs).find(([,scene])=>scene.mixed[arms[1]].transfers.some(ok));
@@ -114,6 +123,12 @@ function load(t){
   const points=paths.concat(scene.goods);
   w=Math.max(24,...points.map(p=>122-p[1]));h=Math.max(17,...points.map(p=>p[0]+3));
   el("clock").max=scene.fire.length-1;
+  if(reference){
+    for(const [i,name] of arms.entries()){
+      const row=pair[name].results;
+      panels[i].querySelector("h2").textContent=name+" · "+fmt(row.delivered)+" điểm · "+fmt(row.fills)+" fill · "+fmt(row.mana_used)+" mana cả ca";
+    }
+  }
   const jumps={relay:arms.flatMap(k=>pair[k].transfers.flatMap(e=>[e[0],e[3]])),boost:pair[arms[1]].boost.map(e=>e[0]),burn:scene.blasts.map(e=>e[0])};
   for(const [id,list] of Object.entries(jumps)){
     list.sort((a,b)=>a-b);
@@ -136,4 +151,19 @@ el("seed").onchange=()=>{
   if(isIncident)el("mode").value=["750183","890096","894031"].includes(el("seed").value)?"pick":"mixed";
   load(0);
 };
+if(reference){
+  const refreshReference=()=>{
+    arms[0]=reference.value;
+    document.title="COSH · So sánh "+arms[0]+" và "+arms[1];
+    panels[0].querySelector("h2").textContent=arms[0];
+    panels[0].querySelector("canvas").setAttribute("aria-label","Khu vực cửa kho "+arms[0]);
+    for(const link of document.querySelectorAll("small a")){
+      const target=new URL(link.href);
+      target.searchParams.set("ref",arms[0]);
+      link.href=target.href;
+    }
+  };
+  refreshReference();
+  reference.onchange=()=>{refreshReference();load(clock);};
+}
 load(Number(params.get("tick")??(params.has("seed")?0:document.body.dataset.tick??9)));

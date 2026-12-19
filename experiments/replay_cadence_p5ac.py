@@ -20,7 +20,7 @@ from experiments.run_p5ac import prev
 REPLAY = ROOT / "docs/cadence-runs.js"
 
 
-def pack(data):
+def pack(data, *, handoffs=True):
     robots = []
     for r in data["robots"]:
         last = max(
@@ -41,7 +41,7 @@ def pack(data):
         boost=[b[:3] for b in data.get("sprints", [])],
         transfers=[
             [e["tick"], e["donor"], e["receiver"], e["end"], e["delivered"], round(e["net"], 2)]
-            for e in review(data)[1]
+            for e in (review(data)[1] if handoffs else ())
         ],
         results={k: data["metrics"][k] for k in FEATURES},
     )

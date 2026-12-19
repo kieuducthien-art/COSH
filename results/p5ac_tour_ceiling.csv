@@ -1,0 +1,4 @@
+options,shifts,policies,target_delivery,min_fill,max_energy,max_empty,delivery_cap,shortfall,price_fills,price_mana_used,price_empty_returns
+5AC.15 + 5AC.16,480,2,22558,653,33557.0,104,20264,2294,0.0,0.0,0.0
+5AC.15 + 5AC.16 + before,480,3,22558,653,33557.0,104,21776,782,0.0,0.0,0.0
+5AC.15 + 5AC.16 + before + after,480,4,22558,653,33557.0,104,21857,701,0.0,0.0,0.0

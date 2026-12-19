@@ -852,3 +852,24 @@ python -m experiments.report_p5ac
 ```
 
 [Dashboard](docs/charts.html#kiem-tra-loi-dong) · [Phát lại](docs/cadence.html?version=16) · [Báo cáo](docs/bao-cao-5ac.pdf#page=69)
+
+<a id="tour-cost-5ac"></a>
+## 5AC.17 · Ước tính chi phí sau khi fill
+
+- [TourPricing](src/planners/rl_dqn/tour_cost.py) thêm tám biến cho mạng phân công. Khi xét fill từ cửa, hàm `best_followup` ước tính chi phí đi từ cửa tới kệ fill, qua mặt lấy hàng rồi về cửa với hướng xe được truyền qua cả hai lần đổi đích. Điểm tăng = giá trị lấy − 1,18 × mana tăng thêm. Dự báo này không đặt trước kiện. Bàn giao vẫn phải kiểm tra quyền nhận và khả năng về cửa.
+- [Huấn luyện](experiments/train_tour_p5ac.py) dùng 384 tập, 971000–971383. Xếp hạng ba mốc 128, 256, 384 theo số sự cố rồi theo hàm thưởng trên 48 kho 972000–972047. Ba mạng tại tập 384 được lưu trong `data/checkpoints/tour_cost_*.npz`.
+- [Bộ chọn](experiments/select_tour_p5ac.py) chỉ dùng bản đồ lúc báo động. Nhánh mới cần lửa cách mép phải ≥ 9, hàng lửa ≥ 6, khoảng cách tới kệ dễ cháy ≥ 7, mọi kệ dễ cháy ở hàng ≥ 4 và cách mép phải ≥ 5. Ở ca chỉ lấy có lối về hẹp và kệ sát mép phải, `RackGuard` hạn chế đơn mới đi sâu phía nam và đi ngược phía tây sau nhịp 8.
+- [Đối chiếu](experiments/publish_tour_p5ac.py) ghép theo kho và chế độ. Nhóm `before` và `after` dùng cùng 240 kho. Nhóm `known` ghép `after` với 1.320 kho hồi quy. Tệp `p5ac_tour_fresh.csv` lưu lần thử ban đầu tại 973000–973119, hiển thị dưới tên `raw` do đã dùng sửa lỗi. Nhóm `release` gồm 1.680 kho đã biết, thay 192 ca chịu tác động bằng kết quả chạy lại. Nhóm độc lập cuối cùng `fresh` tại 983000–983119 nằm trong `p5ac_tour_fresh_selected.csv`. Không cộng dồn các nhóm chồng lặp.
+- [Giới hạn](experiments/dispatch_ceiling_p5ac.py) dùng quy hoạch tuyến tính trên 480 ca phát triển và kiểm tra lại cận bằng số nguyên. Thử chọn giữa 5AC.15, 5AC.16 và hai bản mạng 260 đầu vào. Phép tính này chỉ phục vụ phân tích ngoại tuyến.
+- [Phát lại](experiments/replay_tour_p5ac.py) ghép thêm ba đối chứng vào cặp 5AB và 5AC.17, kiểm tra số liệu từng ca và tính nhất quán của lửa và người. Đổi đối chứng bằng ô chọn hoặc tham số `ref` trên `cadence.html?version=17`.
+
+Từ thư mục gốc, giữ các CSV của 5AC.16. Bỏ lệnh đầu nếu sử dụng trọng số kèm theo. Mỗi bước ghi lại các tệp kết quả cùng tên.
+
+```powershell
+python -m experiments.train_tour_p5ac
+python -m experiments.tour_p5ac before after regression fresh
+python -m experiments.select_tour_p5ac
+python -m experiments.publish_tour_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```

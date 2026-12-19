@@ -25,13 +25,13 @@ def load(tag):
     return pd.read_csv(file(tag))
 
 
-def compare(data, seeds):
+def compare(data, seeds, *, order=ORDER, label=trial.LABEL):
     d = data.copy()
     d["name"] = d.policy.str.split().str[0]
     if (
-        len(d) != len(seeds) * 2 * len(ORDER)
+        len(d) != len(seeds) * 2 * len(order)
         or set(d.seed) != set(seeds)
-        or set(d.name) != set(ORDER)
+        or set(d.name) != set(order)
         or set(d.mixed) != {True, False}
         or not d.robots.eq(3).all()
         or not d.width.eq(120).all()
@@ -43,7 +43,7 @@ def compare(data, seeds):
         or not d.groupby("seed")[["blasts", "chain", "distance"]].nunique().eq(1).all().all()
     ):
         raise ValueError("Unpaired scenarios or missing metrics")
-    mask = d.policy == trial.LABEL
+    mask = d.policy == label
     a = d[mask]
     if (
         len(a) != 2 * len(seeds)
@@ -56,7 +56,7 @@ def compare(data, seeds):
         or not a.mana_used.eq(a.active_ticks + a.turn_cost + a.boosts).all()
         or not np.allclose(a.total, a.delivered + 20 * a.fills - 0.1 * a.mana_used - 100 * a.burned)
     ):
-        raise ValueError("Inconsistent 5AC.16 energy or trip ledger")
+        raise ValueError(f"Inconsistent {label} energy or trip ledger")
     d.loc[mask, "conflicts"] += a.midpoint_conflicts
     return d
 
