@@ -466,3 +466,10 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Kho 933067, xe đổi sang đơn phía tây rồi cháy ở hàng 0 vào nhịp 25. Giữ bộ điều phối cũ khi cả hai hành lang đều hẹp. Trên 1.920 kho đã biết, 7.122 chuyến về cửa, tăng 178 điểm giao và 7 fill, giảm 180 chuyến rỗng và 2.218 mana so với 5AC.18.
 - Trên 120 kho mới, 5AC.19 đạt 8.388 điểm giao, 313 kiện fill, 30 chuyến rỗng, 15.211 mana. Cả 427 chuyến về cửa, 0 xe cháy, cạn pin hoặc xung đột. Tiết kiệm 848 mana so với 5AB. Còn kém 5O 1.926 điểm và 5S 2 kiện. Riêng nhóm 16 ô kém 844 điểm và 13 kiện.
 - Báo cáo 87 trang, phụ lục 70–73. Kiểm tra 661 bài Python, 1.200 lượt phát lại và 21 tổ hợp bộ lọc 5AC.19 trên Chrome.
+
+## 19-12-2026 · 5AC.20 · Ghép đơn khi xuất xe và giữ lối qua làn người đi bộ
+
+- Huấn luyện lại ba mạng Double-DQN trong 512 tập. Một xe cháy khi thăm dò. Trên 240 kho phát triển, so với trước học, tăng 276 điểm giao, giảm 13 fill và 194 mana, tăng 1 chuyến rỗng. Giữ mạng sạc cũ cho ca có fill.
+- Hai sự cố 894013 và 933067 dẫn đến giữ cách phân công 5AC.19 ở góc hẹp. Hai sự cố 1013067 và 1013101 khiến 120 kho thử đầu được đưa vào phát triển. Lọc rộng làm mất xe ở 923114. Thu hẹp kiểm tra vào hàng 0–3. Trên 2.160 kho đã biết, cả 8.060 chuyến trở về.
+- Trên 120 kho mới, cả 433 chuyến về cửa, chưa thấy cháy, cạn pin hoặc xung đột. Đội giao 7.998 điểm, fill 313 kiện, 36 chuyến rỗng, dùng 15.769 mana. Giảm 31 chuyến rỗng và 354,5 mana so với 5AB. Còn kém 5O 1.705 điểm và 5S 3 kiện. Riêng nhóm 15 ô kém 498 điểm và 6 kiện.
+- Báo cáo 91 trang, phụ lục 74–77. Đã kiểm tra 667 bài Python, 1.200 lượt phát lại, năm cặp sự cố và 189 tổ hợp bộ lọc trên Chrome.

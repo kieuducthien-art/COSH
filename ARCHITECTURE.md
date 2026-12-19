@@ -912,3 +912,30 @@ python -m experiments.publish_departures_p5ac
 python -m experiments.report_p5ac
 python -m pytest -q -p no:cacheprovider
 ```
+
+<a id="launch-5ac"></a>
+## 5AC.20 · Xuất xe ghép đơn và kiểm tra lối bắc
+
+1. [Khảo sát](experiments/launch_frontier_p5ac.py) bằng quy hoạch tuyến tính trên danh sách việc đầu ca. Mỗi ô hàng được dùng tối đa một lần trong mỗi ca. Cho phép chia nhỏ chuyến, bỏ qua người, lửa lan, xoay và chờ. Không dùng nghiệm này để điều khiển xe hay kết luận về giới hạn của hệ thống thực.
+2. [Xét lại quyết định chờ](src/planners/rl_dqn/launch_bundle.py) cho xe đầu ở nhịp 0–4 trong ca chỉ lấy. Yêu cầu phần ghép, dư ít nhất ba nhịp, cách lửa ít nhất năm ô, xác suất tay không dưới 27%. Với V bằng giá trị kiện đầu cộng 83% phần ghép, yêu cầu V ít nhất bằng 55% năng lượng dự kiến kể cả đi vòng. So sánh riêng thay đổi này trên 2.040 kho.
+3. [Huấn luyện](experiments/train_launch_p5ac.py) trên 1011000–1011511, xác thực trên 1012000–1012063, chọn sau 512 tập. Từ ba mạng 5AC.18, mở rộng mạng phân công từ 260 lên 268 đầu vào. Tám biến mới mô tả xác suất tay không, năng lượng có nguy cơ mất, độ tin cậy của fill, lợi ích ròng, nguy cơ trong lúc nâng, hàng có thể lấy sau fill, giá trị theo phí đi vòng và khả năng chuyển việc kèm ghép. Chênh lệch điểm trạng thái làm tín hiệu học. Điểm bằng 54 × giá trị giao + 96 × giá trị fill + 75 × kiện thêm + 65 × kiện chuyển việc − 52 × mana − 960 × chuyến rỗng − 28.000 × xe mất. Đây là hàm huấn luyện, bảng đánh giá vẫn dùng thước đo chung.
+4. [So sánh trước và sau học](experiments/run_launch_p5ac.py) trên 820000–820239. Giữ mạng sạc 5AC.18 trong ca có fill. Nếu lửa cách mép bắc tối đa 7 ô và mép đông tối đa 8 ô, ca có fill dùng cách phân công của 5AC.19. Chạy lại 2.040 kho và đưa 120 kho 1013000–1013119 vào phát triển sau khi phát hiện hai xe cháy.
+5. [Kiểm tra lối về](experiments/north_launch_p5ac.py) khi nhận việc và khi đang đi. Dự phòng ba nhịp nhường đường ở hàng 0–3 cho việc phía tây, cách cửa từ 19 ô, ở hàng không lớn hơn hàng lửa ban đầu và lửa cách mép bắc tối đa 7 ô. Tái sử dụng kết quả nếu hình học loại trừ ảnh hưởng. Phiên bản kiểm tra rộng gây sự cố ở kho 923114. Trình phát dùng đúng phiên bản lịch sử cho từng sự cố. Chính sách chạy thử chỉ đọc trạng thái mô phỏng.
+6. [Đánh giá](experiments/publish_launch_p5ac.py) trên 1023000–1023119 sau khi kiểm tra tách nhóm. Lấy mẫu lại 5.000 lần theo kho, luôn ghép hai chế độ. Dashboard trình bày chín nhóm có phần chồng lặp, không cộng số ca giữa các nhóm.
+
+Chạy từ gốc dự án. Bước quy hoạch tuyến tính cần SciPy. Có thể bỏ qua bước huấn luyện nếu dùng ba tệp trọng số đã lưu. Để dựng lại dashboard với các bảng phát triển đã lưu, chỉ cần hai bước xuất bản và tạo báo cáo.
+
+```bash
+python -m experiments.launch_frontier_p5ac
+python -m experiments.launch_bundle_p5ac
+python -m experiments.train_launch_p5ac
+python -m experiments.run_launch_p5ac
+python -m experiments.check_launch_p5ac
+python -m experiments.select_launch_p5ac
+python -c "from experiments.publish_launch_p5ac import pilot; pilot()"
+python -m experiments.north_launch_p5ac --broad
+python -m experiments.north_launch_p5ac
+python -m experiments.publish_launch_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider
+```

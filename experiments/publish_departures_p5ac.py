@@ -20,7 +20,7 @@ def path(tag):
     return trial.base.OUT / f"p5ac_departure_{tag}.csv"
 
 
-def replay(seed):
+def replay(seed, candidate=trial, baseline=trial.base):
     case = trial.base.training.make_case(seed)
     scenes = {}
     rows = []
@@ -29,7 +29,7 @@ def replay(seed):
         if mode == "pick":
             case.incoming = {}
         arms = {}
-        for ref in (prev, trial, old, run_p5s, trial.base):
+        for ref in (prev, candidate, old, run_p5s, baseline):
             result = (
                 trial.base.evaluate(case, group="fresh")
                 if ref is trial.base
@@ -46,7 +46,7 @@ def replay(seed):
                 )
             else:
                 row, moves = trial.base.audit(case, result)
-                if ref is trial:
+                if ref is candidate:
                     events.extend(moves)
             name = row["policy"].split()[0]
             arms[name] = pack(result, handoffs=ref not in (old, run_p5s))
@@ -76,42 +76,47 @@ def publish():
     previous.validate(known)
     known.to_csv(path("selected"), index=False)
     print(known.groupby("mixed")[trial.base.MEASURES].sum().to_string(), flush=True)
-    if set(FRESH) & set(trial.KNOWN):
+    export_fresh(trial, FRESH, ORDER, path, replay, "departure")
+
+
+def export_fresh(experiment, seeds, order, ledger, simulate, prefix):
+    if set(seeds) & set(experiment.KNOWN):
         raise ValueError("Repeated warehouse")
     runs = {}
     rows = []
     events = []
     with ProcessPoolExecutor(7) as pool:
-        for seed, scene, batch, moves in pool.map(replay, FRESH):
+        for seed, scene, batch, moves in pool.map(simulate, seeds):
             runs[seed] = scene
             rows.extend(batch)
             events.extend(moves)
             if len(runs) % 30 == 0:
                 print(len(runs), flush=True)
     d = pd.DataFrame(rows)
-    d.to_csv(path("fresh"), index=False)
-    pd.DataFrame(events).to_csv(path("events"), index=False)
-    print(d.groupby("policy")[trial.base.MEASURES].sum().to_string())
+    d.to_csv(ledger("fresh"), index=False)
+    pd.DataFrame(events).to_csv(ledger("events"), index=False)
+    print(d.groupby("policy")[experiment.base.MEASURES].sum().to_string())
     print(
-        d[(d.policy == trial.LABEL) & d[trial.base.FAULTS + ["depleted"]].gt(0).any(axis=1)][
-            ["seed", "mixed"]
-        ]
+        d[
+            (d.policy == experiment.LABEL)
+            & d[experiment.base.FAULTS + ["depleted"]].gt(0).any(axis=1)
+        ][["seed", "mixed"]]
     )
-    a = d[d.policy == trial.LABEL]
+    a = d[d.policy == experiment.LABEL]
     previous.validate(a)
-    checked(a, path("events"))
-    fresh = compare(d, FRESH, order=ORDER, label=trial.LABEL)
-    stats, summary = build({"fresh": fresh}, ORDER, trial.LABEL)
-    summary.to_csv(path("comparison"), index=False)
-    paired(fresh, ORDER[-1], ORDER[-2]).to_csv(path("paired"), index=False)
-    floor = trial.base.training.make_case(FRESH[0]).layout.floor
+    checked(a, ledger("events"))
+    fresh = compare(d, seeds, order=order, label=experiment.LABEL)
+    stats, summary = build({"fresh": fresh}, order, experiment.LABEL)
+    summary.to_csv(ledger("comparison"), index=False)
+    paired(fresh, order[-1], order[-2]).to_csv(ledger("paired"), index=False)
+    floor = experiment.base.training.make_case(seeds[0]).layout.floor
     scene = dict(shelves=sorted(floor.shelves), runs=runs)
-    (DOC / "departure-runs.js").write_text(
+    (DOC / f"{prefix}-runs.js").write_text(
         "const cadenceRuns = " + json.dumps(scene, allow_nan=False, separators=(",", ":")) + ";\n",
         encoding="utf8",
     )
-    (DOC / "departure-data.js").write_text(
-        "const departureData = " + json.dumps(stats, allow_nan=False, indent=2) + ";\n",
+    (DOC / f"{prefix}-data.js").write_text(
+        f"const {prefix}Data = " + json.dumps(stats, allow_nan=False, indent=2) + ";\n",
         encoding="utf8",
     )
 

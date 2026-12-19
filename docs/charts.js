@@ -363,6 +363,19 @@ function startFilteredComparison(id, data, label, prior){
         : split.value==="retest" ? "Đã kiểm tra lại cùng 200 kho sau khi điều chỉnh cách xuất xe gần kệ dễ cháy. Kết quả này không còn độc lập."
         : "Các kho đã dùng để chỉnh thuật toán được tính một lần mỗi chế độ. Tách riêng 400 kho chỉ dùng để kiểm tra an toàn. Chọn nhóm 200 kho mới để xem kết quả độc lập.";
     }
+    if(id==="launch"){
+      byId("launchStudy").textContent={
+        fresh:"Mỗi khoảng cách có 20 kho, mỗi kho chạy hai chế độ. Đổi đối chứng trong trình phát để so sánh hai đội ở cùng nhịp. Các kho 1023000–1023119 chưa dùng để học hoặc hiệu chỉnh.",
+        focus:"Đội dự phòng ba nhịp cho người đi bộ khi phải qua hành lang phía bắc để về từ kệ xa ở hàng 0–3. Nhóm này đã dùng để sửa các sự cố.",
+        north:"Mở rộng kiểm tra cho mọi hàng phía bắc điểm cháy làm mất xe ở kho 923114 vì xe đổi đơn.",
+        pilot:"Hai xe mất ở kho 1013067 và 1013101. Bản 5AC.19 gặp cùng hai sự cố. Nhóm này được chuyển sang nhóm phát triển sau khi phân tích.",
+        selected:"Khi lửa cách mép bắc tối đa 7 ô và mép đông tối đa 8 ô, ca lấy kèm fill dùng cách phân công của 5AC.19. Đây là nhóm kho đã biết.",
+        candidate:"Trước khi giới hạn xuất xe trong góc hẹp, đội mất hai xe ở kho 894013 và 933067. Cả hai đều là ca lấy kèm fill.",
+        after:"Sau 512 tập, so với trước học trên cùng 480 ca, đội tăng 276 điểm giao, giảm 13 fill và tiết kiệm 194 mana. Bản này dùng cả ba mạng mới.",
+        warm:"Cấu trúc 268 đầu vào với tám hàng trọng số mới khởi tạo bằng 0. Dùng cùng quy tắc tính điểm ghép đơn như nhóm sau học.",
+        bundle:"Giữ nguyên 5AC.19 và chỉ xét lại quyết định chờ khi có đơn ghép. Trên toàn bộ 2.040 kho, tổng giao tăng 3.182 điểm, dùng thêm 5.811 mana và tăng 10 chuyến rỗng."
+      }[split.value];
+    }
     if(id==="peer"){
       byId("peerStudy").textContent={
         fresh:"Kho 993000–993119. Mỗi khoảng cách có 20 kho, mỗi kho chạy hai chế độ. Đổi đối chứng trong trình phát để so sánh 5AC.18 với 5O, 5S, 5AB hoặc 5AC.17 tại cùng một nhịp.",
@@ -461,7 +474,7 @@ function startFilteredComparison(id, data, label, prior){
         ? count+" Khi giữ nguyên cách chọn tuyến và chỉ đổi trọng số Double-DQN, chênh lệch là "+diff("delivered")+" điểm giao, "+diff("fills")+" kiện fill, "+diff("empty_returns")+" chuyến rỗng và "+diff("mana_used")+" mana."
         : count+(split.value==="fresh"?" Lần đầu trên 120 kho mới. Ở kho 890096, cả hai bản 5AC mất một xe trong chế độ chỉ lấy.":split.value==="recheck"?" Cùng 120 kho sau khi chặn đơn nối dài qua cụm kệ sát lối phải. Nhóm này đã được dùng để sửa luật.":split.value==="confirm"?" Giữ nguyên luật và trọng số sau sửa, chạy trên 120 kho khác, 20 kho mỗi khoảng cách.":split.value==="all"?" Kết quả sau sửa dùng lại các kho đã biết. Có thêm 400 kho riêng để kiểm tra an toàn. Chọn nhóm 200 kho để phát lại từng ca.":split.value==="pilot"?" Bản thử đầu có thể lặp lại hai ô khi kệ sắp cháy. Các sự cố vẫn được tính trong điểm.":" Lượt kiểm tra sau khi bỏ quy tắc chọn ô ít nguy hiểm nhất trong từng bước. Nhóm này được giữ riêng để so sánh.");
     }
-    if(["departure","peer","tour","east","dock","passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
+    if(["launch","departure","peer","tour","east","dock","passage","horizon","balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
       const version=id==="horizon"&&split.value==="independent"?"13test":label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
       watch.hidden=id==="horizon" ? !["retest","independent"].includes(split.value) : split.value!==(id==="boundary"||id==="escape"||id==="slack"||id==="balance"?"retest":"fresh");
@@ -505,6 +518,7 @@ startFilteredComparison("balance",balanceData,"5AC.12","5AC.11");
 
 startFilteredComparison("horizon",horizonData,"5AC.13","5AC.12");
 
+startFilteredComparison("launch",launchData,"5AC.20","5AC.19");
 startFilteredComparison("departure",departureData,"5AC.19","5AC.18");
 startFilteredComparison("peer",peerCostData,"5AC.18","5AC.17");
 startFilteredComparison("tour",tourCostData,"5AC.17","5AC.16");
