@@ -396,7 +396,7 @@ page(
 <h2>Hai mục tiêu riêng</h2>
 <p>So với 5O, chênh lệch giao là {delta22("5O", "delivered")} điểm. So với 5S, chênh lệch fill là {delta22("5S", "fills")} kiện. Mỗi mục tiêu cần hiệu số dương. Điểm tổng hợp không thay thế hai phép so sánh này.</p>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–14 trình bày bài toán, chi phí, thuật toán và học liên kết. Trang 15–95 ghi lại các đợt 2–21. Trang 96–99 phân tích huấn luyện, sự cố ở đầu kệ, hiệu quả và độ bất định của 5AC.22. Trang 100–101 so sánh bốn phương án 5AC.23 trên 960 kho đã biết.</p>
+<p>Trang 2–14 trình bày bài toán, chi phí, thuật toán và học liên kết. Trang 15–95 ghi lại các đợt 2–21. Trang 96–99 phân tích huấn luyện, sự cố ở đầu kệ, hiệu quả và độ bất định của 5AC.22. Trang 100–101 so sánh bốn phương án 5AC.23. Xem huấn luyện và kết quả 5AC.24 ở trang 102–103.</p>
 <p><a href="{BASE}charts.html#vong-dau-ke">Dashboard 5AC.22</a> · <a href="{BASE}cadence.html?version=22">So sánh cùng nhịp</a> · {link("results/p5ac_clearance_comparison.csv", "Bảng số liệu")}</p>""",
 )
 page(
@@ -2500,6 +2500,71 @@ page(
 <p><a href="{BASE}rolling.html">Dashboard 5AC.23</a> · {link("results/p5ac_rolling_comparison.csv", "Bảng số liệu")} · {link("experiments/reserve_rolling_p5ac.py", "Mã nguồn")}</p>""",
 )
 
+lab24 = ac("tour_value_panel")
+vl24 = ac("tour_value_validation")
+hist24 = ac("tour_value_training")
+
+
+def roll24(mode="both", distance="all", cohort="dev"):
+    return lab24[
+        (lab24["mode"] == mode) & (lab24.distance == distance) & (lab24.cohort == cohort)
+    ].set_index("name")
+
+
+d24 = roll24()
+p24 = roll24(cohort="pilot")
+learn24 = p24.loc["5AC.24", keys23] - p24.loc["5AC.24-before", keys23]
+r24 = d24.loc["5AC.24R"]
+v24 = vl24.groupby("episode")[
+    ["delivered", "fills", "empty_returns", "mana_used", "burned", "zero"]
+].sum()
+v24["score"] = v24.delivered + 44 * v24.fills - 0.96 * v24.mana_used - 9 * v24.empty_returns
+
+page(
+    "5AC.24 · 1/2",
+    "Chi phí của một đơn ghép",
+    f"""
+<p class="lead">Xe có thể lấy thêm một kiện ở phía đông nam khi vẫn còn đường về. Mạng phân công tăng từ 276 lên 288 đầu vào. Các đặc trưng mới mô tả khoảng trống bên mép đông, nguy cơ bùng kệ, giá trị phần đơn còn lại, chi phí đi thêm và lợi ích chuyển việc.</p>
+<h2>Huấn luyện và chọn trọng số</h2>
+<p>Khởi tạo ba mạng từ 5AC.22, đặt trọng số của 12 đầu vào mới bằng 0. Huấn luyện {num(len(hist24))} lượt ở các kho 1111000–1111511, học suất 0,00029, hệ số chiết khấu 0,97. Mỗi 80 lần cập nhật, sao chép mạng trực tuyến sang mạng đích. Mạng trực tuyến chọn hành động kế tiếp, mạng đích ước lượng giá trị hành động đó.</p>
+<aside>Giá trị trạng thái thưởng = 60 × điểm giao + 117 × giá trị fill + 120 × số kiện lấy thêm + 100 × số kiện chuyển giao thành công − 59 × mana − 1.400 × chuyến rỗng − 40.000 nếu xe cháy, ngừng do cháy hoặc cạn pin. Một kiện fill có giá trị 20.</aside>
+<p>Cứ 128 lượt, đánh giá hai chế độ trên 64 kho khác. Ưu tiên ít sự cố nhất, rồi tối đa hóa giao + 44 × số kiện fill − 0,96 × mana − 9 × chuyến rỗng. Chọn trọng số ở lượt 256.</p>
+{table("Lượt|Giao|Fill|Rỗng|Mana|Cháy|Pin 0|Điểm chọn", [[n, *row] for n, row in v24.iterrows()])}
+<h2>Ảnh hưởng riêng của huấn luyện trên 240 kho đã biết</h2>
+{table("Trọng số|Giao|Fill|Rỗng|Mana|Cháy|Pin 0|Tổng", [[label, *p24.loc[k, keys23]] for label, k in [("Ban đầu", "5AC.24-before"), ("Lượt 256", "5AC.24")]])}
+<p>Giữ nguyên quy tắc, sau học chênh {signed22(learn24.delivered)} điểm giao, {signed22(learn24.fills)} kiện fill và {signed22(learn24.mana_used)} mana. Cả hai đều có xe cháy ở kho 1103062. Cần kiểm tra riêng tác động của quy tắc ghép đơn.</p>""",
+)
+
+
+def by_gap24(g):
+    f = roll24(distance=str(g))
+    r = f.loc["5AC.24R"]
+    return [
+        g,
+        r.runs,
+        r.delivered,
+        signed22(r.delivered - f.loc["5O", "delivered"]),
+        r.fills,
+        signed22(r.fills - f.loc["5S", "fills"]),
+        signed22(r.mana_used - f.loc["5AB", "mana_used"]),
+        r.burned,
+    ]
+
+
+page(
+    "5AC.24 · 2/2",
+    "Chi phí giữ lối đông khi đã có hàng",
+    f"""
+<p class="lead">5AC.24 vượt 5O về giao, nhưng hai xe cháy khi chỉ lấy hàng. Tại kho 1103062, xe nhận việc thứ hai ở tick 17 và hai kệ bùng ở tick 24. Tại kho 1083120, xe đổi sang lối phía tây ở tick 19 rồi mất đường về khi lửa lan đến mép đông.</p>
+<p>5AC.24R giữ trọng số đã chọn. Từ tick 12, trước khi cho xe đã có hàng ghép thêm một điểm phía nam nguồn lửa cách cửa ít nhất 24 bước, bộ điều phối xét cả cụm kệ và thời gian còn lại để vượt lối đông. Bản sửa cũng ưu tiên lại chuyến fill và hạn chế đơn lấy có chi phí cao.</p>
+<h2>1.920 ca mỗi bản · 960 kho đã biết · lửa cách cửa 13–18 ô</h2>
+{table("Bản|Giao|Fill|Rỗng|Mana|Cháy|Pin 0|Tổng", [[n, *d24.loc[n, keys23]] for n in ["5O", "5S", "5AB", "5AC.22", "5AC.23", "5AC.24", "5AC.24R"]])}
+<p>5AC.24R hoàn tất {num(r24.fulfilled)}/{num(r24.transfers)} lượt chuyển việc. Có {num(r24.returns)}/{num(r24.departures)} chuyến về cửa, {num(r24.reroutes)} lần đổi đường tránh người và {num(r24.conflicts + r24.midpoint_conflicts + r24.swaps)} xung đột. Đây là kết quả chạy lại trên tập đã dùng để điều chỉnh.</p>
+<h2>5AC.24R trừ từng mốc</h2>
+{table("Ô|Ca|Giao|Δ với 5O|Fill|Δ với 5S|Mana Δ 5AB|Cháy", [by_gap24(g) for g in range(13, 19)])}
+<aside>So với 5AB, đội giảm {num(d24.loc["5AB", "empty_returns"] - r24.empty_returns)} chuyến rỗng nhưng dùng thêm {num(r24.mana_used - d24.loc["5AB", "mana_used"])} mana. Fill vượt 5S {num(r24.fills - d24.loc["5S", "fills"])} kiện. Giao còn kém 5O {num(d24.loc["5O", "delivered"] - r24.delivered)} điểm.</aside>
+<p class="fine"><a href="{BASE}rolling.html?stage=24">Dashboard</a> · {link("results/p5ac_tour_value_panel.csv", "Bảng đối chiếu")} · {link("experiments/train_tour_value_p5ac.py", "Huấn luyện")}</p>""",
+)
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e7efef;font:15px/1.52 'Segoe UI',Arial;color:#19394a}section{width:210mm;height:296.7mm;background:white;margin:0 auto 18px;padding:14mm 16mm 18mm;position:relative;break-after:page}
@@ -2514,7 +2579,7 @@ aside{margin:16px 0;padding:12px 16px;background:#ecf7f4;border-left:4px solid #
 .kpi,.split,.bar{display:flex;gap:14px;align-items:center}.kpi{margin:22px 0}.kpi>div{flex:1;background:#123e50;padding:14px;color:white;border-radius:8px}.kpi b{display:block;font-size:29px;color:#91ebcf}
 .bar{margin:10px 0}.bar b{width:54px}.bar strong{width:100px;text-align:right}.bar div{flex:1;background:#e4ecef;border-radius:4px}.bar i{display:block;height:15px;background:#436e8e;border-radius:4px}.bar:has(+aside) i{background:#00846e}
 .diamond{display:grid;grid-template-columns:repeat(7,23px);gap:2px;margin-right:14px}.diamond i{background:#f1f5f6;height:23px;text-align:center;font-weight:bold;font-style:normal}.diamond .d0{background:#9e3022;color:#fff}.diamond .d1{background:#f18335}.diamond .d2{background:#ffda89}
-.fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td,section:nth-child(60) td,section:nth-child(64) td,section:nth-child(68) td,section:nth-child(70) td,section:nth-child(71) td,section:nth-child(72) td,section:nth-child(75) td,section:nth-child(77) td,section:nth-child(78) td,section:nth-child(79) td,section:nth-child(81) td,section:nth-child(82) td,section:nth-child(83) td,section:nth-child(84) td,section:nth-child(85) td,section:nth-child(86) td,section:nth-child(87) td,section:nth-child(88) td,section:nth-child(89) td,section:nth-child(90) td,section:nth-child(91) td,section:nth-child(92) td,section:nth-child(93) td,section:nth-child(94) td,section:nth-child(95) td,section:nth-child(96) td,section:nth-child(97) td,section:nth-child(98) td,section:nth-child(99) td,section:nth-child(100) td,section:nth-child(101) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
+.fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td,section:nth-child(60) td,section:nth-child(64) td,section:nth-child(68) td,section:nth-child(70) td,section:nth-child(71) td,section:nth-child(72) td,section:nth-child(75) td,section:nth-child(77) td,section:nth-child(78) td,section:nth-child(79) td,section:nth-child(81) td,section:nth-child(82) td,section:nth-child(83) td,section:nth-child(84) td,section:nth-child(85) td,section:nth-child(86) td,section:nth-child(87) td,section:nth-child(88) td,section:nth-child(89) td,section:nth-child(90) td,section:nth-child(91) td,section:nth-child(92) td,section:nth-child(93) td,section:nth-child(94) td,section:nth-child(95) td,section:nth-child(96) td,section:nth-child(97) td,section:nth-child(98) td,section:nth-child(99) td,section:nth-child(100) td,section:nth-child(101) td,section:nth-child(102) td,section:nth-child(103) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
 @media print{body{background:white}section{margin:0}*{print-color-adjust:exact}}
 </style><body>"""
     + "".join(pages)

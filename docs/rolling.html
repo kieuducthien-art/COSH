@@ -29,7 +29,7 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 </style>
 </head>
 <body>
-<header><a href="index.html" class="logo">COSH</a><nav><a href="charts.html#vong-dau-ke">Kết quả 5AC.22</a><a href="cadence.html?version=22">Mô phỏng 3 xe</a><a href="bao-cao-5ac.pdf">Báo cáo PDF ↗</a></nav></header>
+<header><a href="index.html" class="logo">COSH</a><nav><a id="alternate" href="rolling.html?stage=24">5AC.24 · Đơn ghép ↗</a><a href="charts.html#vong-dau-ke">Kết quả 5AC.22</a><a href="cadence.html?version=22">Mô phỏng 3 xe</a><a href="bao-cao-5ac.pdf">Báo cáo PDF ↗</a></nav></header>
 <main>
 <div class="hero">
 <span class="tag">5AC.23 · Thử nghiệm trên 960 kho đã biết</span>
@@ -37,15 +37,16 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 <p>Bốn cách kiểm tra đường về dùng chung mạng Double-DQN của 5AC.22. Mỗi kho có ba xe và năm người đi bộ. Chọn phương án để đối chiếu với từng mốc trên cùng tập ca.</p>
 </div>
 <div class="controls">
+<label id="sample" hidden style="display:none">Nhóm kho <select id="cohort"><option value="dev">Toàn bộ 960</option><option value="pilot">240 kho so trọng số</option><option value="review">720 kho còn lại</option></select></label>
 <label>Phương án <select id="plan"><option value="reserve">Dự phòng lối đông</option><option value="recheck">Kiểm tra lại</option><option value="admission">Ước lượng theo ô</option><option value="guard">Giới hạn chặt</option></select></label>
 <label>Công việc <select id="mode"><option value="both">Cả hai chế độ</option><option value="pick">Chỉ lấy</option><option value="mixed">Lấy và fill</option></select></label>
 <label>Lửa cách cửa <select id="gap"><option value="all">13–18 ô</option><option value="13">13 ô</option><option value="14">14 ô</option><option value="15">15 ô</option><option value="16">16 ô</option><option value="17">17 ô</option><option value="18">18 ô</option></select></label>
 </div>
-<div aria-live="polite"><div id="tiles" class="tiles"></div><div id="safety"></div></div>
+<div aria-live="polite"><div id="tiles" class="tiles"></div><div id="safety"></div><p id="training" hidden></p></div>
 <section>
 <h2 id="runs"></h2>
 <div class="scroll" tabindex="0" aria-label="Bảng kết quả theo phương án">
-<table id="bench"><thead><tr><th>Phương án</th><th>Điểm giao</th><th>Fill</th><th>Về rỗng</th><th>Mana</th><th>Cháy</th><th>Cạn pin</th><th>Điểm tổng</th></tr></thead><tbody id="body"></tbody></table>
+<table id="bench"><thead><tr><th>Phương án</th><th>Điểm giao</th><th>Fill</th><th>Về rỗng</th><th>Mana</th><th>Cháy</th><th>Pin về 0</th><th>Điểm tổng</th></tr></thead><tbody id="body"></tbody></table>
 </div>
 <p id="relay"></p>
 <details><summary id="how"></summary><p id="method"></p><p id="incidents"></p></details>
@@ -58,5 +59,6 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 </section>
 </main>
 <script src="rolling-data.js"></script>
-<script src="rolling.js"></script>
+<script src="tour-value-data.js"></script>
+<script src="rolling.js?v=24"></script>
 </body></html>

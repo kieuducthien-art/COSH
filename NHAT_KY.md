@@ -496,3 +496,9 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Theo ô có chín xe cháy. Giới hạn chặt đưa đủ xe về nhưng chỉ giao 65.683 điểm. Kiểm tra lại giảm còn hai xe cháy tại kho 1093216. Thêm kiểm thử hai chế độ ở kho này.
 - Dự phòng lối đông giao 86.900 điểm, fill 2.585 kiện, 332 chuyến rỗng và 135.782 mana. Cả 3.652 chuyến đều trở về. So với 5AB, giao thêm 26.026 điểm, fill thêm 91 kiện, giảm 135 chuyến rỗng và dùng thêm 1.393,5 mana. Giao còn kém 5O 4.034 điểm, fill vượt 5S 14 kiện.
 - Thêm [bảng phân tích](docs/rolling.html) và trang 100–101 của [báo cáo](docs/bao-cao-5ac.pdf). Chưa xác nhận trên kho độc lập. Giữ 5AC.22 cho phát lại.
+
+## 5AC.24 · Huấn luyện tiếp và kiểm tra lối đông
+
+- Huấn luyện 512 lượt, kiểm tra bốn lần trên 64 kho riêng. Chọn trọng số ở lượt 256. Trên 240 kho đã biết, cùng quy tắc, sau học giảm 609 mana, một chuyến rỗng, 274 điểm giao và một kiện fill.
+- Trên 960 kho phát triển, 5AC.24 giao 92.391 điểm nhưng có hai xe cháy. Bản sửa 5AC.24R giao 90.315 điểm và fill 2.600 kiện. Cả 3.641 chuyến về cửa. So với 5AB, giao tăng 29.441 điểm, fill tăng 106 kiện, giảm 145 chuyến rỗng và tăng 4.779,5 mana.
+- Thêm [dashboard](docs/rolling.html?stage=24), [bảng số liệu](results/p5ac_tour_value_panel.csv) và trang 102–103 của báo cáo. Chưa vượt đồng thời các mốc và chưa xác thực bản sửa trên kho mới.

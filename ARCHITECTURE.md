@@ -1014,3 +1014,24 @@ python -m experiments.report_p5ac
 Đối chiếu 240 kho từ mỗi mốc 1073000, 1083000, 1093000 và 1103000, mỗi kho chạy chỉ lấy và lấy kèm fill. Mỗi tệp kết quả tương ứng một phương án. Nhãn mạng chung là 5AC.23. Trường `name` trong bảng tổng hợp phân biệt `admission` (theo ô), `guard` (giới hạn chặt), `recheck` (kiểm tra lại) và `reserve` (dự phòng). Tất cả đều là kho đã biết. Phép ghép kiểm tra mã kho, chế độ, khoảng cách, số kệ bùng và số lần bùng dây chuyền. Ô trống trong CSV nghĩa là bản cũ chưa ghi chỉ số đó.
 
 Bản dự phòng hạn chế nhận việc đi sâu sau tick 15, tăng ưu tiên fill gần và thay giá cho cụm đơn ít rủi ro. Bản kiểm tra lại đã gặp hai ca cháy cùng kho 1093216. Hai ca đó được giữ trong [kiểm thử hồi quy](tests/test_rolling_p5ac.py). [Dashboard riêng](docs/rolling.html) công bố cả phương án thất bại và không thay dữ liệu mô phỏng chính.
+
+<a id="tour-value-5ac"></a>
+## 5AC.24 · Chi phí đơn ghép và lối đông
+
+[Đặc trưng và quy tắc](src/planners/rl_dqn/tour_value.py) · [Huấn luyện](experiments/train_tour_value_p5ac.py) · [Sau sửa](experiments/guard_tour_value_p5ac.py)
+
+Mở rộng mạng phân công từ 276 lên 288 đầu vào, giữ Q ban đầu bằng cách khởi tạo 12 hàng mới bằng 0. Huấn luyện tiếp cả ba mạng trên kho 1111000–1111511, xác thực sau mỗi 128 lượt bằng hai chế độ trên 1112000–1112063. Chọn lần có ít sự cố nhất rồi xét giao + 44 × fill − 0,96 × mana − 9 × chuyến rỗng. Các mạng có cập nhật tham số. Trên 960 kho đã biết, 5AC.24 ghi nhận 0 phiên sạc, 5AC.24R ghi nhận 4 phiên. Dữ liệu này quá ít để kết luận riêng về hiệu quả sạc.
+
+```powershell
+python -m experiments.train_tour_value_p5ac
+python -m experiments.tour_value_p5ac
+python -m experiments.guard_tour_value_p5ac
+python -m experiments.publish_tour_value_p5ac
+python -m experiments.report_p5ac
+```
+
+Lệnh đầu huấn luyện lại các mạng. Có thể bỏ qua khi dùng trọng số trong repo. Hai lệnh cuối dựng lại bảng và báo cáo từ CSV. Mỗi ca có 3 xe, 5 người, lửa cách cửa 13–18 ô. Nhóm `pilot` gồm 240 kho từ 1103000 giữ thêm đối chứng cùng quy tắc với trọng số trước huấn luyện. Nhóm `review` gồm ba khối 240 kho từ 1073000, 1083000 và 1093000. Nhóm `dev` là hợp của hai nhóm đó. Không cộng chồng ba nhóm.
+
+5AC.24R giữ trọng số sau huấn luyện. Khi xe đã chở hàng và nhận việc phía nam từ tick 12, kiểm tra bổ sung nếu khoảng cách BFS từ điểm phục vụ về cửa ít nhất 24 bước và ngắn hơn đường hiện tại tối đa hai bước. Ước lượng thời gian qua phía đông và kệ dễ cháy, giữ thêm ba tick cho chặng qua kệ. Bộ định giá cũng thay đổi ưu tiên fill và loại một số đơn đắt. Vì có nhiều thay đổi đồng thời, không thể quy toàn bộ chênh lệch cho riêng bộ kiểm tra lửa.
+
+Chạy `python -m pytest -q -p no:cacheprovider tests/test_tour_value_p5ac.py` để kiểm tra khởi tạo, dữ liệu, trọng số và hai ca hồi quy 1103062, 1083120.

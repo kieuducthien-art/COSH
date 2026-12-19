@@ -7,6 +7,35 @@ const methods = {
   guard:"Xe giới hạn thêm thời điểm qua lối bắc, lối đông và vùng kệ dễ cháy dựa trên vị trí lửa ban đầu. Khi đường trống, xe ưu tiên đi thẳng.",
   recheck:"Xe kiểm tra lại thời gian qua hai lối theo mặt lửa hiện tại, kể cả khi đang làm đơn. Khi chọn điểm fill, xe cân nhắc quãng đường và các kiện có thể lấy kèm."
 };
+const stage24 = new URLSearchParams(location.search).get("stage")==="24";
+const dataset = stage24 ? tourData : rollingData;
+const files = stage24 ? {panel:"Bảng tổng hợp",training:"Huấn luyện",validation:"Chọn trọng số",dev:"Trước sửa",revised:"Sau sửa"} : {comparison:"Bảng tổng hợp",...names};
+if(stage24){
+  document.title="COSH · 5AC.24 · Phân công và chuyển giao";
+  document.querySelector(".hero .tag").textContent="5AC.24 · Thử nghiệm trên kho đã biết";
+  document.querySelector("h1").textContent="Khi nào nên nhận thêm đơn?";
+  document.querySelector(".hero p").textContent="Double-DQN xét thêm 12 đặc trưng về lối đông, chi phí và hàng có thể ghép. Bản 5AC.24R kiểm tra lại đường về khi xe đã chở hàng. Chọn nhóm 240 kho để tách ảnh hưởng của huấn luyện khỏi thay đổi quy tắc.";
+  el("sample").hidden=false;
+  el("sample").style.display="flex";
+  el("alternate").textContent="5AC.23 · Đường về ↗";
+  el("alternate").href="rolling.html";
+  Object.assign(names,{"5AC.24R":"5AC.24R","5AC.24":"5AC.24","5AC.24-before":"5AC.24 trước học","5AC.23":"5AC.23","5AC.22":"5AC.22"});
+  Object.assign(methods,{
+    "5AC.24R":"Cùng trọng số với 5AC.24. Khi xe đã lấy hàng, bộ điều phối kiểm tra khả năng qua lối đông trước khi ghép thêm một điểm xa. Nó cũng điều chỉnh giá các chuyến fill và các đơn lấy tốn nhiều mana.",
+    "5AC.24":"Huấn luyện 512 lượt. Trọng số ở lượt 256 đạt điểm tốt nhất trên 64 kho xác thực. Có hai ca cháy trong 960 kho phát triển, đều ở chế độ chỉ lấy.",
+    "5AC.24-before":"Cùng quy tắc với 5AC.24. Giữ trọng số 5AC.22, đặt trọng số của 12 đầu vào mới bằng 0.",
+    "5AC.23":methods.reserve,
+    "5AC.22":"Mốc 5AC.22 kiểm tra lối hẹp và cho xe vòng qua đầu kệ."
+  });
+  function selectPlans(){
+    const current=el("plan").value;
+    const keys=["5AC.24R","5AC.24",...(el("cohort").value==="pilot"?["5AC.24-before"]:[]),"5AC.23","5AC.22"];
+    el("plan").replaceChildren(...keys.map(key=>new Option(names[key],key)));
+    if(keys.includes(current))el("plan").value=current;
+  }
+  selectPlans();
+  el("cohort").addEventListener("change",selectPlans);
+}
 const fmt = n => n == null ? "—" : n.toLocaleString("vi-VN",{maximumFractionDigits:2});
 const metrics = [
   ["delivered","Điểm giao","5O",1],["fills","Kiện fill","5S",1],
@@ -14,9 +43,16 @@ const metrics = [
 ];
 function update(){
   const [plan,mode,gap] = ["plan","mode","gap"].map(id=>el(id).value);
-  const rows = rollingData.rows.filter(r=>r.mode===mode && r.distance===gap);
+  const cohort=el("cohort").value;
+  const rows = dataset.rows.filter(r=>(!stage24||r.cohort===cohort)&&r.mode===mode && r.distance===gap);
   const byName = Object.fromEntries(rows.map(r=>[r.name,r]));
   const r = byName[plan];
+  el("training").hidden=!stage24||cohort!=="pilot";
+  if(!el("training").hidden){
+    const delta=k=>byName["5AC.24"][k]-byName["5AC.24-before"][k];
+    const signed=k=>(delta(k)>0?"+":"")+fmt(delta(k));
+    el("training").textContent="Ảnh hưởng của huấn luyện với cùng quy tắc, sau học trừ trước học, trên nhóm đã chọn là "+signed("delivered")+" điểm giao, "+signed("fills")+" kiện fill, "+signed("empty_returns")+" chuyến rỗng và "+signed("mana_used")+" mana.";
+  }
   el("tiles").innerHTML = metrics.map(([field,title,ref,sign])=>{
     const diff = r[field]-byName[ref][field];
     const skip = field==="fills" && mode==="pick";
@@ -32,9 +68,9 @@ function update(){
   el("relay").textContent = names[plan]+" hoàn thành "+fmt(r.fulfilled)+"/"+fmt(r.transfers)+" lượt chuyển giao nhiệm vụ. Chi phí xoay là "+fmt(r.turn_cost)+" mana, đã tính trong tổng tiêu hao.";
   el("how").textContent = "Cách tính và các ca cháy của phương án đang chọn";
   el("method").textContent = methods[plan];
-  const failed = rollingData.incidents.filter(i=>i.name===plan && (gap==="all"||+gap===i.distance) && (mode==="both"||i.mixed===(mode==="mixed")));
+  const failed = dataset.incidents.filter(i=>(!stage24||cohort==="dev"||i.sample===cohort)&&i.name===plan && (gap==="all"||+gap===i.distance) && (mode==="both"||i.mixed===(mode==="mixed")));
   el("incidents").textContent = failed.length ? "Kho xảy ra sự cố cháy gồm "+failed.map(i=>i.seed+(i.mixed?" (lấy và fill)":" (chỉ lấy)")).join(", ")+".":"Không có xe cháy trong các ca đang chọn.";
 }
-el("data").innerHTML = Object.entries({comparison:"Bảng tổng hợp",...names}).map(([key,name])=>`<a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_rolling_${key}.csv">${name} · CSV ↗</a>`).join("");
+el("data").innerHTML = Object.entries(files).map(([key,name])=>`<a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_${stage24?"tour_value":"rolling"}_${key}.csv">${name} · CSV ↗</a>`).join("");
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",update));
 update();
