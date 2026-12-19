@@ -4,7 +4,21 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.13 · Dự báo trước khi xuất xe** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-du-bao) · [Phát 120 kho độc lập](https://kieuducthien-art.github.io/COSH/cadence.html?version=13test) · [Kho 892009 trước và sau sửa](https://kieuducthien-art.github.io/COSH/cadence.html?version=convoy) · [Báo cáo PDF 60 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#horizon-5ac)
+**5AC.14 · Dự báo thời điểm qua giao điểm và né người** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-giao-diem) · [Phát lại 120 kho mới](https://kieuducthien-art.github.io/COSH/cadence.html?version=14) · [Năm kho trước và sau sửa](https://kieuducthien-art.github.io/COSH/cadence.html?version=aisle) · [Báo cáo PDF 64 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#passage-5ac)
+
+Đợt 14 huấn luyện tiếp ba mạng Double-DQN trong 384 tập. Xe dự báo giờ qua lối hẹp trên đường về, chỉ nhận chuyển giao có lợi ích ròng dương và có thể rẽ vào lối ngang khi hai người đi sát nhau. Kết quả dưới đây dùng cùng 120 kho độc lập, 20 kho cho mỗi khoảng cách lửa ban đầu 13–18 ô. Mỗi kho có ba xe, năm người và hai chế độ chỉ lấy hoặc lấy + fill.
+
+| 240 lượt mỗi bản | Giao | Fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 9.702 | 322 | 135 | 25.068,5 | 56 | 0 | 8.035,15 |
+| 5S | 7.907 | 291 | 159 | 20.396 | 29 | 0 | 8.787,4 |
+| 5AB | 7.147 | 295 | 58 | 16.737,5 | 11 | 0 | 10.273,25 |
+| 5AC.13 | 8.176 | 286 | 50 | 14.635 | 2 | 0 | 12.232,5 |
+| **5AC.14** | **8.009** | **286** | **58** | **14.934** | **0** | **0** | **12.235,6** |
+
+Cả 425 chuyến đều về cửa, pin thấp nhất còn 127/200. Xe đổi hướng tránh người 160 lần. 52/62 lần chuyển giao thành công đóng góp 1.670 điểm đã tính trong tổng giao. So với 5AB, đội giao thêm 862 điểm, giảm 1.803,5 mana và có cùng số chuyến tay không. Còn thiếu 1.693 điểm giao so với 5O và 5 kiện fill so với 5S. So với 5AC.13, đội tránh được hai lần cháy nhưng giao ít hơn 167 điểm và dùng thêm 299 mana. [Dữ liệu gốc](results/p5ac_passage_fresh.csv) · [Khoảng tin cậy](results/p5ac_passage_intervals.csv)
+
+**5AC.13 · Dự báo trước khi xuất xe** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-du-bao) · [Phát 120 kho độc lập](https://kieuducthien-art.github.io/COSH/cadence.html?version=13test) · [Kho 892009 trước và sau sửa](https://kieuducthien-art.github.io/COSH/cadence.html?version=convoy) · [Báo cáo · trang 57–60](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Bản HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#horizon-5ac)
 
 Trước khi ba xe rời cửa, bộ điều phối thử ba phương án trên hai diễn biến giả lập. Khi nhận thêm đơn, xe tính cả thời gian nhường đường cho xe cùng lối. Các mạng Double-DQN giữ trọng số 5AC.12. Nhóm dưới đây gồm 120 kho mới, mỗi khoảng cách lửa ban đầu 13–18 ô có 20 kho. Mỗi kho chạy cả chỉ lấy và lấy + fill.
 

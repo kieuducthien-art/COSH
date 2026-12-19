@@ -783,3 +783,33 @@ Mỗi kho có hai chế độ. Đối chiếu [phương án](results/p5ac_horizo
 | 895000–895119 | independent | Lệnh holdout, 120 kho độc lập sau sửa. Phát lại với `version=13test` |
 
 Mỗi bản phát lại được so với sổ kết quả trước khi ghi ra web. Kho 892009 có thêm `version=convoy` để so sánh trực tiếp sự cố ở nhịp 72 với bản sửa. Khoảng tin cậy lấy mẫu lại 5.000 lần theo kho, giữ hai chế độ và năm bản cùng nhau.
+
+<a id="passage-5ac"></a>
+## 5AC.14 · Điều phối ba xe và dự báo thời điểm qua giao điểm
+
+- [Huấn luyện](experiments/train_passage_p5ac.py) dùng các mạng 5AC.12, giữ 232 đầu vào phân công và thêm 12 hàng trọng số ban đầu bằng 0. [PassageDispatch](src/planners/rl_dqn/passage_cost.py) mã hóa thời gian còn dư, chi phí chuyến, giá trị kỳ vọng của đơn ghép, lợi ích chuyển giao và áp lực ở lối hẹp. Mạng điều phối số xe và sạc cũng được học tiếp. Học 384 tập từ 901000, kiểm định mỗi 128 tập trên 48 kho từ 902000 với hai chế độ. Chọn ít xe cháy và cạn trước, sau đó tối đa hóa `giao + 40 × fill − mana − 14 × rỗng`. Mốc 256 đạt 1.734 điểm kiểm định. Giữ công thức báo cáo cũ với 20 điểm mỗi kiện fill.
+- [SideAisle](src/planners/rl_dqn/side_aisle.py) dự tính giờ về bằng nhịp hiện tại, thời gian tới mặt kệ, nâng và về cửa. Với s bước, thời gian đi thuận lợi là `ceil(2s/3)`. Lấy giờ về trừ thời gian từ giao điểm về cửa, cộng hai nhịp cho mỗi xe khác cùng phía. So với giới hạn dự báo từ vị trí lửa, kệ và hai mép kho. Số nhịp còn dư cũng là đầu vào mạng. Xe đang quay về có thể nhận việc gần lối về, vẫn phải qua kiểm tra mana, chuyển giao và tránh người.
+- Ở đoạn phía tây của lối trên, hai người trong bán kính ba ô cùng cột có thể buộc xe lùi nhiều nhịp. Xe thử vào hàng 2 nếu không có xe khác ở cùng đoạn và ô định vào cách lửa ít nhất bốn ô. Trong lúc nhường, xe không dùng bước tăng tốc. [Bộ điều phối](experiments/side_aisle_p5ac.py) chấm trực tiếp nhiệm vụ ở trạng thái quan sát được, không cần tạo sáu lượt dự báo trước ca như 5AC.13.
+
+### Tái lập từ trọng số và đối chứng đã lưu
+
+```powershell
+python -m experiments.train_passage_p5ac
+python -m experiments.passage_p5ac untrained
+python -m experiments.passage_p5ac pilot
+python -m experiments.side_aisle_p5ac known
+python -m experiments.side_aisle_p5ac repair
+python -m experiments.side_aisle_p5ac fresh
+python -m experiments.publish_passage_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider tests
+```
+
+| Nhóm | Kho | Ý nghĩa |
+|---|---|---|
+| untrained, pilot | 820000–820239 | So sánh mạng trước và sau học, giữ luật ban đầu |
+| known, repair | 720 kho đợt 13 | Hai lần chạy cùng 1.440 ca trước và sau sửa. Có thể xem lại cả năm sự cố bằng `version=aisle` |
+| development, retest | 240 và 480 kho | Hai phần không giao nhau của repair, không cộng lần nữa |
+| fresh | 903000–903119 | 120 kho độc lập sau sửa. Chạy lại 5O, 5S, 5AB, 5AC.13 và 5AC.14. Đối chiếu 5AB và 5AC.14 bằng `version=14` |
+
+[Chương trình công bố](experiments/publish_passage_p5ac.py) ghép theo kho, chế độ và thuật toán, kiểm tra lửa, số chuyến, sổ chuyển giao và năng lượng. Sử dụng 5.000 lần lấy mẫu lại theo kho cho [khoảng tin cậy](results/p5ac_passage_intervals.csv). Mỗi kho giữ cả hai chế độ và đủ năm phiên bản. [Kiểm thử](tests/test_passage_p5ac.py) tái hiện sự cố và đối chiếu 500 kết quả trong hai bộ phát lại.
