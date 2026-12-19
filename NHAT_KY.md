@@ -489,3 +489,10 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Trên 240 kho độc lập, hai xe cháy ở 1103023 và 1103213. Khi chạy lại cùng kho sau sửa, 5AC.22 giao 17.226 điểm, fill 614 kiện, 52 chuyến rỗng và dùng 30.221 mana. So với 5AB, thay đổi là +2.422 điểm giao, -23 kiện fill, -59 chuyến rỗng và -4.319 mana. Chênh lệch giao so với 5O là **-4.908 điểm**. Chênh lệch fill so với 5S là **-49 kiện**.
 - Cập nhật mô phỏng, dashboard và phụ lục 82–85 của báo cáo 99 trang.
 - Sau sửa cuối, 14.594 chuyến trên 8.288 ca đã biết đều về cửa. Kiểm tra 684 bài Python, 2.400 lượt phát lại, 126 tổ hợp bộ lọc và sáu kho có sự cố. Chưa xác nhận bản sửa cuối trên bộ kho độc lập mới.
+
+## 5AC.23 · So sánh bốn cách dự báo đường về
+
+- Giữ ba mạng 5AC.22. Chạy 7.680 ca mới trên 960 kho cũ, hai chế độ và bốn phương án. Ghép cùng kết quả của 5O, 5S, 5AB và 5AC.22.
+- Theo ô có chín xe cháy. Giới hạn chặt đưa đủ xe về nhưng chỉ giao 65.683 điểm. Kiểm tra lại giảm còn hai xe cháy tại kho 1093216. Thêm kiểm thử hai chế độ ở kho này.
+- Dự phòng lối đông giao 86.900 điểm, fill 2.585 kiện, 332 chuyến rỗng và 135.782 mana. Cả 3.652 chuyến đều trở về. So với 5AB, giao thêm 26.026 điểm, fill thêm 91 kiện, giảm 135 chuyến rỗng và dùng thêm 1.393,5 mana. Giao còn kém 5O 4.034 điểm, fill vượt 5S 14 kiện.
+- Thêm [bảng phân tích](docs/rolling.html) và trang 100–101 của [báo cáo](docs/bao-cao-5ac.pdf). Chưa xác nhận trên kho độc lập. Giữ 5AC.22 cho phát lại.

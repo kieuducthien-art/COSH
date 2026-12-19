@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COSH · 5AC.23 · Thử nghiệm đường về</title>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="charts.css?v=5ac18">
+<style>
+h1{font-size:clamp(31px,4vw,47px);margin:8px 0}
+.hero{padding-bottom:15px}.hero p{margin:10px 0;max-width:90ch}
+.controls{display:flex;gap:16px 32px;flex-wrap:wrap;margin-bottom:20px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tiles article{background:white;border:1px solid var(--line);border-radius:12px;padding:15px}
+.tiles b{display:block;font-size:clamp(24px,3.2vw,35px)}
+.tiles small, .caption{color:var(--muted);font-size:14px}
+#safety{margin:14px 0 0;background:var(--mint);padding:12px 16px;border-radius:10px}
+#safety.fail{background:#ffebd9;color:#86370d}
+section{padding:22px 0}h2{font-size:24px;margin:0 0 12px}
+.scroll{overflow:auto;background:white;border:1px solid var(--line);border-radius:12px}
+#bench{min-width:875px;width:100%;font-size:14px;border-collapse:collapse}
+#bench th,#bench td{padding:10px 14px;white-space:nowrap;text-align:right;border-bottom:1px solid #e7eeea}
+#bench th:first-child{position:sticky;left:0;background:#fff;text-align:left}
+#bench tr.chosen>*{background:#e2f2eb;color:#075849;font-weight:700}
+#bench .plot{width:22%;min-width:160px;background-image:linear-gradient(to right,#d9e6f3 var(--v),transparent var(--v));background-clip:content-box}
+#bench tr.chosen .plot{background-image:linear-gradient(to right,#91d6bd var(--v),transparent var(--v))}
+details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
+@media(max-width:800px){.tiles{grid-template-columns:repeat(2,1fr)}.controls{gap:8px}.tiles article{padding:10px}label{width:100%;justify-content:space-between}select{max-width:62%}.hero p{font-size:15px}}
+</style>
+</head>
+<body>
+<header><a href="index.html" class="logo">COSH</a><nav><a href="charts.html#vong-dau-ke">Kết quả 5AC.22</a><a href="cadence.html?version=22">Mô phỏng 3 xe</a><a href="bao-cao-5ac.pdf">Báo cáo PDF ↗</a></nav></header>
+<main>
+<div class="hero">
+<span class="tag">5AC.23 · Thử nghiệm trên 960 kho đã biết</span>
+<h1>Khi nào xe còn kịp về cửa?</h1>
+<p>Bốn cách kiểm tra đường về dùng chung mạng Double-DQN của 5AC.22. Mỗi kho có ba xe và năm người đi bộ. Chọn phương án để đối chiếu với từng mốc trên cùng tập ca.</p>
+</div>
+<div class="controls">
+<label>Phương án <select id="plan"><option value="reserve">Dự phòng lối đông</option><option value="recheck">Kiểm tra lại</option><option value="admission">Ước lượng theo ô</option><option value="guard">Giới hạn chặt</option></select></label>
+<label>Công việc <select id="mode"><option value="both">Cả hai chế độ</option><option value="pick">Chỉ lấy</option><option value="mixed">Lấy và fill</option></select></label>
+<label>Lửa cách cửa <select id="gap"><option value="all">13–18 ô</option><option value="13">13 ô</option><option value="14">14 ô</option><option value="15">15 ô</option><option value="16">16 ô</option><option value="17">17 ô</option><option value="18">18 ô</option></select></label>
+</div>
+<div aria-live="polite"><div id="tiles" class="tiles"></div><div id="safety"></div></div>
+<section>
+<h2 id="runs"></h2>
+<div class="scroll" tabindex="0" aria-label="Bảng kết quả theo phương án">
+<table id="bench"><thead><tr><th>Phương án</th><th>Điểm giao</th><th>Fill</th><th>Về rỗng</th><th>Mana</th><th>Cháy</th><th>Cạn pin</th><th>Điểm tổng</th></tr></thead><tbody id="body"></tbody></table>
+</div>
+<p id="relay"></p>
+<details><summary id="how"></summary><p id="method"></p><p id="incidents"></p></details>
+</section>
+<section>
+<h2>Đọc kết quả</h2>
+<p>Thanh ngang biểu thị giá trị giao. Điểm tổng còn tính cả fill, chi phí và thiệt hại. Đánh giá từng mục tiêu riêng, kể cả khi điểm tổng cao. Mỗi lần về cửa được tính là rỗng nếu xe không giao hàng và không hoàn thành lượt fill nào trong chuyến.</p>
+<p>Các mốc 5O, 5S và 5AB chạy theo cơ chế di chuyển gốc trong cùng môi trường có lửa dây chuyền. Dòng 5AC có thể tăng tốc. Đây là phép so sánh toàn bộ hệ thống trên dữ liệu phát triển. Mô phỏng chính vẫn dùng 5AC.22.</p>
+<nav id="data"></nav>
+</section>
+</main>
+<script src="rolling-data.js"></script>
+<script src="rolling.js"></script>
+</body></html>

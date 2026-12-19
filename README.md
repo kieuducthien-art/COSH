@@ -4,7 +4,21 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
-**5AC.22 · Xuất xe, chuyển đơn và đi vòng qua đầu kệ** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#vong-dau-ke) · [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=22) · [Báo cáo PDF 99 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#clearance-5ac)
+**5AC.23 · Thử nghiệm thời hạn về cửa** · [Dashboard theo khoảng cách và chế độ](https://kieuducthien-art.github.io/COSH/rolling.html) · [Báo cáo 101 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=100) · [Dữ liệu](results/p5ac_rolling_comparison.csv) · [Tái lập](ARCHITECTURE.md#rolling-5ac)
+
+Bốn phương án dùng lại trọng số Double-DQN của 5AC.22, thay cách kiểm tra đường về và định giá đơn. Trên **960 kho đã biết, mỗi kho chạy hai chế độ**, phương án dự phòng lối đông hoàn tất 406/439 lượt chuyển giao. Cả 3.652 chuyến đều về cửa. Ghi nhận 1.239 lần đổi đường tránh người, không có xung đột, xe cháy hoặc cạn pin.
+
+| Phương án | Giá trị giao | Kiện fill | Về rỗng | Mana | Cháy | Pin về 0 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5O | 90.934 | 2.643 | 1.154 | 208.117,5 | 282 | 4 |
+| 5S | 71.983 | 2.571 | 1.163 | 172.927 | 213 | 0 |
+| 5AB | 60.874 | 2.494 | 467 | 134.388,5 | 92 | 1 |
+| 5AC.22 | 70.353 | 2.466 | 193 | 121.750 | 0 | 0 |
+| 5AC.23 dự phòng | 86.900 | 2.585 | 332 | 135.782 | 0 | 0 |
+
+**Đã vượt 5S 14 kiện fill và giảm 135 chuyến rỗng so với 5AB.** Giá trị giao còn thấp hơn 5O 4.034 điểm và mana cao hơn 5AB 1.393,5. Riêng nhóm 18 ô hụt 4.406 điểm so với 5O. Kết quả có tính cả ca lỗi và chỉ dùng để phát triển. Bản phát lại mặc định vẫn là 5AC.22.
+
+**5AC.22 · Xuất xe, chuyển đơn và đi vòng qua đầu kệ** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#vong-dau-ke) · [Phát lại](https://kieuducthien-art.github.io/COSH/cadence.html?version=22) · [Báo cáo PDF 101 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [HTML](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.html) · [Tái lập](ARCHITECTURE.md#clearance-5ac)
 
 Huấn luyện lại ba mạng Double-DQN trên 512 ca. Thêm thời điểm qua lối hẹp và lợi ích giao việc cho xe khác vào đầu vào mạng phân công. Khi đường về đi sát lửa, xe có thể lùi một ô để vòng qua đầu kệ. [Xem R1 giữ được kiện 27 điểm](https://kieuducthien-art.github.io/COSH/cadence.html?version=outer&tick=20).
 

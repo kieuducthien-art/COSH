@@ -396,7 +396,7 @@ page(
 <h2>Hai mục tiêu riêng</h2>
 <p>So với 5O, chênh lệch giao là {delta22("5O", "delivered")} điểm. So với 5S, chênh lệch fill là {delta22("5S", "fills")} kiện. Mỗi mục tiêu cần hiệu số dương. Điểm tổng hợp không thay thế hai phép so sánh này.</p>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–14 trình bày bài toán, chi phí, thuật toán và học liên kết. Trang 15–95 ghi lại các đợt 2–21. Trang 96–99 phân tích huấn luyện, sự cố ở đầu kệ, hiệu quả và độ bất định của 5AC.22.</p>
+<p>Trang 2–14 trình bày bài toán, chi phí, thuật toán và học liên kết. Trang 15–95 ghi lại các đợt 2–21. Trang 96–99 phân tích huấn luyện, sự cố ở đầu kệ, hiệu quả và độ bất định của 5AC.22. Trang 100–101 so sánh bốn phương án 5AC.23 trên 960 kho đã biết.</p>
 <p><a href="{BASE}charts.html#vong-dau-ke">Dashboard 5AC.22</a> · <a href="{BASE}cadence.html?version=22">So sánh cùng nhịp</a> · {link("results/p5ac_clearance_comparison.csv", "Bảng số liệu")}</p>""",
 )
 page(
@@ -2435,6 +2435,71 @@ page(
 <p>Tách chi phí lùi và nhường người khỏi thời gian đi thẳng khi định giá đơn. Với học liên kết, có thể huấn luyện bộ dự báo thời gian chờ riêng tại từng xe, tổng hợp định kỳ và so sánh với mô hình tập trung trên cùng kho. Vẫn cần chia sẻ vị trí và quyền giữ ô theo thời gian thực để tránh va chạm. Chưa có kết quả thực nghiệm cho hướng này.</p>
 <p>{link("results/p5ac_clearance_paired.csv", "Khoảng tin cậy")} · <a href="{BASE}charts.html#vong-dau-ke">Dashboard</a></p>""",
 )
+lab23 = ac("rolling_comparison")
+variants23 = ["5O", "5S", "5AB", "5AC.22", "admission", "guard", "recheck", "reserve"]
+labels23 = ["5O", "5S", "5AB", "5AC.22", "Theo ô", "Chặt", "Kiểm tra lại", "Dự phòng"]
+
+
+def roll23(mode="both", distance="all"):
+    return (
+        lab23[(lab23["mode"] == mode) & (lab23.distance == distance)]
+        .set_index("name")
+        .loc[variants23]
+    )
+
+
+v23 = roll23()
+r23 = v23.loc["reserve"]
+keys23 = ["delivered", "fills", "empty_returns", "mana_used", "burned", "zero", "total"]
+page(
+    "Thử nghiệm 5AC.23 · 1/2",
+    "Ước lượng thời gian còn lại để về cửa",
+    f"""
+<p class="lead">Trên 960 kho đã biết, mỗi phương án chạy 1.920 ca gồm chỉ lấy và lấy kèm fill. Bốn phương án thử dùng lại ba mạng Double-DQN của 5AC.22, cùng cơ chế duyệt chuyển giao theo lợi ích ròng. Các mốc 5O, 5S, 5AB giữ cơ chế di chuyển cũ trong cùng môi trường lửa dây chuyền.</p>
+<h2>Thời hạn trên đường về</h2>
+<p>Gọi D(u) là khoảng cách BFS đến cửa. Ước lượng thời gian còn an toàn ở ô u bằng C(u). Với mỗi ô lân cận v có D(v) nhỏ hơn D(u), tính thời gian có thể đợi ở u mà vẫn kịp qua v. Chọn lối còn nhiều thời gian nhất, rồi giới hạn bởi chính ô u.</p>
+<aside>L(u) = min[C(u), max L(v) − τ(u)]. Dùng τ = 0,8 tick ở ba hàng trên cùng và 0,7 ở phần còn lại. C(u) lấy mốc sớm hơn giữa mặt lửa chính và đám cháy thứ cấp dự kiến. Đây là ước lượng khi lửa lan ngẫu nhiên. Mỗi tick phải tính lại.</aside>
+<p><b>Theo ô</b> so L với thời gian đến kệ và nâng hàng. <b>Chặt</b> thêm hạn qua lối bắc và đông tính từ nguồn lửa ban đầu, ưu tiên đi thẳng khi đường thoáng. <b>Kiểm tra lại</b> xét biên lửa hiện tại khi thực hiện đơn và ưu tiên fill có thể ghép lượt lấy. <b>Dự phòng</b> hạn chế chuyến đi xa muộn về phía nam và tăng ưu tiên cho điểm fill gần cửa.</p>
+<h2>Tổng trên cùng 960 kho</h2>
+{table("Bản|Giao|Fill|Rỗng|Mana|Cháy|Pin 0|Tổng", [[label, *v23.loc[name, keys23]] for label, name in zip(labels23, variants23)])}
+<p class="fine">Mỗi cột là tổng của cả hai chế độ. Chỉ chế độ hỗn hợp có fill. Một xe bị cháy vẫn được tính trong bảng. Các thử nghiệm này chưa thay bản 5AC.22 trên trang phát lại.</p>""",
+)
+
+
+def diff23(ref, k, frame=v23):
+    return signed22(frame.loc["reserve", k] - frame.loc[ref, k])
+
+
+def gap23(g):
+    f = roll23(distance=str(g))
+    r = f.loc["reserve"]
+    return [
+        g,
+        r.runs,
+        r.delivered,
+        diff23("5O", "delivered", f),
+        r.fills,
+        diff23("5S", "fills", f),
+        diff23("5AB", "mana_used", f),
+        r.burned,
+    ]
+
+
+page(
+    "Thử nghiệm 5AC.23 · 2/2",
+    "Lối đông sau lần lấy hàng thứ hai",
+    f"""
+<p class="lead">Ở kho 1093216, phương án kiểm tra lại ghi nhận một xe cháy ở mỗi chế độ. Xe nhận thêm việc sau khi lấy hàng ở tick 22, rồi không kịp qua lối đông. Quy tắc dự phòng từ tick 16 chặn đơn mới phía nam nguồn lửa nếu lửa cách mép đông tối đa 6 ô và điểm phục vụ cách cửa ít nhất 18 bước, xa hơn hiện tại ít nhất 3 bước.</p>
+<h2>Phương án dự phòng theo chế độ</h2>
+{table("Chế độ|Giao|Fill|Rỗng|Mana|Cháy|Pin 0|Tổng", [[label, *roll23(m).loc["reserve", keys23]] for label, m in [("Lấy", "pick"), ("Lấy + fill", "mixed")]])}
+<p>Hoàn tất {num(r23.fulfilled)}/{num(r23.transfers)} lượt chuyển giao. Có {num(r23.returns)}/{num(r23.departures)} chuyến về cửa, {num(r23.reroutes)} lần đổi đường tránh người và {num(r23.conflicts + r23.midpoint_conflicts + r23.swaps)} xung đột khi xét cả ô trung gian và đổi chỗ. Chi phí xoay là {num(r23.turn_cost)} mana.</p>
+<h2>Chênh lệch theo khoảng cách lửa ban đầu</h2>
+{table("Ô|Ca|Giao|Δ với 5O|Fill|Δ với 5S|Mana Δ 5AB|Cháy", [gap23(g) for g in range(13, 19)])}
+<aside>Giao so với 5O thay đổi {diff23("5O", "delivered")} điểm, fill so với 5S thay đổi {diff23("5S", "fills")} kiện. So với 5AB, chênh lệch là {diff23("5AB", "delivered")} điểm giao, {diff23("5AB", "fills")} kiện fill, {diff23("5AB", "empty_returns")} chuyến rỗng và {diff23("5AB", "mana_used")} mana.</aside>
+<p>Trong mỗi hàng, hiệu số bằng kết quả dự phòng trừ mốc. Giao và fill cần tăng, mana và chuyến rỗng cần giảm. Các kho đã dùng khi điều chỉnh quy tắc nên cần thử trên kho độc lập trước khi triển khai.</p>
+<p><a href="{BASE}rolling.html">Dashboard 5AC.23</a> · {link("results/p5ac_rolling_comparison.csv", "Bảng số liệu")} · {link("experiments/reserve_rolling_p5ac.py", "Mã nguồn")}</p>""",
+)
+
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e7efef;font:15px/1.52 'Segoe UI',Arial;color:#19394a}section{width:210mm;height:296.7mm;background:white;margin:0 auto 18px;padding:14mm 16mm 18mm;position:relative;break-after:page}
@@ -2449,7 +2514,7 @@ aside{margin:16px 0;padding:12px 16px;background:#ecf7f4;border-left:4px solid #
 .kpi,.split,.bar{display:flex;gap:14px;align-items:center}.kpi{margin:22px 0}.kpi>div{flex:1;background:#123e50;padding:14px;color:white;border-radius:8px}.kpi b{display:block;font-size:29px;color:#91ebcf}
 .bar{margin:10px 0}.bar b{width:54px}.bar strong{width:100px;text-align:right}.bar div{flex:1;background:#e4ecef;border-radius:4px}.bar i{display:block;height:15px;background:#436e8e;border-radius:4px}.bar:has(+aside) i{background:#00846e}
 .diamond{display:grid;grid-template-columns:repeat(7,23px);gap:2px;margin-right:14px}.diamond i{background:#f1f5f6;height:23px;text-align:center;font-weight:bold;font-style:normal}.diamond .d0{background:#9e3022;color:#fff}.diamond .d1{background:#f18335}.diamond .d2{background:#ffda89}
-.fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td,section:nth-child(60) td,section:nth-child(64) td,section:nth-child(68) td,section:nth-child(70) td,section:nth-child(71) td,section:nth-child(72) td,section:nth-child(75) td,section:nth-child(77) td,section:nth-child(78) td,section:nth-child(79) td,section:nth-child(81) td,section:nth-child(82) td,section:nth-child(83) td,section:nth-child(84) td,section:nth-child(85) td,section:nth-child(86) td,section:nth-child(87) td,section:nth-child(88) td,section:nth-child(89) td,section:nth-child(90) td,section:nth-child(91) td,section:nth-child(92) td,section:nth-child(93) td,section:nth-child(94) td,section:nth-child(95) td,section:nth-child(96) td,section:nth-child(97) td,section:nth-child(98) td,section:nth-child(99) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
+.fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td,section:nth-child(60) td,section:nth-child(64) td,section:nth-child(68) td,section:nth-child(70) td,section:nth-child(71) td,section:nth-child(72) td,section:nth-child(75) td,section:nth-child(77) td,section:nth-child(78) td,section:nth-child(79) td,section:nth-child(81) td,section:nth-child(82) td,section:nth-child(83) td,section:nth-child(84) td,section:nth-child(85) td,section:nth-child(86) td,section:nth-child(87) td,section:nth-child(88) td,section:nth-child(89) td,section:nth-child(90) td,section:nth-child(91) td,section:nth-child(92) td,section:nth-child(93) td,section:nth-child(94) td,section:nth-child(95) td,section:nth-child(96) td,section:nth-child(97) td,section:nth-child(98) td,section:nth-child(99) td,section:nth-child(100) td,section:nth-child(101) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
 @media print{body{background:white}section{margin:0}*{print-color-adjust:exact}}
 </style><body>"""
     + "".join(pages)

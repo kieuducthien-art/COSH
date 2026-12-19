@@ -994,3 +994,23 @@ python -m experiments.publish_clearance_p5ac
 python -m experiments.report_p5ac
 python -m pytest -q -p no:cacheprovider
 ```
+
+<a id="rolling-5ac"></a>
+## 5AC.23 · Thời gian qua lối hẹp
+
+Giữ ba mạng đã huấn luyện của 5AC.22. [RollingReturn](src/planners/rl_dqn/rolling_return.py) lưu thời hạn từng ô trong một tick, lấy giá trị tốt nhất qua các láng giềng có khoảng cách BFS về cửa nhỏ hơn. Dự báo xét mặt lửa quan sát được và bán kính bùng của cụm hàng. Đó là ước lượng, có thể sai khi lửa lan nhanh hoặc xe phải nhường người. Mạng phân công đóng góp 0,48 lần Q vào điểm chọn đơn trước các điều chỉnh về chi phí, giá trị chuỗi, đối tác, ngưỡng rủi ro và quyền giữ đơn. Kiểm tra lợi ích ròng của 5AB vẫn lọc các chuyển giao bất lợi.
+
+Chạy từ thư mục gốc. Bốn lệnh đầu tạo lại từng tệp kết quả riêng. Có thể chỉ chạy hai lệnh cuối với CSV đi kèm.
+
+```powershell
+python -m experiments.rolling_p5ac
+python -m experiments.guard_rolling_p5ac
+python -m experiments.recheck_rolling_p5ac
+python -m experiments.reserve_rolling_p5ac
+python -m experiments.publish_rolling_p5ac
+python -m experiments.report_p5ac
+```
+
+Đối chiếu 240 kho từ mỗi mốc 1073000, 1083000, 1093000 và 1103000, mỗi kho chạy chỉ lấy và lấy kèm fill. Mỗi tệp kết quả tương ứng một phương án. Nhãn mạng chung là 5AC.23. Trường `name` trong bảng tổng hợp phân biệt `admission` (theo ô), `guard` (giới hạn chặt), `recheck` (kiểm tra lại) và `reserve` (dự phòng). Tất cả đều là kho đã biết. Phép ghép kiểm tra mã kho, chế độ, khoảng cách, số kệ bùng và số lần bùng dây chuyền. Ô trống trong CSV nghĩa là bản cũ chưa ghi chỉ số đó.
+
+Bản dự phòng hạn chế nhận việc đi sâu sau tick 15, tăng ưu tiên fill gần và thay giá cho cụm đơn ít rủi ro. Bản kiểm tra lại đã gặp hai ca cháy cùng kho 1093216. Hai ca đó được giữ trong [kiểm thử hồi quy](tests/test_rolling_p5ac.py). [Dashboard riêng](docs/rolling.html) công bố cả phương án thất bại và không thay dữ liệu mô phỏng chính.
