@@ -48,7 +48,8 @@ class CascadeFire(FireDynamics):
         return new if previous is None else new | frozenset(self._burned - previous)
 
 
-def make_case(seed, mixed=True):
+def initial_case(seed, mixed=True):
+    """Only the initial warehouse, alarm and order book. No future fire or patrol frames."""
     from experiments.baseline_p5p import old
 
     case = old.train.make_case(1, "near", seed, True)
@@ -72,4 +73,8 @@ def make_case(seed, mixed=True):
     case.frames = [case.fire.burned]
     if not mixed:
         case.incoming = {}
-    return add_pedestrians(case)
+    return case
+
+
+def make_case(seed, mixed=True):
+    return add_pedestrians(initial_case(seed, mixed))

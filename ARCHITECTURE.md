@@ -716,3 +716,33 @@ python -m experiments.report_p5ac
 ```
 
 Trong [bảng tổng hợp](results/p5ac_slack_summary.csv), `all` chỉ 2.760 kho cũ, `fresh` là lần đầu trên 200 kho 870000–870199 và `retest` là cùng nhóm sau sửa. `combined` chỉ gộp `all` với `retest`. Khoảng tin cậy dùng 5.000 lần lấy mẫu lại từ `fresh`. Các kho 750000–750199 và 760000–760199 chỉ kiểm tra an toàn. Không cộng số điểm giao qua chuyển việc thêm lần nữa.
+
+<a id="balance-5ac"></a>
+## 5AC.12 · Chi phí ghép đơn, chọn nhánh và kiểm tra lối phải
+
+[BalanceDispatch](src/planners/rl_dqn/balance.py) bổ sung 12 đầu vào vào mạng phân công 220 chiều. Các trọng số mới bắt đầu bằng 0, ba mạng kế thừa 5AC.10 và học tiếp trên 384 kho. [Lựa chọn mốc học](experiments/train_balance_p5ac.py) xếp theo số sự cố rồi mới xét hiệu quả. Lần đánh giá mỗi 128 tập dùng 48 kho × hai chế độ. Phần thưởng học, tiêu chí chọn mốc và tổng điểm công bố khác nhau. Chuyển giao chỉ cộng vào giao một lần khi đưa hàng về cửa.
+
+[Điều kiện ban đầu](experiments/release_balance_p5ac.py) dùng bản đồ, danh sách hàng và báo cháy nhịp 0. Đội giữ 5AC.11 nếu kệ dễ cháy ở hàng 0–3, cách lửa ban đầu tối đa sáu ô hoặc thỏa điều kiện giữ chính sách cũ của tầng trước. Với các kho còn lại, [lớp bảo vệ](src/planners/rl_dqn/balance_guard.py) chặn tuyến qua vùng sắp nổ. Ở nhánh chỉ lấy cạnh mép phải, xe bỏ qua đơn mới kéo dài lối về qua cụm kệ đang bị đe dọa. Kiểm tra đường không dùng mã kho hoặc lịch cháy tương lai.
+
+Dùng các bảng 5AC.11 đã công bố cùng các trọng số trong repo. Có thể bỏ qua lệnh đầu nếu dùng trọng số 5AC.12 đã lưu. Xuất PDF cần Chrome và Playwright.
+
+```powershell
+python -m experiments.train_balance_p5ac
+python -m experiments.balance_p5ac
+python -m experiments.review_balance_p5ac
+python -m experiments.release_balance_p5ac --mask
+python -m experiments.release_balance_p5ac --edge
+python -m experiments.release_balance_p5ac
+python -m experiments.external_balance_p5ac original
+python -m experiments.external_balance_p5ac recheck
+python -m experiments.external_balance_p5ac confirm
+python -m experiments.publish_balance_p5ac
+python -m experiments.report_p5ac
+python -m pytest -q -p no:cacheprovider tests
+```
+
+Bảng [tổng hợp](results/p5ac_balance_summary.csv) có bảy nhóm. Mỗi khoảng cách từ 13 tới 18 ô được lọc riêng cho cả hai chế độ, chỉ lấy và lấy + fill.
+
+- `pilot`, `review` và `all` là ba phiên bản trên cùng 2.960 kho. Tách thêm 400 kho kiểm tra an toàn. Sổ cuối ghép nguyên lượt theo lựa chọn trước khi chạy, gồm cả các sự kiện của đúng lượt đó. Nhánh lối phải chạy lại 266 lượt, ghi vào `p5ac_balance_edge.csv`.
+- `retest` là 200 kho 870000–870199 thuộc nhóm đã biết. Xuất 400 cặp phát lại 5AB và 5AC.12, đối chiếu từng kết quả với CSV. Giữ nguyên luật và thay trọng số trước học để tách ảnh hưởng huấn luyện.
+- `fresh` và `recheck` dùng kho 890000–890119 trước và sau sửa. `confirm` dùng 891000–891119, không thay luật sau khi đánh giá. Mỗi nhóm có 20 kho mỗi khoảng cách và 240 lượt mỗi bản. Không cộng dồn các nhóm trùng kho.

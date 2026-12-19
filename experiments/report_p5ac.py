@@ -6,6 +6,8 @@ import pandas as pd
 from playwright.sync_api import sync_playwright
 from experiments.publish_short_p5ac import combined, ORDER as short_names
 
+from experiments import publish_escape_p5ac as escape, publish_slack_p5ac as slack
+from experiments import publish_balance_p5ac as balance
 from experiments import publish_boundary_p5ac as boundary
 from experiments import publish_window_p5ac as windows, publish_lane_p5ac as lanes
 from experiments.publish_crossing_p5ac import cohorts, paired, ORDER as labels6
@@ -107,8 +109,6 @@ new8 = totals8.loc["5AC.8"]
 change8 = new8 - totals8.loc["5AB"]
 data8 = fresh8[fresh8.name == "5AC.8"]
 
-from experiments import publish_escape_p5ac as escape, publish_slack_p5ac as slack
-
 round10 = escape.cohorts()
 all10 = round10["combined"]
 fresh10 = round10["retest"]
@@ -158,18 +158,33 @@ against11 = final11 - totals11.loc["5AB"]
 new11 = round11["combined"].query("name=='5AC.11'")
 stat11 = slack.paired(round11["fresh"], "5AC.11", "5AC.10")
 review11 = ac("slack_review")
+round12 = balance.cohorts()
+
+
+def aggregate12(df):
+    return df.groupby("name")[fields].sum().loc[balance.ORDER]
+
+
+totals12 = aggregate12(round12["all"])
+final12 = totals12.loc["5AC.12"]
+against12 = final12 - totals12.loc["5AB"]
+view12, _ = balance.reports(round12)
+observed12 = view12["retest"]["all"]["both"]
+totals_fresh12 = aggregate12(round12["fresh"])
+new12 = round12["all"].query("name=='5AC.12'")
+stats12 = balance.paired(round12["all"], "5AC.12", "5AC.11")
 page(
-    "Tổng quan · Đợt 11",
+    "Tổng quan · Đợt 12",
     "Ba xe có thể giao được bao nhiêu hàng trước khi lửa chặn cửa?",
     f"""
-<p class="lead">Mỗi xe có 200 mana. Đội dùng chung một cửa, tránh năm người và đối phó lửa dây chuyền. 5AC.11 kiểm tra thời gian qua từng lối về trước khi ghép thêm đơn.</p>
-<div class="kpi"><div><b>{num(final11.delivered)}</b>điểm giao</div><div><b>{num(final11.fills)}</b>kiện fill</div><div><b>{num(final11.empty_returns)}</b>chuyến rỗng</div></div>
-<h2>Giá trị giao trên cùng 5.520 lượt mỗi phiên bản</h2>
-{bars(slack.ORDER, totals11.delivered.tolist())}
-<aside>5AC.11 còn thiếu {num(totals11.at["5O", "delivered"] - final11.delivered)} điểm giao so với 5O. Đội vượt 5S {num(final11.fills - totals11.at["5S", "fills"])} kiện fill, giảm {num(-against11.empty_returns)} chuyến rỗng và {num(-against11.mana_used)} mana so với 5AB.</aside>
+<p class="lead">Mỗi xe có 200 mana. Đội dùng chung một cửa, tránh năm người và đối phó lửa dây chuyền. 5AC.12 học cách định giá cả chuyến, từ lúc xuất xe đến khi giao hàng.</p>
+<div class="kpi"><div><b>{num(final12.delivered)}</b>điểm giao</div><div><b>{num(final12.fills)}</b>kiện fill</div><div><b>{num(final12.empty_returns)}</b>chuyến rỗng</div></div>
+<h2>Giá trị giao trên cùng 5.920 lượt mỗi phiên bản</h2>
+{bars(balance.ORDER, totals12.delivered.tolist())}
+<aside>5AC.12 còn thiếu {num(totals12.at["5O", "delivered"] - final12.delivered)} điểm giao so với 5O. Đội vượt 5S {num(final12.fills - totals12.at["5S", "fills"])} kiện fill, giảm {num(-against12.empty_returns)} chuyến rỗng và {num(-against12.mana_used)} mana so với 5AB.</aside>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–14 trình bày đề bài, thuật toán và học liên kết. Trang 15–47 theo dõi các đợt 2–10. Trang 48–51 phân tích 5AC.11, ba xe cháy trước sửa và kết quả chạy lại.</p>
-<p><a href="{BASE}charts.html#kiem-tra-du-phong">Dashboard 5AC.11</a> · <a href="{BASE}cadence.html?version=11">Phát cùng 5AB</a> · {link("results/p5ac_slack_summary.csv", "Bảng số liệu")}</p>""",
+<p>Trang 2–14 trình bày đề bài, thuật toán và học liên kết. Trang 15–51 theo dõi các đợt 2–11. Trang 52–56 phân tích 5AC.12, chi phí ghép đơn và kiểm tra trên kho mới.</p>
+<p><a href="{BASE}charts.html#kiem-tra-chi-phi">Dashboard 5AC.12</a> · <a href="{BASE}cadence.html?version=12">Phát cùng 5AB</a> · {link("results/p5ac_balance_summary.csv", "Bảng số liệu")}</p>""",
 )
 page(
     "01 · Đề bài",
@@ -1464,6 +1479,94 @@ page(
 <p>{link("results/p5ac_slack_intervals.csv", "Khoảng tin cậy")} · {link("experiments/publish_slack_p5ac.py", "Kiểm tra và tổng hợp")}</p>""",
 )
 
+page(
+    "Phụ lục 38 · 5AC.12",
+    "Định giá cả chuyến trước khi xuất xe",
+    f"""
+<p class="lead">Nếu một xe phải đi thêm 18 ô để lấy kiện trị giá 12 điểm, lợi ích từ đơn mới có thể không đủ để bù quãng đường và rủi ro về muộn. Xe phải xét cả phần đường còn lại của những xe có thể nhận đơn đó.</p>
+<h2>Từ 220 lên 232 đầu vào phân công</h2>
+<p>Giữ các trọng số cũ và khởi tạo 12 hàng mới bằng 0. Vì vậy với cùng 220 đầu vào đầu tiên, điểm Q ban đầu vẫn giống 5AC.10. Ba mạng cập nhật từ 384 tập trên các kho 880000–880383. Cứ 128 tập, đánh giá hai chế độ trên 48 kho khác. Bộ chọn ưu tiên ít sự cố rồi mới so lợi ích.</p>
+{
+        table(
+            "Nhóm|Thông tin đưa vào mạng",
+            [
+                [
+                    "Tuyến và hàng",
+                    "Chi phí tăng thêm, giá trị cả chuỗi, tỷ lệ giá trị trên mana, fill đứng riêng.",
+                ],
+                [
+                    "Xuất xe",
+                    "Phần chi phí trên 28 mana, có đơn ghép, khoảng cách tới xe khác, xuất muộn đi xa.",
+                ],
+                [
+                    "Lối về",
+                    "Vượt trục phía trên hoặc bên phải, đi xa cửa khi đã muộn, ghép gần khi đang chạy.",
+                ],
+            ],
+        )
+    }
+<h2>Hai thước đo khác nhau</h2>
+<p>Khi học, trạng thái thưởng cho giá trị giao, giá trị fill, kiện ghép và kiện chuyển giao. Mỗi mana tốn 31 đơn vị thưởng, mỗi chuyến rỗng mất 500 và trạng thái mất xe bị phạt 18.000. Khi báo cáo, mỗi kiện fill luôn có giá trị 20 và mỗi mana trừ 0,1 điểm như các bản đối chứng.</p>
+<aside>Ba mốc 128, 256 và 384 đều mất hai xe tại kho kiểm định 881009, một xe mỗi chế độ. Mốc 384 có điểm chọn cao nhất. Sau khi sửa bộ kiểm tra lối về, hai lượt này đều an toàn. Kết quả kiểm định gốc vẫn được giữ.</aside>
+<p>{link("results/p5ac_balance_training.csv", "384 tập học")} · {
+        link("results/p5ac_balance_validation.csv", "288 lượt kiểm định")
+    } · {link("src/planners/rl_dqn/balance.py", "Đặc trưng và thưởng")}</p>""",
+)
+page(
+    "Phụ lục 39 · 5AC.12",
+    "Khi né một vùng nổ lại làm xe kẹt",
+    f"""
+<p class="lead">Ở kho 840008, xe liên tục qua lại giữa cột 112 và 113. Mỗi bước giữ được khoảng cách với kệ, nhưng xe không tiến về cửa. Kệ bùng ở nhịp 40 và xe cháy ở nhịp 57.</p>
+<h2>Ba lần kiểm tra trên cùng 3.360 kho</h2>
+{table("Bản|Giao|Fill|Rỗng|Mana|Cháy ¹", [[label, *[view12[k]["all"]["both"]["rows"]["5AC.12"][v] for v in ["delivered", "fills", "empty_returns", "mana_used"]], ac(path).burned.sum()] for k, label, path in [("pilot", "Thử đầu", "balance_check"), ("review", "Sửa đường", "balance_retest"), ("all", "Sau chọn", "balance_final")]])}
+<p class="fine">¹ Cột cháy tính cả 400 kho bảo vệ, tổng 6.720 lượt. Mọi cột sản lượng và chi phí chỉ dùng 5.920 lượt trên 2.960 kho có đủ năm phiên bản. Không cộng ba lần đo với nhau.</p>
+<p>Bỏ quy tắc chọn ô ít nguy hiểm nhất tại từng bước, giữ bộ kiểm tra kệ sắp nổ và giới hạn bước tăng tốc. Còn một xe cháy ở kho 750182. Xe đi qua (0, 115) ở nhịp 18, đúng một nhịp trước vụ nổ của kệ (2, 115).</p>
+<h2>Chọn chính sách trước khi xuất phát</h2>
+<p>Giữ 5AC.11 khi có kệ dễ cháy ở hàng 0–3 hoặc khoảng cách nhỏ nhất từ đám cháy ban đầu tới cụm kệ không quá sáu ô. Các nhánh đã có điều kiện bảo vệ của 5AC.11 tiếp tục được giữ. Bộ chọn không đọc lịch lửa, hàng hết hay kết quả của bất kỳ xe nào.</p>
+<aside>Trong 5.920 lượt, {num(new12.fallback.sum())} lượt dùng 5AC.11. Với mỗi nhánh đã chạy, chỉ lấy nguyên lượt cùng toàn bộ nhật ký chuyển giao tương ứng. 200 kho được mô phỏng lại để đối chiếu bản phát từng nhịp.</aside>
+<p>{link("results/p5ac_balance_selection.csv", "Lựa chọn từng kho")} · {link("experiments/release_balance_p5ac.py", "Điều kiện xuất xe")}</p>""",
+)
+page(
+    "Phụ lục 40 · 5AC.12",
+    "Mức tăng giao đến từ chế độ chỉ lấy",
+    f"""
+{table6(totals12)}
+<p>Trên 2.960 kho đã biết, so với 5AC.11, chế độ chỉ lấy tăng 483 điểm giao, tốn thêm 1.178 mana. Chế độ lấy + fill giảm 150 điểm giao và 15 kiện fill nhưng tiết kiệm 1.643 mana. Tổng chênh lệch là +333 điểm giao và −465 mana.</p>
+{table("Ô|Lượt/bản|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB|Tổng − 5AB", list(gaps6(round12["all"], "5AC.12")))}
+<p>1.333 trong 1.500 lần chuyển giao hoàn thành, đóng góp 42.759 điểm trong tổng giao. Đội đổi hướng tránh người 3.886 lần, pin thấp nhất còn 45/200. Khi lửa cách cửa 18 ô, giá trị giao còn thấp hơn 5O 12.970 điểm.</p>
+<aside>Trên 200 kho phát lại, giữ cùng bộ chọn và chỉ thay trọng số sau học, đội giao thêm 57 điểm, thêm một kiện fill và dùng thêm 63 mana. Kết quả này không đại diện cho toàn bộ thay đổi từ 5AC.11.</aside>
+<p><a href="{BASE}charts.html#kiem-tra-chi-phi">Dashboard 5AC.12</a> · <a href="{BASE}cadence.html?version=12">Phát lại song song</a> · {link("results/p5ac_balance_final_events.csv", "Sổ chuyển giao")}</p>""",
+)
+page(
+    "Phụ lục 41 · 5AC.12",
+    "Kiểm tra khả năng áp dụng trên kho mới",
+    f"""
+<p class="lead">Đợt riêng gồm 120 kho 890000–890119. Mỗi khoảng cách từ 13 đến 18 ô có 20 kho, mỗi kho chạy hai chế độ. Bảng giữ nguyên kết quả trước khi sửa quy tắc nhận thêm đơn.</p>
+{table6(totals_fresh12)}
+<p>Lần đầu, 5AC.12 và 5AC.11 cùng mất một xe ở kho 890096. So với 5AB, 5AC.12 giao thêm 2.319 điểm và tiết kiệm 918,5 mana. Xe fill hơn 5S một kiện, vẫn kém 5O 1.811 điểm giao. Xem cách xử lý sự cố ở trang 56.</p>
+<h2>Độ biến động trên 2.960 kho đã biết</h2>
+{table("Chỉ tiêu|Trung bình|Cận dưới|Cận trên|Cao|Bằng|Thấp", list(uncertainty6(stats12)))}
+<p>Khoảng 95% từ 5.000 lần lấy mẫu lại theo kho, giữ đủ các phiên bản và hai chế độ. Khoảng cho giá trị giao so với 5O nằm hoàn toàn dưới 0. Các khoảng cho fill so với 5S, mana so với 5AB và giao so với 5AC.11 đều chứa 0. Mức cải thiện nhỏ trong tổng chưa chứng minh ưu thế ổn định trên kho khác.</p>
+<aside>Ưu tiên kiểm tra cách chia việc cho hai tuyến xa ở phía trên và bên phải. Khi thử học liên kết, so chi phí giao tiếp với mức tiết kiệm thực tế của từng xe, giữ kiểm tra năng lượng và tránh người tại chỗ.</aside>
+<p>{link("results/p5ac_balance_external.csv", "120 kho mới")} · {link("results/p5ac_balance_intervals.csv", "Khoảng 95%")} · {link("results/p5ac_balance_summary.csv", "Đối chiếu theo chế độ")}</p>""",
+)
+
+page(
+    "Phụ lục 42 · 5AC.12",
+    "Đường về qua cụm kệ sát mép phải",
+    f"""
+<p class="lead">Kho 890096 có ba kệ dễ cháy ở cột 115, các hàng 10, 12 và 14. Ở nhịp 14 xe mang 15 điểm, nhận thêm đơn ở hàng 19. Khi quay lại, xe đã có 49 điểm trên xe nhưng chưa về cửa.</p>
+<h2>Vì sao từ chối đơn thứ hai?</h2>
+<p>Ở nhịp 27, xe đến (14, 116). Một nhịp sau, lửa chạm vùng kích hoạt của cụm kệ và ba vùng nổ phủ lên đường về. Đội chỉ giao được 22 điểm. Sau sửa, đội giao 37 điểm và giảm tiêu hao từ 57,5 xuống 40 mana.</p>
+<p>Ở nhánh chỉ lấy mới, nếu lửa còn cách cụm kệ tối đa sáu ô và có kệ sát mép phải trong bốn ô, xe đang chạy từ chối đơn mới nằm sâu hơn kệ và xa cửa hơn vị trí hiện tại. Giữ nguyên công việc đang thực hiện. Đã mô phỏng lại 266 lượt thuộc nhánh này trong nhóm 3.360 kho.</p>
+<h2>Chạy lại 120 kho đã thấy sự cố</h2>
+{table6(aggregate12(round12["recheck"]))}
+<h2>120 kho độc lập sau sửa · 891000–891119</h2>
+{table6(aggregate12(round12["confirm"]))}
+<aside>Ở 120 kho cuối, 5AC.12 không mất xe, tiết kiệm 734,5 mana và giảm 5 chuyến rỗng so với 5AB. Giao còn thiếu 2.617 điểm so với 5O và fill kém 5S sáu kiện. Lợi thế fill ở nhóm cũ chưa lặp lại.</aside>
+<p>{link("results/p5ac_balance_recheck.csv", "Chạy lại")} · {link("results/p5ac_balance_confirm.csv", "Kiểm tra độc lập sau sửa")} · {link("experiments/external_balance_p5ac.py", "Mã chạy ba nhóm")} · <a href="{BASE}cadence.html?version=edge">Xem nhịp 14–28</a></p>""",
+)
+
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e7efef;font:15px/1.52 'Segoe UI',Arial;color:#19394a}section{width:210mm;height:296.7mm;background:white;margin:0 auto 18px;padding:14mm 16mm 18mm;position:relative;break-after:page}
@@ -1478,7 +1581,7 @@ aside{margin:16px 0;padding:12px 16px;background:#ecf7f4;border-left:4px solid #
 .kpi,.split,.bar{display:flex;gap:14px;align-items:center}.kpi{margin:22px 0}.kpi>div{flex:1;background:#123e50;padding:14px;color:white;border-radius:8px}.kpi b{display:block;font-size:29px;color:#91ebcf}
 .bar{margin:10px 0}.bar b{width:54px}.bar strong{width:100px;text-align:right}.bar div{flex:1;background:#e4ecef;border-radius:4px}.bar i{display:block;height:15px;background:#436e8e;border-radius:4px}.bar:has(+aside) i{background:#00846e}
 .diamond{display:grid;grid-template-columns:repeat(7,23px);gap:2px;margin-right:14px}.diamond i{background:#f1f5f6;height:23px;text-align:center;font-weight:bold;font-style:normal}.diamond .d0{background:#9e3022;color:#fff}.diamond .d1{background:#f18335}.diamond .d2{background:#ffda89}
-.fine{font-size:13px;color:#456170}section:nth-child(9) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
+.fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td{padding:4px 6px}section:nth-child(9) td:nth-child(2){text-align:left}
 @media print{body{background:white}section{margin:0}*{print-color-adjust:exact}}
 </style><body>"""
     + "".join(pages)

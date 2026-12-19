@@ -22,7 +22,7 @@
     <a href="charts-5o.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">Gốc → 5O · So sánh riêng ↗</a>
     <a href="charts-5y.html" style="background:var(--green);color:white;border-radius:6px;padding:7px 12px">5P → 5AA · Phân tích đánh đổi ↗</a>
     <a href="#goc">Gốc – 3 · Tìm đường</a><a href="#chuyen">4 – 5 · Một chuyến</a>
-    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-du-phong">5AC.11 · Biên thời gian</a><a href="#kiem-tra-thoat">5AC.10 · Đường về</a><a href="#kiem-tra-bien">5AC.9 · Đường biên</a><a href="#kiem-tra-hanh-lang">5AC.8 · Học thêm</a><a href="#kiem-tra-thoi-gian">5AC.7 · Thời gian</a><a href="#kiem-tra-loi-ve">5AC.6 · Lối về</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
+    <a href="#doi">5B – 5AC · Đội xe</a><a href="#kiem-tra-chi-phi">5AC.12 · Chi phí ghép đơn</a><a href="#kiem-tra-du-phong">5AC.11 · Biên thời gian</a><a href="#kiem-tra-thoat">5AC.10 · Đường về</a><a href="#kiem-tra-bien">5AC.9 · Đường biên</a><a href="#kiem-tra-hanh-lang">5AC.8 · Học thêm</a><a href="#kiem-tra-thoi-gian">5AC.7 · Thời gian</a><a href="#kiem-tra-loi-ve">5AC.6 · Lối về</a><a href="#kiem-tra-ngan">5AC.5 · Thử nghiệm</a><a href="#kiem-tra-nhom">5AC · Đợt 4</a><a href="#kiem-tra-ghep">5AC · Đợt 3</a><a href="#kiem-tra-nhip">5AC · Đợt 2</a><a href="#kiem-tra-5ac">5AC · Lửa dây chuyền</a><a href="#kiem-tra-5ab">5AB · Lợi ích ròng</a><a href="#kiem-tra-5aa">5AA · Chuyển việc</a><a href="#kiem-tra-5z">5Z · Chuỗi đơn</a><a href="#kiem-tra-5y">5Y · Xác suất</a><a href="#kiem-tra-5x">5X · Nhận đơn</a><a href="#kiem-tra-5w">5W · Thu xe</a><a href="#kiem-tra-5v">5V · Dự báo lửa</a><a href="#kiem-tra-5u">5U · Cùng bộ thử</a><a href="#kiem-tra-5t">5T · Cùng bộ thử</a><a href="#kiem-tra">5S · Cùng bộ thử</a>
   </nav>
   <noscript>Bật JavaScript để xem biểu đồ hoặc <a href="https://github.com/kieuducthien-art/COSH/blob/main/README.md">đọc kết quả thí nghiệm</a>.</noscript>
   <section id="doi">
@@ -59,6 +59,51 @@
     </details>
     <a class="more" href="tree.html#doi-xe">Xem số liệu từng phiên bản và số cặp ca →</a>
   </section>
+    <section id="kiem-tra-chi-phi">
+      <div class="heading">
+        <div><span class="tag">5AC.12 · Ba xe · Lửa cách cửa 13–18 ô</span><h2>Ghép thêm đơn có đáng tốn mana?</h2></div>
+        <div class="switch" id="balanceMode" role="group" aria-label="Chế độ đợt mười hai">
+          <button data-mode="both" aria-pressed="true">Cả hai</button>
+          <button data-mode="pick" aria-pressed="false">Chỉ lấy</button>
+          <button data-mode="mixed" aria-pressed="false">Lấy + fill</button>
+        </div>
+      </div>
+
+      <p>Mạng phân công học thêm từ chi phí cả tuyến và khoảng cách đến xe khác. Kết quả dùng lại các kho đã khảo sát, mỗi kho có một lượt chỉ lấy và một lượt lấy + fill. Lọc theo khoảng cách để xem khi nào đội nên đi xa hơn.</p>
+      <div class="shortFilters">
+        <label>Bộ kịch bản
+          <select id="balanceSplit">
+            <option value="all">Sau sửa · 2.960 kho</option>
+            <option value="fresh">Kiểm tra độc lập lần đầu · 120 kho</option>
+            <option value="recheck">Chạy lại sau sửa lối phải · cùng 120 kho</option>
+            <option value="confirm">Kiểm tra độc lập sau sửa · 120 kho khác</option>
+            <option value="pilot">Lần thử đầu · cùng 2.960 kho</option>
+            <option value="review">Sau khi bỏ quy tắc quay đầu · 2.960 kho</option>
+            <option value="retest">Phát lại và tách tác động huấn luyện · 200 kho</option>
+          </select>
+        </label>
+        <label>Lửa cách cửa lúc đầu
+          <select id="balanceGap"><option value="all">Tất cả · 13–18 ô</option></select>
+        </label>
+      </div>
+      <div id="balanceWatch"><label>Kho <select id="balanceSeed"></select></label> <a id="balanceLink" href="cadence.html?version=12">Xem hai đội cùng nhịp →</a></div>
+      <p id="balanceVerdict" class="callout" aria-live="polite"></p>
+      <div class="grid" id="balanceBars"></div>
+      <div class="notes two">
+        <div><h3>Thay đổi so với 5AC.11</h3><p id="balanceChange"></p><p id="balanceRate"></p></div>
+        <div><h3>Tránh người và bảo vệ xe</h3><p id="balanceSafety"></p><p id="balanceRelay"></p></div>
+      </div>
+      <a href="cadence.html?version=edge&amp;mode=pick&amp;tick=14">Kho 890096 · Xem vì sao nhận thêm đơn khiến xe mắc kẹt khi ba kệ bùng cháy →</a>
+      <p id="balanceStudy" class="callout"></p>
+      <a class="more" href="bao-cao-5ac.pdf#page=52">Báo cáo 5AC.12 →</a> ·
+      <a href="cadence.html?version=12">Phát 5AB và 5AC.12</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_balance_summary.csv">Tổng hợp</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_balance_external.csv">Lần đầu</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_balance_recheck.csv">Chạy lại</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_balance_confirm.csv">Kiểm tra mới</a> ·
+      <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_balance_final.csv">Kết quả từng lượt</a> · <a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_balance_training.csv">Huấn luyện</a>
+    </section>
+
     <section id="kiem-tra-du-phong">
       <div class="heading">
         <div><span class="tag">5AC.11 · Ba xe · Lửa cách cửa 13–18 ô</span><h2>Lối về nào còn đủ thời gian?</h2></div>
@@ -571,6 +616,7 @@
 </main>
 <footer><a href="#dau">↑ Đầu trang</a><a href="tree.html#tong-hop">Bảng hiệu quả từ gốc đến 5AC →</a></footer>
 <script src="tree-data.js?v=5ac"></script>
+<script src="balance-data.js"></script>
 <script src="slack-data.js"></script>
 <script src="escape-data.js"></script>
 <script src="boundary-data.js"></script>
@@ -581,6 +627,6 @@
 <script src="group-data.js"></script>
 <script src="packing-data.js"></script>
 <script src="cadence-data.js"></script>
-<script src="charts.js?v=5ac9"></script>
+<script src="charts.js?v=5ac12"></script>
 </body>
 </html>

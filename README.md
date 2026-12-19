@@ -4,6 +4,22 @@
 
 [Xem một ca 5N và 5O theo từng tick](CAY_THUAT_TOAN.md#vi-du) · [Đọc kết quả 1.700 cặp ca](CAY_THUAT_TOAN.md#ket-qua) · [Nhật ký dự án](NHAT_KY.md)
 
+**5AC.12 · Chi phí ghép đơn và đường về** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-chi-phi) · [Đối chiếu 5AB](https://kieuducthien-art.github.io/COSH/cadence.html?version=12) · [Sự cố ở kho 890096](https://kieuducthien-art.github.io/COSH/cadence.html?version=edge) · [Báo cáo 56 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf) · [Tái lập](ARCHITECTURE.md#balance-5ac)
+
+Ba xe dùng Double-DQN để điều phối xuất xe, ghép đơn và xét chuyển giao theo lợi ích ròng. Mạng phân công có thêm 12 đầu vào về chi phí, lối về và xe lân cận. Khi hàng dễ cháy ở cách lửa tối đa một ô Manhattan, vùng bùng cháy lan hai ô Manhattan và có thể kích hoạt kệ tiếp theo ngay trong cùng nhịp. Tăng tốc 1,5× cho phép đi ba ô trong hai nhịp. Nhịp đi hai ô tốn 2 mana, cộng 0,5 mana cho mỗi góc xoay 90°.
+
+| 2.960 kho đã biết, 5.920 lượt mỗi bản | Giao | Fill | Tay không | Mana | Cháy | Cạn | Tổng điểm |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5O | 273.092 | 8.195 | 3.689 | 629.486 | 838 | 4 | 290.243,4 |
+| 5S | 220.993 | 7.874 | 3.650 | 533.617 | 592 | 0 | 265.911,3 |
+| 5AB | 184.032 | 7.632 | 1.466 | 409.197,5 | 277 | 2 | 268.052,25 |
+| 5AC.11 | 236.083 | 7.939 | 1.158 | 408.156 | 0 | 0 | 354.047,4 |
+| **5AC.12** | **236.416** | **7.924** | **1.154** | **407.691** | **0** | **0** | **354.126,9** |
+
+5AC.12 giao thêm 52.384 điểm so với 5AB và fill hơn 5S 50 kiện, còn thiếu 36.676 điểm giao so với 5O. So với 5AC.11, tăng 333 điểm giao, giảm 15 kiện fill, 4 chuyến rỗng và 465 mana. [Khoảng tin cậy 95%](results/p5ac_balance_intervals.csv) cho chênh lệch giao so với 5AC.11, fill so với 5S và mana so với 5AB đều chứa 0.
+
+**Kiểm tra độc lập**. Trong [120 kho đầu](results/p5ac_balance_external.csv), một xe cháy ở 890096. Sau sửa lối phải, [chạy lại](results/p5ac_balance_recheck.csv) không còn xe cháy. Trên [120 kho khác](results/p5ac_balance_confirm.csv), không có xe cháy hoặc cạn pin, giảm 5 chuyến rỗng và 734,5 mana so với 5AB. Giao thấp hơn 5O 2.617 điểm và fill thấp hơn 5S 6 kiện. Các bảng này tách riêng với 2.960 kho trên.
+
 **5AC.11 · Thời gian qua lối về** · [Dashboard](https://kieuducthien-art.github.io/COSH/charts.html#kiem-tra-du-phong) · [Phát cùng 5AB](https://kieuducthien-art.github.io/COSH/cadence.html?version=11) · [Báo cáo 51 trang](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=48) · [Tái lập](ARCHITECTURE.md#slack-5ac)
 
 5AC.11 giữ ba mạng Double-DQN của 5AC.10. Trong chế độ chỉ lấy, xe xét các lối ngắn nhất về cửa, trừ thời gian nâng và kiểm tra lại trước khi nhận việc. Chế độ lấy + fill giữ nguyên, kể cả cơ chế chuyển giao theo lợi ích ròng.

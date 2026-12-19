@@ -363,10 +363,21 @@ function startFilteredComparison(id, data, label, prior){
         : split.value==="retest" ? "Đã kiểm tra lại cùng 200 kho sau khi điều chỉnh cách xuất xe gần kệ dễ cháy. Kết quả này không còn độc lập."
         : "Các kho đã dùng để chỉnh thuật toán được tính một lần mỗi chế độ. Tách riêng 400 kho chỉ dùng để kiểm tra an toàn. Chọn nhóm 200 kho mới để xem kết quả độc lập.";
     }
-    if(["slack","escape","boundary","lane","crossing","window"].includes(id)){
+    if(id==="balance"){
+      const sample=cohort[mode], before=sample.untrained;
+      const count=fmt(sample.fallback)+" trong "+fmt(sample.n)+" lượt dùng 5AC.11.";
+      const diff=key=>{
+        const d=rows[label][key]-before[key];
+        return (d>0?"+":"")+fmt(d);
+      };
+      byId("balanceStudy").textContent=before
+        ? count+" Khi giữ nguyên cách chọn tuyến và chỉ đổi trọng số Double-DQN, chênh lệch là "+diff("delivered")+" điểm giao, "+diff("fills")+" kiện fill, "+diff("empty_returns")+" chuyến rỗng và "+diff("mana_used")+" mana."
+        : count+(split.value==="fresh"?" Lần đầu trên 120 kho mới. Ở kho 890096, cả hai bản 5AC mất một xe trong chế độ chỉ lấy.":split.value==="recheck"?" Cùng 120 kho sau khi chặn đơn nối dài qua cụm kệ sát lối phải. Nhóm này đã được dùng để sửa luật.":split.value==="confirm"?" Giữ nguyên luật và trọng số sau sửa, chạy trên 120 kho khác, 20 kho mỗi khoảng cách.":split.value==="all"?" Kết quả sau sửa dùng lại các kho đã biết. Có thêm 400 kho riêng để kiểm tra an toàn. Chọn nhóm 200 kho để phát lại từng ca.":split.value==="pilot"?" Bản thử đầu có thể lặp lại hai ô khi kệ sắp cháy. Các sự cố vẫn được tính trong điểm.":" Lượt kiểm tra sau khi bỏ quy tắc chọn ô ít nguy hiểm nhất trong từng bước. Nhóm này được giữ riêng để so sánh.");
+    }
+    if(["balance","slack","escape","boundary","lane","crossing","window"].includes(id)){
       const version=label.split(".")[1];
       const watch=byId(id+"Watch"), seeds=byId(id+"Seed");
-      watch.hidden=split.value!==(id==="boundary"||id==="escape"||id==="slack"?"retest":"fresh");
+      watch.hidden=split.value!==(id==="boundary"||id==="escape"||id==="slack"||id==="balance"?"retest":"fresh");
       if(!watch.hidden){
         const previous=seeds.value;
         seeds.replaceChildren(...cohort.seeds.map(seed=>new Option(seed,seed)));
@@ -402,3 +413,5 @@ startFilteredComparison("boundary",boundaryData,"5AC.9","5AC.8");
 startFilteredComparison("escape",escapeData,"5AC.10","5AC.9");
 
 startFilteredComparison("slack",slackData,"5AC.11","5AC.10");
+
+startFilteredComparison("balance",balanceData,"5AC.12","5AC.11");
