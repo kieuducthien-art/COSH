@@ -40,6 +40,16 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 #efficiency th:first-child{text-align:left}
 #efficiency tr.selected{background:var(--mint);font-weight:bold}
 #outcome{margin:0 0 14px}
+#handoffs label{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#handoffs select{max-width:100%;background:white}
+#handoffs li{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#handoffs ol{list-style:none;margin:0;padding:0}
+#handoffs li a{font-weight:700;color:#155477}
+#handoffs li span{font-variant-numeric:tabular-nums}
+#handoffs li strong{color:#086046}
+#handoffs li strong.missed{color:#8d3219}
+#handoffs [hidden]{display:none}
+#handoffs button{background:var(--mint);color:#155477;padding:8px 14px;border-radius:6px;font:inherit;cursor:pointer;border:1px solid #afcbd5}
 </style>
 </head>
 <body>
@@ -80,6 +90,13 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 <thead><tr><th scope="col">Cách cửa</th><th scope="col">Giao − 5O</th><th scope="col">Fill − 5S</th><th scope="col">Về rỗng − 5AB</th><th scope="col">Mana − 5AB</th><th scope="col">Xe cháy</th></tr></thead>
 <tbody id="gapRows"></tbody></table></div>
 </section>
+<section id="handoffs" hidden>
+<h2>Phát lại từng lần chuyển việc</h2>
+<label>Lọc theo kết quả <select id="eventFilter"><option value="all">Tất cả</option><option value="done">Giao thành công</option><option value="missed">Chưa giao được</option></select></label>
+<p id="eventCount" aria-live="polite"></p>
+<ol id="events"></ol>
+<button type="button" id="moreEvents" hidden>Xem thêm 5 lượt</button>
+</section>
 <section>
 <h2>Đọc kết quả</h2>
 <p>Thanh ngang biểu thị giá trị giao. Điểm tổng còn tính cả fill, chi phí và thiệt hại. Đánh giá từng mục tiêu riêng, kể cả khi điểm tổng cao. Mỗi lần về cửa được tính là rỗng nếu xe không giao hàng và không hoàn thành lượt fill nào trong chuyến.</p>
@@ -94,5 +111,7 @@ details{margin-top:14px}summary{cursor:pointer;color:#006a5c;font-weight:bold}
 <script src="quote-revision.js"></script>
 <script src="timed-data.js"></script>
 <script src="timed-revision.js"></script>
-<script src="rolling.js?v=27r"></script>
+<script src="relay-data.js"></script>
+<script src="relay-revision.js"></script>
+<script src="rolling.js?v=28r"></script>
 </body></html>

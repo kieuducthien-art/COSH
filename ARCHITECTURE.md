@@ -1106,3 +1106,23 @@ Lệnh đầu tạo 3.840 kết quả trên kho đã biết. Lệnh thứ hai ch
 Dữ liệu nằm trong `results/p5ac_timed_*.csv`. Mở [dashboard](docs/rolling.html?stage=27) để đổi mẫu và xem số liệu. [Phát lại](docs/cadence.html?version=27) dùng `docs/timed-runs.js`. [Kiểm thử](tests/test_timed_route_p5ac.py) so từng bản ghi với bảng tổng hợp và kiểm tra bước tăng tốc trên đường đi.
 
 Bước thứ ba chạy lại cả 2.160 kho sau khi xem sự cố nhóm E. [Shield](experiments/rapid_front_p5ac.py) kiểm tra mức thu hẹp ở lối bắc và lối đông, các kệ cách cửa tối đa chín ô và số ô đang cháy. Dữ liệu 5AC.27R ghi trong `p5ac_timed_retest.csv` và `p5ac_timed_revised.csv`. Bốn kho gặp sự cố có bản phát lại trước và sau sửa tại [5AC.27R](docs/cadence.html?version=27r).
+
+<a id="relay-5ac"></a>
+
+## 5AC.28 · Định giá lại đơn dự kiến
+
+[RelayGuard và RelayPrice](src/planners/rl_dqn/relay_quote.py) dùng lại ba mạng 5AC.24 và cơ chế ghép đơn 5AC.27. Bộ kiểm tra lửa thay cho lớp Shield của 5AC.27R xét tốc độ lan đã quan sát, phần nâng còn lại và kệ gần cửa. Từ nhịp 0 đến 5 trong chế độ chỉ lấy, xe ở cửa có thể xét đơn dự kiến của đồng đội. Đơn đang được thực hiện vẫn bị khóa. Nếu có đơn chưa giữ chỗ được chấm cao hơn chờ, xe ưu tiên đơn đó. Ở chế độ lấy và fill, xe so chi phí với đồng đội sắp hoàn thành lượt nâng trước khi đi vòng.
+
+Từ thư mục gốc, với dữ liệu các bản trước đã lưu trong repo, chạy lần lượt các lệnh dưới đây. Lệnh cuối cần Chrome và Playwright.
+
+```powershell
+python -m experiments.relay_quote_p5ac
+python -m experiments.publish_relay_p5ac
+python -m experiments.chain_crossing_p5ac
+python -m pytest -q -p no:cacheprovider
+python -m experiments.report_p5ac
+```
+
+[Chạy lại](experiments/relay_quote_p5ac.py) trên 2.160 kho đã biết rồi [kiểm tra độc lập](experiments/publish_relay_p5ac.py) trên nhóm F từ 1163000 đến 1163239. Mỗi kho chạy hai chế độ, mỗi chế độ có ba xe, năm người và lửa dây chuyền. Giữ cả ca lỗi. So với 5O, 5S, 5AB và 5AC.27R theo từng kho. Dữ liệu nằm trong `results/p5ac_relay_*.csv`. Trang [so sánh](docs/rolling.html?stage=28) đọc `docs/relay-data.js`. Trang [phát lại](docs/cadence.html?version=28) đọc `docs/relay-runs.js`. [Kiểm thử](tests/test_relay_quote_p5ac.py) đối chiếu dữ liệu theo khoảng cách, số lượt chuyển đơn, kết quả từng xe và ô trung gian khi tăng tốc.
+
+Lệnh thứ ba tạo [5AC.28R](experiments/chain_crossing_p5ac.py) sau khi xem nhóm F. Dashboard đọc `relay-revision.js` cho ba mẫu chạy lại gồm 2.160 kho ban đầu, 240 kho F và tổng 2.400 kho. Dữ liệu tổng cộng chỉ đếm mỗi cặp kho và chế độ một lần. [Mô phỏng sự cố](docs/cadence.html?version=28r) dùng `relay-incident.js`. Đây là dữ liệu chạy lại, tách khỏi phép thử độc lập của 5AC.28.

@@ -479,22 +479,101 @@ known27 = rows27("known")
 d27 = hold27.loc["5AC.27"]
 k27 = known27.loc["5AC.27"]
 
+panel28 = ac("relay_panel")
+
+
+def rows28(cohort, mode="both", distance="all"):
+    frame = panel28[
+        (panel28.cohort == cohort) & (panel28["mode"] == mode) & (panel28.distance == str(distance))
+    ]
+    return frame.set_index("name").loc[["5O", "5S", "5AB", "5AC.27R", "5AC.28"]]
+
+
+def diff28(frame):
+    v = frame.loc["5AC.28"]
+    return [
+        signed22(v[key] - frame.loc[ref, key])
+        for key, ref in [
+            ("delivered", "5O"),
+            ("fills", "5S"),
+            ("empty_returns", "5AB"),
+            ("mana_used", "5AB"),
+        ]
+    ]
+
+
+def delta28(frame, ref):
+    v = frame.loc["5AC.28"]
+    return [
+        signed22(v[k] - frame.loc[ref, k])
+        for k in ["delivered", "fills", "empty_returns", "mana_used"]
+    ]
+
+
+def verdict28(frame):
+    v = frame.loc["5AC.28"]
+    b = frame.loc["5AB"]
+    n = sum(
+        [
+            v.delivered > frame.loc["5O", "delivered"],
+            v.fills > frame.loc["5S", "fills"],
+            v.mana_used < b.mana_used,
+            v.empty_returns < b.empty_returns,
+        ]
+    )
+    return f"Đạt {n}/4 mục tiêu về sản lượng và chi phí."
+
+
+hold28 = rows28("independent")
+known28 = rows28("known")
+d28 = hold28.loc["5AC.28"]
+k28 = known28.loc["5AC.28"]
+
+
+revision28 = ac("relay_revised")
+
+
+def review28(sample="combined", mode="both", distance="all"):
+    rows = revision28[
+        (revision28.cohort == sample)
+        & (revision28["mode"] == mode)
+        & (revision28.distance == str(distance))
+    ]
+    return rows.set_index("name").loc[["5O", "5S", "5AB", "5AC.27R", "5AC.28", "5AC.28R"]]
+
+
+def change28(frame):
+    v = frame.loc["5AC.28R"]
+    return [
+        signed22(v[k] - frame.loc[ref, k])
+        for k, ref in [
+            ("delivered", "5O"),
+            ("fills", "5S"),
+            ("empty_returns", "5AB"),
+            ("mana_used", "5AB"),
+        ]
+    ]
+
+
+all28 = review28()
+last28 = all28.loc["5AC.28R"]
 page(
-    "Tổng quan · 5AC.27",
-    "Ba xe chọn đường về khi lửa lan",
+    "Tổng quan · 5AC.28R",
+    "Ba xe chia việc khi lửa lan",
     f"""
-<p class="lead">Đội xe giao hàng và bổ sung hàng lên kệ giữa năm người đi bộ. Lửa chạm vùng Manhattan 1 của hàng dễ cháy sẽ kích hoạt vùng cháy bán kính 2. Xe có thể tăng tốc 1,5 lần, tốn 2 mana cho nhịp đi hai ô.</p>
-<div class="kpi"><div><b>{num(d27.delivered)}</b>điểm giao</div><div><b>{num(d27.fills)}</b>kiện fill</div><div><b>{num(d27.empty_returns)}</b>chuyến rỗng</div></div>
-<h2>Điểm giao · 240 kho mới × hai chế độ · lửa cách cửa 13–18 ô</h2>
-{bars(hold27.index, hold27.delivered.tolist())}
-<aside>{verdict27(hold27)} {safety26(d27)}</aside>
-<h2>5AC.27 so với từng mốc</h2>
-{table("Mẫu|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB", [["Độc lập", *diff27(hold27)], ["Chạy lại", *diff27(known27)]])}
-<p>Hai cột đầu cần dương, hai cột cuối cần âm. Mẫu chạy lại gồm 1.920 kho đã dùng để phát triển thuật toán. Không gộp hai mẫu để kết luận về khả năng áp dụng cho kho mới.</p>
+<p class="lead">Ba xe lấy hàng, bổ sung hàng lên kệ và tránh năm người đi bộ. Lửa cách hàng dễ cháy tối đa một ô Manhattan kích hoạt vùng cháy bán kính hai ô. Khi lối đi trống, xe tăng tốc 1,5× bằng cách đi luân phiên một và hai ô. Nhịp hai ô tốn 2 mana, cộng chi phí xoay.</p>
+<div class="kpi"><div><b>{num(last28.delivered)}</b>điểm giao</div><div><b>{num(last28.fills)}</b>kiện fill</div><div><b>{num(last28.empty_returns)}</b>chuyến rỗng</div></div>
+<h2>Điểm giao · Chạy lại 2.400 kho × hai chế độ · Lửa cách cửa 13–18 ô</h2>
+{bars(all28.index, all28.delivered.tolist())}
+<aside>{safety26(last28)}</aside>
+<h2>Chênh lệch với các mốc</h2>
+{table("Phiên bản và mẫu|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB", [["5AC.28R · Chạy lại", *change28(all28)], ["5AC.28 · F độc lập", *diff28(hold28)]])}
+<p>Hai cột đầu cần dương, hai cột cuối cần âm. Nhóm F có 240 kho mới ở lần thử 5AC.28. Sau hai vụ cháy cùng kho, nhóm này đã được dùng để sửa thuật toán. Kết quả 5AC.28R là số đo trên kho đã biết.</p>
 <h2>Cách đọc báo cáo</h2>
-<p>Trang 2–14 trình bày đề bài, luật, thuật toán và học liên kết. Trang 15–99 theo dõi các đợt 2–22. Trang 100–112 phân tích huấn luyện và các sự cố của 5AC.23–26R. Trang 113–115 giải thích quyết định của 5AC.27 và kết quả theo từng khoảng cách. Trang 116 đối chiếu bốn kho xảy ra sự cố trước và sau sửa.</p>
-<p><a href="{BASE}rolling.html?stage=27">Dashboard 5AC.27</a> · <a href="{BASE}cadence.html?version=27">Mô phỏng từng nhịp</a> · {link("results/p5ac_timed_panel.csv", "Bảng số liệu")}</p>""",
+<p>Trang 2–14 giải thích luật, thuật toán và học liên kết. Trang 15–116 theo dõi các đợt 2–27R. Trang 117–120 phân tích 5AC.28. Trang 121–122 trình bày sự cố và kết quả sau sửa.</p>
+<p><a href="{BASE}rolling.html?stage=28&amp;sample=combined">Dashboard</a> · <a href="{BASE}cadence.html?version=28r&amp;tick=18">Mô phỏng sự cố</a> · {link("results/p5ac_relay_revised.csv", "Bảng số liệu")}</p>""",
 )
+
 page(
     "01 · Đề bài",
     "Từ ô lưới tới lệnh lấy và bổ sung hàng",
@@ -3096,13 +3175,189 @@ page(
     } · {link("results/p5ac_timed_retest.csv", "4.320 lượt")}</p>""",
 )
 
+page(
+    "5AC.28 · Phân công ba xe",
+    "Chờ xe gần kệ hay xuất thêm xe?",
+    f"""
+<p class="lead">Một xe đang nâng hàng có thể dự kiến lấy thêm kiện gần đó. Nếu đợi xe ấy quá lâu, lửa có thể chặn lối. Nếu vội xuất xe thứ hai, đội lại mất mana cho quãng đường trùng nhau.</p>
+<h2>Ước lượng chi phí còn lại</h2>
+<p>Gọi A là xe chờ ở cửa, B đang làm việc. C<sub>A</sub> là mana dự kiến cho cả chuyến của A. C<sub>B</sub> là phần tăng thêm nếu B đi từ điểm nâng qua kệ mới rồi về, trừ chi phí về thẳng. Cả hai tính cả xoay. Thời gian chờ thêm Δt bằng thời gian B đến điểm nâng và làm nốt việc, cộng thời gian từ đó đến kệ, trừ thời gian A đi thẳng đến kệ.</p>
+<p>Trong sáu nhịp đầu của chế độ chỉ lấy, A có thể đề nghị nhận đơn dự kiến từ 25 điểm khi kệ cách lửa ít nhất 4 ô và còn ít nhất 3 nhịp dự phòng. Một lý do để xét lại là C<sub>B</sub> ≥ 0,67 C<sub>A</sub> hoặc thời gian dự phòng sau khi trừ Δt còn dưới 4 nhịp. Bộ điều phối vẫn giữ đơn đang làm và ưu tiên đơn trống tốt hơn chờ.</p>
+<h2>Giữ lối về</h2>
+<p>Ba mạng Double-DQN của 5AC.24 giữ nguyên trọng số. Lớp điều phối điều chỉnh điểm xuất xe và kiểm tra lại thời gian qua lối bắc. Nếu lửa lan thêm ít nhất bốn ô trong bốn nhịp và tiến về phía bắc, một chuyến xa có thể bị hủy. Xe xét quãng đường còn lại và phần nâng chưa hoàn thành. Ở lối đông, xe xét cả khả năng kệ gần cửa bùng cháy.</p>
+<h2>2.160 kho phát triển · 4.320 lượt mỗi phương án</h2>
+{comparison26(known28)}
+<aside>{verdict28(known28)} {safety26(k28)}</aside>
+<p class="fine">{link("src/planners/rl_dqn/relay_quote.py", "Quy tắc xuất xe")} · {link("results/p5ac_relay_dev.csv", "Dữ liệu chạy lại")} · <a href="{BASE}rolling.html?stage=28&amp;sample=known">Dashboard 2.160 kho</a></p>""",
+)
+
+labels28 = {
+    "delivered": "Điểm giao",
+    "fills": "Kiện fill",
+    "empty_returns": "Về rỗng",
+    "mana_used": "Mana",
+}
+bounds28 = ac("relay_intervals").query("name == '5AC.28'")
+page(
+    "5AC.28 · Đánh giá độc lập",
+    "Năm phương án trên cùng 240 kho",
+    f"""
+<p class="lead">Nhóm F gồm kho 1163000–1163239. Mỗi khoảng cách có 40 kho. Mỗi kho chạy hai chế độ với cùng đơn, người, sự cố hết hàng và đám cháy cho cả năm phương án. Tổng cộng có 2.400 lượt.</p>
+{comparison26(hold28)}
+<p>{safety26(d28)} Đây là kết quả mô phỏng trên mẫu F. Tốc độ gốc của 5O, 5S và 5AB được giữ nguyên, còn hai bản 5AC có thể tăng tốc. Chênh lệch phản ánh toàn bộ hệ thống.</p>
+<h2>5AC.28 trừ đối chứng</h2>
+{table("Đối chứng|Giao|Fill|Về rỗng|Mana", [[ref, *delta28(hold28, ref)] for ref in ["5AB", "5AC.27R"]])}
+<h2>Hiệu suất dùng năng lượng</h2>
+{table("Bản|Giao / 100 mana|Fill / 100 mana|Chuyến rỗng (%)|Chi phí xoay", [[k, 100 * r.delivered / r.mana_used, 100 * r.fills / r.mana_used, 100 * r.empty_returns / r.departures, r.turn_cost] for k, r in hold28.iterrows()])}
+<p>Chuyến rỗng tính trên số lần xuất xe. Chi phí xoay đã nằm trong lượng mana tiêu hao. Xe mất vì cháy có thể làm giảm số lần về rỗng, nên cần đọc cả cột cháy.</p>
+<h2>Chênh lệch theo từng mục tiêu</h2>
+{table("Chỉ tiêu|Mốc|Chênh|Khoảng 95%|Tăng / hòa / giảm", [[labels28[r.metric], r.control, signed22(r.delta), num(r.low) + " đến " + num(r.high), f"{r.more} / {r.tie} / {r.less}"] for r in bounds28.itertuples()])}
+<p>Ghép hai chế độ của mỗi kho, lấy mẫu lại 5.000 lần trong từng nhóm khoảng cách. Khoảng chứa 0 cho thấy chưa xác định chắc chiều thay đổi. Với mana và chuyến rỗng, giảm là tốt.</p>
+<p class="fine">{link("results/p5ac_relay_independent.csv", "Kết quả từng lượt")} · {link("experiments/publish_relay_p5ac.py", "Tái lập phép thử")} · <a href="{BASE}cadence.html?version=28">Phát lại một kho</a></p>""",
+)
+
+
+def detail28(mode):
+    lines = []
+    for gap in range(13, 19):
+        df = rows28("independent", mode, gap)
+        row = df.loc["5AC.28"]
+        delta = diff28(df)
+        if mode == "pick":
+            delta[1] = "—"
+        lines.append([gap, row.delivered, row.fills, *delta, row.burned, row.zero])
+    return table("Ô|Giao|Fill|Δ giao|Δ fill|Δ rỗng|Δ mana|Cháy|Pin 0", lines)
+
+
+def commentary28(mode):
+    v = rows28("independent", mode)
+    a = v.loc["5AC.28"]
+    return f"So với 5O, điểm giao chênh {diff28(v)[0]}. So với 5AB, số chuyến về rỗng chênh {diff28(v)[2]} và tiêu hao chênh {diff28(v)[3]} mana. Xe hoàn thành {num(a.fulfilled)}/{num(a.transfers)} lượt chuyển việc."
+
+
+page(
+    "5AC.28 · Sáu khoảng cách",
+    "Tác động của đơn fill đến đội xe",
+    f"""
+<p class="lead">Mỗi dòng tổng hợp 40 lần chạy của 5AC.28. Cột Δ lấy kết quả 5AC.28 trừ 5O về giá trị giao, trừ 5S về fill và trừ 5AB về chuyến về rỗng và mana.</p>
+<h2>Chỉ lấy hàng</h2>
+{detail28("pick")}
+<p>{commentary28("pick")}</p>
+<h2>Lấy hàng và bổ sung hàng lên kệ</h2>
+{detail28("mixed")}
+<p>{commentary28("mixed")} Tổng số kiện fill chênh {diff28(rows28("independent", "mixed"))[1]} so với 5S.</p>
+<h2>Thử nghiệm tiếp theo</h2>
+<p>Để tách ảnh hưởng của tăng tốc, chạy cùng bộ điều phối với nhịp thường và nhịp 1,5×. Lặp lại với các vị trí cửa và cụm kệ khác nhau. Theo dõi cả tỷ lệ mất xe và mana trên mỗi điểm giao.</p>
+<aside>Với học liên kết, thử cho từng xe học dự báo thời gian nhường người từ lịch sử cục bộ. Máy chủ tổng hợp cập nhật theo số quan sát. So sai số, số byte truyền và độ trễ với một mô hình tập trung. Quyền đặt chỗ và kiểm tra lửa vẫn thuộc bộ điều phối. Đây là hướng nghiên cứu, chưa có kết quả đo.</aside>
+<p class="fine"><a href="{BASE}rolling.html?stage=28">Chọn khoảng cách và phương án</a> · {link("tests/test_relay_quote_p5ac.py", "Kiểm tra dữ liệu và bước tăng tốc")}</p>""",
+)
+
+runs28 = json.loads(
+    (DOC / "relay-runs.js").read_text(encoding="utf8").split("=", 1)[1].strip().rstrip(";")
+)["runs"]
+
+
+def event28(success):
+    for seed, scene in runs28.items():
+        for mode in ("mixed", "pick"):
+            arm = scene[mode]["5AC.28"]
+            for start, donor, receiver, end, value, net in arm["transfers"]:
+                if bool(value) != success:
+                    continue
+                outcome = (
+                    f"giao được {value} điểm ở nhịp {end}"
+                    if success
+                    else f"kết thúc ở nhịp {end} mà không giao được kiện này"
+                )
+                label = "lấy và fill" if mode == "mixed" else "chỉ lấy"
+                return f'<a href="{BASE}cadence.html?version=28&amp;seed={seed}&amp;mode={mode}&amp;tick={start}&amp;ref=5AC.27R">Kho {seed} · {label}</a>. Tại nhịp {start}, R{donor + 1} chuyển việc cho R{receiver + 1}. Bộ điều phối dự báo lợi ích ròng {num(net)}. Xe nhận {outcome}.'
+    return "Không ghi nhận trường hợp này trong nhóm F."
+
+
+def audit28():
+    out = []
+    for cohort in ["known", "independent"]:
+        label = "F" if cohort == "independent" else "Cũ"
+        for mode, title in [("pick", "Chỉ lấy"), ("mixed", "Lấy + fill")]:
+            frame = rows28(cohort, mode)
+            for name in ("5AC.27R", "5AC.28"):
+                r = frame.loc[name]
+                out.append(
+                    [
+                        label + " · " + title,
+                        name,
+                        r.departures,
+                        r.transfers,
+                        r.fulfilled,
+                        100 * r.fulfilled / r.transfers if r.transfers else "—",
+                        r.reroutes,
+                        r.boosts,
+                    ]
+                )
+    return out
+
+
+raw28 = ac("relay_independent")
+trial28 = raw28[raw28.policy.str.startswith("5AC.28 ")]
+assert (trial28.mana_used == trial28.active_ticks + trial28.turn_cost + trial28.boosts).all()
+page(
+    "5AC.28 · Kiểm tra chuyển việc",
+    "Điều gì xảy ra sau khi chuyển đơn?",
+    f"""
+<p class="lead">Lượt chuyển việc được tính khi xe khác tiếp nhận mục tiêu. Cột hoàn tất chỉ tính khi xe nhận thực sự giao được kiện đó. Một xe có thể nhận nhiều kiện trong một chuyến.</p>
+{table("Mẫu · việc|Bản|Xuất xe|Chuyển|Hoàn tất|Tỷ lệ %|Né người|Tăng tốc", audit28())}
+<p>Nhóm cũ có 2.160 kho, nhóm F có 240 kho. So tỷ lệ hoàn tất trong cùng chế độ. Cột né người đếm lần đổi đường. Cột tăng tốc đếm nhịp di chuyển hai ô.</p>
+<h2>Đối chiếu dự báo với kết quả</h2>
+<p>{event28(True)}</p>
+<p>{event28(False)}</p>
+<p>Hai ví dụ là lần đầu tìm thấy mỗi loại trong dữ liệu phát lại. Muốn biết chuyển việc có lợi bao nhiêu, cần chạy lại đúng thời điểm đó với lựa chọn giữ đơn, vì những lần điều phối tiếp theo có thể thay đổi.</p>
+<h2>Đối soát năng lượng trên nhóm F</h2>
+<p>5AC.28 có {num(trial28.active_ticks.sum())} nhịp hoạt động, gồm {num(trial28.boosts.sum())} nhịp tăng tốc. Mỗi nhịp trả một mana cơ bản. Đi thêm ô thứ hai tốn thêm một mana. Mỗi lần xoay 90° tốn 0,5 mana.</p>
+<aside>{num(trial28.active_ticks.sum())} cơ bản + {num(trial28.boosts.sum())} tăng tốc + {num(trial28.turn_cost.sum())} xoay = {num(trial28.mana_used.sum())} mana. Mức pin thấp nhất ghi nhận là {num(trial28.minimum.min())}/200.</aside>
+<p class="fine">{link("results/p5ac_relay_independent.csv", "Từng lượt trong nhóm F")} · {link("results/p5ac_relay_intervals.csv", "Khoảng 95%")} · <a href="{BASE}cadence.html?version=28">Xem thanh năng lượng từng xe</a></p>""",
+)
+
+replays28 = ac("relay_retest")
+
+page(
+    "5AC.28R · Phân tích sự cố",
+    "Ba kệ bùng cháy trong một nhịp",
+    f"""
+<p class="lead">Ở kho 1163131, lửa khởi phát tại (9, 114), cách cửa 14 ô. Cụm hàng dễ cháy nằm tại (6, 111), (4, 111) và (2, 111). Khi kệ đầu tiên bắt lửa, bán kính hai ô chạm hai kệ kế tiếp theo dây chuyền.</p>
+<h2>Vì sao xe mất đường về?</h2>
+<p>Chế độ chỉ lấy có xe dừng nâng ở (6, 104), phải nhường người rồi mới nâng xong ở nhịp 24. Trong chế độ hỗn hợp, một xe vừa fill xong lại đi sâu vào cùng khu vực. Hai xe đều ở (0, 110) vào nhịp 32 trong hai lần chạy riêng. Vùng cháy mới chặn lối bắc và cả hai lần đều mất xe ở nhịp 33.</p>
+<h2>Thay đổi quyết định trước khi kệ bắt lửa</h2>
+<p>Từ nhịp 16, nếu lối đông còn tối đa 4 ô và lửa cách cụm kệ tối đa 5 ô, xe kiểm tra vị trí các kệ sát lối bắc. Khi kệ nằm ở hàng 0–2 và điểm nâng nằm về phía tây ít nhất 4 ô, xe bỏ điểm nâng cách cửa từ 20 bước. Bộ điều khiển chỉ quan sát đến nhịp hiện tại.</p>
+<p>Ở chế độ chỉ lấy, ngưỡng chi phí của một quy tắc cộng điểm cho việc xuất xe giảm từ 52 xuống 50 mana. Các cách xuất xe khác vẫn được xét. Trọng số mạng giữ nguyên.</p>
+<h2>Kho 1163131 · Cùng đơn, lửa và người</h2>
+{table("Chế độ|Bản|Giao|Fill|Mana|Về cửa|Cháy", [[title, name, r["delivered"], r["fills"], r["mana_used"], str(int(r["returns"])) + "/" + str(int(r["departures"])), r["burned"]] for title, m in [("Chỉ lấy", False), ("Lấy và fill", True)] for name, raw in [("5AC.28", trial28), ("5AC.28R", replays28)] for r in raw[(raw.seed == 1163131) & (raw.mixed == m)].to_dict("records")])}
+<aside>Xe về được cửa với 81 điểm trong từng chế độ. Ở chế độ chỉ lấy, việc cứu xe tốn thêm 4 mana và ghi nhận thêm một chuyến về rỗng. Một xe bị mất trước khi về cửa không được tính là về rỗng.</aside>
+<p><a href="{BASE}cadence.html?version=28r&amp;mode=pick&amp;tick=18">Chỉ lấy · nhịp 18</a> · <a href="{BASE}cadence.html?version=28r&amp;mode=mixed&amp;tick=32">Lấy và fill · nhịp 32</a> · {link("experiments/chain_crossing_p5ac.py", "Mã kiểm tra lối bắc")}</p>""",
+)
+
+page(
+    "5AC.28R · Chạy lại 2.400 kho",
+    "Kết quả sau khi sửa đường về",
+    f"""
+<p class="lead">Mỗi phương án có 4.800 lượt, gồm hai chế độ trên 400 kho ở từng khoảng cách. Các mốc giữ nguyên tốc độ gốc. Ba phiên bản 5AC có thể tăng tốc.</p>
+{comparison26(all28)}
+<p>{safety26(last28)} Mức pin thấp nhất của 5AC.28R là {num(replays28.minimum.min())}/200.</p>
+<h2>5AC.28R trừ từng mốc</h2>
+{table("Nhóm|Giao − 5O|Fill − 5S|Rỗng − 5AB|Mana − 5AB", [[label, *change28(review28(c))] for c, label in [("retest", "2.160 kho"), ("review", "240 kho F"), ("combined", "Tất cả")]])}
+<h2>Chênh lệch theo khoảng cách</h2>
+{table("Cách cửa|Δ giao|Δ fill|Δ rỗng|Δ mana|Cháy|Pin 0", [[str(i) + " ô", *change28(f), f.loc["5AC.28R", "burned"], f.loc["5AC.28R", "zero"]] for i in range(13, 19) for f in [review28(distance=i)]])}
+<p>Chỉ lấy hàng chênh {change28(review28(mode="pick"))[0]} điểm giao so với 5O. Lấy và fill chênh {change28(review28(mode="mixed"))[0]} điểm. Tổng hai chế độ có thể che khuất khác biệt theo công việc và khoảng cách.</p>
+<aside>Nhóm F đã góp phần xây dựng quy tắc mới. Bảng này dùng để kiểm tra lại các tình huống đã biết. Kết quả độc lập trước sửa ở trang 118. Chưa thể khẳng định an toàn tuyệt đối trên kho mới.</aside>
+<p class="fine"><a href="{BASE}rolling.html?stage=28&amp;sample=combined">Xem từng nhóm</a> · {link("results/p5ac_relay_retest.csv", "4.800 lượt chạy lại")} · {link("results/p5ac_relay_revised.csv", "Sáu phương án")}</p>""",
+)
+
 html = (
     """<!doctype html><html lang="vi"><meta charset="utf-8"><title>COSH · Báo cáo 5AC</title><style>
 @page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e7efef;font:15px/1.52 'Segoe UI',Arial;color:#19394a}section{width:210mm;height:296.7mm;background:white;margin:0 auto 18px;padding:14mm 16mm 18mm;position:relative;break-after:page}
 section:last-child{break-after:auto}header,footer{color:#006956;font-size:12px;letter-spacing:1.1px;font-weight:700;display:flex;justify-content:space-between;border-bottom:2px solid #087663;padding:0 0 10px}
 footer{position:absolute;bottom:10mm;left:16mm;right:16mm;border-top:1px solid #abcac1;border-bottom:0;padding:10px 0 0;font-weight:500;letter-spacing:.4px}
 h1{font-size:30px;letter-spacing:-.65px;line-height:1.16;margin:22px 0 16px;color:#103749}
-section:first-child .bar{margin:6px 0}section:nth-child(110) table{margin:7px 0}section:nth-child(n+109){font-size:14px;line-height:1.42}section:nth-child(n+109) .lead{font-size:16px}section:nth-child(n+109) h2{margin:13px 0 6px}section:first-child h1{font-size:40px}h2{font-size:19px;margin:18px 0 6px;color:#036957}p{margin:8px 0 12px}.lead{font-size:17px;color:#39596a}a{color:#04675e;text-underline-offset:3px}
+section:first-child .bar{margin:4px 0}section:first-child p{margin:6px 0}section:first-child h2{margin-top:12px}section:first-child .kpi{margin:16px 0}section:nth-child(110) table{margin:7px 0}section:nth-child(n+109){font-size:14px;line-height:1.42}section:nth-child(n+109) .lead{font-size:16px}section:nth-child(n+109) h2{margin:13px 0 6px}section:first-child h1{font-size:40px}h2{font-size:19px;margin:18px 0 6px;color:#036957}p{margin:8px 0 12px}.lead{font-size:17px;color:#39596a}a{color:#04675e;text-underline-offset:3px}
 table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.35;margin:12px 0 14px}
 th,td{padding:6px 7px;text-align:right;border-bottom:1px solid #d9e6e4}th{color:white;background:#163f51}
 th:first-child,td:first-child,th:last-child:nth-child(2),td:last-child:nth-child(2){text-align:left}td:first-child{font-weight:600}tr:nth-child(even){background:#eff6f5}
@@ -3111,7 +3366,7 @@ aside{margin:16px 0;padding:12px 16px;background:#ecf7f4;border-left:4px solid #
 .bar{margin:10px 0}.bar b{width:54px}.bar strong{width:100px;text-align:right}.bar div{flex:1;background:#e4ecef;border-radius:4px}.bar i{display:block;height:15px;background:#436e8e;border-radius:4px}.bar:has(+aside) i{background:#00846e}
 .diamond{display:grid;grid-template-columns:repeat(7,23px);gap:2px;margin-right:14px}.diamond i{background:#f1f5f6;height:23px;text-align:center;font-weight:bold;font-style:normal}.diamond .d0{background:#9e3022;color:#fff}.diamond .d1{background:#f18335}.diamond .d2{background:#ffda89}
 .fine{font-size:13px;color:#456170}section:nth-child(9) td,section:nth-child(56) td,section:nth-child(60) td,section:nth-child(64) td,section:nth-child(68) td,section:nth-child(70) td,section:nth-child(71) td,section:nth-child(72) td,section:nth-child(75) td,section:nth-child(77) td,section:nth-child(78) td,section:nth-child(79) td,section:nth-child(81) td,section:nth-child(82) td,section:nth-child(83) td,section:nth-child(84) td,section:nth-child(85) td,section:nth-child(86) td,section:nth-child(87) td,section:nth-child(88) td,section:nth-child(89) td,section:nth-child(90) td,section:nth-child(91) td,section:nth-child(92) td,section:nth-child(93) td,section:nth-child(94) td,section:nth-child(95) td,section:nth-child(96) td,section:nth-child(97) td,section:nth-child(98) td,section:nth-child(99) td,section:nth-child(100) td,section:nth-child(101) td,section:nth-child(102) td,section:nth-child(103) td,section:nth-child(n+104) td{padding:4px 6px}section:nth-child(n+104) td{padding:2.5px 5px}section:nth-child(n+104) p{margin:8px 0}section:nth-child(9) td:nth-child(2){text-align:left}
-section:nth-child(114) h2{margin:11px 0 5px}section:nth-child(114) table{margin:6px 0}section:nth-child(114) p{margin:6px 0}
+section:is(:nth-child(114),:nth-child(118)) h2{margin:11px 0 5px}section:is(:nth-child(114),:nth-child(118)) table{margin:6px 0}section:is(:nth-child(114),:nth-child(118)) p{margin:6px 0}
 @media print{body{background:white}section{margin:0}*{print-color-adjust:exact}}
 </style><body>"""
     + "".join(pages)

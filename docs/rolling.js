@@ -9,11 +9,50 @@ const methods = {
 };
 const stage24 = new URLSearchParams(location.search).get("stage")==="24";
 const stage25 = new URLSearchParams(location.search).get("stage")==="25";
-const stage27 = new URLSearchParams(location.search).get("stage")==="27";
+const stage28 = new URLSearchParams(location.search).get("stage")==="28";
+const stage27 = stage28 || new URLSearchParams(location.search).get("stage")==="27";
 const stage26 = stage27 || new URLSearchParams(location.search).get("stage")==="26";
-const dataset = stage27 ? timedData : stage26 ? quoteData : stage25 ? remainingData : stage24 ? tourData : rollingData;
-const files = stage27 ? {revised:"Bảng sau sửa",retest:"4.320 lượt sau sửa",panel:"Kết quả",dev:"1.920 kho cũ",independent:"240 kho mới",intervals:"Khoảng 95%"} : stage26 ? {revised:"Sau sửa",retest:"3.840 lượt",panel:"Bảng tổng hợp",independent:"Nhóm D",dev:"Chạy lại",intervals:"Khoảng 95%"} : stage25 ? {panel:"Bảng tổng hợp",east:"Lối đông",final:"Nhóm C",safety:"Kiểm tra sau sửa",blind:"Nhóm B",fresh:"Lần đầu",retest:"Chạy lại",intervals:"Khoảng 95%",dev:"Kho phát triển"} : stage24 ? {panel:"Bảng tổng hợp",training:"Huấn luyện",validation:"Chọn trọng số",dev:"Trước sửa",revised:"Sau sửa"} : {comparison:"Bảng tổng hợp",...names};
-if(stage27){
+const dataset = stage28 ? relayData : stage27 ? timedData : stage26 ? quoteData : stage25 ? remainingData : stage24 ? tourData : rollingData;
+const files = stage28 ? {revised:"Bảng sau sửa",retest:"4.800 lượt sau sửa",panel:"Bảng tổng hợp",dev:"2.160 kho đã biết",independent:"240 kho mới",intervals:"Khoảng 95%"} : stage27 ? {revised:"Bảng sau sửa",retest:"4.320 lượt sau sửa",panel:"Kết quả",dev:"1.920 kho cũ",independent:"240 kho mới",intervals:"Khoảng 95%"} : stage26 ? {revised:"Sau sửa",retest:"3.840 lượt",panel:"Bảng tổng hợp",independent:"Nhóm D",dev:"Chạy lại",intervals:"Khoảng 95%"} : stage25 ? {panel:"Bảng tổng hợp",east:"Lối đông",final:"Nhóm C",safety:"Kiểm tra sau sửa",blind:"Nhóm B",fresh:"Lần đầu",retest:"Chạy lại",intervals:"Khoảng 95%",dev:"Kho phát triển"} : stage24 ? {panel:"Bảng tổng hợp",training:"Huấn luyện",validation:"Chọn trọng số",dev:"Trước sửa",revised:"Sau sửa"} : {comparison:"Bảng tổng hợp",...names};
+if(stage28){
+  el("nextLab").href="rolling.html?stage=27&sample=review";
+  el("nextLab").textContent="5AC.27R · Nhóm E ↗";
+  document.title="COSH · 5AC.28 · Chuyển đơn giữa ba xe";
+  document.querySelector(".hero .tag").textContent="5AC.28 · Ba xe và năm người đi bộ";
+  document.querySelector("h1").textContent="Xe nào nên nhận đơn tiếp theo?";
+  el("sample").hidden=false;
+  el("sample").style.display="flex";
+  el("cohort").replaceChildren(new Option("F · 240 kho mới","independent"),new Option("Chạy lại · 2.160 kho","known"));
+  dataset.rows.push(...relayRevision.rows);
+  dataset.incidents.push(...relayRevision.incidents,...relayRevision.incidents.map(row=>({...row,sample:"combined"})));
+  const revisedSamples=["combined","review","retest"];
+  el("cohort").add(new Option("Sau sửa · 2.400 kho","combined"));
+  el("cohort").add(new Option("F sau sửa · 240 kho","review"));
+  el("cohort").add(new Option("Sau sửa · 2.160 kho","retest"));
+  const selected=new URLSearchParams(location.search).get("sample");
+  if(["known",...revisedSamples].includes(selected))el("cohort").value=selected;
+  function relayPlans(){
+    const keys=["5AC.28","5AC.27R"];
+    const revised=revisedSamples.includes(el("cohort").value);
+    if(revised)keys.unshift("5AC.28R");
+    el("plan").replaceChildren(...keys.map(name=>new Option(name,name)));
+    document.title=revised?"COSH · 5AC.28R · Chạy lại sau sửa":"COSH · 5AC.28 · Chuyển đơn giữa ba xe";
+    document.querySelector(".hero .tag").textContent=revised?"5AC.28R · Chạy lại sau sửa":"5AC.28 · Ba xe và năm người đi bộ";
+    document.querySelector(".hero p").textContent=revised?
+      "Sau sự cố ở kho 1163131, xe kiểm tra lối bắc trước khi đi qua cụm kệ dễ cháy. Các nhóm sau sửa đều đã dùng để phát triển. Chọn nhóm F ban đầu để xem thử nghiệm độc lập của 5AC.28.":
+      "Đội xe tính thời gian chờ đồng đội và chi phí đi thêm trước khi xuất xe. Nhóm F có 40 kho mới ở mỗi khoảng cách từ 13 đến 18 ô. Có thể xem riêng 2.160 kho đã dùng để phát triển thuật toán.";
+    el("alternate").href="bao-cao-5ac.pdf#page="+(revised?121:117);
+    el("alternate").textContent=revised?"Phân tích 5AC.28R ↗":"Phân tích 5AC.28 ↗";
+  }
+  relayPlans();
+  el("cohort").addEventListener("change",relayPlans);
+  names["5AC.28R"]="5AC.28R";
+  methods["5AC.28R"]="Khi lối đông thu hẹp và lửa còn cách kệ tối đa 5 ô, xe tránh đi sâu về phía tây nếu kệ sát lối bắc. Trong chế độ chỉ lấy, một trong các quy tắc khuyến khích xuất xe giảm ngưỡng từ 52 xuống 50 mana. Đây là kết quả chạy lại sau khi xem sự cố nhóm F.";
+  Object.assign(names,{"5AC.28":"5AC.28","5AC.27R":"5AC.27R"});
+  methods["5AC.28"]="Ba mạng Double-DQN đã học ở 5AC.24 chấm điểm các phương án. Khi chỉ lấy hàng, xe ở cửa có thể đề nghị nhận phần việc dự kiến của xe khác nếu chờ quá lâu hoặc đi vòng tốn nhiều mana. Xe ưu tiên đơn còn trống có điểm cao hơn chờ. Đơn đang thực hiện vẫn được giữ. Đội kiểm tra lại lối về khi lửa lan nhanh.";
+  methods["5AC.27R"]="Sau các sự cố ở nhóm E, xe từ chối thêm việc khi lửa lan nhanh về phía lối bắc, lối đông hoặc kệ dễ cháy cạnh cửa.";
+  document.querySelector("#data").previousElementSibling.textContent="Cùng đơn hàng, năm người đi bộ và lửa dây chuyền. Các bản 5AC có tăng tốc. 5O, 5S và 5AB giữ tốc độ gốc. Kết quả phản ánh hiệu quả của toàn hệ thống.";
+}else if(stage27){
   el("nextLab").href="rolling.html?stage=26&sample=retest";
   el("nextLab").textContent="5AC.26R · Chạy lại ↗";
   document.title="COSH · 5AC.27 · Thời gian về cửa";
@@ -158,7 +197,7 @@ function energySummary(rows, plan, mode, byName) {
 }
 function distanceComparison(plan,mode,cohort,gap){
   el("byDistance").hidden=false;
-  const cases=(cohort==="retest"?320:cohort==="known"?(stage27?320:280):40)*(mode==="both"?2:1);
+  const cases=(cohort==="combined"?400:cohort==="retest"?(stage28?360:320):cohort==="known"?(stage28?360:stage27?320:280):40)*(mode==="both"?2:1);
   el("gapHint").textContent=plan+" · "+cases+" lượt mỗi khoảng cách. Xanh là đạt, cam là chưa đạt. Chọn khoảng cách để lọc bảng trên, chọn lại để xem cả sáu.";
   const subset=dataset.rows.filter(r=>r.cohort===cohort&&r.mode===mode);
   el("gapRows").innerHTML=[13,14,15,16,17,18].map(n=>{
@@ -179,7 +218,27 @@ el("gapRows").addEventListener("click",e=>{
   update();
   el("gapRows").querySelector('[value="'+value+'"]').focus({preventScroll:true});
 });
+let visibleEvents=5;
+function showTransfers(){
+  const show=stage28 && el("cohort").value==="independent" && el("plan").value==="5AC.28";
+  el("handoffs").hidden=!show;
+  if(!show)return;
+  const [mode,gap,filter]=["mode","gap","eventFilter"].map(id=>el(id).value);
+  const items=dataset.events.filter(([seed,work,,,,,value])=>
+    (mode==="both"||work===mode) && (gap==="all"||13+seed%6===Number(gap)) &&
+    (filter==="all"|| (value>0)===(filter==="done")));
+  el("eventCount").textContent=items.length+" lượt trong nhóm F theo bộ lọc. Chọn một kho để so với 5AC.27R tại nhịp chuyển đơn.";
+  el("events").innerHTML=items.slice(0,visibleEvents).map(([seed,work,start,from,to,end,value])=>
+    `<li><a href="cadence.html?version=28&ref=5AC.27R&seed=${seed}&mode=${work}&tick=${start}">Kho ${seed} · ${work==="pick"?"Chỉ lấy":"Lấy và fill"} ↗</a>
+    <span>${13+seed%6} ô · Nhịp ${start} · R${from+1} → R${to+1}</span>
+    <strong class="${value?"":"missed"}">${value?"Giao "+fmt(value)+" điểm":"Chưa giao được"} · Nhịp ${end}</strong></li>`).join("");
+  el("moreEvents").hidden=items.length<=visibleEvents;
+}
+el("moreEvents").addEventListener("click",()=>{visibleEvents+=5;showTransfers()});
+el("eventFilter").addEventListener("change",()=>{visibleEvents=5;showTransfers()});
 function update(){
+  visibleEvents=5;
+  showTransfers();
   const [plan,mode,gap] = ["plan","mode","gap"].map(id=>el(id).value);
   const cohort=el("cohort").value;
   let rows = dataset.rows.filter(r=>(!(stage24||stage25||stage26)||r.cohort===cohort)&&r.mode===mode && r.distance===gap);
@@ -195,7 +254,7 @@ function update(){
     });
   }
   if(stage26){
-    const order=["5O","5S","5AB","5AC.25T","5AC.26","5AC.26R","5AC.27","5AC.27R"];
+    const order=["5O","5S","5AB","5AC.25T","5AC.26","5AC.26R","5AC.27","5AC.27R","5AC.28","5AC.28R"];
     rows.sort((a,b)=>order.indexOf(a.name)-order.indexOf(b.name));
   }
   if(stage25){
@@ -224,7 +283,7 @@ function update(){
   el("body").innerHTML = rows.map(d=>`<tr class="${d.name===plan?"chosen":""}"><th scope="row">${names[d.name]||d.name}</th><td class="plot" style="--v:${100*d.delivered/peak}%">${fmt(d.delivered)}</td>${["fills","empty_returns","mana_used","burned","zero","total"].map(k=>"<td>"+fmt(d[k])+"</td>").join("")}</tr>`).join("");
   el("relay").textContent = names[plan]+" hoàn thành "+fmt(r.fulfilled)+"/"+fmt(r.transfers)+" lượt chuyển giao nhiệm vụ. Chi phí xoay là "+fmt(r.turn_cost)+" mana, đã tính trong tổng tiêu hao.";
   if(stage25||stage26){
-    const peer=stage27?byName[plan==="5AC.27"?"5AC.26R":"5AC.27"]:stage26?byName[plan==="5AC.26"?"5AC.25T":"5AC.26"]:byName[plan==="5AC.25S"?"5AC.25R":"5AC.25S"];
+    const peer=stage28?byName[plan==="5AC.28"?"5AC.27R":"5AC.28"]:stage27?byName[plan==="5AC.27"?"5AC.26R":"5AC.27"]:stage26?byName[plan==="5AC.26"?"5AC.25T":"5AC.26"]:byName[plan==="5AC.25S"?"5AC.25R":"5AC.25S"];
     const bounds=dataset.intervals.filter(row=>row.cohort===cohort && row.name===plan);
     el("training").hidden=!bounds.length||gap!=="all"||mode!=="both";
     if(!el("training").hidden){
@@ -249,7 +308,17 @@ function update(){
     const seed=1143000+(gap==="all"?0:(Number(gap)-13+6)%6);
     el("replay").href="cadence.html?version=26&seed="+seed+"&mode="+(mode==="pick"?"pick":"mixed")+"&ref="+(plan==="5AC.25T"?"5AC.25T":"5AB");
     el("replay").textContent="Phát lại nhóm D ↗";
-    if(stage27){
+    if(stage28){
+      energySummary(rows,plan,mode,byName);
+      const base=1163000;
+      const id=base+(gap==="all"?0:(Number(gap)-13-base%6+6)%6);
+      el("replay").href="cadence.html?version=28&seed="+id+"&mode="+(mode==="pick"?"pick":"mixed")+"&ref="+(plan==="5AC.27R"?plan:"5AB");
+      el("replay").textContent="Phát lại nhóm F ↗";
+      if(plan==="5AC.28R"){
+        el("replay").href="cadence.html?version=28r&ref=5AC.28&seed=1163131&tick=18&mode="+(mode==="pick"?"pick":"mixed");
+        el("replay").textContent="Trước và sau sửa · 1163131 ↗";
+      }
+    }else if(stage27){
       energySummary(rows,plan,mode,byName);
       const base=1153000;
       const id=base+(gap==="all"?0:(Number(gap)-13-base%6+6)%6);
@@ -274,6 +343,6 @@ function update(){
   }
   el("incidents").textContent = failed.length ? "Kho xảy ra sự cố cháy gồm "+failed.map(i=>i.seed+(i.mixed?" (lấy và fill)":" (chỉ lấy)")).join(", ")+".":"Không có xe cháy trong các ca đang chọn.";
 }
-el("data").innerHTML = Object.entries(files).map(([key,name])=>`<a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_${stage27?"timed":stage26?"quote":stage25?"remaining":stage24?"tour_value":"rolling"}_${key}.csv">${name} · CSV ↗</a>`).join("");
-document.querySelectorAll("select").forEach(s=>s.addEventListener("change",update));
+el("data").innerHTML = Object.entries(files).map(([key,name])=>`<a href="https://github.com/kieuducthien-art/COSH/blob/main/results/p5ac_${stage28?"relay":stage27?"timed":stage26?"quote":stage25?"remaining":stage24?"tour_value":"rolling"}_${key}.csv">${name} · CSV ↗</a>`).join("");
+document.querySelectorAll(".controls select").forEach(s=>s.addEventListener("change",update));
 update();

@@ -530,3 +530,18 @@ Xét thời điểm đi qua hành lang khi xuất xe, so chi phí đi vòng củ
 - Thử lại trên 240 kho nhóm E. Đội giao 21.907 điểm (-2.622 so với 5O), fill 627 kiện (-5 so với 5S). So với 5AB, chênh -27 chuyến rỗng và -2.292,5 mana. Xe về cửa 896/896 chuyến, hoàn tất 74/89 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
 - Thử lại trên 1.920 kho ban đầu. Đội giao 172.437 điểm (-6.133 so với 5O), fill 5.108 kiện (-21 so với 5S). So với 5AB, chênh -348 chuyến rỗng và -3.574 mana. Xe về cửa 7.254/7.254 chuyến, hoàn tất 553/614 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
 - [Quy tắc thu xe](experiments/rapid_front_p5ac.py) · [Từng lượt](results/p5ac_timed_retest.csv) · [Tổng hợp](results/p5ac_timed_revised.csv). Cả hai mẫu đã dùng trong phát triển. Giữ riêng số liệu độc lập của 5AC.27.
+
+## 5AC.28 · Chuyển đơn dự kiến và kiểm tra tốc độ lan
+
+- Giữ trọng số 5AC.24. Tách chi phí nhận thêm đơn ở chế độ chỉ lấy và chế độ lấy kèm fill. Ở kho 1133043, thử cho xe xa nhận đơn sớm hơn một nhịp tốn thêm 36 mana mà vẫn giao 47 điểm. Giữ phương án ưu tiên xe gần kệ sắp rảnh khi lấy và fill.
+- [Mẫu phát triển](https://kieuducthien-art.github.io/COSH/rolling.html?stage=28&sample=known) · Đội giao 203.373 điểm (+274 so với 5O), fill 5.772 kiện (+11 so với 5S). So với 5AB, chênh -399 chuyến rỗng và -535,5 mana. Xe về cửa 8.266/8.266 chuyến, hoàn tất 684/763 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- [Đánh giá độc lập](https://kieuducthien-art.github.io/COSH/rolling.html?stage=28) · Đội giao 22.507 điểm (+315 so với 5O), fill 643 kiện (-8 so với 5S). So với 5AB, chênh -52 chuyến rỗng và +699 mana. Xe về cửa 904/906 chuyến, hoàn tất 73/76 lượt chuyển việc. Ghi nhận 2 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- Thêm bộ lọc chuyển việc và liên kết mở đúng nhịp. [Báo cáo](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=117) đối chiếu dự báo với giao thực tế, tách chi phí xoay và tăng tốc. Xem [kiểm thử](tests/test_relay_quote_p5ac.py) và [hướng dẫn tái lập](ARCHITECTURE.md#relay-5ac).
+
+## 5AC.28R · Giữ lối bắc sau khi xem nhóm F
+
+- [Tình huống 1163131](https://kieuducthien-art.github.io/COSH/cadence.html?version=28r&mode=pick&tick=18) · Khi lửa cách kệ tối đa 5 ô và lối đông hẹp, kiểm tra lại đơn xa phải đi qua cụm kệ sát lối bắc. Hạ ngưỡng một quy tắc khuyến khích xuất xe từ 52 xuống 50 mana ở chế độ chỉ lấy.
+- [Chạy lại trên 2.400 kho](https://kieuducthien-art.github.io/COSH/rolling.html?stage=28&sample=combined) · Đội giao 225.651 điểm (+360 so với 5O), fill 6.415 kiện (+3 so với 5S). So với 5AB, chênh -451 chuyến rỗng và -30,5 mana. Xe về cửa 9.169/9.169 chuyến, hoàn tất 757/839 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- [Riêng nhóm F sau sửa](https://kieuducthien-art.github.io/COSH/rolling.html?stage=28&sample=review) · Đội giao 22.452 điểm (+260 so với 5O), fill 643 kiện (-8 so với 5S). So với 5AB, chênh -51 chuyến rỗng và +637 mana. Xe về cửa 905/905 chuyến, hoàn tất 72/75 lượt chuyển việc. Ghi nhận 0 xe cháy, 0 xe chạm 0 mana và 0 xung đột.
+- Giữ riêng lần thử độc lập của 5AC.28 và các kết quả đã dùng để sửa thuật toán. [Phân tích sự cố](https://kieuducthien-art.github.io/COSH/bao-cao-5ac.pdf#page=121).
+- Kiểm tra tại máy với 793 kiểm thử Python đạt. Dashboard qua 273 tổ hợp bộ lọc ở mỗi chiều rộng 390 và 1.400 pixel. Đã kiểm tra phát, dừng và tiến từng nhịp, cùng bố cục 122 trang báo cáo.
