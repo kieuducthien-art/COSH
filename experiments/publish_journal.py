@@ -1,4 +1,7 @@
 """Render NHAT_KY.md for Pages with python -m experiments.publish_journal (markdown-it-py)."""
+import csv
+import json
+from collections import Counter
 from pathlib import Path
 import re
 
@@ -7,6 +10,102 @@ from markdown_it import MarkdownIt
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/kieuducthien-art/COSH/blob/main/"
 SITE = "https://kieuducthien-art.github.io/COSH/"
+
+
+# Each CSV belongs to one family. Match the most specific suffix first:
+# a retest_events file is an event log, not another set of evaluation runs.
+FAMILIES = [
+    ("Huấn luyện", r"training"),
+    ("Kiểm định và hiệu chỉnh", r"validation|calibration"),
+    ("Bộ thử và kho mới", r"holdout|independent|unseen|fresh|blind|external|test"),
+    ("Hồi quy và chạy lại", r"regressions?|recheck|retest|revised|check|known"),
+    ("Đơn, chuyến và sự kiện", r"events|orders|chains|transfers|departures|turns"),
+    ("Đối chứng và tổng hợp", r"paired|comparison|controls?|ablation|frozen|untrained|baseline|intervals|summary|panel|audit|effects|pooled"),
+    ("Lựa chọn và dự báo", r"selection|choices|fit|predictions|ceiling|relaxation"),
+    ("Kết quả chạy khác", r".*"),
+]
+GROUPS = ["Tầng 1 – 5B", "5C – 5O", "5P – 5AB", "5AC và các bản tiếp theo"]
+FIELDS = {
+    "width": ("Kích thước kho", {"60": "60 × 30", "120": "120 × 60"}),
+    "robots": ("Quy mô đội", {"1": "Một xe", "3": "Ba xe"}),
+    "mixed": ("Nhiệm vụ", {"False": "Chỉ lấy", "True": "Lấy kèm fill"}),
+    "fire": ("Lửa so với cửa", {"near": "Gần", "far": "Xa"}),
+}
+
+
+def file_group(stem):
+    if stem.startswith("p5ac_"):
+        return 3
+    if re.match(r"p5(?:[p-z]|aa|ab)_", stem):
+        return 2
+    if re.match(r"p5[c-o]_", stem):
+        return 1
+    return 0
+
+
+def inventory(folder):
+    files = []
+    for path in sorted(folder.glob("*.csv")):
+        kind = next(i for i, (_, pattern) in enumerate(FAMILIES)
+                    if re.search(rf"_(?:{pattern})$", path.stem) or pattern == ".*")
+        counts = {}
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.reader(stream)
+            header = next(reader)
+            if kind == 0:
+                rows = [row for row in reader if row]
+                size = len(rows)
+                for key, (_, labels) in FIELDS.items():
+                    idx = header.index(key) if key in header else None
+                    totals = Counter(row[idx] for row in rows) if idx is not None else Counter()
+                    values = [totals[item] for item in labels]
+                    counts[key] = values + [size - sum(values)]
+            else:
+                size = sum(1 for row in reader if row)
+        files.append([path.name, file_group(path.stem), kind, size, counts])
+    return {
+        "files": files, "groups": GROUPS, "repo": REPO + "results/",
+        "kinds": [label for label, _ in FAMILIES],
+        "fields": {key: [title, *labels.values(), "Chưa ghi"] for key, (title, labels) in FIELDS.items()},
+    }
+
+
+DASHBOARD = """
+<section id="du-lieu" aria-labelledby="data-title">
+<div class="data-heading">
+<h2 id="data-title">Thống kê dữ liệu thực nghiệm</h2>
+<label>Nhóm phiên bản <select id="group"><option value="-1">Tất cả phiên bản</option></select></label>
+</div>
+<div id="totals" aria-live="polite"></div>
+<div class="plots">
+<div class="plot">
+<div class="data-heading"><h3>Loại dữ liệu</h3>
+<div class="units" role="group" aria-label="Đơn vị thống kê">
+<button type="button" data-unit="files" aria-pressed="true">Số tệp</button>
+<button type="button" data-unit="rows" aria-pressed="false">Số dòng</button>
+</div></div>
+<div id="bars"></div>
+<p>Chọn một loại để xem các tệp nguồn.</p>
+</div>
+<div class="plot">
+<h3>Đặc điểm các ca train</h3>
+<div id="mix"></div>
+<p>“Chưa ghi” là các ca có trường trống hoặc thiếu cột tương ứng.</p>
+</div>
+</div>
+<details id="sources">
+<summary id="summary">Tra cứu tệp CSV</summary>
+<div class="tools">
+<label>Loại dữ liệu <select id="kind"><option value="-1">Tất cả loại</option></select></label>
+<label>Tìm tên tệp <input type="search" id="query" placeholder="Ví dụ p5ac_relay"></label>
+<button type="button" id="reset">Xóa bộ lọc</button>
+</div>
+<p id="found" role="status"></p>
+<ul id="csv-list"></ul>
+</details>
+<p class="explain">Mỗi tệp CSV trong <a href="https://github.com/kieuducthien-art/COSH/tree/main/results">results/</a> được xếp một lần theo hậu tố tên tệp. Nhóm “Kết quả chạy khác” gồm các bảng mô phỏng và đo hiệu năng còn lại. Các bảng sự kiện, đối chứng và tổng hợp có thể mô tả lại cùng một ca. Số dòng bỏ qua tiêu đề và dòng trống. Số ca train chỉ tính các dòng trong <code>*_training.csv</code>. 240 chuyến đầu tiên của tầng 4 và các mẫu học dự báo lưu riêng không nằm trong số này.</p>
+</section>
+"""
 
 
 def render_journal(source):
@@ -44,6 +143,7 @@ def render_journal(source):
     body = md.renderer.render(tokens, md.options, {})
     links = " ".join(f'<a href="#{anchor}">{day[:5]}</a>' for day, anchor in days.items())
     nav = f'<nav class="dates" aria-label="Chọn ngày">{links}</nav>'
+    body = re.sub(r'<p><a href="NHAT_KY.html#du-lieu">[^<]+</a></p>', DASHBOARD, body).replace('<h2>Nhật ký thực nghiệm</h2>', '<h2 id="nhat-ky">Nhật ký thực nghiệm</h2>')
     return body.replace('<table class="journal">', nav + '\n<table class="journal">')
 
 
@@ -57,7 +157,7 @@ PAGE = """<!doctype html>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#173339;background:#f5f7f5;font:16px/1.65 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-main,header,footer{margin:auto;width:min(94%,1280px);overflow-wrap:anywhere}
+main,header,footer{margin:auto;width:min(95%,1480px);overflow-wrap:anywhere}
 header,footer,nav{display:flex;gap:8px 20px;align-items:center;flex-wrap:wrap;font-size:14px}
 header,footer{padding:18px 0;justify-content:space-between;border-bottom:1px solid #c9d7d1}
 footer{border-top:1px solid #c9d7d1;margin-top:3rem;padding-bottom:3rem}
@@ -73,7 +173,7 @@ code{font-size:.9em;background:#eaf0ec}
 table{border-collapse:collapse;width:100%;font-size:15px;background:white}
 th,td{padding:12px 15px;border-bottom:1px solid #d4dfdb;vertical-align:top;text-align:left}
 th{background:#173e41;color:white}
-table:first-of-type td:first-child{width:18%;color:#00685a}
+table:first-of-type td:first-child{width:14%;color:#00685a}
 .dates{gap:6px 12px;margin:1.2rem 0}
 .dates a{padding:5px 12px;border:1px solid #bdd6ce;border-radius:5px;background:white;text-decoration:none}
 .dates a:hover,.dates a:focus-visible{background:#e2f2eb}
@@ -82,8 +182,15 @@ table:first-of-type td:first-child{width:18%;color:#00685a}
 .journal :is(td,th){padding:12px}
 .journal th:first-child{width:7.5rem}
 .journal th:nth-child(2){width:7rem}
-.journal th:nth-child(3){width:21%}
-.journal th:nth-child(4){width:26%}
+.journal th:nth-child(3){width:22%}
+.journal th:nth-child(4){width:16%}
+.journal th:nth-child(5){width:19%}
+.journal td:nth-child(3){color:#174e48}
+@media(min-width:961px) and (max-width:1200px){
+.journal{font-size:14px}
+.journal :is(td,th){padding:9px}
+.journal th:nth-child(-n+2){width:6.2rem}
+}
 .journal tr:nth-child(even){background:#f5f9f7}
 .journal tr[id]{scroll-margin-top:60px;border-top:2px solid #72a398}
 .journal tr:target,.journal tbody tr:hover{background:#e2f2eb}
@@ -104,16 +211,19 @@ table:first-of-type td:first-child{width:100%;background:#e2f2eb}
 .journal td:nth-child(n+3)::before{content:attr(data-label);display:block;font-size:13px;font-weight:700;color:#00685a}
 }
 </style>
+<link rel="stylesheet" href="journal.css">
 </head>
 <body id="top">
 <header><a href="index.html">COSH</a>
-<nav aria-label="Điều hướng"><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a>
+<nav aria-label="Điều hướng"><a href="#du-lieu">Thống kê dữ liệu</a><a href="#nhat-ky">Nhật ký</a><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a>
 <a href="charts.html">Biểu đồ</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/NHAT_KY.md">Bản Markdown ↗</a></nav>
 </header>
 <main>
 <!-- journal -->
 </main>
 <footer><a href="#top">Lên đầu trang ↑</a><a href="index.html">Kho 3D</a></footer>
+<script type="application/json" id="inventory"><!-- inventory --></script>
+<script src="journal.js"></script>
 </body>
 </html>
 """
@@ -121,6 +231,7 @@ table:first-of-type td:first-child{width:100%;background:#e2f2eb}
 
 if __name__ == "__main__":
     journal = (ROOT / "NHAT_KY.md").read_text(encoding="utf-8")
-    (ROOT / "docs/NHAT_KY.html").write_text(
-        PAGE.replace("<!-- journal -->", render_journal(journal)), encoding="utf-8", newline="\n"
-    )
+    stats = json.dumps(inventory(ROOT / "results"), ensure_ascii=False, separators=(",", ":"))
+    html = PAGE.replace("<!-- journal -->", render_journal(journal))
+    html = html.replace("<!-- inventory -->", stats.replace("<", r"\u003c"))
+    (ROOT / "docs/NHAT_KY.html").write_text(html, encoding="utf-8", newline="\n")
