@@ -76,7 +76,7 @@ COMPARISON = """
 <section id="ket-qua" aria-labelledby="trend-title">
 <div class="trend-heading">
 <h2 id="trend-title">So sánh thuật toán theo thời gian</h2>
-<button type="button" id="tr-reset">Đặt lại</button>
+<div class="trend-pager"><a href="#xep-hang">Xếp hạng ↓</a><button type="button" id="tr-reset">Đặt lại</button></div>
 </div>
 <p>Mỗi mốc là một phiên bản theo thứ tự nhật ký. Đường đối chứng chỉ hiện khi hai thuật toán chạy trên cùng tập kịch bản tại mốc đó.</p>
 <div class="trend-filters">
@@ -100,7 +100,7 @@ COMPARISON = """
 </div>
 <div class="trend-key"><strong id="tr-count"></strong><span>Phiên bản tại mỗi mốc</span><span id="tr-base"></span></div>
 <div id="tr-charts"></div>
-<div class="trend-detail">
+<div id="tr-match" class="trend-detail" tabindex="-1">
 <div class="trend-heading"><h3>Đối chiếu cùng kịch bản</h3>
 <div class="trend-pager"><button id="tr-prev" aria-label="Phiên bản trước">←</button>
 <label>Phiên bản <select id="tr-point"></select></label>
@@ -116,6 +116,22 @@ COMPARISON = """
 <p>“Kho mới” dùng lần đánh giá đầu trên nhóm kho được chọn, trước khi dùng sự cố của nhóm đó để sửa luật. “Hồi quy và chạy lại” dùng kho đã biết. Không cộng hai tập này với nhau. Huấn luyện và kiểm định có thể gồm nhiều mốc trọng số và các lần lặp cùng seed.</p>
 <p>“Chạm 0 mana” đếm xe từng hết pin (<code>zero</code>), còn “Dừng vì thiếu pin” đếm xe kết thúc ở trạng thái thiếu năng lượng (<code>depleted</code>), kể cả khi pin còn ít hơn chi phí một bước.</p>
 </details>
+<section id="xep-hang" aria-labelledby="rank-title">
+<div class="trend-heading">
+<h2 id="rank-title">Xếp hạng phiên bản</h2>
+<a href="#ket-qua">Chỉnh bộ lọc ↑</a>
+</div>
+<p id="tr-rank-scope"></p>
+<div id="tr-metrics" role="group" aria-label="Chọn chỉ số xếp hạng"></div>
+<p id="tr-rank-info" role="status"></p>
+<div id="tr-ranking" tabindex="0" role="region" aria-label="Bảng xếp hạng theo chỉ số"></div>
+<p class="rank-note">Màu xanh đánh dấu tất cả các bản đứng đầu. Chọn mã phiên bản để xem đối chiếu cùng kịch bản.</p>
+<details><summary>Cách xếp hạng và tính % cải thiện</summary>
+<p>Điểm giao hàng và số kiện fill càng cao càng tốt. Chuyến rỗng, mana tiêu hao, xe cháy và xe cạn pin càng thấp càng tốt. Bảng dùng giá trị trước khi làm tròn. Các kết quả bằng nhau có cùng hạng, ví dụ 1, 1, 3.</p>
+<p>“Bản trước” là phiên bản liền trước theo thời gian trong bộ lọc hiện tại. Với chỉ số cần tăng, lấy giá trị mới trừ giá trị trước. Với chỉ số cần giảm, lấy giá trị trước trừ giá trị mới. Chia chênh lệch cho giá trị trước rồi nhân 100. Số dương là cải thiện.</p>
+<p>Không tính tỷ lệ nếu thiếu dữ liệu hoặc giá trị trước bằng 0. Hai kết quả cùng bằng 0 được ghi là “Không đổi”. Phiên bản thiếu chỉ số sẽ không có hạng. Số lượt và độ khó của kho có thể khác nhau giữa các mốc. Cột đối chứng chỉ dùng kết quả trên cùng kịch bản với phiên bản ở dòng đó.</p>
+</details>
+</section>
 </section>
 """
 
@@ -263,11 +279,11 @@ table:first-of-type td:first-child{width:100%;background:#e2f2eb}
 }
 </style>
 <link rel="stylesheet" href="journal.css">
-<link rel="stylesheet" href="journal-results.css">
+<link rel="stylesheet" href="journal-results.css?v=2">
 </head>
 <body id="top">
 <header><a href="index.html">COSH</a>
-<nav aria-label="Điều hướng"><a href="#du-lieu">Thống kê dữ liệu</a><a href="#ket-qua">So sánh kết quả</a><a href="#nhat-ky">Nhật ký</a><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a>
+<nav aria-label="Điều hướng"><a href="#du-lieu">Thống kê dữ liệu</a><a href="#ket-qua">So sánh kết quả</a><a href="#xep-hang">Xếp hạng</a><a href="#nhat-ky">Nhật ký</a><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a>
 <a href="charts.html">Biểu đồ</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/NHAT_KY.md">Bản Markdown ↗</a></nav>
 </header>
 <main>
@@ -277,7 +293,7 @@ table:first-of-type td:first-child{width:100%;background:#e2f2eb}
 <script type="application/json" id="inventory"><!-- inventory --></script>
 <script src="journal.js"></script>
 <script type="application/json" id="tr-data"><!-- series --></script>
-<script src="journal-results.js"></script>
+<script src="journal-results.js?v=2"></script>
 </body>
 </html>
 """

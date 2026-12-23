@@ -88,3 +88,73 @@
   #tr-details table {min-width: 740px;font-size: 13px}
   #tr-details th:first-child {max-width: 110px;white-space: normal}
 }
+
+#xep-hang {margin-top: 2.5rem}
+#xep-hang,#tr-match {scroll-margin-top: 14px}
+#xep-hang :is(p,a) {font-size: 14px}
+#tr-metrics {display: grid;grid-template-columns: repeat(6,minmax(0,1fr));gap: 8px;margin: 16px 0}
+#tr-metrics button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 14px 12px;
+  text-align: left;
+  font-size: 14px;
+}
+#tr-metrics button[aria-pressed=true] {background: #005f52;color: white;border-color: #005f52}
+#tr-metrics b {font-size: clamp(18px,1.6vw,24px);letter-spacing: -.02em;color: var(--accent)}
+#tr-metrics button:is(:hover,[aria-pressed=true]) b {color: white}
+#tr-metrics small {font-size: 13px;font-weight: 500}
+#tr-ranking {max-height: 510px;overflow: auto;scroll-padding-top: 50px;border: 1px solid var(--edge)}
+#tr-ranking table {border-collapse: separate;border-spacing: 0;font-size: 14px;display: table}
+#tr-ranking thead {position: static;clip-path: none;width: auto;height: auto;display: table-header-group}
+#tr-ranking tbody {display: table-row-group}
+#tr-ranking tr {display: table-row}
+#tr-ranking :is(th,td) {
+  display: table-cell;
+  text-align: right;
+  vertical-align: middle;
+  width: auto;
+  padding: 9px 14px;
+  border-bottom: 1px solid #dce6e1;
+}
+#tr-ranking thead th {position: sticky;top: 0;z-index: 1;padding-block: 12px}
+#tr-ranking :is(th,td):first-child {width: 65px;color: inherit;text-align: center}
+#tr-ranking thead th:first-child {color: white}
+#tr-ranking th:nth-child(2) {text-align: left}
+#tr-ranking tbody th {color: inherit;background: none}
+#tr-ranking tbody tr:nth-child(even) {background: #f6f9f8}
+#tr-ranking tbody tr:hover {background: #edf3f2}
+#tr-ranking tbody tr.rank-best {background: #dcf5e6}
+#tr-ranking .rank-best td:is(:first-child,:nth-child(4)) {background: #bbebd0;color: #005135}
+#tr-ranking td:is(:first-child,:nth-child(4)) {font-weight: 700;font-size: 16px}
+#tr-ranking a[aria-current]::after {content: " ●";color: #11695d;font-size: 11px}
+#tr-ranking small {display: block;color: #506864;font-weight: 400;font-size: 12px}
+#tr-ranking td.rank-gain {font-weight: 700;color: #006245}
+#tr-ranking td.rank-loss {font-weight: 700;color: #a03021}
+@media(max-width:1100px) {
+  #tr-metrics {grid-template-columns: repeat(3,minmax(0,1fr))}
+  #tr-ranking :is(th,td) {padding: 9px 7px}
+}
+@media(max-width:820px) {
+  #tr-ranking {max-height: 590px;scroll-padding-top: 5px}
+  #tr-ranking :is(table,tbody) {display: block}
+  #tr-ranking thead {position: absolute;clip-path: inset(50%);height: 1px;width: 1px;overflow: hidden}
+  #tr-ranking tbody tr {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    border-bottom: 1px solid #becfc8;
+  }
+  #tr-ranking tbody :is(td,th) {display: block;width: auto;padding: 8px;text-align: left;border: none}
+  #tr-ranking tbody td:first-child {font-size: 14px;text-align: left;background: transparent}
+  #tr-ranking tbody td:nth-child(3) {text-align: right}
+  #tr-ranking tbody td::before {content: attr(data-label);display: block;font-size: 12px;color: #445f5e;font-weight: 500}
+  #tr-ranking tbody td:last-child:nth-child(7) {grid-column: 1/-1;padding-top: 3px;font-size: 13px}
+  #tr-ranking tbody td:nth-child(7)::before {display: inline;margin-right: 7px}
+}
+@media(max-width:540px) {
+  #tr-metrics {grid-template-columns: repeat(2,minmax(0,1fr))}
+  #tr-metrics button {padding: 10px;gap: 3px;font-size: 13px}
+  #tr-metrics small {font-size: 12px}
+}

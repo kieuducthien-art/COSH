@@ -166,6 +166,145 @@
     }
   }
 
+  let rankedIndex = 0;
+  const percent = new Intl.NumberFormat("vi-VN", {
+    style: "percent", maximumFractionDigits: 2, signDisplay: "exceptZero"
+  });
+
+  function standings(metric) {
+    const direction = metric <= 2 ? 1 : -1;
+    // Capture the chronological predecessor before sorting by performance.
+    const entries = points.map((p, i) => ({
+      p, i, value: measure(p, p.focus, metric), rank: null
+    }));
+    entries.forEach((entry, i) => {
+      entry.previous = entries[i - 1];
+    });
+    const ranked = entries.filter(e => e.value != null)
+      .sort((a,b) => direction * (b.value - a.value));
+    ranked.forEach((entry, i) => {
+      entry.rank = i && entry.value === ranked[i-1].value ? ranked[i-1].rank : i+1;
+    });
+    return {
+      direction, metric, winners: ranked.filter(e => e.rank === 1),
+      rows: ranked.concat(entries.filter(e => e.value == null))
+    };
+  }
+
+  function improvement(cell, entry, direction) {
+    const prior = entry.previous?.value;
+    cell.textContent = "—";
+    if (entry.value == null || prior == null) return;
+    const gain = direction * (entry.value - prior);
+    if (gain) cell.className = gain > 0 ? "rank-gain" : "rank-loss";
+    if (prior === 0) {
+      cell.textContent = gain ? (gain > 0 ? "Tốt hơn" : "Kém hơn") : "Không đổi";
+      cell.title = "Giá trị trước bằng 0 nên không thể tính phần trăm.";
+      return;
+    }
+    const ratio = gain / prior;
+    cell.textContent = ratio && Math.abs(ratio) < 0.00005
+      ? (ratio > 0 ? "Tăng dưới 0,01%" : "Giảm dưới 0,01%") : percent.format(ratio);
+  }
+
+  function ranking() {
+    const sets = numbers().map(standings);
+    const {metric, direction, winners, rows} = sets[rankedIndex];
+    const chosen = key => ui[key].selectedOptions[0].text;
+    const scope = [chosen("split"), chosen("mode"), chosen("scale"),
+      ui.start.value + " – " + ui.end.value];
+    if (rankedIndex === 5) scope.push(chosen("battery"));
+    node("rank-scope").textContent = scope.join(" · ");
+    const buttons = node("metrics");
+    sets.forEach((set, i) => {
+      let button = buttons.children[i];
+      if (!button) {
+        button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-controls", "tr-ranking");
+        button.append(document.createElement("span"), document.createElement("b"),
+          document.createElement("small"));
+        button.addEventListener("click", () => {
+          rankedIndex = i;
+          ranking();
+        });
+        buttons.append(button);
+      }
+      button.setAttribute("aria-pressed", String(i === rankedIndex));
+      const [name, score, best] = button.children;
+      name.textContent = labels[i] + (set.direction > 0 ? " ↑" : " ↓");
+      score.textContent = text(set.winners[0]?.value);
+      best.textContent = set.winners.length > 1
+        ? set.winners.length + " bản đồng hạng 1"
+        : set.winners[0]?.p.version || "Chưa ghi";
+    });
+    const box = node("ranking");
+    const title = labels[rankedIndex];
+    const order = direction > 0 ? "xếp từ cao xuống thấp" : "xếp từ thấp lên cao";
+    const coverage = rows.filter(e => e.rank != null).length + "/" + rows.length;
+    node("rank-info").textContent = title + " · " + order + " · " + coverage
+      + " phiên bản có dữ liệu. % cải thiện so với bản trước theo thời gian.";
+    box.hidden = !winners.length;
+    box.replaceChildren();
+    if (!winners.length) return;
+    const table = document.createElement("table");
+    table.setAttribute("aria-label", "Xếp hạng theo " + title.toLowerCase());
+    const header = table.createTHead().insertRow();
+    const columns = ["Hạng", "Phiên bản", "Lượt", title, "Bản trước", "Cải thiện"];
+    if (ui.ref.value) columns.push("Đối chứng " + ui.ref.value);
+    for (const column of columns) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = column;
+      if (column === title) th.setAttribute("aria-sort", direction > 0 ? "descending" : "ascending");
+      header.append(th);
+    }
+    const body = table.createTBody();
+    for (const entry of rows) {
+      const {p, i, rank, value, previous} = entry;
+      const row = body.insertRow();
+      if (rank === 1) row.className = "rank-best";
+      function cell(value) {
+        const element = row.insertCell();
+        element.dataset.label = columns[row.cells.length - 1];
+        element.textContent = value;
+        return element;
+      }
+      cell(rank ?? "—");
+      const th = document.createElement("th");
+      th.scope = "row";
+      const link = document.createElement("a");
+      link.href = "#tr-match";
+      link.textContent = p.version;
+      if (p === selected()) link.setAttribute("aria-current", "true");
+      link.onclick = event => {
+        event.preventDefault();
+        choose(i);
+        node("match").focus({preventScroll:true});
+        node("match").scrollIntoView({block:"start"});
+      };
+      const date = document.createElement("small");
+      date.textContent = p.date;
+      th.append(link, date);
+      row.append(th);
+      cell(text(runs(p)[p.focus][0]));
+      cell(text(value));
+      const before = cell(text(previous?.value));
+      if (previous) {
+        const code = document.createElement("small");
+        code.textContent = previous.p.version;
+        before.append(code);
+      }
+      improvement(cell(""), entry, direction);
+      if (ui.ref.value) {
+        cell(ui.ref.value === p.focus ? "—" : text(measure(p, ui.ref.value, metric)));
+      }
+    }
+    box.append(table);
+    box.scrollTop = 0;
+    box.scrollLeft = 0;
+  }
+
   function display() {
     const i = ui.point.selectedIndex;
     const p = selected();
@@ -177,6 +316,7 @@
     node("prev").disabled = i === 0;
     node("next").disabled = i === points.length - 1;
     detail(p);
+    ranking();
   }
   function choose(i) {
     ui.point.selectedIndex = i;
@@ -196,6 +336,7 @@
   node("prev").onclick = () => choose(ui.point.selectedIndex-1);
   node("next").onclick = () => choose(ui.point.selectedIndex+1);
   function reset() {
+    rankedIndex = 0;
     for (const key of ["split","mode","scale","battery"]) ui[key].selectedIndex = 0;
     prepare(true);
   }
