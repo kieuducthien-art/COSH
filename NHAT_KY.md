@@ -11,6 +11,8 @@
 
 [Thống kê dữ liệu thực nghiệm](https://kieuducthien-art.github.io/COSH/NHAT_KY.html#du-lieu)
 
+[So sánh kết quả các thuật toán theo thời gian](https://kieuducthien-art.github.io/COSH/NHAT_KY.html#ket-qua)
+
 ## Nhật ký thực nghiệm
 
 Các phiên bản xếp từ cũ đến mới. Cột thay đổi so sánh với dòng liền trước. Trọng số có thể được kế thừa từ một phiên bản cũ hơn. Nhấn vào mã phiên bản để xem thí nghiệm hoặc kết quả. Liên kết ở số ca train mở dữ liệu hoặc chương trình tạo mẫu.

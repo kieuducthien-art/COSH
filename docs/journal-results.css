@@ -1,0 +1,90 @@
+#ket-qua {
+  margin: 3rem 0;
+  scroll-margin-top: 12px;
+  --edge: #d4dfdb;
+  --accent: #007468;
+  --ref: #994d19;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#ket-qua :is(h2,h3,p) {margin: 0}
+#ket-qua p {color: #425c60;margin: 10px 0}
+#ket-qua :is(button,select) {
+  background: white;
+  border: 1px solid #a7c3b9;
+  border-radius: 6px;
+  color: #173e41;
+  padding: 8px;
+  font: 600 14px "Segoe UI", sans-serif;
+  cursor: pointer;
+  min-width: 0;
+}
+#ket-qua button:hover:not(:disabled) {background: var(--accent);color: white}
+#ket-qua button:disabled {opacity: .5;cursor: default}
+#ket-qua :focus-visible {outline: 3px solid #b17716;outline-offset: 2px}
+.trend-heading,.trend-key,.trend-pager {display: flex;flex-wrap: wrap;gap: 10px;align-items: center}
+.trend-heading {justify-content: space-between}
+.trend-filters {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1fr 1.2fr 1.1fr 1.04fr 1.22fr;
+  gap: 12px;
+  background: #173e41;
+  color: white;
+  padding: 16px;
+  margin-top: 18px;
+}
+.trend-filters label {display: grid;gap: 6px;min-width: 0;font-size: 13px;font-weight: 600}
+.trend-filters select {width: 100%}
+.trend-key {gap: 8px 24px;padding: 16px 0;font-size: 14px}
+.trend-key span::before {content: "";display: inline-block;width: 20px;height: 3px;background: var(--accent);vertical-align: middle;margin-right: 7px}
+#tr-base::before {background: var(--ref)}
+#tr-charts {display: grid;grid-template-columns: repeat(3,1fr);gap: 12px}
+.trend-card,.trend-detail {padding: 16px;background: white;border: 1px solid var(--edge);min-width: 0}
+.trend-card {display: flex;flex-direction: column}
+.trend-card h3 {font-size: 16px}
+.trend-values {display: flex;flex-wrap: wrap;gap: 4px 16px;align-items: baseline;margin: 3px 0 9px;font-size: 13px}
+.trend-values span {color: var(--ref)}
+.trend-values span:first-child {color: var(--accent)}
+.trend-values b {font-size: 17px}
+.trend-values span:first-child b {font-size: 23px}
+.trend-card svg {width: 100%;display: block;margin-top: auto;overflow: visible}
+.trend-card svg text {font: 13px "Segoe UI",sans-serif;fill: #455f63}
+.trend-card svg rect {cursor: pointer}
+.trend-card svg rect:hover {fill: #13726318}
+.trend-missing {display: grid;place-items: center;flex: 1;min-height: 110px;font-size: 14px}
+.trend-detail {margin-top: 14px}
+.trend-detail h3 {font-size: 19px}
+.trend-pager label {font-size: 14px}
+#ket-qua .trend-pager button {padding: 8px 12px}
+#tr-details {overflow-x: auto}
+#tr-details table {display: table;min-width: 825px;font-size: 14px}
+#tr-details thead {display: table-header-group;position: static;clip-path: none;width: auto;height: auto}
+#tr-details tbody {display: table-row-group}
+#tr-details tr {display: table-row}
+#tr-details :is(td,th) {display: table-cell;white-space: nowrap;text-align: right;padding: 9px;vertical-align: middle}
+#tr-details th:first-child {text-align: left;position: sticky;left: 0}
+#tr-details tbody th {color: inherit;background: white}
+#tr-details tbody tr:first-child,#tr-details tbody tr:first-child th {color: #005c51;background: #ddf3ea;font-weight: 700}
+#tr-details tr.ref,#tr-details tr.ref th {color: var(--ref);background: #fcf0df}
+#ket-qua :is(#tr-files,.trend-note,details,#tr-info) {font-size: 14px}
+#tr-files a {margin-left: 8px}
+#ket-qua summary {cursor: pointer;font-weight: 650;color: #00685a}
+@media(max-width:1260px) {
+  .trend-filters {grid-template-columns: repeat(4,minmax(0,1fr))}
+}
+@media(max-width:1040px) {
+  #tr-charts {grid-template-columns: 1fr 1fr}
+  .trend-filters {grid-template-columns: repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px) {
+  #tr-charts {grid-template-columns: 1fr}
+  .trend-filters {grid-template-columns: 1fr 1fr;padding: 12px;gap: 10px}
+  .trend-filters label:first-child {grid-column: 1/-1}
+  .trend-detail,.trend-card {padding: 12px}
+  .trend-pager {gap: 5px;width: 100%;justify-content: space-between}
+  .trend-pager label {display: grid;flex: 1}
+  .trend-pager {align-items: end}
+  .trend-key strong {width: 100%}
+  #tr-details table {min-width: 740px;font-size: 13px}
+  #tr-details th:first-child {max-width: 110px;white-space: normal}
+}

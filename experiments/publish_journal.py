@@ -7,6 +7,8 @@ import re
 
 from markdown_it import MarkdownIt
 
+from experiments.journal_results import results
+
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/kieuducthien-art/COSH/blob/main/"
 SITE = "https://kieuducthien-art.github.io/COSH/"
@@ -68,6 +70,54 @@ def inventory(folder):
         "kinds": [label for label, _ in FAMILIES],
         "fields": {key: [title, *labels.values(), "Chưa ghi"] for key, (title, labels) in FIELDS.items()},
     }
+
+
+COMPARISON = """
+<section id="ket-qua" aria-labelledby="trend-title">
+<div class="trend-heading">
+<h2 id="trend-title">So sánh thuật toán theo thời gian</h2>
+<button type="button" id="tr-reset">Đặt lại</button>
+</div>
+<p>Mỗi mốc là một phiên bản theo thứ tự nhật ký. Đường đối chứng chỉ hiện khi hai thuật toán chạy trên cùng tập kịch bản tại mốc đó.</p>
+<div class="trend-filters">
+<label>Loại dữ liệu<select id="tr-split">
+<option value="fresh">Kho mới · lần thử đầu</option>
+<option value="known">Bộ chính và phát triển</option>
+<option value="replay">Hồi quy và chạy lại</option>
+<option value="train">Huấn luyện</option>
+<option value="validation">Kiểm định</option>
+</select></label>
+<label>Từ phiên bản<select id="tr-start"></select></label>
+<label>Đến phiên bản<select id="tr-end"></select></label>
+<label>Đối chứng<select id="tr-ref"></select></label>
+<label>Chế độ<select id="tr-mode">
+<option value="all">Tất cả</option><option value="pick">Chỉ lấy</option><option value="mixed">Lấy kèm fill</option>
+</select></label>
+<label>Cách tính<select id="tr-scale">
+<option value="rate">Trên 100 lượt</option><option value="sum">Tổng số</option></select></label>
+<label>Xe cạn pin<select id="tr-battery">
+<option value="zero">Chạm 0 mana</option><option value="depleted">Dừng vì thiếu pin</option></select></label>
+</div>
+<div class="trend-key"><strong id="tr-count"></strong><span>Phiên bản tại mỗi mốc</span><span id="tr-base"></span></div>
+<div id="tr-charts"></div>
+<div class="trend-detail">
+<div class="trend-heading"><h3>Đối chiếu cùng kịch bản</h3>
+<div class="trend-pager"><button id="tr-prev" aria-label="Phiên bản trước">←</button>
+<label>Phiên bản <select id="tr-point"></select></label>
+<button id="tr-next" aria-label="Phiên bản sau">→</button></div></div>
+<p id="tr-info" aria-live="polite"></p>
+<div id="tr-details"></div>
+<p id="tr-files"></p>
+</div>
+<p class="trend-note">Chọn một điểm trên biểu đồ để xem đúng phiên bản và tệp nguồn. Dấu “—” chỉ số liệu chưa được ghi. Một lượt là một lần chạy một thuật toán trên một kịch bản. Điểm giao hàng chỉ tính giá trị hàng đã giao. Số xe sự cố được cộng theo lượt chạy.</p>
+<details><summary>Phạm vi và cách đọc kết quả</summary>
+<p>Các mốc cách đều theo phiên bản, ngày lấy từ nhật ký. Quy mô đội, kích thước kho và điều kiện cháy có thể thay đổi giữa các mốc. Dùng bảng đối chiếu cùng kịch bản để so sánh trực tiếp. Mỗi loại dữ liệu chỉ hiện phiên bản có tệp kết quả tương ứng. Các bản 1–3 chỉ có kiểm thử nền tảng.</p>
+<p>“Trên 100 lượt” bằng tổng của chỉ số chia số lượt rồi nhân 100. Tùy chọn “Tổng số” giữ nguyên số liệu cộng từ CSV. Một kho chạy cả hai chế độ tạo ra hai lượt. Bộ lọc chế độ chỉ xét các tệp có ghi trường <code>mixed</code>.</p>
+<p>“Kho mới” dùng lần đánh giá đầu trên nhóm kho được chọn, trước khi dùng sự cố của nhóm đó để sửa luật. “Hồi quy và chạy lại” dùng kho đã biết. Không cộng hai tập này với nhau. Huấn luyện và kiểm định có thể gồm nhiều mốc trọng số và các lần lặp cùng seed.</p>
+<p>“Chạm 0 mana” đếm xe từng hết pin (<code>zero</code>), còn “Dừng vì thiếu pin” đếm xe kết thúc ở trạng thái thiếu năng lượng (<code>depleted</code>), kể cả khi pin còn ít hơn chi phí một bước.</p>
+</details>
+</section>
+"""
 
 
 DASHBOARD = """
@@ -144,6 +194,7 @@ def render_journal(source):
     links = " ".join(f'<a href="#{anchor}">{day[:5]}</a>' for day, anchor in days.items())
     nav = f'<nav class="dates" aria-label="Chọn ngày">{links}</nav>'
     body = re.sub(r'<p><a href="NHAT_KY.html#du-lieu">[^<]+</a></p>', DASHBOARD, body).replace('<h2>Nhật ký thực nghiệm</h2>', '<h2 id="nhat-ky">Nhật ký thực nghiệm</h2>')
+    body = re.sub(r'<p><a href="NHAT_KY.html#ket-qua">[^<]+</a></p>', COMPARISON, body)
     return body.replace('<table class="journal">', nav + '\n<table class="journal">')
 
 
@@ -212,10 +263,11 @@ table:first-of-type td:first-child{width:100%;background:#e2f2eb}
 }
 </style>
 <link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="journal-results.css">
 </head>
 <body id="top">
 <header><a href="index.html">COSH</a>
-<nav aria-label="Điều hướng"><a href="#du-lieu">Thống kê dữ liệu</a><a href="#nhat-ky">Nhật ký</a><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a>
+<nav aria-label="Điều hướng"><a href="#du-lieu">Thống kê dữ liệu</a><a href="#ket-qua">So sánh kết quả</a><a href="#nhat-ky">Nhật ký</a><a href="guide.html">Bài toán</a><a href="tree.html">Cây thuật toán</a>
 <a href="charts.html">Biểu đồ</a><a href="https://github.com/kieuducthien-art/COSH/blob/main/NHAT_KY.md">Bản Markdown ↗</a></nav>
 </header>
 <main>
@@ -224,6 +276,8 @@ table:first-of-type td:first-child{width:100%;background:#e2f2eb}
 <footer><a href="#top">Lên đầu trang ↑</a><a href="index.html">Kho 3D</a></footer>
 <script type="application/json" id="inventory"><!-- inventory --></script>
 <script src="journal.js"></script>
+<script type="application/json" id="tr-data"><!-- series --></script>
+<script src="journal-results.js"></script>
 </body>
 </html>
 """
@@ -234,4 +288,6 @@ if __name__ == "__main__":
     stats = json.dumps(inventory(ROOT / "results"), ensure_ascii=False, separators=(",", ":"))
     html = PAGE.replace("<!-- journal -->", render_journal(journal))
     html = html.replace("<!-- inventory -->", stats.replace("<", r"\u003c"))
+    series = json.dumps(results(ROOT / "results", journal), ensure_ascii=False, separators=(",", ":"))
+    html = html.replace("<!-- series -->", series.replace("<", r"\u003c"))
     (ROOT / "docs/NHAT_KY.html").write_text(html, encoding="utf-8", newline="\n")
