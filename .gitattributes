@@ -1,0 +1,4 @@
+docs/orchestration/evidence/** text eol=lf
+automation/sandbox/*.sh text eol=lf
+docs/orchestration/study/** text eol=lf
+docs/orchestration/study/*.gz binary

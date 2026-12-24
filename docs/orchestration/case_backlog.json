@@ -1,0 +1,354 @@
+{
+  "schema": 2,
+  "scope": "simulation_only",
+  "default_profile": "sme-ecom-brown",
+  "runbook": "docs/orchestration/CASE_ROADMAP.md",
+  "rule": "Tiếp tục doing trước, sau đó chọn một mục bắt buộc đủ phụ thuộc. Dừng tại OPEN. Không đổi policy hay gửi lệnh.",
+  "tasks": [
+    {
+      "id": "R00",
+      "title": "Mốc hồi quy",
+      "owner": "Meta",
+      "depends_on": [],
+      "optional": false,
+      "status": "done",
+      "input": "tests/test_orchestration*.py, docs/orchestration/dry-canary.jsonl",
+      "work": "Khóa lịch, đơn vị ms, phí mô phỏng và seed. Chạy luồng cũ, luồng DRY hai cửa sổ và kiểm thử thiếu mẫu.",
+      "artifact": "baseline.json",
+      "acceptance": "Luồng mặc định giữ kết quả. DRY đi từ canary đến promote với 3 việc, rollback với 2. Không có vi phạm.",
+      "evidence": [
+        "docs/orchestration/CASE_ROADMAP.md",
+        "tests/test_orchestration_cases.py",
+        "docs/orchestration/evidence/R00/baseline.json"
+      ],
+      "hypothesis": "Có thể tái lập mốc nền",
+      "control": "Demo lặp hai lần và DRY ba việc",
+      "critic": "Hồi quy",
+      "falsifier": "Hai việc vẫn promote hoặc demo lệch chi phí",
+      "review": "PASS"
+    },
+    {
+      "id": "R01",
+      "title": "Khởi tạo và nhớ theo kho",
+      "owner": "Meta + Dispatcher",
+      "depends_on": [
+        "R00"
+      ],
+      "optional": false,
+      "status": "done",
+      "input": "cases.py, service.py, case DB riêng",
+      "work": "Khởi tạo 16 hồ sơ. Dùng bộ mặc định cho phiên mới, lưu tín hiệu tương đối sau replay và chỉ phục hồi policy đã duyệt.",
+      "artifact": "case_start + audit JSONL",
+      "acceptance": "Thử khởi động lại, khác site, nguồn và profile. Chặn dữ liệu sai và tách canary chưa duyệt.",
+      "evidence": [
+        "docs/orchestration/CASE_ROADMAP.md",
+        "tests/test_orchestration_cases.py",
+        "docs/orchestration/evidence/R01/case-audit.jsonl"
+      ],
+      "hypothesis": "Dữ liệu riêng từng kho phục hồi đúng",
+      "control": "Khóa chưa từng học, đổi site, nguồn, profile, nhánh và lối vòng",
+      "critic": "Quản trị",
+      "falsifier": "Canary dở được khôi phục hoặc tín hiệu lọt qua khóa",
+      "review": "PASS"
+    },
+    {
+      "id": "R02",
+      "title": "Sổ pallet và hợp đồng",
+      "owner": "L3 Bridge",
+      "depends_on": [
+        "R01"
+      ],
+      "optional": false,
+      "status": "done",
+      "input": "Ánh xạ order → pallet → shipment → dock, biểu phí và giờ xác nhận",
+      "work": "Thêm mã chuyến, pallet bắt buộc, thời hạn, giờ chất xong, cho phép nhận thiếu, phiên bản ETA. Phân biệt đến staging với đã giao. Lưu đúng một khoản trên mỗi nguyên nhân.",
+      "artifact": "ledger.jsonl + tests/test_shipment_ledger.py",
+      "acceptance": "Ba pallet cùng chuyến bị thiếu chỉ chịu một phí cố định. Nhận thiếu đúng biểu phí. Đổi ETA không tự đổi hạn. Đơn cũ thiếu trường giữ kết quả cũ.",
+      "evidence": [
+        "docs/orchestration/evidence/R02/ledger.jsonl",
+        "docs/orchestration/evidence/R02/decision.md",
+        "tests/test_shipment_ledger.py",
+        "docs/orchestration/evidence/R02/input.jsonl"
+      ],
+      "hypothesis": "Mỗi nguyên nhân chỉ thanh toán một lần",
+      "control": "Theo tay hai chuyến thiếu, đổi ETA, đơn cũ",
+      "critic": "Kinh tế",
+      "falsifier": "Đếm staging là giao hoặc tính lặp phạt cố định",
+      "review": "PASS"
+    },
+    {
+      "id": "R03",
+      "title": "Đồ thị ảnh hưởng sự cố",
+      "owner": "L1 Edge + Zone + Bridge",
+      "depends_on": [
+        "R02"
+      ],
+      "optional": false,
+      "status": "done",
+      "input": "Nhật ký xe, lối, pallet, cửa và sổ R02",
+      "work": "Ánh xạ interrupt tới incident_id, cờ an toàn độc lập và phạm vi L0–L3. Truy vết xe → khóa → đơn → chuyến → dock. Phát lại hỏng xe, khóa VNA, xe người lái, pallet lệch và đơn gấp.",
+      "artifact": "incidents.jsonl + tests/test_impact.py",
+      "acceptance": "Không nhân đôi sự cố cùng nguồn. Hỏng xe đang có tải không cấp pallet lần hai. Cờ bảo vệ vẫn dừng ở L0. Không dời lịch L3 nếu chưa xác nhận.",
+      "evidence": [
+        "docs/orchestration/evidence/R03/input.jsonl",
+        "docs/orchestration/evidence/R03/incidents.jsonl",
+        "docs/orchestration/evidence/R03/decision.md",
+        "tests/test_impact.py"
+      ],
+      "hypothesis": "Định vị đúng phạm vi, độc lập quyền dừng",
+      "control": "Bỏ sự cố khỏi cùng lịch đơn, lặp cùng mã tín hiệu",
+      "critic": "An toàn",
+      "falsifier": "Mất cờ dừng, lặp sự cố hay cấp lại tải đang giữ",
+      "review": "PASS"
+    },
+    {
+      "id": "R04",
+      "title": "Lập phương án phục hồi",
+      "owner": "L2 Dispatcher + Zone",
+      "depends_on": [
+        "R03"
+      ],
+      "optional": false,
+      "status": "done",
+      "input": "Snapshot, quyền đặt chỗ, danh sách ảnh hưởng, hạn chót tính toán",
+      "work": "Giữ phần đã cam kết. Sinh chờ, đi vòng nếu đồ thị cho phép, đổi xe, đổi đồng thời hai xe, dời đơn khi được phép. Loại phương án bất khả thi trước khi định giá.",
+      "artifact": "options.jsonl + tests/test_recovery_options.py",
+      "acceptance": "Không có đường thay thế thì không có phương án đi vòng. Tôn trọng khóa, tải, pin, hàng đang giữ. Tập rỗng có xử lý an toàn.",
+      "evidence": [
+        "docs/orchestration/evidence/R04/options.jsonl",
+        "docs/orchestration/evidence/R04/decision.md",
+        "tests/test_recovery_options.py"
+      ],
+      "hypothesis": "Chỉ sinh phương án khả thi",
+      "control": "Cùng snapshot bật/tắt đường vòng, chặn mọi đường",
+      "critic": "Zone",
+      "falsifier": "Đường ảo, vượt pin hoặc dời chuyến trái phép",
+      "review": "PASS"
+    },
+    {
+      "id": "R05",
+      "title": "Định giá theo chuyến",
+      "owner": "L2 + Economic Critic",
+      "depends_on": [
+        "R04"
+      ],
+      "optional": false,
+      "status": "done",
+      "input": "R02, R04 và mẫu thời gian quan sát tại t",
+      "work": "Dùng cùng cú sốc ngoại sinh cho mọi phương án. Tính lại tắc do quyết định. Ghi Δ phạt, Δ điện/mòn, Δ đổi việc, Δ tồn cuối và chi phí lan sang khách khác.",
+      "artifact": "decision.jsonl + tests/test_marginal_loss.py",
+      "acceptance": "Tái hiện bộ ví dụ 0,85 / 0,65 / 0,73 / 3,10 triệu giả định trong hồ sơ nghiên cứu. Loại đường vòng thì đổi xe. A chắc chắn lỡ thì chờ. Không cộng trùng phạt.",
+      "evidence": [
+        "docs/orchestration/evidence/R05/decision.md",
+        "docs/orchestration/evidence/R05/decision.jsonl",
+        "tests/test_marginal_loss.py"
+      ],
+      "hypothesis": "Thứ hạng đổi theo tổn thất toàn tập",
+      "control": "Chờ, B1 và B3, cùng mẫu và điều kiện đầu",
+      "critic": "Kinh tế độc lập",
+      "falsifier": "Bỏ sót phí khách khác, biết tương lai hay đếm phạt trùng",
+      "review": "PASS"
+    },
+    {
+      "id": "R06",
+      "title": "Cam kết và hoàn tác",
+      "owner": "L2 + L3 + Health Critic",
+      "depends_on": [
+        "R05"
+      ],
+      "optional": false,
+      "status": "done",
+      "input": "Quyết định đề xuất, phiên bản snapshot, ACK từ xe và Bridge",
+      "work": "Giữ chỗ mới, xác nhận hủy trước khi chuyển quyền. Dùng số phiên bản, thời hạn, chống lặp, ngưỡng đổi lệnh và kế hoạch bù đơn dời.",
+      "artifact": "commit_log.jsonl + tests/test_commit.py",
+      "acceptance": "Thử ACK mất, trễ, lặp, mất LAN, mất WAN và trạng thái đổi khi đang giải. Một chủ cho mỗi pallet. Không tự giải phóng vùng chưa rõ.",
+      "evidence": [
+        "docs/orchestration/evidence/R06/commit_log.jsonl",
+        "docs/orchestration/evidence/R06/decision.md",
+        "tests/test_commit.py"
+      ],
+      "hypothesis": "Quyền chuyển nguyên tử trong mô phỏng",
+      "control": "ACK đủ so với mất, trễ, lặp và snapshot cũ",
+      "critic": "Quản trị",
+      "falsifier": "Hai chủ hoặc mở khóa khi chưa đối soát",
+      "review": "PASS"
+    },
+    {
+      "id": "R07",
+      "title": "Kiểm chứng lõi tại kho đầu",
+      "owner": "Meta + Counterfactual Critic",
+      "depends_on": [
+        "R06"
+      ],
+      "optional": false,
+      "status": "done",
+      "input": "Ca bình thường và sự cố cùng seed, hợp đồng và ngân sách tính",
+      "work": "So theo pallet với theo chuyến trên cùng thông tin. Tách tập phát triển và ngày/layout giữ ngoài. Chạy 3 xe trước, mở 5–15 sau R10. Ghi chi phí/ca, tồn, OTIF theo khách, p99, đuôi 5%.",
+      "artifact": "paired.csv + decision.md",
+      "acceptance": "Không vi phạm, không chuyển tồn, không phá sàn dịch vụ. Chỉ tuyên bố lợi ích nếu cận dưới 95% của tiết kiệm ghép cặp > 0. Nếu chưa đủ thì báo inconclusive và giữ mốc.",
+      "evidence": [
+        "docs/orchestration/evidence/R07/decision.md",
+        "docs/orchestration/evidence/R07/latency.json",
+        "docs/orchestration/evidence/R07/paired.csv",
+        "docs/orchestration/evidence/R07/protocol.json",
+        "docs/orchestration/evidence/R07/sensitivity/latency.json",
+        "docs/orchestration/evidence/R07/sensitivity/paired.csv",
+        "docs/orchestration/evidence/R07/sensitivity/protocol.json",
+        "docs/orchestration/evidence/R07/sensitivity/summary.json",
+        "docs/orchestration/evidence/R07/summary.json",
+        "tests/test_paired_shipments.py",
+        "experiments/paired_shipments.py",
+        "experiments/verify_paired.py",
+        "docs/orchestration/study/confirmation/protocol.json",
+        "docs/orchestration/study/confirmation/paired.csv",
+        "docs/orchestration/study/confirmation/summary.json",
+        "docs/orchestration/study/confirmation/latency.json"
+      ],
+      "hypothesis": "Theo chuyến giảm chi phí mà vẫn giữ dịch vụ",
+      "control": "B1 và B3 cùng ngày, lịch nhập và ngân sách",
+      "critic": "Phản thực tế",
+      "falsifier": "Tồn tăng, OTIF khách giảm, vi phạm, hết giờ hoặc cận dưới không dương",
+      "review": "PASS",
+      "next": "Đã chạy R08 và R10. Giữ B1 mặc định do lợi ích chưa vượt 3%.",
+      "confirmation": 3
+    },
+    {
+      "id": "R08",
+      "title": "Hiệu chỉnh dự báo tại kho",
+      "owner": "L4 Local + Health Critic",
+      "depends_on": [
+        "R07"
+      ],
+      "optional": false,
+      "status": "done",
+      "input": "Dữ liệu trước quyết định, thời gian thực hiện và các việc bị hủy",
+      "work": "Học phần dư log thời gian thực/cơ sở, tách xác suất chờ và độ dài chờ. Thêm phát hiện lệch phân phối, lưu phiên bản và bằng chứng tại 0/1/5/20 ca. Không học nhãn tương lai.",
+      "artifact": "local_model.json + calibration.csv",
+      "acceptance": "So với dự báo vật lý. Đo độ phủ p90, Brier lỡ chuyến, tổng chi phí và từng nhóm khách. Tắt mô hình khi ngoài miền hỗ trợ hoặc bất lợi.",
+      "evidence": [
+        "experiments/study/forecast.py",
+        "docs/orchestration/study/local_model.json",
+        "docs/orchestration/study/calibration.csv",
+        "tests/test_study_forecast.py"
+      ],
+      "hypothesis": "Hiệu chỉnh cải thiện dự báo ngoài mẫu",
+      "control": "Dự báo vật lý, lịch sử 0/1/5/20 ca, cùng bộ giải",
+      "critic": "Kinh tế",
+      "falsifier": "Rò nhãn, sai hiệu chuẩn, bất lợi ngoài miền",
+      "review": "PASS"
+    },
+    {
+      "id": "R09",
+      "title": "FL cá nhân hóa có điều kiện",
+      "owner": "L4 + Transfer Critic",
+      "depends_on": [
+        "R08"
+      ],
+      "optional": true,
+      "status": "done",
+      "input": "Kho nguồn tương thích, cho phép chia sẻ cập nhật. Nếu thiếu, thử miền tổng hợp và gắn nhãn mô phỏng.",
+      "work": "Tách encoder chung và hiệu chỉnh riêng. Giữ ngoài toàn kho. So local, mô phỏng tinh chỉnh, FedAvg và FL cá nhân hóa. Đo 20 ca đầu, giờ triển khai, lưu lượng và kho tệ nhất.",
+      "artifact": "transfer.csv + commissioning.md",
+      "acceptance": "Veto chuyển giao âm. Không xuất log thô. Đạt lợi ích sau chi phí quản trị và truyền, nếu không giữ local. Không suy rộng bảo mật từ mô phỏng.",
+      "evidence": [
+        "experiments/study/transfer.py",
+        "docs/orchestration/study/transfer.csv",
+        "docs/orchestration/study/commissioning.json",
+        "docs/orchestration/study/commissioning.md"
+      ],
+      "hypothesis": "Chuyển giao giúp kho mới sau phí",
+      "control": "Local, fine-tune, FedAvg, cá nhân hóa, giữ ngoài cả kho",
+      "critic": "Kinh tế",
+      "falsifier": "Kho yếu nhất thiệt hoặc lộ dữ liệu gốc",
+      "review": "PASS",
+      "data_ready": true,
+      "decision": "retain_local"
+    },
+    {
+      "id": "R10",
+      "title": "Quy mô và ngành",
+      "owner": "Zone + L2 + Bridge",
+      "depends_on": [
+        "R07"
+      ],
+      "optional": false,
+      "status": "done",
+      "input": "Một layout neo, lịch sự kiện và trần thời gian xử lý đã chốt",
+      "work": "Tham số hóa số xe, vị trí, thiết bị và năng lực tài nguyên. Thay tìm kiếm tổ hợp và stress mọi cặp trước khi tăng quy mô. Kiểm tra 5, 15, 50, 100, 200 xe. Bổ sung FEFO, nhiệt, JIT riêng.",
+      "artifact": "scale.csv + case_coverage.json",
+      "acceptance": "Mỗi tổ hợp ghi supported / unsupported kèm bằng chứng. Báo p99, hàng đợi và hành vi timeout. Không suy rộng khi chỉ đổi nhãn case.",
+      "evidence": [
+        "experiments/study/plant.py",
+        "experiments/study/runner.py",
+        "experiments/study/analyze.py",
+        "experiments/study/scale.py",
+        "tests/test_study_plant.py",
+        "docs/orchestration/study/design.json",
+        "docs/orchestration/study/calibration.json",
+        "docs/orchestration/study/scale.csv",
+        "docs/orchestration/study/case_coverage.json",
+        "docs/orchestration/study/summary.csv",
+        "docs/orchestration/study/cells.csv",
+        "docs/orchestration/study/sites.csv",
+        "docs/orchestration/study/runs.csv",
+        "docs/orchestration/study/inference.json",
+        "docs/orchestration/study/convergence.csv",
+        "docs/orchestration/study/seed_means.csv",
+        "docs/orchestration/study/panel.csv.gz",
+        "docs/orchestration/study/ablation.json",
+        "docs/orchestration/study/time_only.csv"
+      ],
+      "hypothesis": "Lợi ích giữ được khi tăng quy mô",
+      "control": "Layout neo, đo riêng 5/15/50/100/200 xe",
+      "critic": "Sức khỏe",
+      "falsifier": "Quá ngân sách hoặc chỉ đổi nhãn case",
+      "review": "PASS",
+      "decision": "simulation_only"
+    },
+    {
+      "id": "R11",
+      "title": "Diffusion tùy chọn",
+      "owner": "L4 + Counterfactual Critic",
+      "depends_on": [
+        "R08"
+      ],
+      "optional": true,
+      "status": "todo",
+      "input": "Chuỗi ETA, nhu cầu và chiếm lối có tương quan",
+      "work": "So lấy mẫu theo khối, mô hình tương quan đơn giản và diffusion có điều kiện. Cùng số mẫu và ngân sách. Loại mẫu cũ khi sự cố đổi.",
+      "artifact": "scenario_ablation.csv",
+      "acceptance": "Chỉ dùng nếu giảm tổn thất ngoài mẫu và không làm xấu p99. Nếu không, giữ lấy mẫu theo khối. Không chặn vòng xe.",
+      "evidence": [],
+      "hypothesis": "Mẫu có điều kiện giúp giảm tổn thất đuôi",
+      "control": "Bootstrap khối và mô hình tương quan cùng ngân sách",
+      "critic": "Sức khỏe",
+      "falsifier": "p99 tăng hoặc không giảm tổn thất ngoài mẫu",
+      "review": "PENDING",
+      "data_ready": false
+    },
+    {
+      "id": "R12",
+      "title": "Chạy song song và quyết định mở rộng",
+      "owner": "Meta + chủ kho",
+      "depends_on": [
+        "R08",
+        "R10"
+      ],
+      "optional": false,
+      "status": "todo",
+      "input": "Sổ giá hiệu chuẩn, luồng kho chỉ đọc, trạng thái R09/R11 nếu có",
+      "work": "So phương án mới với vận hành hiện hữu ở chế độ chỉ đề xuất. Ghi sai lệch, thời gian người xử lý, chi phí tránh được, chính sách và phương án quay về.",
+      "artifact": "pilot_review.md",
+      "acceptance": "Chỉ kết luận cho quy mô đã đo. Tách tiền thật khỏi điểm mô phỏng. Mọi kết nối điều khiển xe thực cần quy trình xác minh tại cơ sở riêng.",
+      "evidence": [],
+      "hypothesis": "Hiệu quả còn sau phí triển khai",
+      "control": "Điều hành hiện tại và đề xuất chỉ đọc cùng ca",
+      "critic": "Chủ kho và kiểm toán",
+      "falsifier": "Thiếu xác nhận hiện trường, đơn giá hay đường quay về",
+      "review": "PENDING"
+    }
+  ],
+  "checkpoint": "R10",
+  "next_checkpoint": "R12",
+  "research_loop": "docs/orchestration/RESEARCH_LOOP.md"
+}

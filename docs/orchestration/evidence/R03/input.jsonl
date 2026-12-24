@@ -1,0 +1,16 @@
+{"t":0,"topic":"contract","payload":{"shipment":"S1","dock":"D1","cutoff":75000,"required":{"a":"P1","b":"P2"},"partial":false,"miss_fee":100,"short_fee":10}}
+{"t":0,"topic":"order","payload":{"key":"a","aisle":"VNA","due":75000,"penalty":55}}
+{"t":3100,"topic":"sensor","payload":{"source_id":"fault-A1","truck":"A","fault":true}}
+{"t":3150,"topic":"sensor","payload":{"source_id":"fault-A1","truck":"A","fault":true}}
+{"t":3200,"topic":"block","payload":{"cell":"VNA","active":true}}
+{"t":3250,"topic":"block","payload":{"cell":"VNA","active":true}}
+{"t":3500,"topic":"block","payload":{"cell":"cross","active":true,"reason":"manual_vehicle"}}
+{"t":3600,"topic":"order","payload":{"key":"b","aisle":"DRY","urgent":true,"due":75000,"penalty":45}}
+{"t":4500,"topic":"sensor","payload":{"truck":"C","unstable":true}}
+{"t":5000,"topic":"sensor","payload":{"truck":"C","unstable":false}}
+{"t":6000,"topic":"block","payload":{"cell":"cross","active":false,"reason":"manual_vehicle"}}
+{"t":17000,"topic":"block","payload":{"cell":"VNA","active":false}}
+{"t":17500,"topic":"sensor","payload":{"truck":"A","fault":false}}
+{"t":21000,"topic":"eta","payload":{"shipment":"S1","version":1,"eta":90000}}
+{"t":22000,"topic":"loaded","payload":{"shipment":"S1","pallet":"P1"}}
+{"t":23000,"topic":"loaded","payload":{"shipment":"S1","pallet":"P2"}}

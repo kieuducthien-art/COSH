@@ -1,0 +1,91 @@
+{"seq": 1, "t": 0, "topic": "contract", "payload": {"shipment": "S1", "dock": "D1", "required": {"a": "P1", "b": "P2", "c": "P3"}, "cutoff": 10000, "partial": true, "miss_fee": 100, "short_fee": 12}}
+{"seq": 2, "t": 0, "topic": "interrupt", "scope": "fleet", "cause": "contract"}
+{"seq": 3, "t": 0, "topic": "contract", "payload": {"shipment": "S2", "dock": "D2", "required": {"d": "P4", "e": "P5", "f": "P6"}, "cutoff": 11000, "partial": false, "miss_fee": 100, "short_fee": 12}}
+{"seq": 4, "t": 0, "topic": "interrupt", "scope": "fleet", "cause": "contract"}
+{"seq": 5, "t": 0, "topic": "order", "payload": {"key": "a", "aisle": "DRY", "due": 1000, "penalty": 900}}
+{"seq": 6, "t": 0, "topic": "interrupt", "scope": "fleet", "cause": "order"}
+{"seq": 7, "t": 0, "topic": "horizon", "surge": true, "tariff": 1.0, "docks": {}}
+{"seq": 8, "t": 0, "topic": "award", "truck": "A", "job": "a", "aisle": "DRY", "price": 3.936, "delay": 1065.0, "eta": 6000, "planned_usage": 1.968, "policy": {"theta": 0.15, "wear": 1.0, "sla": 1.0, "cold": 1.4, "congestion": 1.0}}
+{"seq": 9, "t": 0, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 10, "t": 0, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 11, "t": 0, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 12, "t": 500, "topic": "eta", "payload": {"shipment": "S1", "eta": 40000, "version": 2}}
+{"seq": 13, "t": 500, "topic": "interrupt", "scope": "fleet", "cause": "eta"}
+{"seq": 14, "t": 500, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 15, "t": 500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 16, "t": 500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 17, "t": 1000, "topic": "heartbeat", "truck": "A", "cell": "wait-A", "battery": 89.672, "speed": 1, "load": 0, "used": 0.328, "alarm": "", "mode": "central"}
+{"seq": 18, "t": 1000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 19, "t": 1000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 20, "t": 1500, "topic": "heartbeat", "truck": "A", "cell": "wait-A", "battery": 89.672, "speed": 1, "load": 0, "used": 0.328, "alarm": "", "mode": "central"}
+{"seq": 21, "t": 1500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 22, "t": 1500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 23, "t": 2000, "topic": "heartbeat", "truck": "A", "cell": "cross", "battery": 89.344, "speed": 1, "load": 0, "used": 0.656, "alarm": "", "mode": "central"}
+{"seq": 24, "t": 2000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 25, "t": 2000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 26, "t": 2500, "topic": "heartbeat", "truck": "A", "cell": "cross", "battery": 89.344, "speed": 1, "load": 0, "used": 0.656, "alarm": "", "mode": "central"}
+{"seq": 27, "t": 2500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 28, "t": 2500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 29, "t": 3000, "topic": "pickup", "truck": "A", "job": "a"}
+{"seq": 30, "t": 3000, "topic": "heartbeat", "truck": "A", "cell": "DRY", "battery": 89.01599999999999, "speed": 1, "load": 600, "used": 0.984, "alarm": "", "mode": "central"}
+{"seq": 31, "t": 3000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 32, "t": 3000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 33, "t": 3500, "topic": "heartbeat", "truck": "A", "cell": "DRY", "battery": 89.01599999999999, "speed": 1, "load": 600, "used": 0.984, "alarm": "", "mode": "central"}
+{"seq": 34, "t": 3500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 35, "t": 3500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 36, "t": 4000, "topic": "heartbeat", "truck": "A", "cell": "out", "battery": 88.68799999999999, "speed": 1, "load": 600, "used": 1.312, "alarm": "", "mode": "central"}
+{"seq": 37, "t": 4000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 38, "t": 4000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 39, "t": 4500, "topic": "heartbeat", "truck": "A", "cell": "out", "battery": 88.68799999999999, "speed": 1, "load": 600, "used": 1.312, "alarm": "", "mode": "central"}
+{"seq": 40, "t": 4500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 41, "t": 4500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 42, "t": 5000, "topic": "heartbeat", "truck": "A", "cell": "dock", "battery": 88.35999999999999, "speed": 1, "load": 600, "used": 1.6400000000000001, "alarm": "", "mode": "central"}
+{"seq": 43, "t": 5000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 44, "t": 5000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 45, "t": 5500, "topic": "heartbeat", "truck": "A", "cell": "dock", "battery": 88.35999999999999, "speed": 1, "load": 600, "used": 1.6400000000000001, "alarm": "", "mode": "central"}
+{"seq": 46, "t": 5500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 47, "t": 5500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 48, "t": 6000, "topic": "staged", "truck": "A", "job": "a", "aisle": "DRY", "cost": 3.9360000000000004, "late": 0, "energy": 1.9680000000000002, "base": 1.9680000000000002, "forecast": 3.936, "battery": 88.03199999999998, "offline": false, "pallet": "P1", "shipment": "S1", "dock": "D1"}
+{"seq": 49, "t": 6000, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 1, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 50, "t": 6000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 51, "t": 6000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 52, "t": 6500, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 1, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 53, "t": 6500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 54, "t": 6500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 55, "t": 7000, "topic": "loaded", "payload": {"shipment": "S1", "pallet": "P1"}}
+{"seq": 56, "t": 7000, "topic": "complete", "truck": "A", "job": "a", "aisle": "DRY", "cost": 3.9360000000000004, "late": 0, "energy": 1.9680000000000002, "base": 1.9680000000000002, "forecast": 3.936, "battery": 88.03199999999998, "offline": false, "pallet": "P1", "shipment": "S1", "dock": "D1", "confirmed_at": 7000}
+{"seq": 57, "t": 7000, "topic": "interrupt", "scope": "fleet", "cause": "loaded"}
+{"seq": 58, "t": 7000, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 59, "t": 7000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 60, "t": 7000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 61, "t": 7500, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 62, "t": 7500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 63, "t": 7500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 64, "t": 8000, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 65, "t": 8000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 66, "t": 8000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 67, "t": 8500, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 68, "t": 8500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 69, "t": 8500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 70, "t": 9000, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 71, "t": 9000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 72, "t": 9000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 73, "t": 9500, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 74, "t": 9500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 75, "t": 9500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 76, "t": 10000, "topic": "settled", "shipment": "S1", "dock": "D1", "reason": "partial", "fee": 24, "cutoff": 10000, "eta": 40000, "version": 2, "required": {"a": "P1", "b": "P2", "c": "P3"}, "staged": {"P1": 6000}, "loaded": {"P1": 7000}, "missing": ["P2", "P3"]}
+{"seq": 77, "t": 10000, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 78, "t": 10000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 79, "t": 10000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 80, "t": 10500, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 81, "t": 10500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 82, "t": 10500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 83, "t": 11000, "topic": "settled", "shipment": "S2", "dock": "D2", "reason": "miss", "fee": 100, "cutoff": 11000, "eta": null, "version": -1, "required": {"d": "P4", "e": "P5", "f": "P6"}, "staged": {}, "loaded": {}, "missing": ["P4", "P5", "P6"]}
+{"seq": 84, "t": 11000, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 85, "t": 11000, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 86, "t": 11000, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 87, "t": 11500, "topic": "heartbeat", "truck": "A", "cell": "bay-A", "battery": 88.03199999999998, "speed": 0, "load": 0, "used": 0, "alarm": "", "mode": "central"}
+{"seq": 88, "t": 11500, "topic": "heartbeat", "truck": "B", "cell": "bay-B", "battery": 90.0, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 89, "t": 11500, "topic": "heartbeat", "truck": "C", "cell": "bay-C", "battery": 54, "speed": 0, "load": 0, "used": 0.0, "alarm": "", "mode": "central"}
+{"seq": 90, "t": 12000, "topic": "training", "samples": 1}
+{"seq": 91, "t": 12000, "topic": "federated", "result": null}

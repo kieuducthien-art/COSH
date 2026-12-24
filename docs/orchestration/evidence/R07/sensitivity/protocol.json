@@ -1,0 +1,40 @@
+{
+  "scope": "three_truck_synthetic_3pl",
+  "version": 2,
+  "development": {
+    "first": 201,
+    "days": 4,
+    "bypass": false
+  },
+  "holdout": {
+    "first": 81001,
+    "days": 20,
+    "bypass": true
+  },
+  "shocks": [
+    "normal",
+    "vna",
+    "failure"
+  ],
+  "arms": {
+    "B1": "pallet",
+    "B3": "guarded"
+  },
+  "duration_ms": 21000,
+  "budget_ms": 500,
+  "terminal_per_pallet": 12,
+  "min_customer_otif_delta": 0,
+  "max_extra_backlog_per_pair": 0,
+  "max_violations": 0,
+  "bootstrap": {
+    "seed": 37281,
+    "draws": 5000,
+    "unit": "day",
+    "percentiles": [
+      0.025,
+      0.975
+    ]
+  },
+  "rule": "Lower confidence bound > 0, no extra backlog in any pair, no customer OTIF deterioration, no violations, identical starting information and no incomplete evaluations. Otherwise keep B1 for comparison. Never auto-deploy.",
+  "hypothesis": "Exploratory replication. B3 column denotes guarded shipment scoring vs simulated B1 on each shock. Do not pool with version 1."
+}

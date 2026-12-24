@@ -1,0 +1,7 @@
+{
+  "name": "cosh-policy-gate",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": { "snyk-policy": "5.5.5" },
+  "scripts": { "test": "node policy.cjs" }
+}

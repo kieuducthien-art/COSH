@@ -1,0 +1,4 @@
+# Strict offline policy. No blanket suppressions or unverified patches.
+version: v1.25.0
+ignore: {}
+patch: {}

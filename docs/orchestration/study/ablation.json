@@ -1,0 +1,27 @@
+{
+  "kind": "exploratory",
+  "full_replayed": 360,
+  "timing_excluded": [
+    "max_ms",
+    "hist"
+  ],
+  "extra_backlog": 579,
+  "worse_site_customers": 33,
+  "effect": {
+    "n": 30,
+    "control": 624986.4305835007,
+    "control_sd": 7207.232861309122,
+    "test": 653014.0382488336,
+    "test_sd": 7532.586155846051,
+    "savings": -28027.607665333035,
+    "sd": 2083.0483841476203,
+    "ci95": [
+      -28733.439169247344,
+      -27250.397109435846
+    ],
+    "p": 1.525259519668682e-34,
+    "wins": 0,
+    "losses": 30
+  },
+  "deploy": false
+}

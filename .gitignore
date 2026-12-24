@@ -1,5 +1,6 @@
 
 # Python cache
+.pytest_cache/
 __pycache__/
 *.py[cod]
 
@@ -13,6 +14,11 @@ env/
 
 # Environment variables
 .env
+automation/reviews.sqlite3*
+automation/sandbox/node_modules/
+automation/.env.*
+!automation/.env.example
+orchestration-cases.sqlite3*
 
 # OS files
 .DS_Store

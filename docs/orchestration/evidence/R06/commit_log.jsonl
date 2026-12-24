@@ -1,0 +1,89 @@
+{"case": "ok", "expires": 500, "holds": {"DRY": "A"}, "old": {}, "plan": {"action": "assign", "changes": [{"detour": false, "job": "x", "truck": "A"}], "defer": ""}, "required": ["accept:A", "bridge"], "seq": 5, "status": "prepared", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "ok", "seq": 6, "source": "accept:A", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "ok", "seq": 7, "source": "bridge", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"aisle": "DRY", "case": "ok", "delay": 62.8125, "detour": false, "eta": 6000, "job": "x", "planned_usage": 1.968, "policy": {"cold": 1.4, "congestion": 1.0, "sla": 1.0, "theta": 0.15, "wear": 1.0}, "price": 3.936, "recovery": true, "seq": 8, "t": 0, "topic": "award", "truck": "A"}
+{"case": "ok", "destination": "local_bridge", "eta": 6000, "job": "x", "seq": 9, "t": 0, "topic": "eta_proposal", "truck": "A", "version": 1, "wan": true}
+{"case": "ok", "locks": {"DRY": "A"}, "new_version": 1, "seq": 10, "status": "committed", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "ok", "expires": 550, "holds": {"DRY": "B"}, "old": {"DRY": "A"}, "plan": {"action": "transfer", "changes": [{"detour": false, "job": "x", "truck": "B"}], "defer": ""}, "required": ["accept:B", "bridge", "cancel:A"], "seq": 14, "status": "prepared", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "ok", "seq": 15, "source": "accept:B", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "ok", "seq": 16, "source": "bridge", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "ok", "seq": 17, "source": "cancel:A", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "ok", "job": "x", "reason": "recovery", "seq": 18, "t": 50, "topic": "cancel", "truck": "A", "waste": 0.0}
+{"aisle": "DRY", "case": "ok", "delay": 62.859375, "detour": false, "eta": 6050, "job": "x", "planned_usage": 2.6880000000000006, "policy": {"cold": 1.4, "congestion": 1.0, "sla": 1.0, "theta": 0.15, "wear": 1.0}, "price": 5.376000000000001, "recovery": true, "seq": 19, "t": 50, "topic": "award", "truck": "B"}
+{"case": "ok", "destination": "local_bridge", "eta": 6050, "job": "x", "seq": 20, "t": 50, "topic": "eta_proposal", "truck": "B", "version": 2, "wan": true}
+{"case": "ok", "locks": {"DRY": "B"}, "new_version": 2, "seq": 21, "status": "committed", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "ok", "locks": {"DRY": "B"}, "owner": ["B"], "topic": "review", "version": 2, "violations": 0}
+{"case": "wan", "expires": 500, "holds": {"DRY": "A"}, "old": {}, "plan": {"action": "assign", "changes": [{"detour": false, "job": "x", "truck": "A"}], "defer": ""}, "required": ["accept:A", "bridge"], "seq": 5, "status": "prepared", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "wan", "seq": 6, "source": "accept:A", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "wan", "seq": 7, "source": "bridge", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"aisle": "DRY", "case": "wan", "delay": 62.8125, "detour": false, "eta": 6000, "job": "x", "planned_usage": 1.968, "policy": {"cold": 1.4, "congestion": 1.0, "sla": 1.0, "theta": 0.15, "wear": 1.0}, "price": 3.936, "recovery": true, "seq": 8, "t": 0, "topic": "award", "truck": "A"}
+{"case": "wan", "destination": "local_bridge", "eta": 6000, "job": "x", "seq": 9, "t": 0, "topic": "eta_proposal", "truck": "A", "version": 1, "wan": true}
+{"case": "wan", "locks": {"DRY": "A"}, "new_version": 1, "seq": 10, "status": "committed", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "wan", "payload": {"online": false}, "seq": 14, "t": 50, "topic": "wan"}
+{"case": "wan", "expires": 600, "holds": {"DRY": "B"}, "old": {"DRY": "A"}, "plan": {"action": "transfer", "changes": [{"detour": false, "job": "x", "truck": "B"}], "defer": ""}, "required": ["accept:B", "bridge", "cancel:A"], "seq": 16, "status": "prepared", "t": 100, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "wan", "seq": 17, "source": "accept:B", "status": "ack", "t": 100, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "wan", "seq": 18, "source": "bridge", "status": "ack", "t": 100, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "wan", "seq": 19, "source": "cancel:A", "status": "ack", "t": 100, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "wan", "job": "x", "reason": "recovery", "seq": 20, "t": 100, "topic": "cancel", "truck": "A", "waste": 0.0}
+{"aisle": "DRY", "case": "wan", "delay": 50.325, "detour": false, "eta": 6100, "job": "x", "planned_usage": 2.6880000000000006, "policy": {"cold": 1.4, "congestion": 1.0, "sla": 1.0, "theta": 0.15, "wear": 1.0}, "price": 5.376000000000001, "recovery": true, "seq": 21, "t": 100, "topic": "award", "truck": "B"}
+{"case": "wan", "destination": "local_bridge", "eta": 6100, "job": "x", "seq": 22, "t": 100, "topic": "eta_proposal", "truck": "B", "version": 2, "wan": false}
+{"case": "wan", "locks": {"DRY": "B"}, "new_version": 2, "seq": 23, "status": "committed", "t": 100, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "wan", "locks": {"DRY": "B"}, "owner": ["B"], "topic": "review", "version": 2, "violations": 0}
+{"case": "lan", "expires": 500, "holds": {"DRY": "A"}, "old": {}, "plan": {"action": "assign", "changes": [{"detour": false, "job": "x", "truck": "A"}], "defer": ""}, "required": ["accept:A", "bridge"], "seq": 5, "status": "prepared", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "lan", "seq": 6, "source": "accept:A", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "lan", "seq": 7, "source": "bridge", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"aisle": "DRY", "case": "lan", "delay": 62.8125, "detour": false, "eta": 6000, "job": "x", "planned_usage": 1.968, "policy": {"cold": 1.4, "congestion": 1.0, "sla": 1.0, "theta": 0.15, "wear": 1.0}, "price": 3.936, "recovery": true, "seq": 8, "t": 0, "topic": "award", "truck": "A"}
+{"case": "lan", "destination": "local_bridge", "eta": 6000, "job": "x", "seq": 9, "t": 0, "topic": "eta_proposal", "truck": "A", "version": 1, "wan": true}
+{"case": "lan", "locks": {"DRY": "A"}, "new_version": 1, "seq": 10, "status": "committed", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "lan", "expires": 550, "holds": {"DRY": "B"}, "old": {"DRY": "A"}, "plan": {"action": "transfer", "changes": [{"detour": false, "job": "x", "truck": "B"}], "defer": ""}, "required": ["accept:B", "bridge", "cancel:A"], "seq": 14, "status": "prepared", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lan", "seq": 15, "source": "accept:B", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lan", "seq": 16, "source": "bridge", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lan", "payload": {"online": false}, "seq": 17, "t": 50, "topic": "network"}
+{"case": "lan", "missing": ["cancel:A"], "seq": 19, "status": "uncertain", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lan", "payload": {"online": true}, "seq": 20, "t": 100, "topic": "network"}
+{"case": "lan", "locks": {"DRY": "A"}, "owners": {"A": "x"}, "seq": 22, "status": "rollback", "t": 150, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lan", "locks": {"DRY": "A"}, "owner": ["A"], "topic": "review", "version": 1, "violations": 0}
+{"case": "late", "expires": 500, "holds": {"DRY": "A"}, "old": {}, "plan": {"action": "assign", "changes": [{"detour": false, "job": "x", "truck": "A"}], "defer": ""}, "required": ["accept:A", "bridge"], "seq": 5, "status": "prepared", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "late", "seq": 6, "source": "accept:A", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "late", "seq": 7, "source": "bridge", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"aisle": "DRY", "case": "late", "delay": 62.8125, "detour": false, "eta": 6000, "job": "x", "planned_usage": 1.968, "policy": {"cold": 1.4, "congestion": 1.0, "sla": 1.0, "theta": 0.15, "wear": 1.0}, "price": 3.936, "recovery": true, "seq": 8, "t": 0, "topic": "award", "truck": "A"}
+{"case": "late", "destination": "local_bridge", "eta": 6000, "job": "x", "seq": 9, "t": 0, "topic": "eta_proposal", "truck": "A", "version": 1, "wan": true}
+{"case": "late", "locks": {"DRY": "A"}, "new_version": 1, "seq": 10, "status": "committed", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "late", "expires": 550, "holds": {"DRY": "B"}, "old": {"DRY": "A"}, "plan": {"action": "transfer", "changes": [{"detour": false, "job": "x", "truck": "B"}], "defer": ""}, "required": ["accept:B", "bridge", "cancel:A"], "seq": 14, "status": "prepared", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "late", "seq": 15, "source": "accept:B", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "late", "seq": 16, "source": "bridge", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "late", "missing": ["cancel:A"], "seq": 20, "status": "uncertain", "t": 550, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "late", "locks": {"DRY": "A"}, "owners": {"A": "x"}, "seq": 24, "status": "rollback", "t": 1050, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "late", "locks": {"DRY": "A"}, "owner": ["A"], "topic": "review", "version": 1, "violations": 0}
+{"case": "lost", "expires": 500, "holds": {"DRY": "A"}, "old": {}, "plan": {"action": "assign", "changes": [{"detour": false, "job": "x", "truck": "A"}], "defer": ""}, "required": ["accept:A", "bridge"], "seq": 5, "status": "prepared", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "lost", "seq": 6, "source": "accept:A", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "lost", "seq": 7, "source": "bridge", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"aisle": "DRY", "case": "lost", "delay": 62.8125, "detour": false, "eta": 6000, "job": "x", "planned_usage": 1.968, "policy": {"cold": 1.4, "congestion": 1.0, "sla": 1.0, "theta": 0.15, "wear": 1.0}, "price": 3.936, "recovery": true, "seq": 8, "t": 0, "topic": "award", "truck": "A"}
+{"case": "lost", "destination": "local_bridge", "eta": 6000, "job": "x", "seq": 9, "t": 0, "topic": "eta_proposal", "truck": "A", "version": 1, "wan": true}
+{"case": "lost", "locks": {"DRY": "A"}, "new_version": 1, "seq": 10, "status": "committed", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "lost", "expires": 550, "holds": {"DRY": "B"}, "old": {"DRY": "A"}, "plan": {"action": "transfer", "changes": [{"detour": false, "job": "x", "truck": "B"}], "defer": ""}, "required": ["accept:B", "bridge", "cancel:A"], "seq": 14, "status": "prepared", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lost", "seq": 15, "source": "accept:B", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lost", "seq": 16, "source": "bridge", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lost", "missing": ["cancel:A"], "seq": 20, "status": "uncertain", "t": 550, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lost", "locks": {"DRY": "A"}, "owners": {"A": "x"}, "seq": 24, "status": "rollback", "t": 1050, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "lost", "locks": {"DRY": "A"}, "owner": ["A"], "topic": "review", "version": 1, "violations": 0}
+{"case": "change", "expires": 500, "holds": {"DRY": "A"}, "old": {}, "plan": {"action": "assign", "changes": [{"detour": false, "job": "x", "truck": "A"}], "defer": ""}, "required": ["accept:A", "bridge"], "seq": 5, "status": "prepared", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "change", "seq": 6, "source": "accept:A", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "change", "seq": 7, "source": "bridge", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"aisle": "DRY", "case": "change", "delay": 62.8125, "detour": false, "eta": 6000, "job": "x", "planned_usage": 1.968, "policy": {"cold": 1.4, "congestion": 1.0, "sla": 1.0, "theta": 0.15, "wear": 1.0}, "price": 3.936, "recovery": true, "seq": 8, "t": 0, "topic": "award", "truck": "A"}
+{"case": "change", "destination": "local_bridge", "eta": 6000, "job": "x", "seq": 9, "t": 0, "topic": "eta_proposal", "truck": "A", "version": 1, "wan": true}
+{"case": "change", "locks": {"DRY": "A"}, "new_version": 1, "seq": 10, "status": "committed", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "change", "expires": 550, "holds": {"DRY": "B"}, "old": {"DRY": "A"}, "plan": {"action": "transfer", "changes": [{"detour": false, "job": "x", "truck": "B"}], "defer": ""}, "required": ["accept:B", "bridge", "cancel:A"], "seq": 14, "status": "prepared", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "change", "seq": 15, "source": "accept:B", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "change", "seq": 16, "source": "bridge", "status": "ack", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "change", "payload": {"obstacle": true, "truck": "B"}, "seq": 17, "t": 50, "topic": "sensor"}
+{"case": "change", "missing": ["cancel:A"], "seq": 19, "status": "uncertain", "t": 50, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "change", "locks": {"DRY": "A"}, "owners": {"A": "x"}, "seq": 21, "status": "rollback", "t": 100, "topic": "commit", "tx": "v1-2", "version": 1}
+{"case": "change", "locks": {"DRY": "A"}, "owner": ["A"], "topic": "review", "version": 1, "violations": 0}
+{"case": "stale", "expires": 500, "holds": {"DRY": "A"}, "old": {}, "plan": {"action": "assign", "changes": [{"detour": false, "job": "x", "truck": "A"}], "defer": ""}, "required": ["accept:A", "bridge"], "seq": 5, "status": "prepared", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "stale", "seq": 6, "source": "accept:A", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "stale", "seq": 7, "source": "bridge", "status": "ack", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"aisle": "DRY", "case": "stale", "delay": 62.8125, "detour": false, "eta": 6000, "job": "x", "planned_usage": 1.968, "policy": {"cold": 1.4, "congestion": 1.0, "sla": 1.0, "theta": 0.15, "wear": 1.0}, "price": 3.936, "recovery": true, "seq": 8, "t": 0, "topic": "award", "truck": "A"}
+{"case": "stale", "destination": "local_bridge", "eta": 6000, "job": "x", "seq": 9, "t": 0, "topic": "eta_proposal", "truck": "A", "version": 1, "wan": true}
+{"case": "stale", "locks": {"DRY": "A"}, "new_version": 1, "seq": 10, "status": "committed", "t": 0, "topic": "commit", "tx": "v0-1", "version": 0}
+{"case": "stale", "locks": {"DRY": "A"}, "owner": ["A"], "topic": "review", "version": 1, "violations": 0}

@@ -1,0 +1,5 @@
+{"t":0,"topic":"contract","payload":{"shipment":"S1","dock":"D1","required":{"a":"P1","b":"P2","c":"P3"},"cutoff":10000,"partial":true,"miss_fee":100,"short_fee":12}}
+{"t":0,"topic":"contract","payload":{"shipment":"S2","dock":"D2","required":{"d":"P4","e":"P5","f":"P6"},"cutoff":11000,"partial":false,"miss_fee":100,"short_fee":12}}
+{"t":0,"topic":"order","payload":{"key":"a","aisle":"DRY","due":1000,"penalty":900}}
+{"t":500,"topic":"eta","payload":{"shipment":"S1","eta":40000,"version":2}}
+{"t":7000,"topic":"loaded","payload":{"shipment":"S1","pallet":"P1"}}

@@ -6,11 +6,19 @@ build-backend = "setuptools.build_meta"
 name = "modern-warehouse-robot-pathfinding"
 version = "0.1.0"
 requires-python = ">=3.10"
-description = "Warehouse graph and inventory state for COSH"
+description = "COSH warehouse simulation, shipment-level economic dispatch and paired policy evaluation"
 dependencies = ["numpy", "scipy"]
 
+[project.scripts]
+cosh-orchestrate = "src.orchestration.__main__:main"
+cosh-loop = "src.orchestration.loop:main"
+
+[project.optional-dependencies]
+orchestration = ["cryptography>=41"]
+study = ["numba>=0.61", "openpyxl>=3.1", "pytest>=8", "cryptography>=41"]
+
 [tool.setuptools.packages.find]
-include = ["src", "src.*", "experiments"]
+include = ["src", "src.*", "experiments", "experiments.*"]
 
 [tool.ruff]
 line-length = 100

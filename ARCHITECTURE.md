@@ -1,4 +1,17 @@
-# Kiến trúc kho hàng
+# Kiến trúc COSH202 · Điều phối và kiểm chứng kinh tế
+
+| Ranh giới | Tệp trong [src/orchestration](src/orchestration) | Quyền |
+|---|---|---|
+| Nhận sự kiện và mô phỏng | __main__.py, service.py, runtime.py, agents.py | Một nguồn ghi Twin, Edge và Zone có quyền dừng. Bộ giải nhận bản sao khi chạy live |
+| Hợp đồng và gián đoạn | ledger.py, impact.py | Chốt phí tại xác nhận hoặc hạn cuối, liên kết xe, khóa, pallet, chuyến và cửa |
+| Đề xuất | recovery.py, economics.py, controls.py | Tạo phương án khả thi và so mẫu ghép cặp. Ví dụ số trong controls chỉ kiểm phép tính |
+| Giao dịch | commit.py | So phiên bản, giữ chỗ, nhận ACK, chuyển quyền hoặc giữ để đối soát |
+| Học và xét duyệt | cases.py, governance.py | SQLite riêng theo kho. Critic đọc bản sao. PolicyGate chỉ chỉnh trọng số |
+| Nghiên cứu | loop.py, [experiments](experiments) | Xác minh tệp, chọn một việc, chạy lại đối chứng. Không theo đường lệnh xe |
+
+[Vòng nghiên cứu](docs/orchestration/RESEARCH_LOOP.md) tách kết quả kỹ thuật và bằng chứng kinh tế. Dữ liệu công bố nằm trong [evidence](docs/orchestration/evidence). SQLite và log ca riêng ở ngoài dữ liệu công bố. [Sandbox](automation/sandbox) dùng bản sao có danh sách tệp cho phép. n8n và Discord xử lý biên nhận kiểm toán, không phê duyệt thao tác xe.
+
+## Nền mô phỏng và nhóm thí nghiệm tìm đường
 
 Đọc cây từ trên xuống để tìm tệp. Trong sơ đồ, mũi tên đi từ mô-đun cung cấp dữ liệu hoặc hành vi đến mô-đun sử dụng nó. Bốn tầng đầu đã có notebook thực hành. Bộ xử lý bẫy gọi D* Lite để sửa đường và dùng WarehouseRun để thực hiện từng tick. Tầng 4 dùng FireTrip để đánh giá từng thuật toán trong một chuyến kho cháy. Thư mục `docs/` là nguồn GitHub Pages trên nhánh `main`. Mỗi lần cập nhật giao diện, cần giữ các tài nguyên web cùng thư mục và dùng liên kết tương đối.
 

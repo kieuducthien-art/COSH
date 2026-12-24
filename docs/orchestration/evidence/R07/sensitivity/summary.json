@@ -1,0 +1,47 @@
+{
+  "arms": {
+    "B1": {
+      "cost": 67.8967,
+      "sla": 51.5,
+      "outstanding": 0.31666666666666665,
+      "otif_A": 0.7666666666666667,
+      "otif_B": 0.9166666666666666,
+      "releases": 0.8166666666666667,
+      "tail_5_mean": 321.3113333333333,
+      "p95_ms": 167.6424000179395,
+      "p99_ms": 177.30970005504787,
+      "violations": 0,
+      "timeouts": 0
+    },
+    "B3": {
+      "cost": 67.8967,
+      "sla": 51.5,
+      "outstanding": 0.31666666666666665,
+      "otif_A": 0.7666666666666667,
+      "otif_B": 0.9166666666666666,
+      "releases": 0.8166666666666667,
+      "tail_5_mean": 321.3113333333333,
+      "p95_ms": 170.36129999905825,
+      "p99_ms": 185.77799992635846,
+      "violations": 0,
+      "timeouts": 0
+    }
+  },
+  "pairs": 60,
+  "clusters": 20,
+  "savings": 0.0,
+  "ci95": [
+    0.0,
+    0.0
+  ],
+  "by_shock": {
+    "normal": 0.0,
+    "vna": 0.0,
+    "failure": 0.0
+  },
+  "blockers": [
+    "lower_bound"
+  ],
+  "verdict": "inconclusive",
+  "protocol_sha256": "dd8dd163b693516c5c84a2e5bfcdd16a46ee92baa98d2a7220e3fa36b50bc0bc"
+}

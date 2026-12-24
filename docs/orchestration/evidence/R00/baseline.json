@@ -1,0 +1,124 @@
+{
+  "sha256": {
+    "agents.py": "40d0314584f55d42ec9b4cf187a5823356b0e272decc7b5369eb3b9d74196ad6",
+    "cases.py": "301e4a8eb94975ea0625ca5d0c4edfa09d7b8aaade3148c72c10427d6f5a4f69",
+    "governance.py": "47963eb67229044fa26dac54b2759d603d9dc0e6a29ebf39545f15f985e2997b",
+    "ledger.py": "b6a581c8299c4f67374653ccf3b7324e2c7abc855302d370d2bb157482b54c93",
+    "report.py": "20228bc1c333903a30200a07e5eb3d66554492514a0bcf01c1f50b8f86ddd749",
+    "runtime.py": "965bd5fc356cd55b618d5affa9b86f66a384e4a622b546ab2e8e66c37e225d52",
+    "service.py": "719528391a43d68fd4dc35a4acc94eb4d90a99957597309bd0a6872b2f0bc2b3",
+    "__init__.py": "e9c03e5824b51a858109c74dbe6651cc0f0ea30375ec708cf208aeaa0f976c2c",
+    "__main__.py": "56e193749679c39730ea1c70ffb5bb388faeef008434fe8c547605da46923378"
+  },
+  "runs": {
+    "demo1.jsonl": [
+      {
+        "t": 900000,
+        "action": "keep",
+        "version": 0,
+        "base": {
+          "cost": 230.61815999999945,
+          "sla": 0.75,
+          "violations": 0,
+          "completed": 37,
+          "outstanding": 0
+        },
+        "decision": "gain",
+        "shadow": {
+          "cost": 230.61815999999945,
+          "sla": 0.75,
+          "violations": 0,
+          "completed": 37,
+          "outstanding": 0
+        }
+      }
+    ],
+    "demo2.jsonl": [
+      {
+        "t": 900000,
+        "action": "keep",
+        "version": 0,
+        "base": {
+          "cost": 230.61815999999945,
+          "sla": 0.75,
+          "violations": 0,
+          "completed": 37,
+          "outstanding": 0
+        },
+        "decision": "gain",
+        "shadow": {
+          "cost": 230.61815999999945,
+          "sla": 0.75,
+          "violations": 0,
+          "completed": 37,
+          "outstanding": 0
+        }
+      }
+    ],
+    "kho-01-ca01.jsonl": [
+      {
+        "t": 900000,
+        "action": "canary",
+        "version": 1,
+        "base": {
+          "cost": 59.04000000000001,
+          "sla": 0.0,
+          "violations": 0,
+          "completed": 3,
+          "outstanding": 0
+        },
+        "decision": "canary",
+        "shadow": {
+          "cost": 37.195200000000014,
+          "sla": 0.0,
+          "violations": 0,
+          "completed": 3,
+          "outstanding": 0
+        }
+      },
+      {
+        "t": 1800000,
+        "action": "promote",
+        "version": 2,
+        "base": {
+          "cost": 59.04000000000001,
+          "sla": 0.0,
+          "violations": 0,
+          "completed": 3,
+          "outstanding": 0
+        },
+        "decision": "promote",
+        "shadow": {
+          "cost": 37.19520000000002,
+          "sla": 0.0,
+          "violations": 0,
+          "completed": 3,
+          "outstanding": 0
+        }
+      }
+    ],
+    "R02.jsonl": [],
+    "restart.jsonl": [
+      {
+        "t": 900000,
+        "action": "keep",
+        "version": 2,
+        "base": {
+          "cost": 37.195200000000014,
+          "sla": 0.0,
+          "violations": 0,
+          "completed": 3,
+          "outstanding": 0
+        },
+        "decision": "gain",
+        "shadow": {
+          "cost": 37.195200000000014,
+          "sla": 0.0,
+          "violations": 0,
+          "completed": 3,
+          "outstanding": 0
+        }
+      }
+    ]
+  }
+}

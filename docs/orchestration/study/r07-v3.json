@@ -1,0 +1,56 @@
+{
+  "scope": "three_truck_synthetic_3pl",
+  "version": 3,
+  "development": {
+    "first": 301,
+    "days": 10,
+    "bypass": false
+  },
+  "holdout": {
+    "first": 92001,
+    "days": 120,
+    "bypass": true
+  },
+  "shocks": [
+    "normal",
+    "vna",
+    "failure"
+  ],
+  "arms": {
+    "B1": "pallet",
+    "B3": "frontier"
+  },
+  "duration_ms": 21000,
+  "budget_ms": 500,
+  "terminal_per_pallet": 12,
+  "min_customer_otif_delta": 0,
+  "max_extra_backlog_per_pair": 0,
+  "max_violations": 0,
+  "bootstrap": {
+    "seed": 37281,
+    "draws": 5000,
+    "unit": "day",
+    "percentiles": [
+      0.025,
+      0.975
+    ]
+  },
+  "rule": "Lower confidence bound > 0, no extra backlog in any pair, no customer OTIF deterioration, no violations, identical starting information and no incomplete evaluations. Otherwise keep B1 for comparison. Never auto-deploy.",
+  "hypothesis": "During observed disruption, use B1 as fallback. Accept only expected savings over B1 with no loss on any FIFO service scenario and full projected delivery for each open shipment. Frozen 120-day holdout; report all outcomes including rollback. The separate >3% promotion rule still applies.",
+  "code": {
+    "src/orchestration/__init__.py": "e9c03e5824b51a858109c74dbe6651cc0f0ea30375ec708cf208aeaa0f976c2c",
+    "src/orchestration/__main__.py": "56ad9a4683aea85d1690180fce05b166ace22eb26c941bf30584e77ed4d6daee",
+    "src/orchestration/agents.py": "3d032dc8eb162692dceee23058debefeac957efaa6aacdff2ab250b9989e6230",
+    "src/orchestration/cases.py": "06c345eb572bb3b3f6e205e3649acc66d87c54ec51ed4243fb8960c964aa6bcc",
+    "src/orchestration/commit.py": "897e3bf2fcd3bf321270b3ba3e64a97b5068e3d0386ae391427b330c96d1f137",
+    "src/orchestration/controls.py": "fb1bdcf7015c067ca3c7ca0c8748c5eea1337fc30e79b097c12cf942fb6d2025",
+    "src/orchestration/economics.py": "9b3e1c1f1e837182ad569b02bb07e2752d6f1ded54307dc23c3e019cea824d3c",
+    "src/orchestration/governance.py": "45dd50d128698dd45bf39fd86cc7f8e31deb85979944c4834d9fa8d839bacaa8",
+    "src/orchestration/impact.py": "efe509f9c69976db4022e1b7ff595b1b5d6cd45c674de404522a7b48780a6755",
+    "src/orchestration/ledger.py": "1583ff197dd882476f568eb15c964eed52cba374407374306b996e93036b3f4e",
+    "src/orchestration/recovery.py": "c98e2a5ca310ad9136e72c5369b4e1a51ff86f410582c6fef016988881c8e57e",
+    "src/orchestration/runtime.py": "e07e70080158910101e6b3f31f33af5f883f6c6a5c9fcfdd377d1c3428c0a84a",
+    "src/orchestration/service.py": "e960a77a31d42fa1c050b1170af9b0aadbfd6e7537d6c0c0719c6169d1c933c0",
+    "experiments/paired_shipments.py": "ca86d8a941f866f4ec0d8b35698eee61e25661a2655edc3baa57dbfa5c89876c"
+  }
+}

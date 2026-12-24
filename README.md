@@ -1,4 +1,26 @@
-# COSH · Robot tìm đường trong kho hàng
+# COSH202 · Điều phối xe nâng theo tổn thất kinh tế của chuyến hàng
+
+Trong kho 3PL dùng chung lối hẹp và cửa xuất, một lần đổi xe có thể cứu chuyến A nhưng làm khách B lỡ hạn. Mô phỏng so chi phí của **tất cả chuyến bị ảnh hưởng** trên cùng điều kiện đầu. R06 đã kiểm chứng giao dịch mô phỏng. [R07 v3 và R08–R10](docs/orchestration/study/README.md) đã kiểm chứng trong mô phỏng. Giữ B1 và học tại chỗ. [Báo cáo 51.840 lượt](docs/orchestration/study/index.html) · [R12 chờ dữ liệu thực địa](docs/orchestration/study/pilot_review.md).
+
+[Bắt đầu và học theo kho](docs/orchestration/CASE_ROADMAP.md) · [Vòng kiểm định và điểm dừng](docs/orchestration/RESEARCH_LOOP.md) · [Xem 120 cặp ca giữ ngoài](docs/orchestration/R07.html) · [Biên bản R07](docs/orchestration/evidence/R07/decision.md) · [Kiến trúc](ARCHITECTURE.md)
+
+Chạy `python -B -m experiments.paired_report` để tạo lại bảng đối chiếu HTML từ hai bộ dữ liệu đã kiểm tra. [Phân tích ca 71003](docs/orchestration/analysis/R07-71003.md) giải thích vì sao chi phí bằng nhau nhưng khách nhận đủ hàng lại khác. [Biên bản kiểm thử và giới hạn](docs/orchestration/analysis/CHECKPOINT.md).
+
+Chạy bằng Python 3.10+ từ thư mục Git sau khi cài phụ thuộc theo [hướng dẫn](docs/orchestration/README.md). Dùng tên nhật ký mới mỗi lần chạy.
+
+```powershell
+python -X utf8 -B -m src.orchestration.loop --require-done R06
+python -B -m src.orchestration --trace docs/orchestration/evidence/R03/input.jsonl --seconds 24 --pricing pallet --output ca-B1.jsonl
+python -B -m src.orchestration --trace docs/orchestration/evidence/R03/input.jsonl --seconds 24 --pricing shipment --output ca-B3.jsonl
+```
+
+Hai lệnh cuối minh họa cùng đầu vào. Chạy benchmark ghép cặp để đánh giá toàn ca với dịch vụ tại cửa phụ thuộc phương án. Tất cả hoạt động trong mô phỏng.
+
+[Kiểm toán bằng n8n, duyệt báo cáo trên Discord và sandbox Snyk ngoại tuyến](automation/README.md)
+
+[Điều phối hai tầng · Mô phỏng xe nâng, Critic và học liên kết](docs/orchestration/README.md) · [Nhật ký ca mẫu](docs/orchestration/demo.html)
+
+## Nền tảng tìm đường và thí nghiệm 5AC
 
 [**Cây thuật toán COSH**](CAY_THUAT_TOAN.md) đi từ bản đồ 10 × 10 đến đội ba xe ở tầng 5AC. Theo từng nhánh để xem cách robot [vượt chín bẫy](CAY_THUAT_TOAN.md#kho), [chọn việc và tìm đường](CAY_THUAT_TOAN.md#mot-chuyen), rồi [phối hợp với các xe khác](CAY_THUAT_TOAN.md#doi-xe).
 

@@ -1,0 +1,165 @@
+{
+  "name": "COSH_Error",
+  "id": "CoshErr7d0724dc1",
+  "active": false,
+  "nodes": [
+    {
+      "id": "f0751f01-0ace-469b-8e12-0164b3096b56",
+      "name": "Error_Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "6ea53b57-e8cf-4a9d-8481-9f24867442c6",
+      "name": "IF_Execution",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        320,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3347f588-aff8-4420-8956-01f59b53615c",
+              "leftValue": "={{ /^[0-9]+$/.test(String($json.execution?.id ?? \"\")) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b6f74328-5601-4ea6-8c11-0fe4d32f9dc6",
+      "name": "Get_Execution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        -220
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://127.0.0.1:5678/api/v1/executions/' + $json.execution.id + '?includeData=true' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 45000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "8c8723c8-e9dc-43dd-8ff1-2c3bdae3220b",
+      "name": "JS_Log_Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const err=$('Error_Trigger').first().json;\nconst ex=err.execution||{}, run=$input.first().json.data?.resultData?.runData||{};\nconst raw=run.Webhook?.[0]?.data?.main?.[0]?.[0]?.json?.body??err.trigger?.error?.context?.payload;\nconst keys=['id','site','completed','cost','sla','violations','decision'];\nconst payload=(Array.isArray(raw)?raw:[raw]).slice(0,25).map(r=>Object.fromEntries(keys.filter(k=>r&&\n (typeof r[k]==='number'||(typeof r[k]==='string'&&/^[\\w-]{1,64}$/.test(r[k])))).map(k=>[k,r[k]])));\nconst record={execution:String(ex.id||'trigger'),node:ex.lastNodeExecuted||err.trigger?.error?.node?.name||'Webhook',\n error:ex.error?.name||err.trigger?.error?.name||'ExecutionError',payload,available:raw!=null};\nconsole.error(JSON.stringify(record));\nreturn [{json:record}];"
+      }
+    },
+    {
+      "id": "3bd3f36d-3109-47ec-898f-b10252e4591d",
+      "name": "Notify_Error",
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        0
+      ],
+      "parameters": {
+        "authentication": "webhook",
+        "operation": "sendLegacy",
+        "content": "=COSH ERROR · {{ $json.node }} · execution {{ $json.execution }} · {{ $json.error }}",
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    }
+  ],
+  "connections": {
+    "Error_Trigger": {
+      "main": [
+        [
+          {
+            "node": "IF_Execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF_Execution": {
+      "main": [
+        [
+          {
+            "node": "Get_Execution",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "JS_Log_Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Execution": {
+      "main": [
+        [
+          {
+            "node": "JS_Log_Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JS_Log_Error": {
+      "main": [
+        [
+          {
+            "node": "Notify_Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none"
+  }
+}
