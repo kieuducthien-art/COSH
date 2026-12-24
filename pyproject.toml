@@ -12,6 +12,7 @@ dependencies = ["numpy", "scipy"]
 [project.scripts]
 cosh-orchestrate = "src.orchestration.__main__:main"
 cosh-loop = "src.orchestration.loop:main"
+cosh-train = "experiments.renewal.orchestrator:main"
 
 [project.optional-dependencies]
 orchestration = ["cryptography>=41"]

@@ -1,5 +1,47 @@
 # COSH202 · Điều phối xe nâng theo tổn thất kinh tế của chuyến hàng
 
+[**Mở phòng thí nghiệm COSH**](https://kieuducthien-art.github.io/COSH/) · [Kết quả và giới hạn](docs/research/README.md) · [Chẩn đoán 30 seed](docs/research/diagnosis.md) · [Hành trình một pallet](https://kieuducthien-art.github.io/COSH/legacy.html)
+
+**Kết quả mới** · 51.840 lượt mô phỏng ở 12 kho. Ứng viên giảm 40,73% chi phí so với đối chứng thời gian cũ và 16,75% khi đối chứng có cùng danh sách lựa chọn. Có 116 cặp tăng tồn so với mốc thời gian cũ. Khoảng chờ dài nhất tăng lên 25,07 giờ. FL chưa vượt phương án học tại chỗ. Orchestrator dừng ở **HOLD**. Không phát lệnh xe.
+
+## Kiểm tra từ một bản sao mới
+
+Dùng môi trường ảo Python 3.12 tại thư mục vừa clone. Thư mục gốc chứa thiết kế và bằng chứng đi kèm mã.
+
+```sh
+git clone https://github.com/kieuducthien-art/COSH.git
+cd COSH
+python -m pip install -e ".[study]"
+python -B -m experiments.renewal.verify
+python -B -m experiments.diagnose_v1 --check
+python -B -m pytest -q -p no:cacheprovider tests/test_renewal.py
+```
+
+Để dựng lại toàn bộ dải thí nghiệm mới, chạy `python -B -m experiments.renewal.orchestrator training-runs/v2 --workers 3 --max-cycles 3 --require-pass`. Orchestrator xác minh dữ liệu nền, ghép các nhánh, đánh giá giữ ngoài kho và chặn lượt tiếp theo nếu thiếu điều kiện. Mã thoát 2 biểu thị quyết định HOLD. Tệp báo cáo và checkpoint của từng chu kỳ ở ngoài các trang đã xuất bản. [Chi tiết mô hình, seed và cách diễn giải](docs/research/README.md).
+
+## Sandbox nghiên cứu
+
+```sh
+docker build -f Dockerfile.research -t cosh-research .
+docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,size=128m --memory 1536m --cpus 2 cosh-research
+docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,size=128m --memory 1536m --cpus 2 -v cosh-training:/out cosh-research python -B -m experiments.renewal.orchestrator /out/v2 --workers 2 --max-cycles 3 --require-pass
+```
+
+Image chỉ mang theo mã, bằng chứng và kiểm thử cần cho mô phỏng. Mặc định cài gói khi build. Để dựng ngoại tuyến, chuẩn bị image nền Python 3.12 và bánh xe Linux phù hợp trong `wheelhouse/` theo [danh sách gói](configs/research-linux.txt), rồi thêm `--network=none --build-arg OFFLINE=1 --build-arg BASE_IMAGE=ten-image-nen`. Không cần token Discord, Snyk hoặc kết nối kho.
+
+## Nhánh và kiến trúc
+
+| Nhánh | Vai trò |
+|---|---|
+| [refactor/cosh-core](https://github.com/kieuducthien-art/COSH/tree/refactor/cosh-core) | Mốc mô phỏng hai tầng và bằng chứng R07–R10 |
+| [feature/dispatch-learning](https://github.com/kieuducthien-art/COSH/tree/feature/dispatch-learning) | Học, kiểm định, điều phối nối tiếp, Docker và dữ liệu mới |
+| [feature/research-pages](https://github.com/kieuducthien-art/COSH/tree/feature/research-pages) | Giao diện so sánh và liên kết tới mô phỏng 5AC |
+| [main](https://github.com/kieuducthien-art/COSH/tree/main) | Bản tích hợp được GitHub Pages xuất từ docs |
+
+Các nhánh mới kế thừa lịch sử từ `cb8729a`. Các nhánh stage2, tiny-warehouse-3d, python-architecture và setup-environment vẫn giữ mốc cũ. Cài thêm `python -m pip install -r requirements.txt` nếu cần chạy bộ notebook và biểu đồ cũ.
+
+## Mốc R07–R10 và điều phối theo hợp đồng
+
 Trong kho 3PL dùng chung lối hẹp và cửa xuất, một lần đổi xe có thể cứu chuyến A nhưng làm khách B lỡ hạn. Mô phỏng so chi phí của **tất cả chuyến bị ảnh hưởng** trên cùng điều kiện đầu. R06 đã kiểm chứng giao dịch mô phỏng. [R07 v3 và R08–R10](docs/orchestration/study/README.md) đã kiểm chứng trong mô phỏng. Giữ B1 và học tại chỗ. [Báo cáo 51.840 lượt](docs/orchestration/study/index.html) · [R12 chờ dữ liệu thực địa](docs/orchestration/study/pilot_review.md).
 
 [Bắt đầu và học theo kho](docs/orchestration/CASE_ROADMAP.md) · [Vòng kiểm định và điểm dừng](docs/orchestration/RESEARCH_LOOP.md) · [Xem 120 cặp ca giữ ngoài](docs/orchestration/R07.html) · [Biên bản R07](docs/orchestration/evidence/R07/decision.md) · [Kiến trúc](ARCHITECTURE.md)

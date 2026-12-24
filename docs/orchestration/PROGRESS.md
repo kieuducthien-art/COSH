@@ -1,5 +1,9 @@
 # Biên bản chạy thử hai tầng COSH
 
+## Đối chứng mới · 24/12/2026
+
+[Điều phối hàng đợi và FL](../research/README.md) đã chạy đủ 30 seed mới và 10 seed chuyển giao. Thắng mốc thời gian cũ trên 30/30 seed. Cổng nghiên cứu giữ HOLD vì tăng tồn từng cặp và bất lợi ở kho đích. Không mở huấn luyện tiếp hay điều khiển thiết bị. [Đối soát](../research/receipt.json).
+
 ## Xác nhận v3 và đánh giá mở rộng · 24/12/2026
 
 [R07 v3 và R08–R10](study/README.md) đã kiểm chứng trong mô phỏng. Giữ B1 và học tại chỗ. [Báo cáo 51.840 lượt](study/index.html) · [R12 chờ dữ liệu thực địa](study/pilot_review.md).

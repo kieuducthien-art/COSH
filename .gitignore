@@ -19,6 +19,11 @@ automation/sandbox/node_modules/
 automation/.env.*
 !automation/.env.example
 orchestration-cases.sqlite3*
+wheelhouse/*.whl
+training-runs/
+*.egg-info/
+build/
+dist/
 
 # OS files
 .DS_Store

@@ -1,0 +1,16 @@
+{
+  "cycle": 0,
+  "decision": "hold",
+  "deploy": false,
+  "outputs": {
+    "cells.csv": "4aa4363a5dbc35555c9bb801f3d9e4a056af4411a5041f7a40af64b1d84507f4",
+    "convergence.csv": "0a7e7063da3fcae6c6391ec107db55cf4f19ee0b9b60c0e2aa0559cd732786fb",
+    "forecast.csv": "2c05b846e4d70704172f383bda246a39fab551107c1b3fb49e58b56acf290d9b",
+    "panel.csv.gz": "ac75ab2618538e004466888753f5a6d01d8f195fe82e8bf2656d10556842831c",
+    "report.json": "39d5f32f3f035281beff2fe6fa490771f45b7cbe67906d574a0fe0881b1de5c5",
+    "results.js": "3e60168f9cd6e5e2a2957549c6988b1ff73505094bd21c8b20317711f801143d",
+    "runs.csv": "8de8531a772d5028c25423be3f8c02de92561e6790b0440f1570d6299517852a",
+    "seed_means.csv": "a301a4728acad9a5b734f5c7f940307521a9f412713d6be8f17eed9581ae7206",
+    "transfer.csv": "fdf87e78d4d432b724190be774c94044e8bfefbfb397f58c7042ee73852b7b50"
+  }
+}

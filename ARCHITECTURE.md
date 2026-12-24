@@ -1,5 +1,13 @@
 # Kiến trúc COSH202 · Điều phối và kiểm chứng kinh tế
 
+## Vòng huấn luyện có điều kiện
+
+[Thiết kế](experiments/renewal/design.json) khóa khoảng seed, họ đối chứng và ngưỡng. [Bộ sinh](experiments/study/plant.py) tạo cùng đầu vào cho từng cặp. [Lõi nghiên cứu](experiments/renewal/kernel.py) tách luật chọn việc và kiểm tra FL trong [policy.py](experiments/renewal/policy.py) khỏi quyết toán cũ. [run.py](experiments/renewal/run.py) lưu mỗi tổ hợp qua tệp tạm và kiểm khi tiếp tục.
+
+[transfer.py](experiments/renewal/transfer.py) tách lần lượt từng kho đích với khởi tạo mới. [analysis.py](experiments/renewal/analysis.py) chấm bốn đối chứng bắt buộc. [orchestrator.py](experiments/renewal/orchestrator.py) chỉ dùng trọng số để mở lượt mô phỏng tiếp theo khi đủ bằng chứng. [verify.py](experiments/renewal/verify.py) đối soát [bản công bố](docs/research/report.json) và dữ liệu của trang web. Các tệp của trang không thể thay đổi quyết định huấn luyện.
+
+## Lõi hành động và phản biện
+
 | Ranh giới | Tệp trong [src/orchestration](src/orchestration) | Quyền |
 |---|---|---|
 | Nhận sự kiện và mô phỏng | __main__.py, service.py, runtime.py, agents.py | Một nguồn ghi Twin, Edge và Zone có quyền dừng. Bộ giải nhận bản sao khi chạy live |

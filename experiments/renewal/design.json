@@ -1,0 +1,15 @@
+{
+  "version": "cosh-renewal-2",
+  "development": [920501, 920502],
+  "first": 740001,
+  "seeds": 30,
+  "sites": 12,
+  "fleets": [10, 30, 60],
+  "stress": [0, 5, 10, 20],
+  "horizon": {"days": 5, "shifts": 15, "rounds": 60, "pallets": 18000},
+  "policy": {"price_weight": 4.0, "wait_weight": 4.0, "max_share": 0.25},
+  "arms": ["candidate","time_only","full","local","time_wide","head_only","no_critic","no_hysteresis","no_interrupt","fifo","edf","fedavg"],
+  "required_controls": ["time_only","full","local","time_wide"],
+  "analysis": "Positive savings = control minus candidate. Seed means over all sites, fleets and stress levels. Paired t two sided. Holm across all 11 controls. Percentile 95% CI, 5000 seed block resamples, RNG 123115. Report all seeds including ties and failures.",
+  "conditions": "No equipment actions. Every required control must be beaten by strictly more than 3 percent, positive lower CI and Holm p < .05. No extra outstanding pallet in any pair, no worse OTIF for any site-customer, no worse SLA in worst stress, no worst-site loss. No invalid resource events, timeout beyond 500 ms or missing samples. No deployment. Additional rounds only upon passing, disjoint new seeds, bounded update. Retain all failed evaluations."
+}

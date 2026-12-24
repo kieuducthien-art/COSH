@@ -6,3 +6,6 @@ pandas
 scipy
 networkx
 pytest
+cryptography>=41
+numba>=0.61
+openpyxl>=3.1
